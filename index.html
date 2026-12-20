@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>안양 에이전트 도우미 · Anyang Agent Helper</title>
+<meta name="description" content="An open agentic website that helps Anyang residents with recycling, transit and everyday checklists.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="agent-network" href="anyang_helper.network.json">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f4f7f5;color:#17352a}
+header{background:linear-gradient(135deg,#0d6e4f,#12805c 55%,#f2b705);color:#fff;padding:34px 20px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}h1{margin:0 0 8px;font-size:34px}.sub{opacity:.95;max-width:720px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
+.card{background:#fff;border:1px solid #dce7e0;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card h3{margin:0 0 6px}.tag{display:inline-block;background:#e7f4ee;color:#0d6e4f;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+#chat{background:#fff;border:1px solid #dce7e0;border-radius:16px;padding:16px;height:330px;overflow:auto}
+.msg{margin:10px 0;padding:10px 13px;border-radius:14px;line-height:1.55;white-space:pre-wrap;max-width:88%}
+.bot{background:#eef6f2}.user{background:#0d6e4f;color:#fff;margin-left:auto}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}input,select,textarea{padding:11px;border:1px solid #c9d8d0;border-radius:10px;font:inherit}
+#q{flex:1;min-width:220px}button{background:#0d6e4f;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.alt{background:#fff;color:#0d6e4f;border:1px solid #0d6e4f}label{font-size:13px;font-weight:700;display:block;margin:10px 0 4px}
+.full{width:100%}small{color:#5b7167;line-height:1.5}footer{padding:26px 0 40px;color:#5b7167;font-size:14px}
+a{color:#0d6e4f;font-weight:700}.status{font-weight:700;color:#0d6e4f}
+</style>
+</head>
+<body data-agent-manifest="agent-manifest.json" data-agent-network="anyang_helper.network.json">
+<header><div class="wrap">
+<span class="tag">OPEN AGENTIC WEB</span>
+<h1>안양 에이전트 도우미</h1>
+<p class="sub">Anyang Agent Helper is an agentified local website. A front-man agent routes your question to specialist agents for recycling, transit and everyday checklists in Anyang, South Korea — and this page publishes its own agent manifest and network so other agents can discover and use it too.</p>
+<p class="status" id="status">Loading agent manifest…</p>
+</div></header>
+<main class="wrap">
+<section class="grid" id="agents" aria-label="Agents"></section>
+<section class="card">
+<h2>Ask the agents</h2>
+<div id="chat" aria-live="polite"></div>
+<div class="row">
+<button class="alt quick" data-q="페트병 분리배출 방법 알려줘">♻️ 분리배출</button>
+<button class="alt quick" data-q="안양역에서 범계역 가는 방법">🚇 안양역 → 범계역</button>
+<button class="alt quick" data-q="이사 체크리스트 만들어줘">✅ 이사 체크리스트</button>
+<button class="alt quick" data-q="대형폐기물 버리는 방법">🛋️ 대형폐기물</button>
+</div>
+<form class="row" id="askForm">
+<input id="q" placeholder="질문을 입력하세요 · Ask in Korean or English" autocomplete="off">
+<button type="submit">Send</button>
+</form>
+<small>Demo mode answers instantly with the site's built-in local knowledge. Add your own OpenAI-compatible model below and the same agents will answer with that LLM instead. Your key stays in this browser (localStorage) and is never sent to this site.</small>
+</section>
+<section class="grid">
+<div class="card">
+<h2>Site action · get_local_guide</h2>
+<label for="topic">Topic</label>
+<select id="topic" class="full"><option value="recycling">Recycling / 분리배출</option><option value="bulky">Bulky waste / 대형폐기물</option><option value="transit">Transit / 대중교통</option><option value="moving">Moving in / 이사</option></select>
+<div class="row"><button id="guideBtn" type="button">Run get_local_guide</button></div>
+<p id="guideOut"><small>Read-only action. No confirmation needed.</small></p>
+</div>
+<div class="card">
+<h2>Site action · create_checklist</h2>
+<label for="clTitle">Checklist title</label><input id="clTitle" class="full" value="주말 준비">
+<label for="clItems">Items (comma separated)</label><input id="clItems" class="full" value="분리배출, 장보기, 교통카드 충전">
+<div class="row"><button id="clBtn" type="button">Run create_checklist</button></div>
+<div id="clOut"><small>Write action — the runtime asks for your confirmation first, then saves locally in your browser.</small></div>
+</div>
+<div class="card">
+<h2>AI model settings</h2>
+<label for="endpoint">OpenAI-compatible endpoint</label><input id="endpoint" class="full" placeholder="https://api.openai.com/v1/chat/completions">
+<label for="model">Model</label><input id="model" class="full" placeholder="gpt-4o-mini">
+<label for="apikey">Your API key</label><input id="apikey" class="full" placeholder="Stored only in this browser">
+<div class="row"><button id="saveModel" type="button">Save model settings</button><button id="clearModel" class="alt" type="button">Use demo mode</button></div>
+<p><small id="modelState">Demo mode (no key).</small></p>
+</div>
+</section>
+<section class="card">
+<h2>For other agents</h2>
+<p>Discover this site through its <a href="agent-manifest.json">agent-manifest.json</a> and <a href="anyang_helper.network.json">anyang_helper.network.json</a>. The manifest declares the front-man agent, specialist agents, site actions (<code>get_local_guide</code>, <code>create_checklist</code>), permissions and confirmation rules. The runtime that powers this page is <a href="runtime.js">runtime.js</a>.</p>
+</section>
+</main>
+<footer><div class="wrap">Built in Anyang, South Korea for the Open Agentic Web Challenge · AI-assisted development, disclosed in the submission · Local guidance is general information — always confirm schedules with Anyang City.</div></footer>
+<script src="runtime.js" data-manifest="agent-manifest.json" data-network="anyang_helper.network.json" defer></script>
+</body>
+</html>
