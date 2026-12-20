@@ -50,3 +50,11 @@ jobs:
         with:
           name: demo-video
           path: demo.mp4
+      - name: Publish demo video to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp slides/00.png cover.png
+          git add demo.mp4 cover.png
+          git commit -m "Add demo video and cover" || echo nothing-to-commit
+          git push
