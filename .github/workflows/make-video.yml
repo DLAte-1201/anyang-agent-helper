@@ -1,0 +1,52 @@
+name: make-demo-video
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/make-video.yml']
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build demo video
+        run: |
+          python3 -m pip install --quiet pillow
+          ffmpeg -version >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          cat > make_video.py <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import os
+          os.makedirs('slides', exist_ok=True)
+          def font(size, bold=True):
+              p='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf' if bold else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+              return ImageFont.truetype(p, size)
+          slides=[
+           ('Anyang Agent Helper', ['An open agentic website for daily life', 'in Anyang, South Korea', '', 'Open Agentic Web Challenge demo']),
+           ('The problem', ['Local information - recycling days, bulky waste,', 'subway routes, moving paperwork - is scattered', 'across notices and websites.', 'New residents do not know where to ask.']),
+           ('What I built', ['A front-man agent greets visitors and routes', 'each question to a specialist agent:', '', 'recycling_agent   transit_agent   checklist_agent']),
+           ('Live demo', ['Ask: How do I recycle a PET bottle?', '-> recycling_agent explains separation.', '', 'Ask: Anyang Station to Beomgye Station?', '-> transit_agent explains the transfer.']),
+           ('Agentic web pieces', ['agent-manifest.json - discovery manifest', 'anyang_helper.network.json - agent network', 'runtime.js - browser runtime', '', 'Other agents can discover and use this site.']),
+           ('Site actions and safety', ['get_local_guide(topic) - read-only', 'create_checklist(title, items) - write,', 'only after explicit user confirmation,', 'saved only in the visitor browser.', 'Bring your own LLM key - never sent to the site.']),
+           ('Try it', ['dlate-1201.github.io/anyang-agent-helper', '', 'Demo mode works with no API key.', 'Built in Anyang. Thank you!']),
+          ]
+          for i,(title,lines) in enumerate(slides):
+              img=Image.new('RGB',(1280,720),(13,110,79))
+              d=ImageDraw.Draw(img)
+              d.rectangle([0,640,1280,720],fill=(242,183,5))
+              d.text((70,70),title,font=font(58),fill=(255,255,255))
+              y=210
+              for line in lines:
+                  d.text((70,y),line,font=font(34,False),fill=(235,245,240)); y+=52
+              d.text((70,662),'Anyang Agent Helper',font=font(28),fill=(23,53,42))
+              img.save(f'slides/{i:02d}.png')
+          with open('list.txt','w') as f:
+              for i in range(len(slides)):
+                  f.write(f"file 'slides/{i:02d}.png'\nduration 9\n")
+              f.write(f"file 'slides/{len(slides)-1:02d}.png'\n")
+          PY
+          python3 make_video.py
+          ffmpeg -y -f concat -safe 0 -i list.txt -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 -shortest -c:v libx264 -pix_fmt yuv420p -r 30 -c:a aac demo.mp4
+          ls -lh demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-video
+          path: demo.mp4
