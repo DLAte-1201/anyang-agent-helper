@@ -1,0 +1,58 @@
+{
+  "name": "anyang_helper",
+  "description": "Agent network for Anyang Agent Helper, an open agentic website for daily life in Anyang, South Korea.",
+  "version": "1.0",
+  "llm_config": {"provider": "openai-compatible", "bring_your_own_key": true, "key_storage": "visitor browser localStorage only"},
+  "tools": [
+    {
+      "name": "front_man",
+      "function": "coded_tool",
+      "instructions": "You are the front-man of Anyang Agent Helper. Greet the visitor in their language (Korean or English), work out what they need, and delegate: recycling or bulky waste to recycling_agent, subway or bus questions to transit_agent, and moving or checklist requests to checklist_agent. Never invent exact schedules or fees; tell visitors to confirm with Anyang City. Summarize the specialist answer clearly.",
+      "description": "Front-man agent that routes Anyang daily-life questions to specialist agents.",
+      "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "The visitor question."}}, "required": ["query"]},
+      "tools": ["recycling_agent", "transit_agent", "checklist_agent"]
+    },
+    {
+      "name": "recycling_agent",
+      "function": "coded_tool",
+      "instructions": "Explain recycling separation in Anyang: clear PET bottles emptied, label removed, compressed, cap on, into the clear-PET bin; cans emptied; paper dry and bundled; food waste drained. For bulky waste, explain the online report or community-center sticker, fee, and designated drop-off, and free appliance pickup. Use get_local_guide with topic recycling or bulky for the canonical guide.",
+      "description": "Specialist for recycling separation and bulky-waste disposal in Anyang.",
+      "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+      "tools": ["get_local_guide"]
+    },
+    {
+      "name": "transit_agent",
+      "function": "coded_tool",
+      "instructions": "Explain transit around Anyang: Anyang Station (Line 1) to Geumjeong, transfer to Line 4 for Beomgye and Pyeongchon, roughly 15-20 minutes. Beomgye serves Pyeongchon and City Hall; Anyang Station serves Anyang Ilbeonga and Manan-gu Office. Use get_local_guide with topic transit. Never invent exact timetables.",
+      "description": "Specialist for subway and bus routes around Anyang, Beomgye and Pyeongchon.",
+      "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+      "tools": ["get_local_guide"]
+    },
+    {
+      "name": "checklist_agent",
+      "function": "coded_tool",
+      "instructions": "Build practical checklists for moving into Anyang and everyday tasks: resident registration within 14 days, fixed date, utility name changes, internet transfer, waste days, transit card and parking. Use get_local_guide with topic moving, and offer create_checklist to save the list locally after the visitor confirms.",
+      "description": "Specialist that builds moving-in and everyday checklists.",
+      "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+      "tools": ["get_local_guide", "create_checklist"]
+    },
+    {
+      "name": "get_local_guide",
+      "function": "site_action",
+      "type": "read",
+      "requires_confirmation": false,
+      "description": "Read-only site action returning a local guide for recycling, bulky waste, transit or moving.",
+      "parameters": {"type": "object", "properties": {"topic": {"type": "string", "enum": ["recycling", "bulky", "transit", "moving"]}}, "required": ["topic"]}
+    },
+    {
+      "name": "create_checklist",
+      "function": "site_action",
+      "type": "write",
+      "requires_confirmation": true,
+      "description": "Write site action that saves a checklist in the visitor browser only, after explicit user confirmation.",
+      "parameters": {"type": "object", "properties": {"title": {"type": "string"}, "items": {"type": "array", "items": {"type": "string"}}}, "required": ["title", "items"]}
+    }
+  ],
+  "entry_agent": "front_man",
+  "permissions": {"read": ["get_local_guide"], "write": ["create_checklist"], "write_requires_user_confirmation": true}
+}
