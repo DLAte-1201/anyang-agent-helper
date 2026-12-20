@@ -1,0 +1,26 @@
+{
+  "manifest_version": "1.0",
+  "name": "anyang-agent-helper",
+  "display_name": "안양 에이전트 도우미 · Anyang Agent Helper",
+  "description": "An open agentic website that helps Anyang, South Korea residents with recycling, bulky waste, transit and everyday checklists.",
+  "homepage": "https://dlate-1201.github.io/anyang-agent-helper/",
+  "network": "anyang_helper.network.json",
+  "network_url": "https://dlate-1201.github.io/anyang-agent-helper/anyang_helper.network.json",
+  "runtime": "runtime.js",
+  "runtime_url": "https://dlate-1201.github.io/anyang-agent-helper/runtime.js",
+  "front_man": "front_man",
+  "languages": ["ko", "en"],
+  "agents": [
+    {"name": "front_man", "role": "front-man", "description": "Greets visitors and routes each question to the right specialist agent.", "tools": ["recycling_agent", "transit_agent", "checklist_agent"]},
+    {"name": "recycling_agent", "role": "specialist", "description": "Explains recycling separation and bulky-waste disposal in Anyang.", "tools": ["get_local_guide"]},
+    {"name": "transit_agent", "role": "specialist", "description": "Explains subway and bus routes around Anyang, Beomgye and Pyeongchon.", "tools": ["get_local_guide"]},
+    {"name": "checklist_agent", "role": "specialist", "description": "Builds moving-in and everyday checklists and saves them locally after confirmation.", "tools": ["get_local_guide", "create_checklist"]}
+  ],
+  "site_actions": [
+    {"name": "get_local_guide", "type": "read", "description": "Return a local guide for a topic.", "requires_confirmation": false, "parameters": {"type": "object", "properties": {"topic": {"type": "string", "enum": ["recycling", "bulky", "transit", "moving"]}}, "required": ["topic"]}},
+    {"name": "create_checklist", "type": "write", "description": "Create a checklist saved only in the visitor browser.", "requires_confirmation": true, "parameters": {"type": "object", "properties": {"title": {"type": "string"}, "items": {"type": "array", "items": {"type": "string"}}}, "required": ["title", "items"]}}
+  ],
+  "permissions": {"read": ["get_local_guide"], "write": ["create_checklist"], "write_requires_user_confirmation": true, "collects_personal_data": false},
+  "llm": {"bring_your_own_key": true, "provider": "any OpenAI-compatible chat completions endpoint", "key_storage": "visitor browser localStorage only"},
+  "license": "MIT"
+}
