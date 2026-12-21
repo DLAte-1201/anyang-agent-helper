@@ -1,0 +1,105 @@
+// The actions the agents can call. Each one runs the same function as the page's own controls.
+import { STATIONS } from "./data.js";
+import { desk } from "./desk.js";
+
+const nothing = { type: "object", properties: {}, additionalProperties: false };
+const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
+
+/** Asks for what the visitor has not said, and turns the model's words into the desk's values. */
+function planMove({ moveDate, weekday, status, renting }) {
+  const missing = [
+    status === "not_said" ? "whether they are a Korean citizen or a registered foreign resident" : "",
+    renting === "not_said" ? "whether they are renting" : "",
+  ].filter(Boolean);
+  if (missing.length) return { ok: false, field: status === "not_said" ? "status" : "renting", reason: `Nothing was planned. Ask the visitor ${missing.join(" and ")}.` };
+  return desk.planMove({ moveDate, status, renting: renting === "yes", weekday: weekday === "not_said" ? null : weekday });
+}
+
+export const ACTIONS = [
+  {
+    name: "about_site",
+    description: "Read what this site can and cannot do, with phone numbers and official links. Call it for greetings, thanks, questions about the site, and anything the other tools do not cover.",
+    effect: "read",
+    inputSchema: nothing,
+    execute: () => desk.about(),
+  },
+  {
+    name: "find_disposal",
+    description: "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns up to 3 matches, best first, each with the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
+    effect: "read",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["item"],
+      properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, in English or Korean, such as sofa or 냉장고." } },
+    },
+    execute: ({ item }) => desk.findDisposal(item),
+  },
+  {
+    name: "plan_route",
+    description: "Plan a subway ride between two stations in Anyang on Lines 1 and 4. Returns each ride with its line, direction and number of stops, and where to change. It has no train times, fares or buses.",
+    effect: "read",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["from", "to"],
+      properties: { from: station("Where the visitor starts."), to: station("Where the visitor is going.") },
+    },
+    execute: ({ from, to }) => desk.planRoute(from, to),
+  },
+  {
+    name: "get_move_plan",
+    description: "Read today's date, the coming 14 days, the rules for reporting a move, and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
+    effect: "read",
+    inputSchema: nothing,
+    execute: () => desk.getPlan(),
+  },
+  {
+    name: "plan_move",
+    description: "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. overdue true means the deadline has passed.",
+    effect: "write",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["moveDate", "weekday", "status", "renting"],
+      properties: {
+        moveDate: { type: "string", description: "The day they move in, YYYY-MM-DD. Take it from comingDays in website_get_move_plan." },
+        weekday: { type: "string", enum: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "not_said"], description: "The weekday the visitor named, or not_said. The site refuses a date that falls on another day." },
+        status: { type: "string", enum: ["citizen", "foreigner", "not_said"], description: "citizen for a Korean citizen, foreigner for a registered foreign resident. not_said when the visitor has not told you. Never guess it." },
+        renting: { type: "string", enum: ["yes", "no", "not_said"], description: "Whether they rent the new home. not_said when the visitor has not told you. Never guess it." },
+      },
+    },
+    execute: planMove,
+  },
+  {
+    name: "add_checklist_item",
+    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor asks. Returns the updated list.",
+    effect: "write",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["text"],
+      properties: {
+        text: { type: "string", maxLength: 200, description: "What to do, in the visitor's words." },
+        due: { type: "string", description: "Optional date, YYYY-MM-DD." },
+      },
+    },
+    execute: (args) => desk.addTask(args),
+  },
+  {
+    name: "clear_checklist",
+    description: "Delete every checklist item for good. Call it only when the visitor asks. First call website_get_move_plan in the same turn and wait for its version. The page asks the visitor to confirm.",
+    effect: "irreversible",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["expectedVersion"],
+      properties: { expectedVersion: { type: "integer", minimum: 0, description: "The version from website_get_move_plan in this turn." } },
+    },
+    execute: ({ expectedVersion }) => desk.clearTasks(expectedVersion),
+  },
+];
+
+export function registerActions(actions) {
+  for (const action of ACTIONS) actions.register(action);
+}

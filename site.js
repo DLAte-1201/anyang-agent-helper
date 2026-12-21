@@ -1,0 +1,85 @@
+// Starts the agent runtime inside the page and asks before anything is deleted.
+import { desk } from "./desk.js";
+
+export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Any language works.";
+
+/** What the dialog says before an action that cannot be undone, or why the site refuses it. */
+export function question(item) {
+  if (item.action !== "clear_checklist") return null;
+  const check = desk.checkClear(item.arguments?.expectedVersion);
+  if (!check.ok) return { refusal: check.reason };
+  return { title: "Delete your whole checklist?", items: check.items, yes: "Delete it", no: "Keep it" };
+}
+
+/** Shows the dialog and resolves to true only when the visitor presses the yes button. */
+function ask(content) {
+  return new Promise((resolve) => {
+    const dialog = document.createElement("dialog");
+    const title = Object.assign(document.createElement("h2"), { textContent: content.title, tabIndex: -1, autofocus: true, id: "ask-title" });
+    dialog.setAttribute("aria-labelledby", "ask-title");
+    const list = document.createElement("ul");
+    for (const text of content.items) list.append(Object.assign(document.createElement("li"), { textContent: text }));
+    const note = Object.assign(document.createElement("p"), { textContent: "This cannot be undone." });
+    const yes = Object.assign(document.createElement("button"), { textContent: content.yes });
+    const no = Object.assign(document.createElement("button"), { textContent: content.no, className: "quiet" });
+    yes.addEventListener("click", () => dialog.close("yes"));
+    no.addEventListener("click", () => dialog.close("no"));
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      document.querySelector("#ns-input")?.focus();
+      resolve(dialog.returnValue === "yes");
+    });
+    dialog.append(title, list, note, yes, no);
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+export async function review(items, fallback) {
+  const mine = items.map(question);
+  if (mine.some(Boolean) && items.length > 1) throw new Error("Nothing ran. Ask for that on its own.");
+  if (!mine[0]) return fallback(items);
+  if (mine[0].refusal) throw new Error(mine[0].refusal);
+  return ask(mine[0]);
+}
+
+function addStarters(queries) {
+  const box = document.querySelector("#starters");
+  for (const text of queries) {
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+    button.addEventListener("click", () => {
+      const input = document.querySelector("#ns-input");
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+      document.querySelector("#ns-send")?.click();
+      box.hidden = true;
+    });
+    box.append(button);
+  }
+  box.hidden = false;
+}
+
+async function start() {
+  const status = document.querySelector("#assistant-status");
+  const base = new URL("./", import.meta.url).href;
+  try {
+    const { boot } = await import("./runtime/index.js");
+    const { engine } = await boot("#agent-app", {
+      originUrl: base,
+      sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
+    });
+    const fallback = engine.onActionConfirm;
+    engine.onActionConfirm = (items) => review(items, fallback);
+    const first = document.querySelector("#ns-msgs .ns-msg.bot");
+    if (first) first.textContent = GREETING;
+    status.textContent = "Three agents are ready: front desk, waste desk and moving desk.";
+    const manifest = await (await fetch(new URL("agent-manifest.json", base))).json();
+    addStarters(manifest.networks[0].sample_queries);
+  } catch (error) {
+    status.textContent = "The helper could not load. The tools on this page still work.";
+    console.error("Agent runtime did not start", error);
+  }
+}
+
+if (typeof window !== "undefined") await start();

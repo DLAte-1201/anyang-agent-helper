@@ -1,0 +1,24 @@
+# The model router this site pays for. It is the only server-side part of the project.
+name = "anyang-helper-router"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "anyang-ai.hardcoalgames.com", custom_domain = true }]
+
+[ai]
+binding = "AI"
+
+[vars]
+MODEL = "@cf/openai/gpt-oss-20b"
+SITE_ORIGINS = "https://dlate-1201.github.io"
+# Workers AI gives 10,000 free neurons a day. This router stops at 5,500 of them.
+DAILY_NEURONS = "5500"
+
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "Budget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Budget"]

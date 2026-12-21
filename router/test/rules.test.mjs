@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, worstCase } from "../src/rules.js";
+
+const T = Date.parse("2026-12-22T01:00:00Z");
+const ask = { messages: [{ role: "user", content: "hi" }] };
+
+test("the caller cannot choose the model, the length or other settings", () => {
+  const { model, request } = cleanRequest({ ...ask, model: "expensive", max_tokens: 99999, n: 50 }, "ours");
+  assert.equal(model, "ours");
+  assert.equal(request.max_tokens, LIMITS.maxTokens);
+  assert.equal(request.n, undefined);
+  assert.equal(request.tools, undefined);
+});
+test("a tool call without text gets empty text", () => {
+  const { request } = cleanRequest({ messages: [{ role: "assistant", content: null, tool_calls: [] }] }, "ours");
+  assert.deepEqual(request.messages, [{ role: "assistant", content: "", tool_calls: [] }]);
+});
+test("an agent must use a tool before its first answer, and may write after it", () => {
+  const tools = [{ type: "function", function: { name: "look" } }];
+  assert.equal(cleanRequest({ ...ask, tools }, "ours").request.tool_choice, "required");
+  assert.equal(cleanRequest({ messages: [...ask.messages, { role: "tool", content: "{}" }], tools }, "ours").request.tool_choice, "auto");
+});
+test("bad requests are refused", () => {
+  for (const body of [null, {}, { messages: [] }, { messages: "hi" }, { messages: Array(61).fill({}) }, { ...ask, tools: Array(17).fill({}) }]) {
+    assert.ok(cleanRequest(body, "ours").error);
+  }
+});
+test("the day never spends more than its limit", () => {
+  const book = new DayBook(100);
+  let taken = 0;
+  for (let i = 0; i < 50; i += 1) if (!book.reserve(`v${i}`, 7, T)) taken += 7;
+  assert.equal(taken, 98);
+  assert.match(book.reserve("late", 7, T), /today's allowance/);
+  assert.equal(book.reserve("late", 7, T + 86_400_000), null);
+});
+test("one visitor gets half a day at most, and 120 calls in ten minutes", () => {
+  const book = new DayBook(100);
+  while (!book.reserve("a", 10, T));
+  assert.equal(book.book.spent, 50);
+  assert.equal(book.reserve("b", 10, T), null);
+  const busy = new DayBook(1e6);
+  for (let i = 0; i < 120; i += 1) assert.equal(busy.reserve("a", 1, T), null);
+  assert.match(busy.reserve("a", 1, T), /ten minutes/);
+  assert.equal(busy.reserve("a", 1, T + 600_000), null);
+});
+test("a finished call gives back what it did not use, but not into the next day", () => {
+  const book = new DayBook(1000);
+  book.reserve("a", 100, T);
+  book.settle("a", 100, 4, "2026-12-22");
+  assert.equal(book.book.spent, 4);
+  assert.equal(book.book.visitors.a.spent, 4);
+  book.reserve("a", 100, T + 86_400_000);
+  book.settle("a", 100, 4, "2026-12-22");
+  assert.equal(book.book.spent, 100);
+});
+test("reads the total from the last usage line and matches the price list", () => {
+  const text = 'data: {"usage":{"prompt_tokens":223,"completion_tokens":0}}\n\ndata: {"usage":{"prompt_tokens":223,"completion_tokens":39}}\n\ndata: [DONE]\n';
+  const usage = usageFrom(text);
+  assert.ok(Math.abs(neurons(usage.prompt_tokens, usage.completion_tokens) - 5.1182) < 0.001);
+  assert.equal(usageFrom("data: [DONE]"), null);
+  assert.ok(worstCase(1000) > neurons(1000, LIMITS.maxTokens) - 1e-9);
+});

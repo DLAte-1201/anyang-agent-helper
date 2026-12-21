@@ -1,83 +1,82 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>안양 에이전트 도우미 · Anyang Agent Helper</title>
-<meta name="description" content="An open agentic website that helps Anyang residents with recycling, transit and everyday checklists.">
+<title>Anyang Agent Helper · 안양 에이전트 도우미</title>
+<meta name="description" content="Waste, subway rides and moving in, for people living in Anyang, South Korea. In plain English, with the Korean you need.">
 <link rel="agent-manifest" href="agent-manifest.json">
-<link rel="agent-network" href="anyang_helper.network.json">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f4f7f5;color:#17352a}
-header{background:linear-gradient(135deg,#0d6e4f,#12805c 55%,#f2b705);color:#fff;padding:34px 20px}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}h1{margin:0 0 8px;font-size:34px}.sub{opacity:.95;max-width:720px;line-height:1.55}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
-.card{background:#fff;border:1px solid #dce7e0;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-.card h3{margin:0 0 6px}.tag{display:inline-block;background:#e7f4ee;color:#0d6e4f;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
-#chat{background:#fff;border:1px solid #dce7e0;border-radius:16px;padding:16px;height:330px;overflow:auto}
-.msg{margin:10px 0;padding:10px 13px;border-radius:14px;line-height:1.55;white-space:pre-wrap;max-width:88%}
-.bot{background:#eef6f2}.user{background:#0d6e4f;color:#fff;margin-left:auto}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}input,select,textarea{padding:11px;border:1px solid #c9d8d0;border-radius:10px;font:inherit}
-#q{flex:1;min-width:220px}button{background:#0d6e4f;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
-button.alt{background:#fff;color:#0d6e4f;border:1px solid #0d6e4f}label{font-size:13px;font-weight:700;display:block;margin:10px 0 4px}
-.full{width:100%}small{color:#5b7167;line-height:1.5}footer{padding:26px 0 40px;color:#5b7167;font-size:14px}
-a{color:#0d6e4f;font-weight:700}.status{font-weight:700;color:#0d6e4f}
-</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='white' stroke='%230052a4' stroke-width='7'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="page.js"></script>
+<script type="module" src="site.js"></script>
 </head>
-<body data-agent-manifest="agent-manifest.json" data-agent-network="anyang_helper.network.json">
-<header><div class="wrap">
-<span class="tag">OPEN AGENTIC WEB</span>
-<h1>안양 에이전트 도우미</h1>
-<p class="sub">Anyang Agent Helper is an agentified local website. A front-man agent routes your question to specialist agents for recycling, transit and everyday checklists in Anyang, South Korea — and this page publishes its own agent manifest and network so other agents can discover and use it too.</p>
-<p class="status" id="status">Loading agent manifest…</p>
-</div></header>
-<main class="wrap">
-<section class="grid" id="agents" aria-label="Agents"></section>
-<section class="card">
-<h2>Ask the agents</h2>
-<div id="chat" aria-live="polite"></div>
-<div class="row">
-<button class="alt quick" data-q="페트병 분리배출 방법 알려줘">♻️ 분리배출</button>
-<button class="alt quick" data-q="안양역에서 범계역 가는 방법">🚇 안양역 → 범계역</button>
-<button class="alt quick" data-q="이사 체크리스트 만들어줘">✅ 이사 체크리스트</button>
-<button class="alt quick" data-q="대형폐기물 버리는 방법">🛋️ 대형폐기물</button>
-</div>
-<form class="row" id="askForm">
-<input id="q" placeholder="질문을 입력하세요 · Ask in Korean or English" autocomplete="off">
-<button type="submit">Send</button>
-</form>
-<small>Demo mode answers instantly with the site's built-in local knowledge. Add your own OpenAI-compatible model below and the same agents will answer with that LLM instead. Your key stays in this browser (localStorage) and is never sent to this site.</small>
+<body>
+<header class="top">
+  <p class="brand">Anyang Agent Helper <span lang="ko">안양 에이전트 도우미</span></p>
+  <h1>Getting things done in Anyang, in plain English.</h1>
+  <p class="lead">Ask in any language. Answers about waste and moving come from official Korean pages, with the words you need to write or say.</p>
+</header>
+
+<main>
+<section id="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the helper</h2>
+  <p id="assistant-status" role="status">Connecting the helper… The tools on this page work without it.</p>
+  <div id="starters" class="starters" hidden></div>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div data-ns-slot="chat"></div>
+    <details class="behind"><summary>See which agents are working</summary><div data-ns-slot="agents"></div></details>
+    <div data-ns-slot="settings"></div>
+  </div>
+  <p class="fine">Your messages go to an AI model on Cloudflare, paid for by this site. Do not type ID numbers or addresses. Nothing is deleted without your yes.</p>
 </section>
-<section class="grid">
-<div class="card">
-<h2>Site action · get_local_guide</h2>
-<label for="topic">Topic</label>
-<select id="topic" class="full"><option value="recycling">Recycling / 분리배출</option><option value="bulky">Bulky waste / 대형폐기물</option><option value="transit">Transit / 대중교통</option><option value="moving">Moving in / 이사</option></select>
-<div class="row"><button id="guideBtn" type="button">Run get_local_guide</button></div>
-<p id="guideOut"><small>Read-only action. No confirmation needed.</small></p>
-</div>
-<div class="card">
-<h2>Site action · create_checklist</h2>
-<label for="clTitle">Checklist title</label><input id="clTitle" class="full" value="주말 준비">
-<label for="clItems">Items (comma separated)</label><input id="clItems" class="full" value="분리배출, 장보기, 교통카드 충전">
-<div class="row"><button id="clBtn" type="button">Run create_checklist</button></div>
-<div id="clOut"><small>Write action — the runtime asks for your confirmation first, then saves locally in your browser.</small></div>
-</div>
-<div class="card">
-<h2>AI model settings</h2>
-<label for="endpoint">OpenAI-compatible endpoint</label><input id="endpoint" class="full" placeholder="https://api.openai.com/v1/chat/completions">
-<label for="model">Model</label><input id="model" class="full" placeholder="gpt-4o-mini">
-<label for="apikey">Your API key</label><input id="apikey" class="full" placeholder="Stored only in this browser">
-<div class="row"><button id="saveModel" type="button">Save model settings</button><button id="clearModel" class="alt" type="button">Use demo mode</button></div>
-<p><small id="modelState">Demo mode (no key).</small></p>
-</div>
+
+<div class="tools">
+<section aria-labelledby="waste-heading">
+  <h2 id="waste-heading">What are you throwing away?</h2>
+  <form id="waste-form" class="line">
+    <label class="hide" for="waste-item">Thing to throw away</label>
+    <input id="waste-item" maxlength="80" autocomplete="off" placeholder="sofa, 냉장고, milk carton">
+    <button>Look it up</button>
+  </form>
+  <div id="waste-result" aria-live="polite"></div>
 </section>
-<section class="card">
-<h2>For other agents</h2>
-<p>Discover this site through its <a href="agent-manifest.json">agent-manifest.json</a> and <a href="anyang_helper.network.json">anyang_helper.network.json</a>. The manifest declares the front-man agent, specialist agents, site actions (<code>get_local_guide</code>, <code>create_checklist</code>), permissions and confirmation rules. The runtime that powers this page is <a href="runtime.js">runtime.js</a>.</p>
+
+<section aria-labelledby="ride-heading">
+  <h2 id="ride-heading">Where are you going?</h2>
+  <form id="ride-form" class="line">
+    <label>From <select id="ride-from"></select></label>
+    <label>To <select id="ride-to"></select></label>
+  </form>
+  <div id="ride-result" aria-live="polite"></div>
 </section>
+
+<section aria-labelledby="move-heading">
+  <h2 id="move-heading">Moving in?</h2>
+  <form id="move-form" class="move">
+    <label>Moving day <input id="move-date" type="date" required></label>
+    <label>You are <select id="move-status"><option value="foreigner">a registered foreign resident</option><option value="citizen">a Korean citizen</option></select></label>
+    <label class="check"><input id="move-renting" type="checkbox" checked> I am renting</label>
+    <button>Make my checklist</button>
+  </form>
+  <p id="move-error" class="error" role="alert"></p>
+  <div id="checklist" aria-live="polite"></div>
+  <form id="task-form" class="line">
+    <label class="hide" for="task-text">Your own item</label>
+    <input id="task-text" maxlength="120" autocomplete="off" placeholder="Add your own item">
+    <button class="quiet">Add</button>
+  </form>
+</section>
+</div>
 </main>
-<footer><div class="wrap">Built in Anyang, South Korea for the Open Agentic Web Challenge · AI-assisted development, disclosed in the submission · Local guidance is general information — always confirm schedules with Anyang City.</div></footer>
-<script src="runtime.js" data-manifest="agent-manifest.json" data-network="anyang_helper.network.json" defer></script>
+
+<footer>
+  <p>Not an official city site. City call center: <a href="tel:03180457000">031-8045-7000</a> (Korean).</p>
+  <details><summary>Where the answers come from</summary><ul id="sources"></ul><p>Read on 22 December 2026.</p></details>
+  <p>For other agents: <a href="agent-manifest.json">agent-manifest.json</a>, <a href="anyang_helper.network.json">agent network</a>, <a href="https://github.com/DLAte-1201/anyang-agent-helper">source code</a>.</p>
+</footer>
 </body>
 </html>

@@ -1,26 +1,74 @@
 {
-  "manifest_version": "1.0",
-  "name": "anyang-agent-helper",
-  "display_name": "안양 에이전트 도우미 · Anyang Agent Helper",
-  "description": "An open agentic website that helps Anyang, South Korea residents with recycling, bulky waste, transit and everyday checklists.",
-  "homepage": "https://dlate-1201.github.io/anyang-agent-helper/",
-  "network": "anyang_helper.network.json",
-  "network_url": "https://dlate-1201.github.io/anyang-agent-helper/anyang_helper.network.json",
-  "runtime": "runtime.js",
-  "runtime_url": "https://dlate-1201.github.io/anyang-agent-helper/runtime.js",
-  "front_man": "front_man",
-  "languages": ["ko", "en"],
-  "agents": [
-    {"name": "front_man", "role": "front-man", "description": "Greets visitors and routes each question to the right specialist agent.", "tools": ["recycling_agent", "transit_agent", "checklist_agent"]},
-    {"name": "recycling_agent", "role": "specialist", "description": "Explains recycling separation and bulky-waste disposal in Anyang.", "tools": ["get_local_guide"]},
-    {"name": "transit_agent", "role": "specialist", "description": "Explains subway and bus routes around Anyang, Beomgye and Pyeongchon.", "tools": ["get_local_guide"]},
-    {"name": "checklist_agent", "role": "specialist", "description": "Builds moving-in and everyday checklists and saves them locally after confirmation.", "tools": ["get_local_guide", "create_checklist"]}
+  "brand": "Anyang Agent Helper",
+  "networks": [
+    {
+      "name": "anyang_helper",
+      "front_man": "front_man",
+      "hocon": "./anyang_helper.network.json",
+      "description": "Sorts out waste, subway rides and moving in for people living in Anyang, South Korea.",
+      "tags": [
+        "agentified-website",
+        "anyang",
+        "south-korea"
+      ],
+      "sample_queries": [
+        "How do I throw away an old sofa and a laptop?",
+        "안양역에서 범계역까지 어떻게 가요?",
+        "I am moving into a rented flat next Friday. I am a registered foreign resident. Plan it for me.",
+        "Can you book the sofa pickup for me?"
+      ]
+    }
   ],
-  "site_actions": [
-    {"name": "get_local_guide", "type": "read", "description": "Return a local guide for a topic.", "requires_confirmation": false, "parameters": {"type": "object", "properties": {"topic": {"type": "string", "enum": ["recycling", "bulky", "transit", "moving"]}}, "required": ["topic"]}},
-    {"name": "create_checklist", "type": "write", "description": "Create a checklist saved only in the visitor browser.", "requires_confirmation": true, "parameters": {"type": "object", "properties": {"title": {"type": "string"}, "items": {"type": "array", "items": {"type": "string"}}}, "required": ["title", "items"]}}
-  ],
-  "permissions": {"read": ["get_local_guide"], "write": ["create_checklist"], "write_requires_user_confirmation": true, "collects_personal_data": false},
-  "llm": {"bring_your_own_key": true, "provider": "any OpenAI-compatible chat completions endpoint", "key_storage": "visitor browser localStorage only"},
-  "license": "MIT"
+  "llm_router": {
+    "base_url": "https://anyang-ai.hardcoalgames.com/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "The agents use this page's own actions only."
+  },
+  "theme": {
+    "primary": "#0052a4"
+  },
+  "linking": {
+    "protocol": "anyang-helper-link/v1",
+    "exports": [
+      {
+        "network": "anyang_helper",
+        "front_man": "front_man",
+        "aliases": [
+          "anyang_helper"
+        ],
+        "url": "anyang_helper"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "about_site",
+      "find_disposal",
+      "plan_route",
+      "get_move_plan",
+      "plan_move",
+      "add_checklist_item",
+      "clear_checklist"
+    ]
+  }
 }

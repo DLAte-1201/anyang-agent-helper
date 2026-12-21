@@ -1,0 +1,102 @@
+/* Colors: Line 1 navy and Line 4 sky blue from the Seoul subway map, on cool paper. */
+:root { --one: #0052a4; --four: #0084b8; --ink: #14202e; --soft: #55657a; --rule: #cfd9e4; --paper: #f3f6f9; --stop: #b3261e; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 "IBM Plex Sans KR", system-ui, sans-serif; }
+.top, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.top { padding-top: 28px; padding-bottom: 28px; }
+.brand { margin: 0 0 28px; font-weight: 700; color: var(--one); }
+.brand span { font-weight: 400; color: var(--soft); margin-left: 8px; }
+h1 { margin: 0; max-width: 24ch; font-size: clamp(32px, 5vw, 54px); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+.lead { margin: 16px 0 0; max-width: 56ch; font-size: 18px; color: var(--soft); }
+h2 { margin: 0 0 14px; font-size: 23px; line-height: 1.25; letter-spacing: -.01em; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+#assistant { order: 2; position: sticky; top: 16px; }
+.tools > section { padding: 28px 0; border-top: 1px solid var(--rule); }
+.tools > section:first-child { padding-top: 0; border-top: 0; }
+a { color: var(--one); }
+.fine { font-size: 14px; color: var(--soft); }
+.error { color: var(--stop); font-weight: 500; }
+.error:empty { display: none; }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+input, select, button { font: inherit; color: inherit; }
+main > .tools input:not([type=checkbox]), select { min-height: 46px; padding: 8px 12px; border: 1px solid #8fa1b5; border-radius: 6px; background: #fff; max-width: 100%; }
+.tools button, dialog button { min-height: 46px; padding: 8px 18px; border: 1px solid var(--one); border-radius: 6px; background: var(--one); color: #fff; font-weight: 500; cursor: pointer; }
+.tools button.quiet, dialog button.quiet { background: #fff; color: var(--one); }
+.tools button.link { min-height: 0; padding: 4px 0; border: 0; background: none; color: var(--one); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--four); outline-offset: 2px; }
+.line { display: flex; gap: 10px; flex-wrap: wrap; }
+.line > input { flex: 1; min-width: 180px; }
+.line label { flex: 1; min-width: 140px; font-size: 14px; color: var(--soft); }
+.line select { display: block; width: 100%; color: var(--ink); font-size: 16px; }
+
+/* The result looks like the paper label the city asks people to stick on bulky waste. */
+.label { margin-top: 16px; background: #fff; border: 2px solid var(--ink); }
+.label header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 16px; background: var(--ink); color: #fff; }
+.label.recycle header, .label.food header { background: #1c6b45; }
+.label.pickup header, .label.center header { background: var(--one); }
+.label.recycle, .label.food { border-color: #1c6b45; }
+.label.pickup, .label.center { border-color: var(--one); }
+.label > :not(header) { margin: 14px 16px; }
+.label h3 { font-size: 21px; line-height: 1.3; }
+.label h3 span { font-weight: 400; color: var(--soft); }
+.label ol { padding-left: 20px; }
+.label li + li { margin-top: 6px; }
+.not { color: var(--stop); }
+blockquote { padding-top: 12px; border-top: 1px dashed #9aa9ba; font-size: 14px; color: var(--soft); }
+blockquote span { display: block; color: var(--ink); }
+.others { font-size: 15px; }
+
+.ride { --c: var(--one); margin-top: 18px; }
+.ride.line4 { --c: var(--four); }
+.ride p { margin: 0 0 14px; font-weight: 500; }
+.badge { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; font-size: 15px; }
+.ride ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.ride li { position: relative; flex: 1; padding-top: 24px; text-align: center; font-size: 14px; line-height: 1.3; }
+.ride li span { display: block; color: var(--soft); }
+.ride li::before { content: ""; position: absolute; top: 6px; left: 0; right: 0; height: 6px; background: var(--c); }
+.ride li:first-child::before { left: 50%; }
+.ride li:last-child::before { right: 50%; }
+.ride li::after { content: ""; position: absolute; top: 0; left: calc(50% - 9px); width: 18px; height: 18px; border: 4px solid var(--c); border-radius: 50%; background: #fff; }
+
+.move { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: end; }
+.move label { font-size: 14px; color: var(--soft); }
+.move label input:not([type=checkbox]), .move select { display: block; color: var(--ink); font-size: 16px; }
+.move .check { display: flex; align-items: center; gap: 8px; min-height: 46px; font-size: 16px; color: var(--ink); }
+input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--one); flex: none; }
+#checklist { margin: 16px 0; }
+#checklist ul { margin: 0 0 8px; padding: 0; list-style: none; }
+#checklist li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+#checklist li label { display: flex; gap: 12px; font-weight: 500; }
+#checklist li time, #checklist li p { display: block; margin: 4px 0 0 32px; }
+#checklist li time { color: var(--one); font-weight: 700; }
+#checklist li p { font-size: 15px; color: var(--soft); }
+#checklist li button { margin-left: 32px; font-size: 14px; }
+#checklist .done label span { text-decoration: line-through; color: var(--soft); }
+
+.starters { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.starters button { padding: 9px 12px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; text-align: left; cursor: pointer; }
+.starters button:hover { border-color: var(--one); }
+#assistant-status { margin: -8px 0 14px; color: var(--soft); font-size: 15px; }
+.behind { margin: 10px 0; }
+.behind summary { cursor: pointer; color: var(--one); }
+
+#agent-app { --ns-font: "IBM Plex Sans KR", system-ui, sans-serif; --ns-bg: #fff; --ns-fg: #14202e; --ns-primary: #0052a4; --ns-accent: #0052a4; --ns-border: #cfd9e4; --ns-panelbg: #fff; --ns-msgbg: #eaf0f6; --ns-muted: #55657a; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(560px, 70vh); }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; height: auto; }
+#agent-app button { margin: 0; }
+
+dialog { max-width: 460px; padding: 24px; border: 2px solid var(--ink); border-radius: 0; }
+dialog::backdrop { background: rgb(20 32 46 / .55); }
+dialog button { margin-right: 10px; }
+dialog h2:focus-visible { outline: 0; }
+footer { margin-top: 40px; padding-top: 24px; padding-bottom: 48px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--soft); }
+
+@media (max-width: 860px) {
+  .top, main, footer { padding-left: 18px; padding-right: 18px; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  #assistant { order: 0; position: static; }
+}
