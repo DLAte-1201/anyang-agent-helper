@@ -117,6 +117,7 @@ export class Desk {
       change: direct ? null : { ...STATIONS[TRANSFER] },
       stops: rides.reduce((sum, ride) => sum + ride.stops, 0),
       note: "This site has no train times. Check a map app before you leave.",
+      source: "None. Do not cite a source or link for a ride.",
     };
   }
 

@@ -4,7 +4,7 @@ export const LIMITS = {
   bodyBytes: 60_000,
   messages: 60,
   tools: 16,
-  maxTokens: 900,
+  maxTokens: 1200,
   callsPerTenMinutes: 120,
   shareOfDayPerVisitor: 0.5,
 };
@@ -36,8 +36,8 @@ export function cleanRequest(body, model) {
     stream: true,
     stream_options: { include_usage: true },
     max_tokens: LIMITS.maxTokens,
-    temperature: 0.2,
-    reasoning_effort: "low",
+    temperature: 0,
+    reasoning_effort: "medium",
   };
   if (body.tools?.length) {
     request.tools = body.tools;

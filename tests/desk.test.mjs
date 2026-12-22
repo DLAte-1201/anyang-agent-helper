@@ -81,16 +81,16 @@ test("clearing needs the current version", () => {
 });
 test("the assistant's plan refuses guesses and a date on the wrong weekday", () => {
   const plan = ACTIONS.find((action) => action.name === "plan_move").execute;
-  const good = { moveDate: shared.getPlan().comingDays[2].date, weekday: "not_said", status: "foreigner", renting: "yes" };
+  const good = { moveDate: shared.getPlan().comingDays[2].date, weekday: "not_said", status: "foreigner", home: "rents" };
   const before = shared.version;
-  assert.match(plan({ ...good, status: "not_said", renting: "not_said" }).reason, /citizen.*renting/);
-  assert.equal(plan({ ...good, renting: "not_said" }).ok, false);
+  assert.match(plan({ ...good, status: "not_said", home: "not_said" }).reason, /citizen.*renting/);
+  assert.equal(plan({ ...good, home: "not_said" }).ok, false);
   const day = shared.getPlan().comingDays[2].label.slice(0, 3);
   const wrong = day === "Fri" ? "Mon" : "Fri";
   assert.match(plan({ ...good, weekday: wrong }).reason, /The next ones are \d{4}-\d\d-\d\d and \d{4}/);
   assert.equal(shared.version, before);
   assert.equal(plan({ ...good, weekday: day }).checklist.length, 2);
-  assert.equal(plan({ ...good, renting: "no" }).checklist.length, 1);
+  assert.equal(plan({ ...good, home: "owns" }).checklist.length, 1);
   shared.clearTasks(shared.version);
 });
 test("the list survives a reload and a damaged save", () => {

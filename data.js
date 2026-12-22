@@ -13,7 +13,7 @@ export const SOURCES = {
 
 export const PHONES = {
   city: { name: "Anyang City call center", number: "031-8045-7000" },
-  pickup: { name: "Free appliance pickup", number: "1599-0903" },
+  pickup: { name: "Free appliance pickup (appliances only, no furniture)", number: "1599-0903" },
   ewaste: { name: "Anyang small appliance and battery collection", number: "031-8045-5755" },
 };
 
@@ -108,7 +108,7 @@ export const ITEMS = [
     city: "이불, 쿠션, 방석, 스펀지, 1회용 옷걸이 등은 ⇒ 종량제봉투에 배출" },
   { id: "furniture", en: "Furniture", ko: "가구", way: "bulky", source: "bulky",
     words: ["furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
-    steps: BULKY_STEPS, city: BULKY_CITY },
+    steps: BULKY_STEPS, not: "The free pickup line, 1599-0903, takes appliances only. It does not take furniture.", city: BULKY_CITY },
   { id: "mirror", en: "Mirror, frame, carpet or wood", ko: "거울·액자·카펫·목재", way: "bulky", source: "sorting",
     words: ["mirror", "frame", "carpet", "rug", "wood", "glass table top", "baby walker", "거울", "액자", "카펫", "목재", "나무", "유리", "보행기"],
     steps: BULKY_STEPS, city: "거울, 식탁유리, 액자, 카펫, 목재, 보행기 등은 ⇒ 대형폐기물 스티커를 구입하여 부착 배출" },

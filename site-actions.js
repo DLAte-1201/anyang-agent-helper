@@ -6,13 +6,13 @@ const nothing = { type: "object", properties: {}, additionalProperties: false };
 const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
 
 /** Asks for what the visitor has not said, and turns the model's words into the desk's values. */
-function planMove({ moveDate, weekday, status, renting }) {
+function planMove({ moveDate, weekday, status, home }) {
   const missing = [
     status === "not_said" ? "whether they are a Korean citizen or a registered foreign resident" : "",
-    renting === "not_said" ? "whether they are renting" : "",
+    home === "not_said" ? "whether they are renting" : "",
   ].filter(Boolean);
-  if (missing.length) return { ok: false, field: status === "not_said" ? "status" : "renting", reason: `Nothing was planned. Ask the visitor ${missing.join(" and ")}.` };
-  return desk.planMove({ moveDate, status, renting: renting === "yes", weekday: weekday === "not_said" ? null : weekday });
+  if (missing.length) return { ok: false, field: status === "not_said" ? "status" : "home", reason: `Nothing was planned. Ask the visitor ${missing.join(" and ")}.` };
+  return desk.planMove({ moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday });
 }
 
 export const ACTIONS = [
@@ -61,19 +61,19 @@ export const ACTIONS = [
     inputSchema: {
       type: "object",
       additionalProperties: false,
-      required: ["moveDate", "weekday", "status", "renting"],
+      required: ["moveDate", "weekday", "status", "home"],
       properties: {
         moveDate: { type: "string", description: "The day they move in, YYYY-MM-DD. Take it from comingDays in website_get_move_plan." },
         weekday: { type: "string", enum: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "not_said"], description: "The weekday the visitor named, or not_said. The site refuses a date that falls on another day." },
         status: { type: "string", enum: ["citizen", "foreigner", "not_said"], description: "citizen for a Korean citizen, foreigner for a registered foreign resident. not_said when the visitor has not told you. Never guess it." },
-        renting: { type: "string", enum: ["yes", "no", "not_said"], description: "Whether they rent the new home. not_said when the visitor has not told you. Never guess it." },
+        home: { type: "string", enum: ["rents", "owns", "not_said"], description: "owns when they say they own or bought the new home, rents when they rent it. not_said when the visitor has not told you. Never guess it." },
       },
     },
     execute: planMove,
   },
   {
     name: "add_checklist_item",
-    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor asks. Returns the updated list.",
+    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task.",
     effect: "write",
     inputSchema: {
       type: "object",
