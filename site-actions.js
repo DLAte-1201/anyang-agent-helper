@@ -12,7 +12,11 @@ function planMove({ moveDate, weekday, status, home }) {
     home === "not_said" ? "whether they are renting" : "",
   ].filter(Boolean);
   if (missing.length) return { ok: false, field: status === "not_said" ? "status" : "home", reason: `Nothing was planned. Ask the visitor ${missing.join(" and ")}.` };
-  return desk.planMove({ moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday });
+  const result = desk.planMove({ moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday });
+  // "March 3" said in December means next year. The model often picks this year, so name the right date.
+  const nextYear = desk.nextYearIfPast(moveDate);
+  if (!result.ok && nextYear) return { ...result, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` };
+  return result;
 }
 
 export const ACTIONS = [
@@ -49,7 +53,7 @@ export const ACTIONS = [
   },
   {
     name: "get_move_plan",
-    description: "Read today's date, the coming 14 days, the rules for reporting a move, and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
+    description: "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
     effect: "read",
     inputSchema: nothing,
     execute: () => desk.getPlan(),
@@ -63,7 +67,7 @@ export const ACTIONS = [
       additionalProperties: false,
       required: ["moveDate", "weekday", "status", "home"],
       properties: {
-        moveDate: { type: "string", description: "The day they move in, YYYY-MM-DD. Take it from comingDays in website_get_move_plan." },
+        moveDate: { type: "string", description: "The day they move in, YYYY-MM-DD. Any day from 60 days ago to one year from now works. Use the date the visitor gave. comingDays in website_get_move_plan only helps with words such as \"next Friday\" and is not a limit." },
         weekday: { type: "string", enum: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "not_said"], description: "The weekday the visitor named, or not_said. The site refuses a date that falls on another day." },
         status: { type: "string", enum: ["citizen", "foreigner", "not_said"], description: "citizen for a Korean citizen, foreigner for a registered foreign resident. not_said when the visitor has not told you. Never guess it." },
         home: { type: "string", enum: ["rents", "owns", "not_said"], description: "owns when they say they own or bought the new home, rents when they rent it. not_said when the visitor has not told you. Never guess it." },

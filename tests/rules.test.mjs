@@ -69,6 +69,9 @@ test("the runtime's registry accepts every action, and only clearing is irrevers
   assert.equal(registry.catalog(scope).length, ACTIONS.length);
   assert.deepEqual(ACTIONS.filter((action) => action.effect === "irreversible").map((action) => action.name), ["clear_checklist"]);
 });
+test("the front desk is told never to ask for an address", () => {
+  assert.match(byName.get("front_man").instructions, /Never ask for an address, an ID number/);
+});
 test("F1 no published file holds a key", () => {
   const files = readdirSync(new URL("..", import.meta.url)).filter((name) => /\.(js|mjs|json|html|css|md)$/.test(name));
   for (const name of [...files, "router/wrangler.toml", "router/src/worker.js", "router/src/rules.js"]) {

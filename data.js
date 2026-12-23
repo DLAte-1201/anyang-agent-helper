@@ -156,6 +156,6 @@ export const MOVE = {
     city: "전입한 날부터 15일 이내에 새로운 체류지의 시ㆍ군ㆍ구 또는 읍ㆍ면ㆍ동의 장이나 … 전입신고를 하여야 한다" },
   lease: { source: "movein",
     task: "Get the fixed-date stamp (확정일자) on your lease",
-    bring: "The original signed lease and 600 won. You can do it with the move-in report. It protects your deposit if the home is auctioned.",
+    bring: "The original signed lease and 600 won. Get it when you report your move, and do not wait for the last day. It protects your deposit if the home is auctioned.",
     city: "전세금을 변제받기 위해서는 전입신고 시 확정일자를 받으셔야 합니다" },
 };

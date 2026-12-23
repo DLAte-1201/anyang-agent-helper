@@ -93,6 +93,29 @@ test("the assistant's plan refuses guesses and a date on the wrong weekday", () 
   assert.equal(plan({ ...good, home: "owns" }).checklist.length, 1);
   shared.clearTasks(shared.version);
 });
+test("the assistant can plan any date up to a year ahead, not only the days it is shown", () => {
+  const plan = ACTIONS.find((action) => action.name === "plan_move");
+  const last = Date.parse(shared.getPlan().comingDays.at(-1).date);
+  for (const more of [2, 60, 300]) {
+    const moveDate = new Date(last + more * 86_400_000).toISOString().slice(0, 10);
+    assert.equal(plan.execute({ moveDate, weekday: "not_said", status: "foreigner", home: "rents" }).ok, true, moveDate);
+  }
+  assert.match(plan.inputSchema.properties.moveDate.description, /not a limit/);
+  shared.clearTasks(shared.version);
+});
+
+test("a date read as this year, but long past, is refused with next year's date", () => {
+  const plan = ACTIONS.find((action) => action.name === "plan_move");
+  const past = new Date(Date.parse(shared.getPlan().today.date) - 200 * 86_400_000).toISOString().slice(0, 10);
+  const later = `${Number(past.slice(0, 4)) + 1}${past.slice(4)}`;
+  const refused = plan.execute({ moveDate: past, weekday: "not_said", status: "foreigner", home: "rents" });
+  assert.equal(refused.ok, false);
+  assert.ok(refused.reason.includes(`moveDate ${later}`), refused.reason);
+  assert.equal(shared.getPlan().checklist.length, 0);
+  assert.equal(shared.nextYearIfPast("2020-01-01"), null);
+  assert.equal(shared.nextYearIfPast(shared.getPlan().today.date), null);
+});
+
 test("the list survives a reload and a damaged save", () => {
   const box = new Map();
   const storage = { getItem: (key) => box.get(key) ?? null, setItem: (key, value) => box.set(key, value) };

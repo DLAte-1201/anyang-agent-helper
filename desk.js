@@ -169,6 +169,15 @@ export class Desk {
     return { ok: true, move: { ...this.move }, overdue: start + rule.days * DAY < this.today(), ...this.receipt() };
   }
 
+  /** The same day one year later, when a date is too long ago to plan and that later day is not. */
+  nextYearIfPast(moveDate) {
+    const start = parseDate(moveDate);
+    if (start === null || start >= this.today() - 60 * DAY) return null;
+    const later = `${Number(moveDate.slice(0, 4)) + 1}${moveDate.slice(4)}`;
+    const time = parseDate(later);
+    return time !== null && time >= this.today() && time <= this.today() + 365 * DAY ? later : null;
+  }
+
   addTask({ text, due }) {
     const clean = String(text ?? "").replace(/\s+/g, " ").trim();
     if (!clean) return refuse("Write what to do.", "text");

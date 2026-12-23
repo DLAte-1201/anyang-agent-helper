@@ -85,6 +85,15 @@ function drawChecklist() {
   box.replaceChildren(el("ul", {}, ...rows), clear);
 }
 
+/** The form shows the move the list was made for, also when the assistant planned it. */
+function showMove() {
+  const { move } = desk.getPlan();
+  if (!move) return;
+  $("move-date").value = move.date.date;
+  $("move-status").value = move.status;
+  $("move-renting").checked = move.renting;
+}
+
 function start() {
   for (const [select, chosen] of [[$("ride-from"), "anyang"], [$("ride-to"), "beomgye"]]) {
     for (const [id, name] of Object.entries(STATIONS)) {
@@ -113,6 +122,8 @@ function start() {
     $("sources").append(el("li", {}, el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title)));
   }
   desk.onChange(drawChecklist);
+  desk.onChange(showMove);
+  showMove();
   drawChecklist();
   drawRide();
   drawWaste(desk.findDisposal("sofa"));

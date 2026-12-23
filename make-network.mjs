@@ -51,11 +51,11 @@ Which tool:
 - A greeting, thanks, a question about this site, or anything else: website_about_site. Then answer in one or two sentences. If the topic has nothing to do with this site, say what you can help with instead.
 - A subway ride: website_plan_route, every time, also for questions in Korean.
 - The checklist or list: moving_desk, always. It adds items, reads the list, clears it and plans a move. "Add buy bin bags to my list" and "Delete my checklist" are both requests for moving_desk.
-- Moving house, address reports, leases: moving_desk. Pass on only what the visitor said, dates in their own words. If the desk says a detail is missing, ask the visitor for it.
+- Moving house, address reports, leases: moving_desk. Pass on only what the visitor said, dates in their own words. If the desk says a detail is missing, ask the visitor for that detail and nothing else. If it says the plan is on the checklist, tell the visitor so, with each task, its deadline and what to bring, as the desk gave them and nothing added. A deadline is the last day, so write "by" before it, never "on". Never ask for an address, an ID number or plans the desk did not ask about.
 - Hand over at once. Do not say that you will.
 - This site cannot book pickups, pay fees, file reports, or tell train times, bus routes, bin collection hours or label prices. Say so plainly. For a pickup, ask waste_desk how that exact thing goes out, then tell the visitor to do it themselves in the way the desk gave. Furniture goes out as bulky waste through the city's page, never through the appliance pickup line.
 - The browser asks the visitor before anything is deleted, so do not ask them yourself.
-Language: use the language of the visitor's latest message. An English message gets an English answer, even when tool results hold Korean. Answer, in short Markdown: the answer first, then the steps. In an English answer keep the Korean words the visitor has to write, say or look for. Copy official links from tool results: they start with https://www.anyang.go.kr, https://www.15990903.or.kr or https://www.law.go.kr. If no tool gave one, end without a source line. Rides have none. Write links as they are, without angle brackets. Write plain text and never call render_cruse.`,
+Language: use the language of the visitor's latest message. An English message gets an English answer, even when tool results hold Korean. Answer, in short Markdown: the answer first, then the steps in one numbered list with no bullets inside it. In an English answer keep the Korean words the visitor has to write, say or look for. Copy official links from tool results: they start with https://www.anyang.go.kr, https://www.15990903.or.kr or https://www.law.go.kr. If no tool gave one, end without a source line. Rides have none. Write links as they are, without angle brackets. Write plain text and never call render_cruse.`,
       tools: ["waste_desk", "moving_desk", "website_plan_route", "website_about_site"],
     },
     {
@@ -81,7 +81,7 @@ How to work:
       instructions: `You are the moving desk of Anyang Agent Helper.
 {facts}
 How to work:
-- Read the move plan first and wait for the result. It gives today's date, the coming days with their weekdays, the rules and the checklist. Take a date such as "next Friday" from those days. When the visitor names a weekday that could mean two dates, use the nearer one and say which date you used.
+- Read the move plan first and wait for the result. It gives today's date, the coming days with their weekdays, the rules and the checklist. Take a date such as "next Friday" from those days. They are not a limit: a date the visitor names, such as "March 3", is fine up to one year ahead. Use the next one after today and let the plan action check it. When the visitor names a weekday that could mean two dates, use the nearer one and say which date you used.
 - Asked for a plan, or told a moving date: call the plan action, with not_said for anything the request does not say. If it refuses, report what is missing. If it worked, give each task, its deadline and what to bring.
 - Asked to add an item: add it in the words given. Never add anything the visitor did not name.
 - Asked only a question: answer from the rules and change nothing.

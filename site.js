@@ -1,4 +1,5 @@
 // Starts the agent runtime inside the page and asks before anything is deleted.
+import { rescueEmptyReplies, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Any language works.";
@@ -60,6 +61,15 @@ function addStarters(queries) {
   box.hidden = false;
 }
 
+/** The examples have done their job once the visitor has asked something. */
+function hideStartersAfterFirstMessage() {
+  const hide = () => { document.querySelector("#starters").hidden = true; };
+  document.querySelector("#ns-send")?.addEventListener("click", () => { if (document.querySelector("#ns-input")?.value.trim()) hide(); }, true);
+  document.querySelector("#ns-input")?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing && event.target.value.trim()) hide();
+  }, true);
+}
+
 async function start() {
   const status = document.querySelector("#assistant-status");
   const base = new URL("./", import.meta.url).href;
@@ -69,6 +79,8 @@ async function start() {
       originUrl: base,
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
     });
+    rescueEmptyReplies(engine.top.llm);
+    tidyAnswers(document.querySelector("#ns-msgs"));
     const fallback = engine.onActionConfirm;
     engine.onActionConfirm = (items) => review(items, fallback);
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
@@ -76,6 +88,7 @@ async function start() {
     status.textContent = "Three agents are ready: front desk, waste desk and moving desk.";
     const manifest = await (await fetch(new URL("agent-manifest.json", base))).json();
     addStarters(manifest.networks[0].sample_queries);
+    hideStartersAfterFirstMessage();
   } catch (error) {
     status.textContent = "The helper could not load. The tools on this page still work.";
     console.error("Agent runtime did not start", error);

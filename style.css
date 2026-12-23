@@ -12,6 +12,10 @@ h1 { margin: 0; max-width: 24ch; font-size: clamp(32px, 5vw, 54px); line-height:
 h2 { margin: 0 0 14px; font-size: 23px; line-height: 1.25; letter-spacing: -.01em; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
 #assistant { order: 2; position: sticky; top: 16px; }
+/* The helper stays in view only where all of it fits. Otherwise its lower half could not be reached,
+   and it would jump when the checklist grows. */
+@media (max-height: 1079px) { #assistant { position: static; } }
+#assistant:has(.behind[open]) { position: static; }
 .tools > section { padding: 28px 0; border-top: 1px solid var(--rule); }
 .tools > section:first-child { padding-top: 0; border-top: 0; }
 a { color: var(--one); }
@@ -85,6 +89,8 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--one); flex
 #agent-app { --ns-font: "IBM Plex Sans KR", system-ui, sans-serif; --ns-bg: #fff; --ns-fg: #14202e; --ns-primary: #0052a4; --ns-accent: #0052a4; --ns-border: #cfd9e4; --ns-panelbg: #fff; --ns-msgbg: #eaf0f6; --ns-muted: #55657a; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(560px, 70vh); }
 #agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-msg a { overflow-wrap: anywhere; }
 #agent-app .ns-header { flex-wrap: wrap; }
 #agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; height: auto; }
 #agent-app button { margin: 0; }
