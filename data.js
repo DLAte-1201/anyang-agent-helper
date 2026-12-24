@@ -48,7 +48,7 @@ export const ITEMS = [
     steps: ["Take the cap off.", "Empty it and rinse it with water."],
     city: "병뚜껑을 제거 후 내용물을 비우고 물로 헹구어 배출" },
   { id: "plastic-container", en: "Plastic container", ko: "합성수지 용기", way: "recycle", source: "sorting",
-    words: ["plastic", "container", "tub", "tupperware", "shampoo", "플라스틱", "용기", "샴푸통"],
+    words: ["plastic", "container", "tub", "tupperware", "shampoo", "shampoo bottle", "detergent bottle", "lotion bottle", "플라스틱", "용기", "샴푸통"],
     steps: ["Empty it.", "Press it flat if you can."],
     not: "Ashtrays, tableware, ceramics and toys do not count as recyclable plastic.",
     city: "가능하면 압착하여 부피 축소" },

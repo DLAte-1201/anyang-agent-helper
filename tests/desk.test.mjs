@@ -15,7 +15,7 @@ test("finds what people really type, in both languages", () => {
   const cases = {
     "old sofa": "furniture", 소파: "furniture", "큰 냉장고": "large-appliance", fridge: "large-appliance", laptop: "small-appliance",
     "plastic bottles": "pet-bottle", 페트병: "pet-bottle", "milk carton": "milk-carton", "chicken bones": "bones", "beer bottle": "glass-bottle",
-    "beer cans": "can", "soju bottles": "glass-bottle", "wine bottle": "glass-bottle", "desk fan": "small-appliance", 이불: "bedding", "tea bags": "bones", "plastic bag": "plastic-bag", 건전지: "battery", "cardboard boxes": "cardboard", 유리병: "glass-bottle",
+    "beer cans": "can", "soju bottles": "glass-bottle", "plastic shampoo bottle": "plastic-container", "plastic water bottle": "pet-bottle", "wine bottle": "glass-bottle", "desk fan": "small-appliance", 이불: "bedding", "tea bags": "bones", "plastic bag": "plastic-bag", 건전지: "battery", "cardboard boxes": "cardboard", 유리병: "glass-bottle",
     "washing machine": "large-appliance", "spray can": "gas-can", kimchi: "food", mirror: "mirror",
   };
   for (const [text, id] of Object.entries(cases)) assert.equal(best(text), id, text);
