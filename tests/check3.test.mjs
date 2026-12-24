@@ -148,6 +148,12 @@ test("the lease report is counted from signing", () => {
   assert.match(text, /Do it by Sat, Feb 6, 2027/); assert.doesNotMatch(text, /Korean citizens have/);
 });
 
+test("a list wished for with the signing day only: the lease is dated, the moving day is asked for", async () => {
+  empty();
+  const text = await chat("I signed the lease on January 7, 2027. I'm a Korean citizen and I rent. Make my checklist.", [["get_move_plan", {}]], "Done.");
+  assert.match(text, /To put this on your checklist, please tell me the day you move in\.$/); assert.doesNotMatch(text, /checklist is empty/);
+});
+
 // ---- 4. Facts
 test("household glass goes in the non-burnable sack, with its price, and big glass has its own fee", () => {
   for (const [lang, sack, big] of [["en", /not in the standard city bag\. It holds 20 L and costs 1,000 won/, /3,000 won/], ["ko", /불연성마대[^]*1,000원/, /3,000원/], ["es", /불연성마대[^]*1,000 wones/, /3,000 wones/]]) for (const thing of ["shattered wine glass", "깨진 유리컵", "ceramic mug"]) { assert.match(say(thing, lang), sack); assert.match(say(thing, lang), big); }

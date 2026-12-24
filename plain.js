@@ -189,7 +189,7 @@ function one({ status, result }, lang, words) {
   if (result.rules) {
     const last = words?.last || "", wantsList = /\blist\b|check ?list|목록|리스트|\blista\b/i.test(last), law = !wantsList || /report|rule|deadline|how (?:long|many)|stamp|lease|registr|until when|by when|신고|확정|기한|plazo|declar|contrato/i.test(last);
     // "Leave my checklist as it is" is no question about the list.
-    const show = wantsList && !words?.keepList;
+    const show = wantsList && !words?.keepList && !(words?.wantsPlan && !result.checklist.length && law);
     return [show || (result.checklist.length && !words) ? checklist(result, lang) : "", law && result.yourCase ? checklist(result.yourCase, lang, true) : law ? rules(result, lang, words) : ""].filter(Boolean).join("\n\n");
   }
   if (result.checklist) return checklist(result, lang);
@@ -214,7 +214,7 @@ export function plainAnswer(facts, language = "en", words = null) {
 
 /** What is still missing when the visitor asked for a moving plan and none was made, or "". */
 export function stillNeeded(words, language) {
-  if (!words?.wantsPlan || words.city || !/\bmov(?:e|ing)\b|이사|전입|\bmud/i.test(words.recent)) return "";
+  if (!words?.wantsPlan || words.city || !/\bmov(?:e|ing)\b|\blease\b|이사|전입|계약|\bmud|\bcontrato\b/i.test(words.recent)) return "";
   const missing = [!words.dates.length && !words.weekdays.length && "moveDay", !words.status && "status", !words.home && "home"].filter(Boolean);
   const lang = codeOf(language), names = missing.map((one) => DETAILS[lang][one]);
   return missing.length ? pick(lang, `To put this on your checklist, please tell me ${names.join(", and ")}.`, `체크리스트를 만들려면 알려 주세요: ${names.join(", ")}.`, `Para ponerlo en tu lista, dime ${names.join(", y ")}.`) : "";
