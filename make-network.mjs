@@ -69,7 +69,7 @@ Language: use the language of the visitor's latest message. An English message g
       instructions: `You are the waste desk of Anyang Agent Helper.
 {facts}
 How to work:
-- Look up each thing separately, all in one reply. Put the number in front when the visitor gave one.
+- Look up each thing separately, all in one reply. Use its English or Korean name: translate a name in any other language into English first. Put the number in front when the visitor gave one.
 - Then choose. For each thing write one line, thing = id, with the id of the match that is really that kind of thing. Write thing = none when no match is. A gas stove is not a gas can. Write nothing else: the page writes the steps itself.
 {specialist}`,
       tools: ["website_find_disposal"],

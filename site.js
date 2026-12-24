@@ -5,7 +5,7 @@ import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { cleanAnswer, plainAnswer } from "./plain.js";
 import { keepsList, visitor } from "./visitor.js";
 
-export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English or Korean. In another language the model translates, and the checked facts follow in English.";
+export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English or Korean. In another language I try to translate, and the checked facts always follow in English.";
 
 /** What the dialog says before an action that cannot be undone, or why the site refuses it. */
 export function question(item) {

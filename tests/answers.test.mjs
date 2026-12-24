@@ -205,3 +205,27 @@ test("another city is answered without the model, and a city beside Anyang gets 
   assert.equal(asked, 0); assert.match(reply.content, /Anyang's rules only, and you named Busan/); assert.doesNotMatch(reply.content, /curb/);
   assert.match(await play("How do sofas go out in Anyang and in Suwon?", { desk: [sofa()], uses: "website_find_disposal" }), /This holds for Anyang, not for Suwon\./);
 });
+test("another language: an empty reply is asked for once more, and invented figures stay out", async () => {
+  const replies = (...list) => () => { const next = list.length > 1 ? list.shift() : list[0]; return says(next)(); };
+  const ask = (last) => play("¿Cómo puedo tirar un sofá viejo?", { desk: [sofa()], uses: "website_find_disposal", last });
+  assert.match(await ask(replies("", "Es un residuo voluminoso.")), /^Es un residuo voluminoso\.[^]*Checked against/);
+  assert.doesNotMatch(await ask(says("Cuesta 5,000 won en efectivo.")), /5,000|efectivo/);
+});
+test("a request in another language does not end at the first thing found", async () => {
+  const desk = new Desk({ now }); let asked = 0;
+  const llm = { chat: async () => { asked++; return { content: "", toolCalls: [{}], finishReason: "tool_calls" }; } };
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now, things: (text) => desk.thingsIn(text) });
+  await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "¿Cómo tiro una silla vieja y una nevera en Anyang?" }, calls, tool(ok(desk.findDisposal("old chair")))], tools: tools("website_find_disposal") });
+  assert.equal(asked, 1);
+});
+test("after the visitor's no, neither desk tries again", async () => {
+  const desk = new Desk({ now }), declined = ok({ ok: false, field: "declined", reason: "no", preview: desk.previewMove(PLAN) }); let asked = 0;
+  const llm = { chat: async () => { asked++; return { content: "", toolCalls: [{ id: "m", name: "moving_desk", function: { name: "moving_desk" } }], finishReason: "tool_calls" }; } };
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now });
+  const user = { role: "user", content: "I'm a foreign resident, I rent, I move on January 4, 2027. Update my checklist." };
+  await llm.chat({ messages: [{ role: "system" }, user], tools: tools(...front) });
+  const told = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "task" }, calls, tool(declined)], tools: tools("website_plan_move") });
+  assert.equal(asked, 1); assert.match(told.content, /I left your checklist as it was/);
+  const answer = await llm.chat({ messages: [{ role: "system" }, user, calls, tool({ cruse: 1, text: told.content })], tools: tools(...front) });
+  assert.equal(answer.toolCalls.length, 0); assert.match(answer.content, /I left your checklist as it was/);
+});

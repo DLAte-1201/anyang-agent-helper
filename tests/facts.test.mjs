@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HOLIDAYS, ITEMS, MOVE, SOURCES } from "../data.js";
 import { Desk, cityIn, countIn } from "../desk.js";
-import { plainAnswer } from "../plain.js";
+import { groundAnswers } from "../answers.js";
+import { cleanAnswer, plainAnswer } from "../plain.js";
 import { question } from "../site.js";
 import { ACTIONS } from "../site-actions.js";
 import { desk as shared } from "../desk.js";
@@ -121,7 +122,7 @@ test("stations outside the city are named as such, and every source is a known p
 // ---- What the visitor said counts.
 async function turn(messages, action, args, answer = false) {
   const asked = [];
-  Object.assign(visitor, { messages, confirm: async (one) => { asked.push(one); return answer; } });
+  Object.assign(visitor, { messages, declined: "", confirm: async (one) => { asked.push(one); return answer; } });
   try { return { result: await ACTIONS.find((one) => one.name === action).execute(args), asked, clear: question({ action: "clear_checklist", arguments: { expectedVersion: shared.version } }) }; } finally { Object.assign(visitor, { messages: null, confirm: null }); }
 }
 const later = (days) => new Date(shared.today() + days * 86_400_000).toISOString().slice(0, 10);
@@ -172,4 +173,23 @@ test("a question about another city gets no Anyang rules", async () => {
 });
 test("Spanish and Japanese words: the lookup says which languages it knows", () => {
   for (const thing of ["colchón", "ソファ", "nevera"]) assert.match(fresh().findDisposal(thing).reason, /knows English and Korean names/);
+});
+test("a name in a third language is asked for again in English, and only the second lookup counts", async () => {
+  const first = await turn(["¿Cómo tiro una nevera vieja?"], "find_disposal", { item: "nevera vieja" }), second = await turn(["¿Cómo tiro una nevera vieja?"], "find_disposal", { item: "fridge" });
+  assert.equal(first.result.retry, true); assert.match(first.result.reason, /again now with the English name/); assert.equal(second.result.matches[0].id, "large-appliance");
+  assert.doesNotMatch(plainAnswer([ok(first.result)]), /Call this again/);
+  assert.equal((await turn(["How do I throw away wall paint?"], "find_disposal", { item: "wall paint" })).result.retry, undefined);
+  const call = { role: "assistant", content: "", tool_calls: [{ id: "c", type: "function", function: { name: "x", arguments: "{}" } }] }, tool = (value) => ({ role: "tool", content: JSON.stringify(value) });
+  const llm = { chat: async () => ({ content: "nevera = large-appliance", toolCalls: [], finishReason: "stop" }) };
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer });
+  const { content } = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "nevera vieja" }, call, tool(ok(first.result)), call, tool(ok(second.result))], tools: [{ type: "function", function: { name: "website_find_disposal" } }] });
+  assert.match(content, /One item is enough/); assert.doesNotMatch(content, /no entry/);
+});
+test("one no is enough: a second try for the same message opens no second dialog", async () => {
+  const messages = [`I'm a Korean citizen, I rent and I move on ${later(20)}. When do I report it?`]; let asked = 0;
+  Object.assign(visitor, { messages, declined: "", confirm: async () => { asked++; return false; } });
+  const act = () => ACTIONS.find((one) => one.name === "plan_move").execute(args(20));
+  assert.match((await act()).reason, /Do not try again/); await act(); assert.equal(asked, 1);
+  visitor.messages = [...messages, "And now?"]; await act(); assert.equal(asked, 2);
+  Object.assign(visitor, { messages: null, confirm: null, declined: "" });
 });

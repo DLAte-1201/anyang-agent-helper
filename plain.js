@@ -84,7 +84,7 @@ function one({ status, result }, ko, words) {
   if (status === "unknown") return ko ? "처리되었는지 확인하지 못했습니다. 페이지의 체크리스트를 확인해 주세요." : "I could not confirm that. Please look at the checklist on the page.";
   if (!result) return "";
   if (result.field === "declined" || result.field === "kept") return [ko ? "체크리스트는 바꾸지 않았습니다." : "I left your checklist as it was.", result.preview ? checklist(result.preview, ko, true) : ""].filter(Boolean).join("\n\n");
-  if (result.field === "item" && result.asked) return ko ? `“${result.asked}”: ${KOREAN_REFUSAL.item}` : `**${result.asked}**: ${stop(result.reason)}`;
+  if (result.field === "item" && result.asked) return ko ? `“${result.asked}”: ${KOREAN_REFUSAL.item}` : `**${result.asked}**: ${stop(result.reason.replace(/ Call this again now.*$/, ""))}`;
   if (result.field === "city") return ko ? `이 사이트는 안양시 규정만 알고 있는데 ${result.city} 이야기를 하셨습니다. 쓰레기 배출 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.` : result.reason;
   if (result.ok === false) return ko ? KOREAN_REFUSAL[result.field] || "요청을 처리하지 못했습니다. 아무것도 바뀌지 않았습니다." : ENGLISH_REFUSAL[result.field] || stop(result.reason);
   if (result.matches) return waste(result.matches[0], ko);

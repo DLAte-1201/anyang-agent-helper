@@ -13,13 +13,30 @@ export function nameBags(facts) {
 
 const day = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
 
+/** Looks a thing up. A name in a third language comes back with the request to try its English name. */
+function findItem({ item }) {
+  const words = said(desk.today());
+  if (words?.city) return elsewhere(words.city);
+  const found = desk.findDisposal(withCount(item));
+  if (!found.ok && words?.language === "other" && !/\p{Script=Hangul}/u.test(item) && (/[^\x00-\x7f]/.test(item) || words.last.toLowerCase().includes(item.toLowerCase()))) {
+    return { ...found, retry: true, reason: `${found.reason} Call this again now with the English name of the thing.` };
+  }
+  return nameBags(found);
+}
+
 /** Asks on the page before a change the visitor's own words did not ask for, and before moving tasks are replaced. */
 async function agreed(wanted, items, replaces = []) {
   if (!visitor.messages || (wanted && !replaces.length)) return true;
   if (!visitor.confirm) return false;
-  if (!replaces.length) return visitor.confirm({ title: "Put this on your checklist?", items, yes: "Add it", no: "No, leave my list as it is" });
-  return visitor.confirm({ title: "Replace the moving tasks on your checklist?", items: [...replaces.map((text) => `Goes: ${text}`), ...items.map((text) => `Comes: ${text}`)], note: "Your own items stay.", yes: "Replace them", no: "No, leave my list as it is" });
+  // One no is enough: the model gets no second dialog for the same message.
+  const asked = `${visitor.messages.length} ${visitor.messages.at(-1)}`;
+  if (visitor.declined === asked) return false;
+  const yes = await visitor.confirm(replaces.length ? replaceQuestion(items, replaces) : { title: "Put this on your checklist?", items, yes: "Add it", no: "No, leave my list as it is" });
+  visitor.declined = yes ? "" : asked;
+  return yes;
 }
+
+const replaceQuestion = (items, replaces) => ({ title: "Replace the moving tasks on your checklist?", items: [...replaces.map((text) => `Goes: ${text}`), ...items.map((text) => `Comes: ${text}`)], note: "Your own items stay.", yes: "Replace them", no: "No, leave my list as it is" });
 
 const kept = (more = {}) => ({ ok: false, field: "kept", reason: "The visitor said not to change the checklist. Nothing was changed. Do not try again.", ...more });
 
@@ -47,7 +64,7 @@ async function planMove({ moveDate, weekday, status, home }) {
   if (!preview.ok) return nextYear ? { ...preview, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` } : preview;
   if (words?.keepList) return kept({ preview });
   const items = [`Moving day: ${preview.move.date.label}`, ...preview.checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`)];
-  if (!await agreed(words?.wantsPlan, items, preview.replaces)) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed.", preview };
+  if (!await agreed(words?.wantsPlan, items, preview.replaces)) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed. Do not try again.", preview };
   return desk.planMove(wanted);
 }
 
@@ -65,7 +82,7 @@ async function addItem({ text, due }) {
   const words = said(desk.today());
   if (words?.keepList) return kept();
   if (words && due && !words.dates.includes(due) && !(words.language !== "other" && words.recent.toLowerCase().includes(day(due).slice(0, 3).toLowerCase()))) due = undefined;
-  if (!await agreed(words?.wantsAdd && isTheirs(text, words.all), [due ? `${text}, by ${day(due)}` : text])) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed." };
+  if (!await agreed(words?.wantsAdd && isTheirs(text, words.all), [due ? `${text}, by ${day(due)}` : text])) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed. Do not try again." };
   return desk.addTask({ text, due });
 }
 
@@ -85,9 +102,9 @@ export const ACTIONS = [
       type: "object",
       additionalProperties: false,
       required: ["item"],
-      properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, in English or Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans." } },
+      properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, translated into English unless it is Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans." } },
     },
-    execute: ({ item }) => { const city = said(desk.today())?.city; return nameBags(city ? elsewhere(city) : desk.findDisposal(withCount(item))); },
+    execute: findItem,
   },
   {
     name: "plan_route",

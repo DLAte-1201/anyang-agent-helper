@@ -137,7 +137,7 @@ test("the dialog lists what will go, and a stale request opens none", () => {
 // ---- Changes to the checklist need the visitor's own words, or their yes.
 async function turn(messages, action, args, answer = false) {
   const asked = [];
-  Object.assign(visitor, { messages, confirm: async (question) => { asked.push(question); return answer; } });
+  Object.assign(visitor, { messages, declined: "", confirm: async (question) => { asked.push(question); return answer; } });
   try { return { result: await ACTIONS.find((one) => one.name === action).execute(args), asked }; } finally { Object.assign(visitor, { messages: null, confirm: null }); }
 }
 const later = (days) => new Date(shared.today() + days * 86_400_000).toISOString().slice(0, 10);

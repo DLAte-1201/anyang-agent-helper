@@ -13,6 +13,8 @@ export const visitor = {
   messages: null,
   /** Set by the page: shows a question and resolves to true only for the yes button. */
   confirm: null,
+  /** The message for which the visitor pressed no. */
+  declined: "",
 };
 
 /** "ko", "en" or "other". Only the first two can be checked and answered from fixed wording. */

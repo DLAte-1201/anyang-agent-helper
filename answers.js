@@ -2,7 +2,7 @@
 import { PHONES } from "./data.js";
 import { cannotAct, leadOf, onlyKnownFigures, stillNeeded } from "./plain.js";
 import { cityIn, elsewhere, otherNamed } from "./desk.js";
-import { said, visitor } from "./visitor.js";
+import { languageOf, said, visitor } from "./visitor.js";
 
 /** The model name the router puts on its "used up" answer. The same word stands in router/src/rules.js. */
 export const USED_UP = "allowance-used-up";
@@ -22,7 +22,11 @@ export function wholeSentences(text) {
   return (kept.match(/\*\*/g) || []).length % 2 ? `${kept}**` : kept;
 }
 
-const factsOf = (results) => results.filter((one) => one?.result || one?.status === "cancelled" || one?.status === "unknown").map(({ status, result }) => ({ status, result }));
+/** A lookup that was asked again under the English name does not count once another lookup came back. */
+const latest = (facts) => { const answered = facts.some((fact) => fact.result?.matches || (fact.result?.field === "item" && !fact.result.retry)); return facts.filter((fact) => !fact.result?.retry || !answered); };
+const factsOf = (results) => latest(results.filter((one) => one?.result || one?.status === "cancelled" || one?.status === "unknown").map(({ status, result }) => ({ status, result })));
+
+const refusedByVisitor = (fact) => ["declined", "kept"].includes(fact.result?.field);
 
 /** The messages of the turn that is running. A finished answer has text and no tool call. */
 export function turnOf(messages) {
@@ -71,7 +75,9 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
       // Every lookup named one known thing and the request seems to hold no other: there is nothing left to choose.
       const task = call.messages.findLast((message) => message.role === "user")?.content || "";
       const found = results.flatMap((one) => (one.result?.matches || []).map((match) => match.id));
-      if (names.includes("website_find_disposal") && results.length && results.every((one) => one.result?.exact) && things(task).every((id) => found.includes(id))) return hand(chosen(results, ""));
+      if (names.includes("website_find_disposal") && languageOf(task) !== "other" && results.length && results.every((one) => one.result?.exact) && things(task).every((id) => found.includes(id))) return hand(chosen(results, ""));
+      // The visitor said no, or wants the list left alone. A desk that is asked again only tries again.
+      if (results.some(refusedByVisitor)) return hand(results);
       let reply = await chat(call);
       const words = said(today());
       // The visitor asked for the plan and gave every detail, and the model stopped at reading the rules. Remind it once.
@@ -95,12 +101,14 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     if (city && !ride && !facts.length) return done(write([{ status: "succeeded", result: elsewhere(city) }], korean, words));
     // Once the allowance is used up, another call would only be refused again.
     const reply = turn.usedUp ? null : await chat(call);
-    if (reply?.toolCalls.length) return reply;
+    const again = reply?.toolCalls.length && facts.some(refusedByVisitor) && reply.toolCalls.every((one) => (one.function?.name || one.name) === "moving_desk");
+    if (reply?.toolCalls.length && !again) return reply;
+    if (again) reply.content = "";
     if (reply?.model === USED_UP) turn.usedUp = reply.content;
     if (turn.usedUp) return done([write(facts, korean, words), turn.usedUp].filter(Boolean).join("\n\n"), reply);
 
     const cut = reply.finishReason === "length";
-    const spoken = clean(cut ? wholeSentences(reply.content) : reply.content).trim();
+    let spoken = clean(cut ? wholeSentences(reply.content) : reply.content).trim();
     const known = `${JSON.stringify(facts)}\n${call.messages.filter((message) => message.role === "user").map((message) => message.content).join("\n")}`;
     const onlyAbout = facts.every((fact) => fact.result?.helpsWith);
     // Small talk, or a question back to the visitor: there is nothing to look up, so the model answers, without figures of its own.
@@ -110,7 +118,16 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     }
     const checked = write(facts, korean, words);
     if (!checked) return done(korean ? KOREAN[CUT_OFF] : CUT_OFF, reply);
-    if (words?.language === "other" && spoken) return done(`${spoken}\n\n**Checked against the official pages (English)**\n\n${checked}`, reply);
+    if (words?.language === "other") {
+      // The model translates. An empty reply is asked for once more, and one with figures of its own is left out.
+      let own = languageOf(spoken) === "other" ? spoken : "";
+      if (!own) {
+        const again = await chat({ ...call, tools: undefined, messages: [...call.messages, { role: "user", content: `Do not think any longer and call no tool. Write the answer for the visitor now, in the language of this message: ${words.last}\nUse only these facts:\n${checked}` }] });
+        if (again.model !== USED_UP) own = clean(again.finishReason === "length" ? wholeSentences(again.content) : again.content).trim();
+      }
+      spoken = own && onlyKnownFigures(own, `${known}\n${checked}`) ? own : "The translation did not work this time. These are the checked facts in English.";
+    }
+    if (words?.language === "other" && spoken) return done(`${spoken}\n\n**Checked against the official pages (English). Where the two differ, this part counts.**\n\n${checked}`, reply);
     let opening = cannotAct(words?.recent || "", korean) || (korean || facts.length > 1 || !facts[0].result?.matches ? "" : leadOf(spoken, `${known}\n${checked}`));
     // A sentence that only repeats the heading under it adds nothing.
     const plainWords = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []).sort().join(" ");

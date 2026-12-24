@@ -29,7 +29,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "The thing alone, in English or Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans."
+            "description": "The thing alone, translated into English unless it is Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans."
           }
         }
       }
