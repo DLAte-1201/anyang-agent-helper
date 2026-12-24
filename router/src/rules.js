@@ -7,7 +7,7 @@ export const LIMITS = {
   maxTokens: 1200,
   callsPerTenMinutes: 120,
   shareOfDayPerVisitor: 0.5,
-  /** The first call of a short question, in bytes. When even this does not fit, the free use is over. */
+  /** The largest call a short question makes, in bytes, with room to spare. When even this does not fit, the free use is over. */
   shortQuestion: 14_000,
 };
 
