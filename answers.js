@@ -63,7 +63,13 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now() }) {
       const hand = (facts, reply) => { turn.facts.push(...facts); return done(write(facts, false), reply); };
       // Every lookup named one known thing: there is nothing left to choose.
       if (names.includes("website_find_disposal") && results.length && results.every((one) => one.result?.exact)) return hand(chosen(results, ""));
-      const reply = await chat(call);
+      let reply = await chat(call);
+      const words = said(today());
+      // The visitor asked for the plan and gave every detail, and the model stopped at reading the rules. Remind it once.
+      if (names.includes("website_plan_move") && !reply.toolCalls.length && reply.model !== USED_UP && words?.wantsPlan && words.dates.length === 1 && words.status && words.home && !results.some((one) => one.result?.move && !one.result.rules)) {
+        const reminder = `The visitor asked for the plan on their checklist: moving day ${words.dates[0]}, ${words.status}, ${words.home}. Call website_plan_move now.`;
+        reply = await chat({ ...call, messages: [...call.messages, { role: "assistant", content: reply.content || "Not planned yet." }, { role: "user", content: reminder }] });
+      }
       if (reply.model === USED_UP) turn.usedUp = reply.content;
       else if (reply.toolCalls.length) return reply;
       if (!results.length) return { ...reply, content: reply.model === USED_UP ? "" : reply.content || CUT_OFF };

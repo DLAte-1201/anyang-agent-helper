@@ -124,7 +124,7 @@ export function onlyKnownFigures(text, known) {
 /** The model's first sentence, when each of its words stands in the facts or in the visitor's question. Otherwise "". */
 export function leadOf(text, known) {
   const first = /^[^\n]+?[.!](?=\s|$)/.exec(text.replace(/[*_`#]/g, "").trim())?.[0] || "";
-  if (first.length < 20 || first.length > 200 || /https?:|:$/.test(first)) return "";
+  if (/[^\x00-\x7f]/.test(first.replace(/\([^)]*\)|[‑–’“”]/g, "")) || first.length < 20 || first.length > 200 || /https?:|:$/.test(first)) return "";
   const have = new Set([...wordsOf(known), ...[...COMMON].map(stem)]);
   return wordsOf(first).every((word) => have.has(word)) && onlyKnownFigures(first, known) ? first : "";
 }

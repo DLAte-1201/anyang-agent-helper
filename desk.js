@@ -17,6 +17,7 @@ export function countIn(text) {
 }
 // Words that say nothing about what kind of thing it is.
 const FILLER = new Set("a an the my our some old new used broken dead empty small big large leftover household home apartment 헌 낡은 고장난 빈 큰 작은 오래된".split(" "));
+const tokensOf = (item) => item.words.flatMap((word) => word.split(" "));
 const isHangul = (word) => /\p{Script=Hangul}/u.test(word);
 
 function parseDate(text) {
@@ -103,6 +104,8 @@ export class Desk {
         const last = !isHangul(word) && forms.some((form) => ` ${form}`.endsWith(` ${word}`)) ? 20 : 0;
         if (hit) best = Math.max(best, word.length * (isHangul(word) ? 3 : 1) + last);
       }
+      // "soju bottles" fits glass with both words and plastic with one.
+      if (best) best += 30 * core.filter((word) => singular(word).some((one) => tokensOf(item).includes(one))).length;
       if (best) scored.push([best, item.id]);
     }
     scored.sort((a, b) => b[0] - a[0]);
@@ -113,7 +116,7 @@ export class Desk {
         known: ITEMS.map((item) => item.en),
       };
     }
-    const known = ITEMS.find((item) => item.id === scored[0][1]).words.flatMap((word) => word.split(" "));
+    const known = tokensOf(ITEMS.find((item) => item.id === scored[0][1]));
     const exact = core.length > 0 && core.every((word) => singular(word).some((one) => known.includes(one)));
     // exact: the words name one known thing, so there is nothing left to choose.
     return { ok: true, asked: String(text).trim(), exact, matches: scored.slice(0, 3).map(([, id]) => this.item(id, count)) };

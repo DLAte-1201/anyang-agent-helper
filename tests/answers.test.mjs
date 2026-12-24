@@ -175,3 +175,11 @@ test("a new question starts a new turn, and small talk may not bring figures of 
   assert.equal(onlyKnownFigures("Call 031-8045-7000.", "031-8045-7000"), true);
   assert.equal(onlyKnownFigures("It costs 5000 won.", "600 won"), false);
 });
+test("a desk that stops before the plan the visitor asked for is reminded once", async () => {
+  const seen = [], llm = { chat: async (call) => { seen.push(call.messages.at(-1).content); return seen.length === 1 ? { content: "", toolCalls: [{}] } : { content: "Here are the rules.", toolCalls: seen.length === 3 ? [{ id: "p" }] : [], finishReason: "stop" }; } };
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now });
+  await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "I'm a Korean citizen, I own the home, I move on January 8, 2027. Make my checklist." }], tools: tools(...front) });
+  const reply = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "task" }, calls, tool(ok(new Desk({ now }).getPlan()))], tools: tools("website_plan_move") });
+  assert.equal(reply.toolCalls.length, 1); assert.match(seen[2], /2027-01-08, citizen, owns/);
+  assert.equal(leadOf("마지막 신고 기한은 2027년 1월 3일이며, 수수료는 없습니다.", "2027 1 3"), "");
+});
