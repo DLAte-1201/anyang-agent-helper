@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, usedUpStream, worstCase } from "../src/rules.js";
+import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, usedUpStream, usedUpText, worstCase } from "../src/rules.js";
 
 const T = Date.parse("2026-12-22T01:00:00Z");
 const ask = { messages: [{ role: "user", content: "hi" }] };
@@ -29,14 +29,14 @@ test("bad requests are refused", () => {
 test("the day never spends more than its limit", () => {
   const book = new DayBook(100);
   let taken = 0;
-  for (let i = 0; i < 50; i += 1) if (!book.reserve(`v${i}`, 7, T)) taken += 7;
+  for (let i = 0; i < 50; i += 1) if (!book.reserve(`v${i}`, 7, T)) { taken += 7; book.settle(`v${i}`, 7, 7, "2026-12-22"); }
   assert.equal(taken, 98);
   assert.match(book.reserve("late", 7, T), /^day$/);
   assert.equal(book.reserve("late", 7, T + 86_400_000), null);
 });
 test("one visitor gets half a day at most, and 120 calls in ten minutes", () => {
   const book = new DayBook(100);
-  while (!book.reserve("a", 10, T));
+  while (!book.reserve("a", 10, T)) book.settle("a", 10, 10, "2026-12-22");
   assert.equal(book.book.spent, 50);
   assert.equal(book.reserve("b", 10, T), null);
   const busy = new DayBook(1e6);
@@ -67,7 +67,34 @@ test("a used-up answer is an ordinary finished stream that says what happened an
   assert.ok(chunks.every((one) => one.object === "chat.completion.chunk" && one.id && one.choices.length === 1));
   assert.equal(chunks.at(-1).choices[0].finish_reason, "stop");
   const text = chunks.map((one) => one.choices[0].delta.content || "").join("");
-  assert.match(text, /used up[^]*Use your own AI key[^]*Look it up[^]*Make my checklist/);
+  assert.match(text, /your own share[^]*Use your own AI key[^]*Look it up[^]*Make my checklist/);
   assert.match(read("busy", "sofa?").map((one) => one.choices[0].delta.content || "").join(""), /ten minutes/);
-  assert.match(read("day", "소파는요?")[1].choices[0].delta.content, /무료 이용이 끝났습니다/);
+  assert.match(read("day", "소파는요?")[1].choices[0].delta.content, /무료 이용이 모두 끝났습니다/);
+});
+test("why a call does not run: the visitor's share, one question too large, held for a moment, or the day's total", () => {
+  const day = "2026-12-22", small = worstCase(LIMITS.shortQuestion), limit = 10 * small;
+  const spend = (book, who, cost) => { assert.equal(book.reserve(who, cost, T), null); book.settle(who, cost, cost, day); };
+  // One visitor has used the share. Another one still gets an answer.
+  const share = new DayBook(limit);
+  spend(share, "a", 5 * small);
+  assert.equal(share.reserve("a", small, T), "share"); assert.equal(share.reserve("b", small, T), null);
+  // One large question does not fit, a short one does.
+  const large = new DayBook(limit);
+  spend(large, "a", 3.5 * small);
+  assert.equal(large.reserve("a", 2 * small, T), "large"); assert.equal(large.reserve("a", small, T), null);
+  // Room that running calls only hold comes back.
+  const wait = new DayBook(limit);
+  assert.equal(wait.reserve("a", 5 * small, T), null);
+  assert.equal(wait.reserve("a", small, T), "wait");
+  wait.settle("a", 5 * small, 1, day);
+  assert.equal(wait.reserve("a", small, T), null);
+  // The total for everybody.
+  const total = new DayBook(limit);
+  spend(total, "a", 5 * small); spend(total, "b", 5 * small);
+  assert.equal(total.reserve("c", small, T), "day");
+  const text = (why, content) => usedUpText(why, [{ role: "user", content }]);
+  assert.match(text("day", "hi"), /for all visitors together/); assert.match(text("share", "hi"), /Other visitors can still ask/);
+  assert.match(text("large", "hi"), /too large[^]*A shorter question still works/); assert.match(text("wait", "hi"), /in a minute/);
+  for (const why of ["share", "large", "wait", "busy"]) assert.doesNotMatch(text(why, "hi"), /is used up/);
+  assert.equal(new Set(["day", "share", "large", "wait", "busy"].map((why) => text(why, "소파").split("\n")[0])).size, 5);
 });

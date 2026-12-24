@@ -3,13 +3,14 @@ import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { cleanAnswer, plainAnswer } from "./plain.js";
-import { visitor } from "./visitor.js";
+import { keepsList, visitor } from "./visitor.js";
 
-export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Any language works.";
+export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English or Korean. In another language the model translates, and the checked facts follow in English.";
 
 /** What the dialog says before an action that cannot be undone, or why the site refuses it. */
 export function question(item) {
   if (item.action !== "clear_checklist") return null;
+  if (keepsList()) return { refusal: "You said not to change the checklist, so nothing was deleted." };
   const check = desk.checkClear(item.arguments?.expectedVersion);
   if (!check.ok) return { refusal: check.reason };
   return { title: "Delete your whole checklist?", items: check.items, note: "This cannot be undone.", yes: "Delete it", no: "Keep it" };

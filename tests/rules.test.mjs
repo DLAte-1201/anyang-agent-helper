@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { parseHocon } from "../runtime/hocon.js";
 import { ActionRegistry } from "../runtime/actions.js";
-import { keepKeysForThisVisit, keyProblem } from "../own-key.js";
+import { keepKeysForThisVisit, keyProblem, setRemember } from "../own-key.js";
+import { said, visitor } from "../visitor.js";
 import { ACTIONS, registerActions } from "../site-actions.js";
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
@@ -72,16 +73,32 @@ test("a key waits until its provider is known, and never goes to this site's rou
   assert.equal(keyProblem({ key: "gsk_x", router: "", provider: {}, siteRouter }), "");
 });
 test("a key is kept for the tab only, until the visitor asks to remember it", () => {
-  class Box { #m = new Map(); getItem(k) { return this.#m.get(k) ?? null; } setItem(k, v) { this.#m.set(k, v); } }
+  class Box { #m = new Map(); getItem(k) { return this.#m.get(k) ?? null; } setItem(k, v) { this.#m.set(k, v); } removeItem(k) { this.#m.delete(k); } }
   const names = ["localStorage", "sessionStorage"], before = names.map((name) => Object.getOwnPropertyDescriptor(globalThis, name));
-  const raw = Box.prototype.getItem;
+  const raw = Box.prototype.getItem, STORE = "nsweb-byok-profiles-v1";
   for (const name of names) Object.defineProperty(globalThis, name, { value: new Box(), configurable: true });
   try {
-    keepKeysForThisVisit(Box.prototype);
-    localStorage.setItem("nsweb-byok-profiles-v1", "secret");
-    assert.equal(raw.call(localStorage, "nsweb-byok-profiles-v1"), null); assert.equal(localStorage.getItem("nsweb-byok-profiles-v1"), "secret");
-    localStorage.setItem("anyang-helper-remember-key", "yes"); localStorage.setItem("nsweb-byok-profiles-v1", "secret");
-    assert.equal(raw.call(localStorage, "nsweb-byok-profiles-v1"), "secret");
+    // The runtime writes a 180-day cookie on localhost. The page never lets it.
+    let jar = "a=1"; const writes = [];
+    const page = Object.defineProperty({}, "cookie", { configurable: true, get: () => `${jar}; nsweb_byok_profiles_v1=old`, set: (text) => { writes.push(text); } });
+    keepKeysForThisVisit(Box.prototype, page);
+    page.cookie = "nsweb_byok_profiles_v1=secret; Max-Age=15552000"; page.cookie = "b=2";
+    assert.deepEqual(writes, ["b=2"]); assert.equal(page.cookie, "a=1");
+    const store = (...keys) => JSON.stringify({ version: 1, selectedId: keys[0], updatedAt: "2026-12-25", profiles: keys.map((key) => ({ id: key, key })) });
+    const save = (...keys) => localStorage.setItem(STORE, store(...keys)), disk = () => (raw.call(localStorage, STORE) ? JSON.parse(raw.call(localStorage, STORE)).profiles.map((one) => one.key) : []);
+    const tab = () => { Object.defineProperty(globalThis, "sessionStorage", { value: new Box(), configurable: true }); setRemember(false, ""); };
+    save("A"); assert.deepEqual(disk(), []); assert.equal(localStorage.getItem(STORE), store("A"));
+    // Another tab remembers its own key B. The first tab saves again and its key still stays off the disk.
+    const first = globalThis.sessionStorage;
+    tab(); setRemember(true, "B"); save("B"); assert.deepEqual(disk(), ["B"]);
+    Object.defineProperty(globalThis, "sessionStorage", { value: first, configurable: true }); setRemember(false, "");
+    save("A"); assert.deepEqual(disk(), ["B"]);
+    // The tick for one key does not carry over to the next one.
+    tab(); setRemember(true, "C"); save("C", "B"); save("D", "C", "B"); assert.deepEqual(disk().sort(), ["B", "C"]);
+    setRemember(false, "C"); assert.deepEqual(disk(), ["B"]);
+    // Ticking after the key is in use works too, and a setup deleted in the page goes from the disk.
+    tab(); save("E", "B"); assert.deepEqual(disk(), ["B"]); setRemember(true, "E"); assert.deepEqual(disk().sort(), ["B", "E"]);
+    save("B"); assert.deepEqual(disk(), ["B"]);
   } finally { names.forEach((name, i) => (before[i] ? Object.defineProperty(globalThis, name, before[i]) : delete globalThis[name])); }
 });
 test("placeholders in instructions all resolve", () => {
@@ -103,4 +120,15 @@ test("F1 no published file holds a key", () => {
   for (const name of [...files, "router/wrangler.toml", "router/src/worker.js", "router/src/rules.js"]) {
     assert.doesNotMatch(read(name), /sk-[A-Za-z0-9_-]{16}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20}|AIza[\w-]{30}|BEGIN [A-Z ]*PRIVATE KEY/, name);
   }
+});
+test("the example in the entry text plans at once, and nothing asks back", async () => {
+  let text; try { text = readFileSync(new URL("../../DEVPOST-v2.md", import.meta.url), "utf8"); } catch { return; } // the entry text lies beside the work copy only
+  const example = /"(I'm [^"]*Make my checklist[^"]*)"/.exec(text)[1];
+  visitor.messages = [example];
+  const words = said(Date.parse("2026-12-25T00:00:00Z"));
+  visitor.messages = null;
+  assert.deepEqual([words.dates, words.status, words.home, words.wantsPlan], [["2027-01-08"], "citizen", "owns", true]);
+});
+test("the page says which languages its lookup knows", () => {
+  assert.match(read("index.html"), /This box knows English and Korean words\. In another language, ask the helper\./);
 });

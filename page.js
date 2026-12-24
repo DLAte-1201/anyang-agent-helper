@@ -11,6 +11,8 @@ function el(tag, props = {}, ...children) {
 }
 const ko = (text, className = "") => el("span", { lang: "ko", className }, text);
 
+const links = (sources) => sources.flatMap((source, i) => [i ? ", " : "", el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title)]);
+
 function drawWaste(result) {
   const box = $("waste-result");
   box.replaceChildren();
@@ -26,7 +28,7 @@ function drawWaste(result) {
       el("ol", {}, ...item.steps.map((step) => el("li", {}, step))),
       item.not ? el("p", { className: "not" }, item.not) : null,
       item.tip ? el("p", {}, item.tip) : null,
-      el("blockquote", {}, ko(item.city), " ", el("a", { href: item.source.url, target: "_blank", rel: "noopener" }, item.source.title)),
+      el("blockquote", {}, ko(item.city), " ", ...links([item.source, ...item.more])),
     ),
   );
   if (others.length) {
@@ -76,7 +78,7 @@ function drawChecklist() {
       el("label", {}, tick, el("span", {}, task.text)),
       task.due ? el("time", { dateTime: task.due.date }, `By ${task.due.label}`) : task.when ? el("b", { className: "when" }, task.when) : null,
       task.note ? el("p", {}, task.note) : null,
-      task.source ? el("p", {}, el("a", { href: task.source.url, target: "_blank", rel: "noopener" }, task.source.title)) : null,
+      task.source ? el("p", {}, ...links([task.source, ...(task.more || [])])) : null,
       remove);
   });
   const clear = el("button", { type: "button", className: "link" }, "Delete the whole list");
@@ -98,7 +100,7 @@ function showMove() {
 function start() {
   for (const [select, chosen] of [[$("ride-from"), "anyang"], [$("ride-to"), "beomgye"]]) {
     for (const [id, name] of Object.entries(STATIONS)) {
-      select.append(el("option", { value: id, selected: id === chosen }, `${name.en} ${name.ko}`));
+      select.append(el("option", { value: id, selected: id === chosen }, `${name.en} ${name.ko}${name.city ? ` (in ${name.city})` : ""}`));
     }
     select.addEventListener("change", drawRide);
   }
@@ -110,7 +112,11 @@ function start() {
   $("move-date").value = desk.getPlan().today.date;
   $("move-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const result = desk.planMove({ moveDate: $("move-date").value, status: $("move-status").value, renting: $("move-renting").checked });
+    const wanted = { moveDate: $("move-date").value, status: $("move-status").value, renting: $("move-renting").checked };
+    const { replaces = [], checklist = [] } = desk.previewMove(wanted);
+    const lines = (tasks) => tasks.map((text) => `- ${text}`).join("\n");
+    if (replaces.length && !window.confirm(`Replace the moving tasks on your checklist? Your own items stay.\n\nGoes:\n${lines(replaces)}\n\nComes:\n${lines(checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`))}`)) return showMove();
+    const result = desk.planMove(wanted);
     $("move-error").textContent = result.ok ? (result.overdue ? "That deadline has passed. Report as soon as you can." : "") : result.reason;
   });
   $("task-form").addEventListener("submit", (event) => {

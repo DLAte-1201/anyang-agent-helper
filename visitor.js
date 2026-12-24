@@ -1,6 +1,8 @@
 // What the visitor said, read by code. The model picks tools and fills in their arguments. These checks make sure that
 // dates, status and changes to the checklist come from the visitor's own words and not from a guess.
 
+import { cityIn, namesHome } from "./desk.js";
+
 const DAY = 86_400_000;
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const MONTH = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
@@ -48,15 +50,36 @@ export function datesIn(text, today) {
   return [...new Set(found.filter(Boolean))];
 }
 
+const OVERSEAS = /\bF-?4\b|domestic residence (?:card|report)|(?:overseas|ethnic) korean|foreign[- ]national(?:ity)? korean|korean (?:with|of|who has) (?:a |an )?(?:foreign|other|another|us|american) (?:nationality|passport|citizenship)|거소|재외동포|외국국적|외국 국적 동포/i;
 const FOREIGN = /\bforeign|\bexpat|\bvisa\b|residence card|alien registration|not (?:a )?korean|외국인|체류/i;
 const CITIZEN = /\bcitizen\b|\bi(?:'|’| a)m korean\b|korean national|내국인|한국인|대한민국 국민|한국 국적|한국 사람/i;
 const OWNS = /\b(?:i|we) (?:now )?own\b|\bown(?:ed)? (?:it|the|my|our)\b|homeowner|\b(?:bought|buying|purchased) (?:(?:it|this|a|the|my|our|new|own) ?)*(?:home|house|flat|apartment|place|condo)\b|not rent|n[o'’]t rent|자가|매매|집을 샀|월세 아|전세 아|세 아니/i;
 const RENTS = /\brent|\blease\b|\btenant\b|jeonse|wolse|월세|전세|임대|임차|세 들|세들/i;
 
+// A request for a plan or a list needs a word that asks for one: "what is on my list?" does not ask for a change.
+const PLAN = /\bplan (?:it|this|that|my|the|our|everything)\b|\b(?:make|create|prepare|fill|build|start|write|draw|put|add|set|give|get|update|redo|replace|change|remake)\b[^.?!]{0,60}\b(?:plan|check ?list|list|to-?dos?)\b|\b(?:need|want|like) (?:a|an|the|my) (?:[\w-]+ ){0,3}(?:plan|check ?list|list)\b|\borgani[sz]e (?:my|the|it|this)\b|\bremind me\b|\btrack (?:my|it|the)\b|(?:계획|체크리스트|목록|리스트)[^.?!]{0,20}(?:세워|짜|만들|넣|추가|정리|작성|바꿔|변경|부탁)|(?:만들어|짜|정리해|세워) ?(?:줘|주)/i;
+const KEEP = new RegExp([
+  "\\b(?:do not|don['’]?t|never|must not|mustn['’]t|without|no need to|not to)\\s+(?:\\w+\\s+){0,2}?(?:chang|touch|alter|modif|edit|updat|replac|overwrit|delet|clear|remov|add|put|mak|creat|writ|fill|sav)\\w*\\b[^.?!]{0,60}\\b(?:check ?list|lists?|anything|plan|tasks?)\\b",
+  "\\b(?:do not|don['’]?t|never|without) (?:chang|touch|edit|alter)\\w* (?:it|that|this)\\b", "\\b(?:leave|keep) (?:my |the )?(?:check ?)?list\\b", "\\bno (?:changes?|check ?list)\\b",
+  "(?:바꾸|건드리|고치|수정하|변경하|추가하|넣|지우|만들|적)지 ?(?:마|말|않)", "(?:목록|리스트)[^.?!]{0,8}그대로",
+  "\\bno (?:cambies?|modifiques?|toques?|añadas?|agregues?|borres?)(?![a-zñ])", "(?:変え|変更し|触ら|追加し|消さ)ない",
+].join("|"), "i");
+const CLEARS = /\b(?:delete|clear|empty|erase|remove|wipe)\b|지워|삭제|비워/i;
+
+/** Whether the visitor's latest word on it is to leave the checklist alone. It holds until they ask for a change themselves. */
+export function keepsList(texts = visitor.messages) {
+  for (const text of (texts || []).toReversed()) {
+    if (KEEP.test(text)) return true;
+    if (PLAN.test(text) || CLEARS.test(text) || /\badd\b|추가|넣어/i.test(text)) return false;
+  }
+  return false;
+}
+
 /** Everything the checks need, read from the visitor's words. null when there is no chat turn. */
 export function said(today) {
-  const texts = visitor.messages;
+  const every = visitor.messages, texts = every?.slice(-4);
   if (!texts?.length) return null;
+  const keepList = keepsList(every);
   const last = texts.at(-1);
   // A short reply such as "I rent" answers a question, so the request is in the message before it.
   const recent = texts.length > 1 && last.split(/\s+/).length <= 12 ? `${texts.at(-2)}\n${last}` : last;
@@ -64,21 +87,28 @@ export function said(today) {
   return {
     language: languageOf(last), last, recent, all: texts.join("\n"),
     dates: newest((text) => { const dates = datesIn(text, today); return dates.length ? dates : null; }) || [],
-    status: newest((text) => (FOREIGN.test(text) ? "foreigner" : CITIZEN.test(text) ? "citizen" : null)),
+    // The city the chat is about when it is not Anyang, or "".
+    city: every.reduce((city, text) => cityIn(text) || (namesHome(text) ? "" : city), ""),
+    keepList,
+    status: newest((text) => (OVERSEAS.test(text) ? "overseas" : FOREIGN.test(text) ? "foreigner" : CITIZEN.test(text) ? "citizen" : null)),
     home: newest((text) => (OWNS.test(text) ? "owns" : RENTS.test(text) ? "rents" : null)),
-    wantsPlan: /\bplan\b|check ?list|\blist\b|remind|organi[sz]e|set (?:it )?up|prepare|\btrack\b|계획|체크리스트|목록|리스트|정리해|만들어|짜 ?줘/i.test(recent),
-    wantsAdd: /\badd\b|\bput\b|remind|\bnote\b|write down|\blist\b|추가|넣어|적어|메모|기억/i.test(recent),
+    wantsPlan: !keepList && PLAN.test(recent),
+    wantsAdd: !keepList && /\b(?:add|put|remind|note|write down)\b|추가|넣어|적어|메모|기억해/i.test(recent),
   };
 }
 
-/** "5 desk fans" for "desk fan" when the visitor wrote "five broken small desk fans". The model tends to drop the number. */
+/** "5 desk fans" for "desk fan" when the visitor wrote "five broken small desk fans", and "broken wine glass" for "wine glass". The model tends to drop such words. */
 export function withCount(item, texts = visitor.messages) {
-  if (!texts?.length || /\d/.test(item)) return item;
+  if (!texts?.length) return item;
   const thing = item.toLowerCase().match(/[\p{L}]+/gu)?.at(-1)?.replace(/(?:es|s)$/, "");
   if (!thing || thing.length < 2) return item;
-  const number = "(\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
-  const text = texts.at(-1).toLowerCase();
-  const found = new RegExp(`\\b${number}(?: (?!(?:and|or|a|an|the|my) )[a-z-]+){0,4}? ${thing}`).exec(text) || new RegExp(`${thing}[가-힣]{0,2} ?(\\d{1,3}|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네) ?(?:대|개)`).exec(text);
+  const text = texts.at(-1).toLowerCase(), between = "(?: (?!(?:and|or|a|an|the|my) )[a-z-]+){0,4}?";
+  const kind = new RegExp(`\\b(broken|shattered|smashed|metal|steel|pesticide|gas|colou?red)${between} ${thing}`).exec(text)?.[1] || (/깨진|깨졌/.test(text) && /병|컵|유리/.test(item) ? "깨진" : "");
+  // "Broken" matters for glass only. A broken fan is still a fan.
+  if (kind && !item.toLowerCase().includes(kind) && (!/broken|shattered|smashed/.test(kind) || /glass|bottle|jar|cup|mug/.test(item.toLowerCase()))) item = `${kind} ${item}`;
+  if (/\d/.test(item)) return item;
+  const number = "(\\d{1,3}(?![ -]?(?:inch|cm|kg|year))|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
+  const found = new RegExp(`\\b${number}${between} ${thing}`).exec(text) || new RegExp(`${thing}[가-힣]{0,2} ?(\\d{1,3}|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네) ?(?:대|개)`).exec(text);
   return found ? `${found[1]} ${item}` : item;
 }
 

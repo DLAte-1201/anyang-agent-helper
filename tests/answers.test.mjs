@@ -60,13 +60,13 @@ test("the same in Korean", async () => {
 test("the longest answers end whole: every kind of waste at once and a full checklist, in both languages", async () => {
   const desk = new Desk({ now });
   const all = ITEMS.map((item) => ok({ ok: true, matches: [desk.item(item.id)] }));
-  for (let i = 0; i < 38; i++) desk.addTask({ text: `Buy bin bags ${i}`, due: "2027-01-02" });
+  for (let i = 0; i < 37; i++) desk.addTask({ text: `Buy bin bags ${i}`, due: "2027-01-02" });
   const full = [ok(desk.planMove(PLAN))];
   for (const ask of ["How do I throw all of this out?", "이걸 다 어떻게 버려요?"]) for (const facts of [all, full]) for (const last of [thinkingOnly, half("Here is the first **step")]) {
     const text = await bothCut(ask, facts, last);
     assert.match(text, FINISHED); assert.doesNotMatch(text, /[{}]|undefined|cut off|끊겼/);
     if (facts === all) for (const item of ITEMS) assert.ok(text.includes(ask.startsWith("How") ? item.en : item.ko), item.id);
-    else assert.ok(text.includes("Buy bin bags 37"));
+    else assert.ok(text.includes("Buy bin bags 36"));
   }
 });
 test("rides, refusals, the site's own facts and a pressed Keep button are finished sentences too", async () => {
@@ -138,25 +138,25 @@ test("one sentence of the model stays when every word of it is in the facts or t
 test("five or more fans are collected at home, fewer go to the community center, for the agents and the button alike", () => {
   const desk = new Desk({ now });
   const five = plainAnswer([ok(desk.findDisposal("5 fans"))]), one = plainAnswer([ok(desk.findDisposal("fan"))]);
-  assert.match(five, /collected free at your home/); assert.doesNotMatch(five, /curb|community center/);
+  assert.match(five, /collected free at your home/); assert.match(five, /at least 50 cm[^]*do not count toward the five/); assert.doesNotMatch(five, /curb/);
   assert.match(one, /Fewer than five: take them to your neighborhood community center/);
 });
 test("the waste desk's choice counts, and none means no entry", () => {
-  const [stove] = chosen([ok(new Desk({ now }).findDisposal("gas stove"))], "gas stove = none");
+  const [stove] = chosen([ok(new Desk({ now }).findDisposal("camping gas stove set"))], "camping gas stove set = none");
   assert.equal(stove.result.ok, false); assert.match(plainAnswer([stove]), /no entry.*031-8045-7000/);
   const desk = new Desk({ now }), two = chosen([ok(desk.findDisposal("desk fan")), ok(desk.findDisposal("piano desk"))], "desk fan = small-appliance\npiano desk = none");
   assert.equal(two[0].result.matches[0].id, "small-appliance"); assert.equal(two[1].result.ok, false);
   assert.equal(chosen([ok(desk.findDisposal("paper bag"))], "")[0].result.matches.length, 1);
 });
 test("used up in the middle of a turn: what is done stays in the answer, and the way on follows", async () => {
-  const usedUp = () => new Response(usedUpStream("share", [{ role: "user", content: "hi" }]), { headers: { "Content-Type": "text/event-stream" } });
+  const usedUp = () => new Response(usedUpStream("day", [{ role: "user", content: "hi" }]), { headers: { "Content-Type": "text/event-stream" } });
   assert.equal(USED_UP, ROUTER_USED_UP);
   const desk = new Desk({ now }), plan = ok(desk.planMove(PLAN));
   for (const parts of [{ specialist: usedUp }, { last: usedUp }]) {
     const text = await play("I rent. Plan my move on January 4.", { desk: [plan], ...parts });
     assert.match(text, /by Tue, Jan 19, 2027[^]*used up[^]*Use your own AI key[^]*Make my checklist/);
   }
-  assert.match(await play("hi", { last: usedUp }), /^\*\*The free use of the helper for today is used up/);
+  assert.match(await play("hi", { last: usedUp }), /^\*\*Today's free use of the helper is used up/);
 });
 test("another language keeps the model's words and adds the checked facts", async () => {
   const text = await play("¿Cómo puedo tirar un sofá viejo?", { desk: [sofa()], uses: "website_find_disposal", last: says("Es un residuo voluminoso.") });
@@ -164,7 +164,7 @@ test("another language keeps the model's words and adds the checked facts", asyn
 });
 test("a plan that lacks a detail ends with the question for it", async () => {
   const text = await play("Please plan my move on January 4.", { desk: [ok(new Desk({ now }).getPlan())], uses: "website_get_move_plan" });
-  assert.match(text, /please tell me whether you are a Korean citizen or a registered foreign resident, and whether you are renting\.$/);
+  assert.match(text, /please tell me whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card, and whether you are renting\.$/);
 });
 test("asked to book, the site says first that it cannot", async () => {
   assert.match(await play("Can you book the sofa pickup for me?", { desk: [sofa()], uses: "website_find_disposal" }), /^This site cannot book/);
@@ -196,4 +196,12 @@ test("a reply that was all thinking before any lookup is asked for once more", a
   const llm = { chat: async () => (++asked === 1 ? { content: "", toolCalls: [], finishReason: "length" } : { content: "", toolCalls: [{}], finishReason: "tool_calls" }) };
   groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now });
   assert.equal((await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "sofa" }], tools: tools(...front) })).toolCalls.length, 1);
+});
+test("another city is answered without the model, and a city beside Anyang gets a note", async () => {
+  let asked = 0;
+  const llm = { chat: async () => { asked++; return { content: "Leave it on the curb.", toolCalls: [], finishReason: "stop" }; } };
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now });
+  const reply = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "How do I throw away a sofa in Busan?" }], tools: tools(...front) });
+  assert.equal(asked, 0); assert.match(reply.content, /Anyang's rules only, and you named Busan/); assert.doesNotMatch(reply.content, /curb/);
+  assert.match(await play("How do sofas go out in Anyang and in Suwon?", { desk: [sofa()], uses: "website_find_disposal" }), /This holds for Anyang, not for Suwon\./);
 });

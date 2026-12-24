@@ -78,8 +78,9 @@ export default {
     ctx.waitUntil(
       new Response(toMeter).text().then((text) => {
         const usage = usageFrom(text);
-        if (usage) return budget.settle(visitor, held, neurons(usage.prompt_tokens, usage.completion_tokens), ticket.day);
-      }).catch(() => {}),
+        // Without a count the whole reservation stays spent. It is no longer held.
+        return budget.settle(visitor, held, usage ? neurons(usage.prompt_tokens, usage.completion_tokens) : held, ticket.day);
+      }).catch(() => budget.settle(visitor, held, held, ticket.day)),
     );
     return new Response(toVisitor, {
       headers: { ...headers, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" },

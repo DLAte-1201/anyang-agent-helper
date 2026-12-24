@@ -1,6 +1,7 @@
 // Around the unchanged runtime: answers are written from checked facts, and drawn with working lists and links.
 import { PHONES } from "./data.js";
 import { cannotAct, leadOf, onlyKnownFigures, stillNeeded } from "./plain.js";
+import { cityIn, elsewhere, otherNamed } from "./desk.js";
 import { said, visitor } from "./visitor.js";
 
 /** The model name the router puts on its "used up" answer. The same word stands in router/src/rules.js. */
@@ -85,10 +86,13 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     }
 
     if (messages.every((message) => message.role === "user")) turn = { facts: [], usedUp: "" };
-    visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content)).slice(-4);
+    visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
     const words = said(today());
     const korean = words?.language === "ko";
     const facts = [...turn.facts, ...results];
+    // Another city's rules are not here, so no model is asked for them. A ride has its own list of stations.
+    const city = cityIn(words?.last), ride = /subway|train|metro|\bride\b|station|\bline [1-9]|지하철|전철|역에서|역까지|호선/i.test(words?.last || "");
+    if (city && !ride && !facts.length) return done(write([{ status: "succeeded", result: elsewhere(city) }], korean, words));
     // Once the allowance is used up, another call would only be refused again.
     const reply = turn.usedUp ? null : await chat(call);
     if (reply?.toolCalls.length) return reply;
@@ -111,6 +115,8 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     // A sentence that only repeats the heading under it adds nothing.
     const plainWords = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []).sort().join(" ");
     if (checked.split("\n").some((line) => plainWords(line) === plainWords(opening))) opening = "";
+    const beside = facts.some((fact) => fact.result?.matches || fact.result?.checklist) && otherNamed(words?.last || "");
+    if (beside) opening = [opening, korean ? `아래 내용은 안양시 규정이고 ${beside}에는 맞지 않을 수 있습니다.` : `This holds for Anyang, not for ${beside}.`].filter(Boolean).join(" ");
     const more = facts.some((fact) => fact.result?.move || fact.result?.ok === false) ? "" : stillNeeded(words, korean);
     return done([opening, checked, more].filter(Boolean).join("\n\n"), reply);
   };

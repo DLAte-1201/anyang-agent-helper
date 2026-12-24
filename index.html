@@ -18,7 +18,7 @@
 <header class="top">
   <p class="brand">Anyang Agent Helper <span lang="ko">안양 에이전트 도우미</span></p>
   <h1>Getting things done in Anyang, in plain English.</h1>
-  <p class="lead">Ask in any language. Answers about waste and moving come from official Korean pages, with the words you need to write or say.</p>
+  <p class="lead">Ask in English or Korean. In another language the helper translates, and the checked facts follow in English. Answers about waste and moving come from official Korean pages, with the words you need to write or say.</p>
 </header>
 
 <main>
@@ -43,11 +43,13 @@
     <input id="waste-item" maxlength="80" autocomplete="off" placeholder="sofa, 냉장고, milk carton">
     <button>Look it up</button>
   </form>
+  <p class="fine">This box knows English and Korean words. In another language, ask the helper.</p>
   <div id="waste-result" aria-live="polite"></div>
 </section>
 
 <section aria-labelledby="ride-heading">
   <h2 id="ride-heading">Where are you going?</h2>
+  <p class="fine">Eight stations in Anyang and next to it. Geumjeong is in Gunpo.</p>
   <form id="ride-form" class="line">
     <label>From <select id="ride-from"></select></label>
     <label>To <select id="ride-to"></select></label>
@@ -59,7 +61,7 @@
   <h2 id="move-heading">Moving in?</h2>
   <form id="move-form" class="move">
     <label>Moving day <input id="move-date" type="date" required></label>
-    <label>You are <select id="move-status"><option value="foreigner">a registered foreign resident</option><option value="citizen">a Korean citizen</option></select></label>
+    <label>You are <select id="move-status"><option value="foreigner">a registered foreign resident</option><option value="overseas">a Korean with a foreign nationality (F-4 card)</option><option value="citizen">a Korean citizen</option></select></label>
     <label class="check"><input id="move-renting" type="checkbox" checked> I am renting</label>
     <button>Make my checklist</button>
   </form>
@@ -76,7 +78,7 @@
 
 <footer>
   <p>Not an official city site. City call center: <a href="tel:03180457000">031-8045-7000</a> (Korean).</p>
-  <details><summary>Where the answers come from</summary><ul id="sources"></ul><p>Read on 22 and 24 December 2026.</p></details>
+  <details><summary>Where the answers come from</summary><ul id="sources"></ul><p>Read on 22, 24 and 25 December 2026.</p></details>
   <p>For other agents: <a href="agent-manifest.json">agent-manifest.json</a>, <a href="anyang_helper.network.json">agent network</a>, <a href="actions.json">actions</a>, <a href="https://github.com/DLAte-1201/anyang-agent-helper">source code</a>.</p>
 </footer>
 </body>

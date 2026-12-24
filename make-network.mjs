@@ -14,7 +14,7 @@ const request = (description) => ({
   properties: { request: { type: "string", description } },
   required: ["request"],
 });
-const HANDOVER = "The visitor's question with every detail they gave: things, dates, status, renting. This agent cannot see the chat.";
+const HANDOVER = "The visitor's question with every detail they gave: things, dates, status, renting, and whether they said not to change the checklist. This agent cannot see the chat.";
 
 const network = {
   metadata: {
@@ -51,7 +51,8 @@ Which tool:
 - A greeting, thanks, a question about this site, or anything else: website_about_site. Then answer in one or two sentences. If the topic has nothing to do with this site, say what you can help with instead.
 - A subway ride: website_plan_route, every time, also for questions in Korean.
 - The checklist or list: moving_desk, always. It adds items, reads the list, clears it and plans a move. "Add buy bin bags to my list" and "Delete my checklist" are both requests for moving_desk.
-- Moving house, address reports, leases: moving_desk. Pass on only what the visitor said, dates in their own words. If the desk says a detail is missing, ask the visitor for that detail and nothing else. A deadline is the last day, so write "by" before it, never "on". Never ask for an address, an ID number or plans the desk did not ask about.
+- Moving house, address reports, leases, lease reports: moving_desk. Pass on only what the visitor said, dates in their own words. If the desk says a detail is missing, ask the visitor for that detail and nothing else. A deadline is the last day, so write "by" before it, never "on". Never ask for an address, an ID number or plans the desk did not ask about.
+- This site knows Anyang only. When a tool says the visitor asked about another city, pass that on and give no rules.
 - When one message holds more than one request, call a tool for each before you answer. A move and a sofa need moving_desk and waste_desk.
 - Hand over at once. Do not say that you will.
 - This site cannot book pickups, pay fees, file reports, or tell train times, bus routes, bin collection hours or label prices. Say so plainly. For a pickup, ask waste_desk how that exact thing goes out, then tell the visitor to do it themselves in the way the desk gave. Furniture goes out as bulky waste through the city's page, never through the appliance pickup line.
@@ -85,6 +86,7 @@ How to work:
 - Read the move plan first and wait for the result. It gives today's date, the coming days with their weekdays, the rules and the checklist. Take a date such as "next Friday" from those days. They are not a limit: a date the visitor names, such as "March 3", is fine up to one year ahead. Use the next one after today and let the plan action check it. When the visitor names a weekday that could mean two dates, use the nearer one and say which date you used.
 - Asked for a plan, or told a moving date: call the plan action, with not_said for anything the request does not say. If it refuses, report what is missing. If it worked, give each task, its deadline and what to bring.
 - Asked to add an item: add it in the words given. Never add anything the visitor did not name.
+- When the visitor said not to change the list, never call an action that changes it. Read the plan and answer.
 - Asked only a question: answer from the rules and change nothing.
 - When you state a rule, add its full source url.
 - Asked to clear the list: use the version you just read.

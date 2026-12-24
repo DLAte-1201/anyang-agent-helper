@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ITEMS } from "../data.js";
+import { ITEMS, MOVE } from "../data.js";
 import { Desk } from "../desk.js";
 import { ACTIONS } from "../site-actions.js";
 import { question } from "../site.js";
@@ -27,7 +27,7 @@ test("every item can be found by its own names", () => {
   }
 });
 test("says so when it has no entry", () => {
-  for (const text of ["uranium", "piano", "", "   "]) assert.equal(fresh().findDisposal(text).ok, false, text);
+  for (const text of ["uranium", "wall paint", "", "   "]) assert.equal(fresh().findDisposal(text).ok, false, text);
 });
 test("rides: direct, with a change, both ways, and refusals", () => {
   const change = fresh().planRoute("anyang", "beomgye");
@@ -48,7 +48,7 @@ test("today is the date in Korea", () => {
 test("move deadlines: 14 days for citizens, 15 for registered foreign residents", () => {
   const desk = fresh();
   const foreign = desk.planMove({ moveDate: "2027-01-01", status: "foreigner", renting: true });
-  assert.deepEqual(foreign.checklist.map((task) => task.due?.date || task.when), ["2027-01-16", "Do it when you report your move"]);
+  assert.deepEqual(foreign.checklist.map((task) => task.due?.date || task.when), ["2027-01-18", MOVE.leaseReport.when, MOVE.lease.when]);
   assert.ok(foreign.checklist.every((task) => task.source.url));
   const citizen = desk.planMove({ moveDate: "2027-01-01", status: "citizen", renting: false });
   assert.deepEqual(citizen.checklist.map((task) => task.due.label), ["Fri, Jan 15, 2027"]);
@@ -59,8 +59,8 @@ test("a new plan keeps the visitor's own items, and refusals change nothing", ()
   const desk = fresh();
   desk.addTask({ text: "  buy   bin bags ", due: "2026-12-24" });
   desk.planMove({ moveDate: "2027-01-01", status: "citizen", renting: true });
-  assert.deepEqual(desk.tasks.map((task) => task.id), ["plan-report", "plan-lease", "own-1"]);
-  assert.equal(desk.tasks[2].text, "buy bin bags");
+  assert.deepEqual(desk.tasks.map((task) => task.id), ["plan-report", "plan-lease-report", "plan-lease", "own-1"]);
+  assert.equal(desk.tasks[3].text, "buy bin bags");
   const before = JSON.stringify(desk.getPlan());
   for (const bad of [{ moveDate: "2027-02-30" }, { moveDate: "2028-01-01" }, { moveDate: "next Friday" }, { status: "tourist" }, { renting: "yes" }]) {
     assert.equal(desk.planMove({ moveDate: "2027-01-01", status: "citizen", renting: true, ...bad }).ok, false);
@@ -91,7 +91,7 @@ test("the assistant's plan refuses guesses and a date on the wrong weekday", asy
   const wrong = day === "Fri" ? "Mon" : "Fri";
   assert.match((await plan({ ...good, weekday: wrong })).reason, /The next ones are \d{4}-\d\d-\d\d and \d{4}/);
   assert.equal(shared.version, before);
-  assert.equal((await plan({ ...good, weekday: day })).checklist.length, 2);
+  assert.equal((await plan({ ...good, weekday: day })).checklist.length, 3);
   assert.equal((await plan({ ...good, home: "owns" })).checklist.length, 1);
   shared.clearTasks(shared.version);
 });
@@ -155,7 +155,7 @@ test("a move that was only mentioned is not planned without a yes", async () => 
   const words = [`I'm a Korean citizen, I rent, and I move on ${later(20)}. When do I report it?`];
   const no = await turn(words, "plan_move", guess);
   assert.equal(no.asked.length, 1); assert.equal(no.result.field, "declined"); assert.equal(shared.tasks.length, 0);
-  assert.equal(no.result.preview.checklist.length, 2);
+  assert.equal(no.result.preview.checklist.length, 3);
   assert.equal((await turn(words, "plan_move", guess, true)).result.ok, true);
   shared.clearTasks(shared.version);
 });
@@ -180,7 +180,7 @@ test("dates and languages as people write them", () => {
 test("a list saved by the earlier page loses the stamp's false deadline", () => {
   const old = { version: 3, move: { date: { date: "2027-01-04", label: "" }, status: "citizen", renting: true }, tasks: [{ id: "plan-report", done: true, due: { date: "2027-01-18" } }, { id: "plan-lease", text: "x", due: { date: "2027-01-18" }, done: false }] };
   const desk = new Desk({ storage: { getItem: () => JSON.stringify(old), setItem() {} }, now: () => NOW });
-  assert.equal(desk.tasks[1].due, null); assert.equal(desk.tasks[0].done, true); assert.equal(desk.tasks[0].due.date, "2027-01-18");
+  assert.equal(desk.tasks[1].id, "plan-lease-report"); assert.equal(desk.tasks[2].due, null); assert.equal(desk.tasks[0].done, true); assert.equal(desk.tasks[0].due.date, "2027-01-18");
 });
 test("the number in the visitor's words goes with the lookup, also when the model drops it", () => {
   assert.equal(withCount("desk fan", ["I have five broken small desk fans"]), "five desk fan");

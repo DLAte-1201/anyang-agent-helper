@@ -1,6 +1,6 @@
 // The site's rules. The page's own controls and the assistant's actions both call this one object,
 // so they always give the same answer.
-import { ITEMS, LINES, MOVE, PHONES, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
+import { HOLIDAYS, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
 
 const KEY = "anyang-helper-checklist-v2";
 const DAY = 86_400_000;
@@ -12,11 +12,12 @@ const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, 
 /** How many things "5 desk fans", "five fans" or "선풍기 5대" names, or null. "iPhone 5" names no count. */
 export function countIn(text) {
   const query = tidy(text);
-  const found = /^(\d{1,3}|[a-z]+|[가-힣]{1,2}) /.exec(query)?.[1] ?? /(\d{1,3}|[가-힣]{1,2}) ?(?:대|개)(?: |$)/.exec(query)?.[1];
+  const found = /^(\d{1,3}(?! ?(?:inch|인치|cm|kg|l |liter|litre|year|y o|won|원))|[a-z]+|[가-힣]{1,2}) /.exec(query)?.[1] ?? /(\d{1,3}|[가-힣]{1,2}) ?(?:대|개)(?: |$)/.exec(query)?.[1];
   return Number(found) || NUMBERS[found] || null;
 }
 // Words that say nothing about what kind of thing it is.
 const FILLER = new Set("a an the my our some old new used broken dead empty small big large leftover household home apartment 헌 낡은 고장난 빈 큰 작은 오래된".split(" "));
+const BROKEN = /\b(?:broken|shattered|smashed|cracked)\b|깨진|깨졌|조각/;
 const tokensOf = (item) => item.words.flatMap((word) => word.split(" "));
 const isHangul = (word) => /\p{Script=Hangul}/u.test(word);
 
@@ -26,6 +27,33 @@ function parseDate(text) {
   const time = Date.parse(`${text}T00:00:00Z`);
   return Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== text ? null : time;
 }
+
+const closed = (time) => [0, 6].includes(new Date(time).getUTCDay()) || HOLIDAYS.has(new Date(time).toISOString().slice(0, 10));
+
+/** The last day of a term counted from the day after `start`. One that falls on a Saturday, Sunday or public holiday moves to the next working day (Civil Act, Article 161). */
+function lastDay(start, days) {
+  const counted = start + days * DAY;
+  let time = counted;
+  while (closed(time)) time += DAY;
+  return { ...dateFacts(time), time, moved: time === counted ? "" : dateFacts(counted).label, movedDate: time === counted ? "" : dateFacts(counted).date };
+}
+
+const HOME_NAMES = new RegExp(`anyang|안양|安養|安阳|アニャン|manan|dongan|만안|동안구|${Object.values(STATIONS).filter((one) => !one.city).map((one) => `${one.en}|${one.ko}역`).join("|")}`, "i");
+const CITY_NAMES = Object.entries(OTHER_CITIES).map(([name, others]) => [name, new RegExp(`\\b${name}\\b|${others}`, "i")]);
+const LEFT = (name) => new RegExp(`\\b(?:from|left|leaving)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮)`, "i");
+
+/** The other city a text asks about, or "". A place the visitor only came from does not count, nor does one named beside Anyang. */
+export function cityIn(text) {
+  const words = String(text ?? "").replace(/\b(?:not|outside|leaving|left|from)(?: \w+)? anyang\b|안양(?:시)?(?:이|가)? ?(?:아니|아닌|말고|에서 (?:이사|나가|떠나))/gi, " ");
+  if (HOME_NAMES.test(words)) return "";
+  return CITY_NAMES.find(([name, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words))?.[0] || "";
+}
+/** Another city named beside Anyang, unless the visitor only came from it. */
+export const otherNamed = (text) => (HOME_NAMES.test(text) && CITY_NAMES.find(([, pattern]) => pattern.test(text) && !LEFT(pattern.source).test(text))?.[0]) || "";
+export const namesHome = (text) => HOME_NAMES.test(text);
+
+/** What the site says instead of Anyang's rules when the visitor asks about another city. */
+export const elsewhere = (city) => ({ ...refuse(`This site knows Anyang's rules only, and you named ${city}. Each city sets its own rules for waste and has its own offices. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`, "city"), city });
 
 function dateFacts(time) {
   const label = new Date(time).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
@@ -47,8 +75,10 @@ export class Desk {
         this.move = saved.move || null;
         this.version = Number(saved.version) || 0;
         // A list saved by an earlier version of the page gets the present wording and dates.
-        const planned = MOVE[this.move?.status] ? this.moveTasks(this.move.status, this.move.renting, dateFacts(Date.parse(this.move.date.date) + MOVE[this.move.status].days * DAY)) : [];
+        const planned = MOVE[this.move?.status] ? this.moveTasks(this.move.status, this.move.renting, Date.parse(this.move.date.date)) : [];
         this.tasks = this.tasks.map((task) => ({ ...task, ...planned.find((one) => one.id === task.id), done: !!task.done }));
+        // The task that the earlier version did not know joins its list once.
+        if (!saved.facts && this.tasks.some((task) => task.id === "plan-lease")) this.tasks.splice(1, 0, ...planned.filter((one) => one.id === "plan-lease-report"));
       }
     } catch {
       // A damaged save starts an empty list.
@@ -66,8 +96,8 @@ export class Desk {
 
   about() {
     return {
-      helpsWith: ["how to throw something away in Anyang", "subway rides between Anyang's stations on Lines 1 and 4", "move-in reports, lease stamps and a checklist with deadlines"],
-      cannot: ["book pickups", "pay fees or tell label prices", "file reports", "tell train times, fares or bus routes", "tell bin collection hours"],
+      helpsWith: ["how to throw something away in Anyang", "subway rides between eight stations in and next to Anyang on Lines 1 and 4", "move-in reports, lease reports, lease stamps and a checklist with deadlines"],
+      cannot: ["book pickups", "pay fees (the city's price list for labels is linked in the answer)", "file reports", "tell train times, fares or bus routes", "tell bin collection hours"],
       phones: Object.values(PHONES).map((phone) => ({ ...phone })),
       links: Object.values(SOURCES).map((source) => ({ ...source })),
       note: "This is not an official city site.",
@@ -79,14 +109,15 @@ export class Desk {
   item(id, count = null) {
     const item = ITEMS.find((one) => one.id === id);
     if (!item) return null;
-    const { words, fromFive, way, source, ...facts } = { ...item, ...(count >= 5 ? item.fromFive : null) };
-    return { ...facts, steps: [...facts.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] } };
+    const { words, fromFive, way, source, also = [], ...facts } = { ...item, ...(count >= 5 ? item.fromFive : null) };
+    return { ...facts, steps: [...facts.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] }, more: also.map((id) => ({ ...SOURCES[id] })) };
   }
 
   /** Finds what the visitor named. The best match comes first. */
   findDisposal(text) {
     const query = tidy(text);
     if (!query) return refuse("Name one thing to throw away, such as a sofa.", "item");
+    if (cityIn(text)) return elsewhere(cityIn(text));
     const count = countIn(text);
     const words = query.split(" ");
     // "boxes" and "bottles" also count as "box" and "bottle".
@@ -108,11 +139,15 @@ export class Desk {
       if (best) best += 30 * core.filter((word) => singular(word).some((one) => tokensOf(item).includes(one))).length;
       if (best) scored.push([best, item.id]);
     }
+    // A broken bottle or cup is broken glass, whatever else it is called.
+    const bottle = BROKEN.test(query) && scored.find(([, id]) => id === "glass-bottle");
+    if (bottle) scored.push([Math.max(bottle[0], ...scored.filter(([, id]) => id === "broken-glass").map(([best]) => best)) + 1, "broken-glass"]);
     scored.sort((a, b) => b[0] - a[0]);
+    for (let i = scored.length - 1; i > 0; i--) if (scored.findIndex(([, id]) => id === scored[i][1]) < i) scored.splice(i, 1);
     if (!scored.length) {
       return {
         asked: String(text).trim(),
-        ...refuse(`This site has no entry for that. The ${PHONES.city.name} can tell you: ${PHONES.city.number}.`, "item"),
+        ...refuse(`This site has no entry for that. The lookup knows English and Korean names of things. The ${PHONES.city.name} can tell you more: ${PHONES.city.number}.`, "item"),
         known: ITEMS.map((item) => item.en),
       };
     }
@@ -170,7 +205,7 @@ export class Desk {
       version: this.version,
       move: this.move ? { ...this.move } : null,
       checklist: this.tasks.map((task) => ({ ...task })),
-      rules: Object.fromEntries(Object.entries(MOVE).map(([id, rule]) => [id, { ...rule, source: { ...SOURCES[rule.source] } }])),
+      rules: Object.fromEntries(Object.entries(MOVE).map(([id, rule]) => [id, { ...rule, source: { ...SOURCES[rule.source] }, more: (rule.also || []).map((name) => ({ ...SOURCES[name] })) }])),
     };
   }
 
@@ -185,29 +220,42 @@ export class Desk {
       const next = this.getPlan().comingDays.filter((day) => day.label.startsWith(weekday)).map((day) => day.date).join(" and ");
       return refuse(`${moveDate} is not a ${weekday}. The next ones are ${next}.`, "moveDate");
     }
-    if (status !== "citizen" && status !== "foreigner") return refuse("Say whether you are a Korean citizen or a registered foreign resident.", "status");
+    if (!Object.hasOwn(MOVE, status) || !MOVE[status].days) return refuse("Say whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and a domestic residence card (F-4).", "status");
     if (typeof renting !== "boolean") return refuse("Say whether you are renting.", "renting");
-    const rule = MOVE[status];
-    const due = dateFacts(start + rule.days * DAY);
-    const planned = this.moveTasks(status, renting, due);
+    const planned = this.moveTasks(status, renting, start);
     const own = this.tasks.filter((task) => !task.id.startsWith("plan-"));
     if (own.length + planned.length > LONGEST) return refuse(`The checklist holds ${LONGEST} items. Remove some first.`, "moveDate");
-    return { ok: true, move: { date: dateFacts(start), status, renting }, overdue: start + rule.days * DAY < this.today(), checklist: planned };
+    return { ok: true, move: { date: dateFacts(start), status, renting }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(planned), checklist: planned };
   }
 
   planMove(wanted) {
     const plan = this.previewMove(wanted);
     if (!plan.ok) return plan;
+    const same = !plan.replaces.length;
     this.move = plan.move;
-    this.tasks = [...plan.checklist, ...this.tasks.filter((task) => !task.id.startsWith("plan-"))];
+    this.tasks = [...plan.checklist.map((task) => ({ ...task, done: same && !!this.tasks.find((one) => one.id === task.id)?.done })), ...this.tasks.filter((task) => !task.id.startsWith("plan-"))];
     this.changed();
     return { ok: true, move: { ...this.move }, overdue: plan.overdue, ...this.receipt() };
   }
 
-  /** The moving tasks. Only the report has a last day: the city ties the lease stamp to the report. */
-  moveTasks(status, renting, due) {
-    const add = (id, one, last) => ({ id, text: one.task, note: one.bring, when: one.when || "", due: last, done: false, source: { ...SOURCES[one.source] } });
-    return [add("plan-report", MOVE[status], due), ...(renting ? [add("plan-lease", MOVE.lease, null)] : [])];
+  /** The moving tasks already on the list that a new plan would change or take away. */
+  replacedBy(planned) {
+    const key = (task) => `${task.id} ${task.text} ${task.due?.date || ""}`;
+    const coming = planned.map(key);
+    const old = this.tasks.filter((task) => task.id.startsWith("plan-"));
+    return old.some((task) => !coming.includes(key(task))) ? old.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`) : [];
+  }
+
+  /** The moving tasks. Only the report has a date: the other two hang on the day the lease was signed and the day of the report. */
+  moveTasks(status, renting, start) {
+    const add = (id, one, due) => ({ id, text: one.task, note: one.bring, when: one.when || "", due, moved: "", movedDate: "", done: false, source: { ...SOURCES[one.source] }, more: (one.also || []).map((name) => ({ ...SOURCES[name] })) });
+    const { date, label, moved, movedDate } = lastDay(start, MOVE[status].days);
+    const report = { ...add("plan-report", MOVE[status], { date, label }), days: MOVE[status].days, moved, movedDate };
+    if (moved) {
+      report.note = `Day ${MOVE[status].days} is ${moved}, a weekend or a public holiday, so the law moves the last day to the next working day. ${report.note}`;
+      report.more.push({ ...SOURCES.lastday });
+    }
+    return [report, ...(renting ? [add("plan-lease-report", MOVE.leaseReport, null), add("plan-lease", MOVE.lease, null)] : [])];
   }
 
   /** The same day one year later, when a date is too long ago to plan and that later day is not. */
@@ -269,7 +317,7 @@ export class Desk {
   changed() {
     this.version += 1;
     try {
-      this.storage?.setItem(KEY, JSON.stringify({ version: this.version, tasks: this.tasks, move: this.move }));
+      this.storage?.setItem(KEY, JSON.stringify({ facts: 2, version: this.version, tasks: this.tasks, move: this.move }));
     } catch {
       // Private windows may refuse storage. The list then lasts until the page closes.
     }

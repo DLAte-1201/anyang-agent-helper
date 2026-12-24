@@ -36,7 +36,7 @@
     },
     {
       "name": "plan_route",
-      "description": "Plan a subway ride between two stations in Anyang on Lines 1 and 4. Returns each ride with its line, direction and number of stops, and where to change. It has no train times, fares or buses.",
+      "description": "Plan a subway ride between two of eight stations in and next to Anyang on Lines 1 and 4. Returns each ride with its line, direction and number of stops, and where to change. It has no train times, fares or buses.",
       "effect": "read",
       "inputSchema": {
         "type": "object",
@@ -89,7 +89,7 @@
     },
     {
       "name": "plan_move",
-      "description": "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page asks the visitor first when they did not ask for a plan. overdue true means the deadline has passed.",
+      "description": "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page asks the visitor first when they did not ask for a plan, or when it would replace moving tasks. When the visitor said not to change the list, it changes nothing. overdue true means the deadline has passed.",
       "effect": "write",
       "inputSchema": {
         "type": "object",
@@ -124,9 +124,10 @@
             "enum": [
               "citizen",
               "foreigner",
+              "overseas",
               "not_said"
             ],
-            "description": "citizen for a Korean citizen, foreigner for a registered foreign resident. not_said when the visitor has not told you. Never guess it."
+            "description": "citizen for a Korean citizen, foreigner for a registered foreign resident, overseas for a Korean with a foreign nationality who has a domestic residence card (F-4). not_said when the visitor has not told you. Never guess it."
           },
           "home": {
             "type": "string",
