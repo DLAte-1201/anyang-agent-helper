@@ -119,3 +119,4 @@ footer { margin-top: 40px; padding-top: 24px; padding-bottom: 48px; border-top: 
   main { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   #assistant { order: 0; position: static; }
 }
+dialog button { margin-top: 8px; }

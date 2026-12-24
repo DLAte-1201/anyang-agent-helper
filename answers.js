@@ -76,9 +76,10 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
       const task = call.messages.findLast((message) => message.role === "user")?.content || "";
       const found = results.flatMap((one) => (one.result?.matches || []).map((match) => match.id));
       if (names.includes("website_find_disposal") && languageOf(task) !== "other" && results.length && results.every((one) => one.result?.exact) && things(task).every((id) => found.includes(id))) return hand(chosen(results, ""));
-      // The visitor said no, or wants the list left alone. A desk that is asked again only tries again.
-      if (results.some(refusedByVisitor)) return hand(results);
       let reply = await chat(call);
+      // The visitor said no, or wants the list left alone. A desk that only tries the same again is stopped here.
+      const tried = messages.flatMap((message) => message.tool_calls || []).map((one) => one.function?.name);
+      if (results.some(refusedByVisitor) && reply.toolCalls.every((one) => tried.includes(one.function?.name))) return hand(results);
       const words = said(today());
       // The visitor asked for the plan and gave every detail, and the model stopped at reading the rules. Remind it once.
       if (names.includes("website_plan_move") && !reply.toolCalls.length && reply.model !== USED_UP && words?.wantsPlan && words.dates.length === 1 && words.status && words.home && !results.some((one) => one.result?.move && !one.result.rules)) {

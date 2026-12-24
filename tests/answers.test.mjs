@@ -221,12 +221,12 @@ test("a request in another language does not end at the first thing found", asyn
 });
 test("after the visitor's no, neither desk tries again", async () => {
   const desk = new Desk({ now }), declined = ok({ ok: false, field: "declined", reason: "no", preview: desk.previewMove(PLAN) }); let asked = 0;
-  const llm = { chat: async () => { asked++; return { content: "", toolCalls: [{ id: "m", name: "moving_desk", function: { name: "moving_desk" } }], finishReason: "tool_calls" }; } };
+  const llm = { chat: async () => { asked++; return { content: "", toolCalls: [{ id: "m", function: { name: asked === 2 ? "website_plan_move" : "moving_desk" } }], finishReason: "tool_calls" }; } };
   groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now });
   const user = { role: "user", content: "I'm a foreign resident, I rent, I move on January 4, 2027. Update my checklist." };
   await llm.chat({ messages: [{ role: "system" }, user], tools: tools(...front) });
-  const told = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "task" }, calls, tool(declined)], tools: tools("website_plan_move") });
-  assert.equal(asked, 1); assert.match(told.content, /I left your checklist as it was/);
+  const told = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "task" }, { ...calls, tool_calls: [{ id: "c", type: "function", function: { name: "website_plan_move", arguments: "{}" } }] }, tool(declined)], tools: tools("website_plan_move") });
+  assert.equal(told.toolCalls.length, 0); assert.match(told.content, /I left your checklist as it was/);
   const answer = await llm.chat({ messages: [{ role: "system" }, user, calls, tool({ cruse: 1, text: told.content })], tools: tools(...front) });
   assert.equal(answer.toolCalls.length, 0); assert.match(answer.content, /I left your checklist as it was/);
 });
