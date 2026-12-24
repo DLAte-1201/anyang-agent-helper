@@ -1,6 +1,10 @@
 // Draws the page and connects its controls to the desk.
-import { LINES, SOURCES, STATIONS } from "./data.js";
-import { desk } from "./desk.js";
+import { ITEMS, LINES, SOURCES, STATIONS } from "./data.js";
+import { desk, fold } from "./desk.js";
+import { PAGE } from "./page-text.js";
+import { ITEMS_ES } from "./spanish.js";
+import { refusalText, rideText, taskText, wasteText } from "./plain.js";
+import { languageOf } from "./visitor.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -11,32 +15,40 @@ function el(tag, props = {}, ...children) {
 }
 const ko = (text, className = "") => el("span", { lang: "ko", className }, text);
 
-const links = (sources) => el("span", { className: "src" }, ...sources.map((source) => el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title)));
 
-function drawWaste(result) {
+let lang = "en";
+const word = (key, n, own = lang) => (PAGE[own][key] || PAGE.en[key]).replace("{n}", n);
+/** The official pages. Their titles are ours and in English, so elsewhere the address says whose page it is. */
+const links = (sources, own = lang) => el("span", { className: "src" }, ...[...new Map(sources.map((source) => [source.url, source])).values()].map((source) => el("a", { href: source.url, target: "_blank", rel: "noopener" }, own === "en" ? source.title : `${own === "ko" ? "공식 안내" : "Página oficial"}: ${new URL(source.url).host}`)));
+const taskLines = (task, status) => taskText(task, status, lang);
+let lastWaste = null;
+
+/** A Korean or Spanish name gets its answer in that language, whatever the page is set to. */
+function drawWaste(result, own = lang) {
+  lastWaste = [result, own];
   const box = $("waste-result");
   box.replaceChildren();
   if (!result.ok) {
-    box.append(el("p", { className: "error" }, result.reason));
+    box.append(el("p", { className: "error", lang: own }, refusalText(result, own)));
     return;
   }
   const [item, ...others] = result.matches;
+  const text = wasteText(item, own);
   box.append(
-    el("article", { className: `label ${item.wayId}` },
-      el("header", {}, el("strong", {}, item.way.en), ko(item.way.ko)),
-      el("h3", {}, item.en, " ", ko(item.ko)),
-      el("ol", {}, ...item.steps.map((step) => el("li", {}, step))),
-      item.not ? el("p", { className: "not" }, item.not) : null,
-      item.tip ? el("p", {}, item.tip) : null,
-      el("blockquote", {}, ko(item.city), " ", links([item.source, ...item.more])),
+    el("article", { className: `label ${item.wayId}`, lang: own },
+      el("header", {}, el("strong", {}, text.way), own === "ko" ? null : ko(item.way.ko)),
+      el("h3", {}, text.name, " ", own === "ko" ? null : ko(item.ko)),
+      el("ol", {}, ...text.steps.map((step) => el("li", {}, step))),
+      ...text.extra.map((line) => el("p", { className: line === item.not ? "not" : "" }, line)),
+      el("blockquote", {}, ko(item.city), " ", links([item.source, item.fee?.page, ...item.more].filter(Boolean), own)),
     ),
   );
   if (others.length) {
-    box.append(el("p", { className: "others" }, "Or did you mean ", ...others.flatMap((other, i) => {
-      const pick = el("button", { type: "button", className: "link" }, other.en);
-      pick.addEventListener("click", () => drawWaste({ ok: true, matches: [other, ...result.matches.filter((one) => one !== other)] }));
-      return i ? [" or ", pick] : [pick];
-    }), "?"));
+    box.append(el("p", { className: "others" }, word("other", 0, own), " ", ...others.flatMap((other, i) => {
+      const pick = el("button", { type: "button", className: "link" }, wasteText(other, own).name);
+      pick.addEventListener("click", () => drawWaste({ ok: true, matches: [other, ...result.matches.filter((one) => one !== other)] }, own));
+      return i ? [word("or", 0, own), pick] : [pick];
+    }), own === "ko" ? "" : "?"));
   }
 }
 
@@ -45,47 +57,73 @@ function drawRide() {
   const plan = desk.planRoute(from, to);
   const box = $("ride-result");
   if (!plan.ok) {
-    box.replaceChildren(el("p", { className: "error" }, plan.reason));
+    box.replaceChildren(el("p", { className: "error" }, lang === "en" ? plan.reason : { ko: "서로 다른 두 역을 고르세요.", es: "Elige dos estaciones distintas." }[lang]));
     return;
   }
-  const rides = plan.rides.map((ride) => {
+  const text = rideText(plan, lang);
+  const rides = plan.rides.map((ride, i) => {
     const { stops } = LINES[ride.line];
     const at = (name) => stops.findIndex((id) => STATIONS[id].en === name);
     const [a, b] = [at(ride.from.en), at(ride.to.en)];
     const passed = stops.slice(Math.min(a, b), Math.max(a, b) + 1);
     if (a > b) passed.reverse();
     return el("div", { className: `ride line${ride.line}` },
-      el("p", {}, el("b", { className: "badge" }, String(ride.line)), ` Line ${ride.line}, ${ride.direction}, ${ride.stops} ${ride.stops === 1 ? "stop" : "stops"}`),
+      el("p", {}, el("b", { className: "badge" }, String(ride.line)), lang === "en" ? ` Line ${ride.line}, ${ride.direction}, ${ride.stops} ${ride.stops === 1 ? "stop" : "stops"}` : ` ${text.rides[i]}`),
       el("ol", {}, ...passed.map((id) => el("li", {}, STATIONS[id].en, ko(STATIONS[id].ko)))));
   });
-  box.replaceChildren(...rides, el("p", { className: "fine" }, plan.change ? `Change at ${plan.change.en}. ${plan.note}` : plan.note));
+  box.replaceChildren(...rides, el("p", { className: "fine" }, [text.change, text.note].filter(Boolean).join(" ")));
+}
+
+/** What a task says under its tick box, in the page's language. */
+function taskBody(task, status) {
+  const local = taskLines(task, status);
+  const day = local ? (local.due ? el("b", { className: "when" }, local.due) : null)
+    : task.due ? el("time", { dateTime: task.due.date }, lang === "en" ? `By ${task.due.label}` : task.due.date) : task.when ? el("b", { className: "when" }, task.when) : null;
+  return [day, !local && task.note ? el("p", {}, task.note) : null, task.source ? el("p", {}, links([task.source, ...(task.more || [])])) : null];
 }
 
 function drawChecklist() {
-  const { checklist, version } = desk.getPlan();
+  const { checklist, version, move } = desk.getPlan();
   const box = $("checklist");
   if (!checklist.length) {
-    box.replaceChildren(el("p", { className: "fine" }, "Your checklist is empty. It stays in this browser."));
+    box.replaceChildren(el("p", { className: "fine" }, word("empty")));
     return;
   }
   const rows = checklist.map((task) => {
+    const text = taskLines(task, move?.status)?.text || task.text;
     const tick = el("input", { type: "checkbox", checked: task.done });
     tick.addEventListener("change", () => desk.setDone(task.id, tick.checked));
-    const remove = el("button", { type: "button", className: "link" }, "Remove");
-    remove.setAttribute("aria-label", `Remove: ${task.text}`);
+    const remove = el("button", { type: "button", className: "link" }, word("remove"));
+    remove.setAttribute("aria-label", `${word("remove")}: ${text}`);
     remove.addEventListener("click", () => desk.removeTask(task.id));
-    return el("li", { className: task.done ? "done" : "" },
-      el("label", {}, tick, el("span", {}, task.text)),
-      task.due ? el("time", { dateTime: task.due.date }, `By ${task.due.label}`) : task.when ? el("b", { className: "when" }, task.when) : null,
-      task.note ? el("p", {}, task.note) : null,
-      task.source ? el("p", {}, links([task.source, ...(task.more || [])])) : null,
-      remove);
+    return el("li", { className: task.done ? "done" : "" }, el("label", {}, tick, el("span", {}, text)), ...taskBody(task, move?.status), remove);
   });
-  const clear = el("button", { type: "button", className: "link" }, "Delete the whole list");
+  const clear = el("button", { type: "button", className: "link" }, word("clear"));
   clear.addEventListener("click", () => {
-    if (window.confirm(`Delete all ${checklist.length} items? This cannot be undone.`)) desk.clearTasks(version);
+    if (window.confirm(word("sureClear", checklist.length))) desk.clearTasks(version);
   });
   box.replaceChildren(el("ul", {}, ...rows), clear);
+}
+
+/** Tasks shown beside the list, without touching it. */
+const shown = (tasks, status, ...more) => [el("ul", {}, ...tasks.map((task) => el("li", {}, el("b", {}, taskLines(task, status)?.text || task.text), ...taskBody(task, status)))), ...more.filter(Boolean).map((line) => el("p", { className: "fine" }, line))];
+let redrawDates = () => {}, redrawLease = () => {};
+
+/** Puts the whole page in one language. English is what index.html holds. */
+const english = new Map();
+function speak(next) {
+  lang = next;
+  document.documentElement.lang = next;
+  for (const node of document.querySelectorAll("[data-t]")) {
+    if (!english.has(node)) english.set(node, node.textContent);
+    node.textContent = PAGE[next][node.dataset.t] || english.get(node);
+  }
+  for (const button of $("langs").children) button.setAttribute("aria-pressed", String(button.dataset.lang === next));
+  $("waste-item").placeholder = word("placeholder");
+  $("task-text").placeholder = word("ownPlaceholder");
+  $("move-error").textContent = "";
+  drawChecklist(); drawRide(); redrawDates(); redrawLease();
+  if (lastWaste) drawWaste(lastWaste[0]);
 }
 
 /** The form shows the move the list was made for, also when the assistant planned it. */
@@ -95,6 +133,8 @@ function showMove() {
   $("move-date").value = move.date.date;
   $("move-status").value = move.status;
   $("move-renting").checked = move.renting;
+  $("move-signed").value = move.signed || "";
+  $("move-signed-label").hidden = !move.renting;
 }
 
 function start() {
@@ -106,23 +146,47 @@ function start() {
   }
   $("waste-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    drawWaste(desk.findDisposal($("waste-item").value));
+    const text = $("waste-item").value, own = languageOf(text);
+    const result = desk.findDisposal(text);
+    // "colchon" without its accent is Spanish too: only the Spanish names hold it.
+    const name = fold(text.toLowerCase().trim()), id = result.matches?.[0].id;
+    const spanish = ITEMS_ES[id]?.words?.includes(name) && !ITEMS.find((item) => item.id === id).words.includes(name);
+    drawWaste(result, own === "ko" || own === "es" ? own : spanish ? "es" : lang);
   });
+  const wish = () => ({ moveDate: $("move-date").value, status: $("move-status").value, renting: $("move-renting").checked, signed: $("move-renting").checked ? $("move-signed").value : "" });
+  $("langs").addEventListener("click", (event) => { const next = event.target.dataset.lang; if (next) speak(next); });
   $("ride-form").addEventListener("submit", (event) => event.preventDefault());
   $("move-date").value = desk.getPlan().today.date;
   $("move-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    const wanted = { moveDate: $("move-date").value, status: $("move-status").value, renting: $("move-renting").checked };
+    const wanted = wish();
     const { replaces = [], checklist = [] } = desk.previewMove(wanted);
     const lines = (tasks) => tasks.map((text) => `- ${text}`).join("\n");
-    if (replaces.length && !window.confirm(`Replace the moving tasks on your checklist? Your own items stay.\n\nGoes:\n${lines(replaces)}\n\nComes:\n${lines(checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`))}`)) return showMove();
+    if (replaces.length && !window.confirm(`${word("replace")}\n\n${word("goes")}:\n${lines(replaces)}\n\n${word("comes")}:\n${lines(checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`))}`)) return showMove();
     const result = desk.planMove(wanted);
-    $("move-error").textContent = result.ok ? (result.overdue ? "That deadline has passed. Report as soon as you can." : "") : result.reason;
+    redrawDates = () => {}; $("move-dates").replaceChildren();
+    $("move-error").textContent = result.ok ? (result.overdue ? word("late") : "") : refusalText(result, lang);
+  });
+  $("move-renting").addEventListener("change", () => { $("move-signed-label").hidden = !$("move-renting").checked; });
+  $("move-only").addEventListener("click", () => {
+    const wanted = wish();
+    redrawDates = () => {
+      const result = desk.previewMove(wanted);
+      $("move-error").textContent = result.ok ? "" : refusalText(result, lang);
+      $("move-dates").replaceChildren(...(result.ok ? shown(result.checklist, wanted.status, result.overdue ? word("late") : "", word("noChange")) : []));
+    };
+    redrawDates();
+  });
+  $("lease-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const signed = $("lease-signed").value;
+    redrawLease = () => $("lease-result").replaceChildren(...shown([desk.leaseTask(signed)], "", signed ? "" : word("signFirst")));
+    redrawLease();
   });
   $("task-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const result = desk.addTask({ text: $("task-text").value });
-    $("move-error").textContent = result.ok ? "" : result.reason;
+    $("move-error").textContent = result.ok ? "" : lang === "en" ? result.reason : refusalText(result, lang);
     if (result.ok) $("task-text").value = "";
   });
   for (const source of Object.values(SOURCES)) {
@@ -134,6 +198,7 @@ function start() {
   drawChecklist();
   drawRide();
   drawWaste(desk.findDisposal("sofa"));
+  if (/^#(?:ko|es)$/.test(location.hash)) speak(location.hash.slice(1));
 }
 
 start();

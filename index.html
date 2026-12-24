@@ -17,68 +17,82 @@
 <body>
 <header class="top">
   <p class="brand">Anyang Agent Helper <span lang="ko">안양 에이전트 도우미</span></p>
-  <h1>Getting things done in Anyang, in plain English.</h1>
-  <p class="lead">Ask in English or Korean. In another language the helper tries to translate, and the checked facts always follow in English. Answers about waste and moving come from official Korean pages, with the words you need to write or say.</p>
+  <div class="langs" id="langs" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" lang="en">English</button><button type="button" data-lang="ko" aria-pressed="false" lang="ko">한국어</button><button type="button" data-lang="es" aria-pressed="false" lang="es">Español</button></div>
+  <h1 data-t="title">Getting things done in Anyang, in plain English.</h1>
+  <p class="lead" data-t="lead">Ask in English, Korean or Spanish. In another language the helper tries to translate, and the checked facts always follow in English. Answers about waste and moving come from official Korean pages, with the words you need to write or say.</p>
 </header>
 
 <main>
 <section id="assistant" aria-labelledby="assistant-heading">
-  <h2 id="assistant-heading">Ask the helper</h2>
+  <h2 id="assistant-heading" data-t="ask">Ask the helper</h2>
   <p id="assistant-status" role="status">Connecting the helper… The tools on this page work without it.</p>
   <div id="starters" class="starters" hidden></div>
   <div id="agent-app">
     <div data-ns-slot="header"></div>
     <div data-ns-slot="chat"></div>
-    <details class="behind"><summary>See which agents are working</summary><div data-ns-slot="agents"></div></details>
+    <details class="behind"><summary data-t="behind">See which agents are working</summary><div data-ns-slot="agents"></div></details>
     <div data-ns-slot="settings"></div>
   </div>
-  <p class="fine">Your messages go to an AI model on Cloudflare, paid for by this site, or to your own provider when you add a key. Do not type ID numbers or addresses. Nothing you did not ask for is added, and nothing is deleted without your yes.</p>
+  <p class="fine" data-t="privacy">Your messages go to an AI model on Cloudflare, paid for by this site, or to your own provider when you add a key. Do not type ID numbers or addresses. Nothing you did not ask for is added, and nothing is deleted without your yes.</p>
 </section>
 
 <div class="tools">
 <section aria-labelledby="waste-heading">
-  <h2 id="waste-heading">What are you throwing away?</h2>
+  <h2 id="waste-heading" data-t="waste">What are you throwing away?</h2>
   <form id="waste-form" class="line">
-    <label class="hide" for="waste-item">Thing to throw away</label>
+    <label class="hide" for="waste-item" data-t="wasteLabel">Thing to throw away</label>
     <input id="waste-item" maxlength="80" autocomplete="off" placeholder="sofa, 냉장고, milk carton">
-    <button>Look it up</button>
+    <button data-t="look">Look it up</button>
   </form>
-  <p class="fine">This box knows English and Korean words. In another language, ask the helper.</p>
+  <p class="fine" data-t="wasteNote">This box knows English, Korean and Spanish words. In another language, ask the helper.</p>
   <div id="waste-result" aria-live="polite"></div>
 </section>
 
 <section aria-labelledby="ride-heading">
-  <h2 id="ride-heading">Where are you going?</h2>
-  <p class="fine">Eight stations in Anyang and next to it. Geumjeong is in Gunpo.</p>
+  <h2 id="ride-heading" data-t="ride">Where are you going?</h2>
+  <p class="fine" data-t="rideNote">Eight stations in Anyang and next to it. Geumjeong is in Gunpo.</p>
   <form id="ride-form" class="line">
-    <label>From <select id="ride-from"></select></label>
-    <label>To <select id="ride-to"></select></label>
+    <label><span data-t="from">From</span> <select id="ride-from"></select></label>
+    <label><span data-t="to">To</span> <select id="ride-to"></select></label>
   </form>
   <div id="ride-result" aria-live="polite"></div>
 </section>
 
 <section aria-labelledby="move-heading">
-  <h2 id="move-heading">Moving in?</h2>
+  <h2 id="move-heading" data-t="move">Moving in?</h2>
   <form id="move-form" class="move">
-    <label>Moving day <input id="move-date" type="date" required></label>
-    <label>You are <select id="move-status"><option value="foreigner">a registered foreign resident</option><option value="overseas">a foreign-national Korean (F-4 card)</option><option value="citizen">a Korean citizen</option></select></label>
-    <label class="check"><input id="move-renting" type="checkbox" checked> I am renting</label>
-    <button>Make my checklist</button>
+    <label><span data-t="moveDay">Moving day</span> <input id="move-date" type="date" required></label>
+    <label><span data-t="youAre">You are</span> <select id="move-status"><option value="foreigner" data-t="foreigner">a registered foreign resident</option><option value="overseas" data-t="overseas">a foreign-national Korean (F-4 card)</option><option value="citizen" data-t="citizen">a Korean citizen</option></select></label>
+    <label class="check"><input id="move-renting" type="checkbox" checked> <span data-t="renting">I am renting</span></label>
+    <label id="move-signed-label"><span data-t="signedDay">Lease signed on (if you know)</span> <input id="move-signed" type="date"></label>
+    <button data-t="make">Make my checklist</button>
+    <button type="button" id="move-only" class="quiet" data-t="only">Only show me the dates</button>
   </form>
   <p id="move-error" class="error" role="alert"></p>
+  <div id="move-dates" class="dates" aria-live="polite"></div>
   <div id="checklist" aria-live="polite"></div>
   <form id="task-form" class="line">
-    <label class="hide" for="task-text">Your own item</label>
+    <label class="hide" for="task-text" data-t="ownLabel">Your own item</label>
     <input id="task-text" maxlength="120" autocomplete="off" placeholder="Add your own item">
-    <button class="quiet">Add</button>
+    <button class="quiet" data-t="add">Add</button>
   </form>
+</section>
+
+<section aria-labelledby="lease-heading">
+  <h2 id="lease-heading" data-t="lease">Do you have to report your lease?</h2>
+  <p class="fine" data-t="leaseNote">Counted from the day you signed, not from the day you move.</p>
+  <form id="lease-form" class="move">
+    <label><span data-t="signedDay">Lease signed on (if you know)</span> <input id="lease-signed" type="date"></label>
+    <button data-t="leaseButton">Show me the deadline</button>
+  </form>
+  <div id="lease-result" class="dates" aria-live="polite"></div>
 </section>
 </div>
 </main>
 
 <footer>
-  <p>Not an official city site. City call center: <a href="tel:03180457000">031-8045-7000</a> (Korean).</p>
-  <details><summary>Where the answers come from</summary><ul id="sources"></ul><p>Read on 22, 24 and 25 December 2026.</p></details>
+  <p><span data-t="foot">Not an official city site. City call center:</span> <a href="tel:03180457000">031-8045-7000</a> (Korean).</p>
+  <details><summary data-t="sources">Where the answers come from</summary><ul id="sources"></ul><p data-t="read">Read on 22, 24 and 25 December 2026.</p></details>
   <p>For other agents: <a href="agent-manifest.json">agent-manifest.json</a>, <a href="anyang_helper.network.json">agent network</a>, <a href="actions.json">actions</a>, <a href="https://github.com/DLAte-1201/anyang-agent-helper">source code</a>.</p>
 </footer>
 </body>

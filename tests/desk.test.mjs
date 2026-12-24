@@ -27,7 +27,7 @@ test("every item can be found by its own names", () => {
   }
 });
 test("says so when it has no entry", () => {
-  for (const text of ["uranium", "wall paint", "", "   "]) assert.equal(fresh().findDisposal(text).ok, false, text);
+  for (const text of ["uranium", "telescope", "", "   "]) assert.equal(fresh().findDisposal(text).ok, false, text);
 });
 test("rides: direct, with a change, both ways, and refusals", () => {
   const change = fresh().planRoute("anyang", "beomgye");

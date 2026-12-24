@@ -29,7 +29,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "The thing alone, translated into English unless it is Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans."
+            "description": "The thing alone, translated into English unless it is Korean, such as sofa or 냉장고. No price and no claim of the visitor. Put the number first when the visitor gave one, such as 5 desk fans."
           }
         }
       }
@@ -79,7 +79,7 @@
     },
     {
       "name": "get_move_plan",
-      "description": "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, the last day in the visitor's own case when they named the day (yourCase), and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
+      "description": "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, the last day in the visitor's own case when they named the day (yourCase), the last day of the lease report when they named the day of signing (leaseCase), and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
       "effect": "read",
       "inputSchema": {
         "type": "object",
@@ -103,7 +103,7 @@
         "properties": {
           "moveDate": {
             "type": "string",
-            "description": "The day they move in, YYYY-MM-DD. Any day from 60 days ago to one year from now works. Use the date the visitor gave. comingDays in website_get_move_plan only helps with words such as \"next Friday\" and is not a limit."
+            "description": "The day they move in, YYYY-MM-DD, never the day they signed the lease. Any day from 60 days ago to one year from now works. Use the date the visitor gave. comingDays in website_get_move_plan only helps with words such as \"next Friday\" and is not a limit."
           },
           "weekday": {
             "type": "string",

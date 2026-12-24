@@ -1,6 +1,7 @@
 // The site's rules. The page's own controls and the assistant's actions both call this one object,
 // so they always give the same answer.
-import { HOLIDAYS, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
+import { FEES, HOLIDAYS, HOME_PLACES, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
+import { ITEMS_ES } from "./spanish.js";
 
 const KEY = "anyang-helper-checklist-v2";
 const DAY = 86_400_000;
@@ -16,9 +17,12 @@ export function countIn(text) {
   return Number(found) || NUMBERS[found] || null;
 }
 // Words that say nothing about what kind of thing it is.
-const FILLER = new Set("a an the my our some old new used broken dead empty small big large leftover household home apartment 헌 낡은 고장난 빈 큰 작은 오래된".split(" "));
-const BROKEN = /\b(?:broken|shattered|smashed|cracked)\b|깨진|깨졌|조각/;
-const tokensOf = (item) => item.words.flatMap((word) => word.split(" "));
+const FILLER = new Set("a an the my our some old new used broken dead empty small big large leftover household home apartment 헌 낡은 고장난 빈 큰 작은 오래된 el la los las un una unos unas mi mis de viejo vieja viejos viejas usado usada roto rota rotos rotas vacio vacia grande pequeno pequena".split(" "));
+const BROKEN = /\b(?:broken|shattered|smashed|cracked|rot[oa]s?)\b|깨진|깨졌|조각/;
+/** Without accents, so that "colchon" and "colchón" are one word. Hangul stays whole. */
+export const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+const namesOf = (item) => [...item.words, ...(ITEMS_ES[item.id]?.words || [])];
+const tokensOf = (item) => namesOf(item).flatMap((word) => word.split(" "));
 const isHangul = (word) => /\p{Script=Hangul}/u.test(word);
 
 function parseDate(text) {
@@ -38,26 +42,57 @@ function lastDay(start, days) {
   return { ...dateFacts(time), time, moved: time === counted ? "" : dateFacts(counted).label, movedDate: time === counted ? "" : dateFacts(counted).date };
 }
 
-const HOME_NAMES = new RegExp(`anyang|안양|安養|安阳|アニャン|manan|dongan|만안|동안구|${Object.values(STATIONS).filter((one) => !one.city).map((one) => `${one.en}|${one.ko}역`).join("|")}`, "i");
+const HOME_NAMES = new RegExp(`anyang|안양|安養|安阳|アニャン|${HOME_PLACES}|${Object.values(STATIONS).filter((one) => !one.city).map((one) => `${one.en}|${one.ko}역`).join("|")}`, "i");
 const CITY_NAMES = Object.entries(OTHER_CITIES).map(([name, others]) => [name, new RegExp(`\\b${name}\\b|${others}`, "i")]);
-const LEFT = (name) => new RegExp(`\\b(?:from|left|leaving)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮)`, "i");
+const LEFT = (name) => new RegExp(`\\b(?:from|left|leaving|desde)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮)`, "i");
+
+// A place this site does not know at all: "in Atlantis", "역삼동에 살아요". Words that only look like one are left out.
+const NO_PLACE = /^(?:korea|south korea|korean|english|spanish|hangul|gyeonggi|the|my|a|an|i|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|seollal|chuseok|line|corea|enero|gov|government|google|naver|kakao|christmas|styrofoam|plastic)$/i;
+const NO_KOREAN_PLACE = /^(?:다시|역시|혹시|즉시|잠시|임시|몇시|도시|우리시|접시|택시|가구|도구|입구|출구|친구|기구|누구|항구|배구|지구|창구|이동|운동|행동|자동|활동|수동|작동|공동|동|시|구|군)$/;
+function unknownPlace(text) {
+  for (const [, name] of text.matchAll(/\b(?:in|to|en|a) (?:the city of )?(\p{Lu}\p{Ll}+(?:-\p{Ll}+)?)(?=$|[\s,.;:?!])/gu)) if (!NO_PLACE.test(name)) return name;
+  for (const [, name] of text.matchAll(/(?:^|[\s,.])([가-힣]{1,4}(?:시|군|구|동))(?:에서|에|로|으로) ?(?:살|거주|이사|사는|있는 집|버)/g)) if (!NO_KOREAN_PLACE.test(name)) return name;
+  return "";
+}
 
 /** The other city a text asks about, or "". A place the visitor only came from does not count, nor does one named beside Anyang. */
 export function cityIn(text) {
-  const words = String(text ?? "").replace(/\b(?:not|outside|leaving|left|from)(?: \w+)? anyang\b|안양(?:시)?(?:이|가)? ?(?:아니|아닌|말고|에서 (?:이사|나가|떠나))/gi, " ");
+  const words = String(text ?? "").replace(/\b(?:not|outside|leaving|left|from)(?: (?!in\b)\w+)? anyang\b|\bnot (?:in|live in|living in) anyang\b|안양(?:시)?(?:이|가|은|는)? ?(?:아니|아닌|아닙|말고|에서 (?:이사|나가|떠나))/gi, " ");
+  if (/gwanak-?gu|관악구/i.test(words)) return "Seoul";
   if (HOME_NAMES.test(words)) return "";
-  return CITY_NAMES.find(([name, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words))?.[0] || "";
+  const known = CITY_NAMES.find(([name, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words))?.[0];
+  return known || (CITY_NAMES.some(([, pattern]) => pattern.test(words)) ? "" : unknownPlace(words));
 }
 /** Another city named beside Anyang, unless the visitor only came from it. */
 export const otherNamed = (text) => (HOME_NAMES.test(text) && CITY_NAMES.find(([, pattern]) => pattern.test(text) && !LEFT(pattern.source).test(text))?.[0]) || "";
-export const namesHome = (text) => HOME_NAMES.test(text);
+export const namesHome = (text) => HOME_NAMES.test(text) && !cityIn(text);
 
-/** What the site says instead of Anyang's rules when the visitor asks about another city. */
-export const elsewhere = (city) => ({ ...refuse(`This site knows Anyang's rules only, and you named ${city}. Each city sets its own rules for waste and has its own offices. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`, "city"), city });
+/** What the site says instead of Anyang's rules when the visitor asks about another city, or names a place this site does not know. */
+export const elsewhere = (city) => {
+  const known = Object.hasOwn(OTHER_CITIES, city);
+  return { ...refuse(known
+    ? `This site knows Anyang's rules only, and you named ${city}. Each city sets its own rules for waste and has its own offices. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`
+    : `Is ${city} in Anyang? I do not know that place, and this site knows Anyang's rules only. If it is in Anyang, say "yes, in Anyang". If not, ask that city's office, or call ${PHONES.government.number}, the government's help line for every city.`, "city"), city, known };
+};
 
 function dateFacts(time) {
   const label = new Date(time).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
   return { date: new Date(time).toISOString().slice(0, 10), label };
+}
+
+const taskOf = (id, one, due) => ({ id, text: one.task, note: one.bring, when: one.when || "", due, moved: "", movedDate: "", done: false, source: { ...SOURCES[one.source] }, more: (one.also || []).map((name) => ({ ...SOURCES[name] })) });
+
+/** The city's price for the thing a query names, or null. The longest name wins: "silla de ruedas" is no "silla". */
+function feeFor(query) {
+  const plain = query.split(" ").map((word) => word.replace(/(?<=..[^s])s$/, "")).join(" "), solid = query.replace(/ /g, "");
+  let best = null, length = 0;
+  for (const one of FEES) for (const word of one.words) {
+    const hit = isHangul(word) ? solid.includes(word) : ` ${query} `.includes(` ${word} `) || ` ${plain} `.includes(` ${word} `);
+    if (hit && word.length > length) [best, length] = [one, word.length];
+  }
+  if (!best) return null;
+  const { words, page, ...fee } = best;
+  return { ...fee, page: { ...SOURCES[page] } };
 }
 
 export class Desk {
@@ -75,7 +110,7 @@ export class Desk {
         this.move = saved.move || null;
         this.version = Number(saved.version) || 0;
         // A list saved by an earlier version of the page gets the present wording and dates.
-        const planned = MOVE[this.move?.status] ? this.moveTasks(this.move.status, this.move.renting, Date.parse(this.move.date.date)) : [];
+        const planned = MOVE[this.move?.status] ? this.moveTasks(this.move.status, this.move.renting, Date.parse(this.move.date.date), this.move.signed || "") : [];
         this.tasks = this.tasks.map((task) => ({ ...task, ...planned.find((one) => one.id === task.id), done: !!task.done }));
         // The task that the earlier version did not know joins its list once.
         if (!saved.facts && this.tasks.some((task) => task.id === "plan-lease")) this.tasks.splice(1, 0, ...planned.filter((one) => one.id === "plan-lease-report"));
@@ -97,7 +132,7 @@ export class Desk {
   about() {
     return {
       helpsWith: ["how to throw something away in Anyang", "subway rides between eight stations in and next to Anyang on Lines 1 and 4", "move-in reports, lease reports, lease stamps and a checklist with deadlines"],
-      cannot: ["book pickups", "pay fees (the city's price list for labels is linked in the answer)", "file reports", "tell train times, fares or bus routes", "tell bin collection hours"],
+      cannot: ["book pickups", "pay fees", "file reports", "tell train times, fares or bus routes", "tell bin collection hours"],
       phones: Object.values(PHONES).map((phone) => ({ ...phone })),
       links: Object.values(SOURCES).map((source) => ({ ...source })),
       note: "This is not an official city site.",
@@ -106,16 +141,17 @@ export class Desk {
 
   // ---- Waste
 
-  item(id, count = null) {
+  item(id, count = null, query = "") {
     const item = ITEMS.find((one) => one.id === id);
     if (!item) return null;
     const { words, fromFive, way, source, also = [], ...facts } = { ...item, ...(count >= 5 ? item.fromFive : null) };
-    return { ...facts, steps: [...facts.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] }, more: also.map((id) => ({ ...SOURCES[id] })) };
+    const fee = way === "bulky" ? feeFor(query) : null;
+    return { ...facts, ...(count >= 5 && fromFive ? { five: true } : null), ...(fee ? { fee } : null), steps: [...facts.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] }, more: also.map((id) => ({ ...SOURCES[id] })) };
   }
 
   /** Finds what the visitor named. The best match comes first. */
   findDisposal(text) {
-    const query = tidy(text);
+    const query = fold(tidy(text));
     if (!query) return refuse("Name one thing to throw away, such as a sofa.", "item");
     if (cityIn(text)) return elsewhere(cityIn(text));
     const count = countIn(text);
@@ -127,7 +163,7 @@ export class Desk {
     const scored = [];
     for (const item of ITEMS) {
       let best = 0;
-      for (const word of [...item.words, tidy(item.en), item.ko]) {
+      for (const word of [...namesOf(item), tidy(item.en), item.ko]) {
         const hit = isHangul(word)
           ? query.replace(/ /g, "").includes(word)
           : forms.some((form) => ` ${form} `.includes(` ${word} `));
@@ -147,20 +183,20 @@ export class Desk {
     if (!scored.length) {
       return {
         asked: String(text).trim(),
-        ...refuse(`This site has no entry for that. The lookup knows English and Korean names of things. The ${PHONES.city.name} can tell you more: ${PHONES.city.number}.`, "item"),
+        ...refuse(`This site has no entry for that. The lookup knows English, Korean and Spanish names of things. The ${PHONES.city.name} can tell you more: ${PHONES.city.number}.`, "item"),
         known: ITEMS.map((item) => item.en),
       };
     }
     const known = tokensOf(ITEMS.find((item) => item.id === scored[0][1]));
     const exact = core.length > 0 && core.every((word) => singular(word).some((one) => known.includes(one)));
     // exact: the words name one known thing, so there is nothing left to choose.
-    return { ok: true, asked: String(text).trim(), exact, matches: scored.slice(0, 3).map(([, id]) => this.item(id, count)) };
+    return { ok: true, asked: String(text).trim(), exact, matches: scored.slice(0, 3).map(([, id]) => this.item(id, count, query)) };
   }
 
   /** The kinds of waste a request seems to name. A hint only: "no printer" names one too. */
   thingsIn(text) {
-    const query = tidy(text), words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]);
-    return ITEMS.filter((item) => item.words.some((word) => (isHangul(word) ? word.length > 1 && query.includes(word) : !word.includes(" ") && word.length > 2 && words.includes(word)))).map((item) => item.id);
+    const query = fold(tidy(text)), words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]);
+    return ITEMS.filter((item) => namesOf(item).some((word) => (isHangul(word) ? word.length > 1 && query.includes(word) : !word.includes(" ") && word.length > 2 && words.includes(word)))).map((item) => item.id);
   }
 
   // ---- Subway
@@ -210,7 +246,7 @@ export class Desk {
   }
 
   /** Checks a move and works out its tasks. It changes nothing. */
-  previewMove({ moveDate, status, renting, weekday = null }) {
+  previewMove({ moveDate, status, renting, weekday = null, signed = "" }) {
     const start = parseDate(moveDate);
     if (start === null) return refuse("Give the moving date as YYYY-MM-DD.", "moveDate");
     if (start < this.today() - 60 * DAY || start > this.today() + 365 * DAY) {
@@ -222,10 +258,11 @@ export class Desk {
     }
     if (!Object.hasOwn(MOVE, status) || !MOVE[status].days) return refuse("Say whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and a domestic residence card (F-4).", "status");
     if (typeof renting !== "boolean") return refuse("Say whether you are renting.", "renting");
-    const planned = this.moveTasks(status, renting, start);
+    if (signed && parseDate(signed) === null) return refuse("Give the day you signed as YYYY-MM-DD.", "signed");
+    const planned = this.moveTasks(status, renting, start, signed);
     const own = this.tasks.filter((task) => !task.id.startsWith("plan-"));
     if (own.length + planned.length > LONGEST) return refuse(`The checklist holds ${LONGEST} items. Remove some first.`, "moveDate");
-    return { ok: true, move: { date: dateFacts(start), status, renting }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(planned), checklist: planned };
+    return { ok: true, move: { date: dateFacts(start), status, renting, ...(signed && renting ? { signed } : null) }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(planned), checklist: planned };
   }
 
   planMove(wanted) {
@@ -246,16 +283,24 @@ export class Desk {
     return old.some((task) => !coming.includes(key(task))) ? old.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`) : [];
   }
 
-  /** The moving tasks. Only the report has a date: the other two hang on the day the lease was signed and the day of the report. */
-  moveTasks(status, renting, start) {
-    const add = (id, one, due) => ({ id, text: one.task, note: one.bring, when: one.when || "", due, moved: "", movedDate: "", done: false, source: { ...SOURCES[one.source] }, more: (one.also || []).map((name) => ({ ...SOURCES[name] })) });
+  /** The lease report. Its 30 days run from the day of signing, never from the move, so it has a date only when that day is known. */
+  leaseTask(signed = "") {
+    const start = parseDate(signed);
+    if (start === null) return taskOf("plan-lease-report", MOVE.leaseReport, null);
+    const last = start + MOVE.leaseReport.days * DAY, due = dateFacts(last);
+    const off = closed(last) ? ` ${due.label} is a day off, so go before it or report online.` : "";
+    return { ...taskOf("plan-lease-report", MOVE.leaseReport, due), signed: dateFacts(start), dayOff: !!off, note: `Counted from the day you signed, ${dateFacts(start).label}, not from the move.${off} ${MOVE.leaseReport.bring}` };
+  }
+
+  /** The moving tasks. The report hangs on the moving day, the lease report on the day of signing, the stamp on the day of the report. */
+  moveTasks(status, renting, start, signed = "") {
     const { date, label, moved, movedDate } = lastDay(start, MOVE[status].days);
-    const report = { ...add("plan-report", MOVE[status], { date, label }), days: MOVE[status].days, moved, movedDate };
+    const report = { ...taskOf("plan-report", MOVE[status], { date, label }), days: MOVE[status].days, moved, movedDate };
     if (moved) {
       report.note = `Day ${MOVE[status].days} is ${moved}, ${/^S/.test(moved) ? "a weekend day" : "a public holiday"}, so the law moves the last day to the next working day. ${report.note}`;
       report.more.push({ ...SOURCES.lastday });
     }
-    return [report, ...(renting ? [add("plan-lease-report", MOVE.leaseReport, null), add("plan-lease", MOVE.lease, null)] : [])];
+    return [report, ...(renting ? [this.leaseTask(signed), taskOf("plan-lease", MOVE.lease, null)] : [])];
   }
 
   /** The same day one year later, when a date is too long ago to plan and that later day is not. */
@@ -317,7 +362,7 @@ export class Desk {
   changed() {
     this.version += 1;
     try {
-      this.storage?.setItem(KEY, JSON.stringify({ facts: 2, version: this.version, tasks: this.tasks, move: this.move }));
+      this.storage?.setItem(KEY, JSON.stringify({ facts: 3, version: this.version, tasks: this.tasks, move: this.move }));
     } catch {
       // Private windows may refuse storage. The list then lasts until the page closes.
     }

@@ -30,7 +30,7 @@ test("pesticide bottles go out on their own", () => {
 });
 test("broken glass never goes with bottles", () => {
   for (const thing of ["broken glass", "broken wine bottle", "shattered glass jar", "깨진 유리컵", "깨진 소주병"]) assert.equal(fresh().findDisposal(thing).matches[0].id, "broken-glass", thing);
-  assert.match(say("broken glass"), /Never put it with glass bottles[^]*wrap them in newspaper[^]*city bag[^]*031-8045-7000/);
+  assert.match(say("broken glass"), /Never put it with glass bottles[^]*Wrap the pieces in newspaper[^]*불연성마대[^]*031-389-5291/);
   assert.equal(fresh().findDisposal("wine bottle").matches[0].id, "glass-bottle");
   assert.equal(withCount("wine bottle", ["I dropped it, now I have a broken green wine bottle"]), "broken wine bottle");
   assert.equal(withCount("fan", ["I have a broken fan"]), "fan");
@@ -171,18 +171,18 @@ test("a question about another city gets no Anyang rules", async () => {
   for (const text of ["I moved here from Seoul. How do I throw away a sofa?", "I live in Anyang, not Busan. A sofa?", "부산에서 이사 왔어요. 소파는요?", "고양이 모래"]) assert.equal(cityIn(text), "", text);
   assert.equal(fresh().findDisposal("sofa in Busan").field, "city");
 });
-test("Spanish and Japanese words: the lookup says which languages it knows", () => {
-  for (const thing of ["colchón", "ソファ", "nevera"]) assert.match(fresh().findDisposal(thing).reason, /knows English and Korean names/);
+test("German and Japanese words: the lookup says which languages it knows", () => {
+  for (const thing of ["geladeira", "ソファ", "Kühlschrank"]) assert.match(fresh().findDisposal(thing).reason, /knows English, Korean and Spanish names/);
 });
 test("a name in a third language is asked for again in English, and only the second lookup counts", async () => {
-  const first = await turn(["¿Cómo tiro una nevera vieja?"], "find_disposal", { item: "nevera vieja" }), second = await turn(["¿Cómo tiro una nevera vieja?"], "find_disposal", { item: "fridge" });
+  const first = await turn(["Wie entsorge ich einen alten Kühlschrank?"], "find_disposal", { item: "Kühlschrank" }), second = await turn(["Wie entsorge ich einen alten Kühlschrank?"], "find_disposal", { item: "fridge" });
   assert.equal(first.result.retry, true); assert.match(first.result.reason, /again now with the English name/); assert.equal(second.result.matches[0].id, "large-appliance");
   assert.doesNotMatch(plainAnswer([ok(first.result)]), /Call this again/);
   assert.equal((await turn(["How do I throw away wall paint?"], "find_disposal", { item: "wall paint" })).result.retry, undefined);
   const call = { role: "assistant", content: "", tool_calls: [{ id: "c", type: "function", function: { name: "x", arguments: "{}" } }] }, tool = (value) => ({ role: "tool", content: JSON.stringify(value) });
-  const llm = { chat: async () => ({ content: "nevera = large-appliance", toolCalls: [], finishReason: "stop" }) };
+  const llm = { chat: async () => ({ content: "Kühlschrank = large-appliance", toolCalls: [], finishReason: "stop" }) };
   groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer });
-  const { content } = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "nevera vieja" }, call, tool(ok(first.result)), call, tool(ok(second.result))], tools: [{ type: "function", function: { name: "website_find_disposal" } }] });
+  const { content } = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "Kühlschrank" }, call, tool(ok(first.result)), call, tool(ok(second.result))], tools: [{ type: "function", function: { name: "website_find_disposal" } }] });
   assert.match(content, /One item is enough/); assert.doesNotMatch(content, /no entry/);
 });
 test("one no is enough: a second try for the same message opens no second dialog", async () => {

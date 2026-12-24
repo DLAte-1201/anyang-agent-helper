@@ -1,7 +1,7 @@
 // The actions the agents can call. Each one runs the same function as the page's own controls.
 import { STATIONS } from "./data.js";
 import { desk, elsewhere } from "./desk.js";
-import { isTheirs, keepsList, said, visitor, withCount } from "./visitor.js";
+import { isTheirs, keepsList, noteNo, said, saidNo, visitor, withCount } from "./visitor.js";
 
 const nothing = { type: "object", properties: {}, additionalProperties: false };
 const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
@@ -13,26 +13,38 @@ export function nameBags(facts) {
 
 const day = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
 
+/** What the model needs to choose with. The page writes the Korean and Spanish steps itself. */
+const brief = (found) => (found.matches ? { ...found, matches: found.matches.map(({ koSteps, ...item }) => item) } : (({ known, ...rest }) => rest)(found));
+
 /** Looks a thing up. A name in a third language comes back with the request to try its English name. */
 function findItem({ item }) {
   const words = said(desk.today());
   if (words?.city) return elsewhere(words.city);
-  const found = desk.findDisposal(withCount(item));
-  if (!found.ok && words?.language === "other" && !/\p{Script=Hangul}/u.test(item) && (/[^\x00-\x7f]/.test(item) || words.last.toLowerCase().includes(item.toLowerCase()))) {
+  const found = brief(desk.findDisposal(withCount(item)));
+  if (!found.ok && found.field === "item" && ["other", "es"].includes(words?.language) && !/\p{Script=Hangul}/u.test(item) && (/[^\x00-\x7f]/.test(item) || words.last.toLowerCase().includes(item.toLowerCase()))) {
     return { ...found, retry: true, reason: `${found.reason} Call this again now with the English name of the thing.` };
   }
   return nameBags(found);
 }
 
+const DECLINED = { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed. Do not try again." };
+let running = Promise.resolve();
+/**
+ * The one way to the checklist for the agents. After a no, nothing is written in that turn: this is looked at before
+ * anything else, also before a change that would need no question. Calls wait for each other, so none slips in while a dialog is open.
+ */
+const writes = (act) => (args) => {
+  const mine = running.then(() => (saidNo() ? { ...DECLINED } : act(args)));
+  running = mine.catch(() => {});
+  return mine;
+};
+
 /** Asks on the page before a change the visitor's own words did not ask for, and before moving tasks are replaced. */
 async function agreed(wanted, items, replaces = []) {
   if (!visitor.messages || (wanted && !replaces.length)) return true;
   if (!visitor.confirm) return false;
-  // One no is enough: the model gets no second dialog for the same message.
-  const asked = `${visitor.messages.length} ${visitor.messages.at(-1)}`;
-  if (visitor.declined === asked) return false;
   const yes = await visitor.confirm(replaces.length ? replaceQuestion(items, replaces) : { title: "Put this on your checklist?", items, yes: "Add it", no: "No, leave my list as it is" });
-  visitor.declined = yes ? "" : asked;
+  if (!yes) noteNo();
   return yes;
 }
 
@@ -40,49 +52,55 @@ const replaceQuestion = (items, replaces) => ({ title: "Replace the moving tasks
 
 const kept = (more = {}) => ({ ok: false, field: "kept", reason: "The visitor said not to change the checklist. Nothing was changed. Do not try again.", ...more });
 
+const WHO = { citizen: "a Korean citizen", foreigner: "a registered foreign resident", overseas: "a Korean with a foreign nationality and an F-4 card" };
+const ASK = { moveDay: "which day they move in", status: "whether they are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether they are renting" };
+
 /** Takes date, status and home from the visitor's own words, asks for what is missing, and never lets a guess through. */
 async function planMove({ moveDate, weekday, status, home }) {
   const words = said(desk.today());
   if (words?.city) return elsewhere(words.city);
+  let dayKnown = true;
   if (words) {
-    // One date in the visitor's words is the moving day, whatever the model made of it.
+    const read = words.language !== "other";
+    // One moving day in the visitor's words is the moving day, whatever the model made of it. The day of signing is another day.
     if (words.dates.length === 1 && weekday === "not_said") moveDate = words.dates[0];
     else if (words.dates.length && !words.dates.includes(moveDate)) return { ok: false, field: "moveDate", reason: `Nothing was planned. The visitor named ${words.dates.join(" and ")}, not ${moveDate}. Use one of those, or ask which day they move in.` };
-    const known = words.language !== "other";
-    status = words.status || (known ? "not_said" : status);
-    home = words.home || (known ? "not_said" : home);
+    else if (!words.dates.length && words.weekdays.length && !words.weekdays.includes(moveDate)) return { ok: false, field: "moveDate", reason: `Nothing was planned. The weekday the visitor named falls on ${words.weekdays.join(" or ")}, not on ${moveDate}. Call this again with the first of these.` };
+    else if (!words.dates.length && !words.weekdays.length) dayKnown = !read && (words.all.match(/\d+/g) || []).map(Number).includes(Number(String(moveDate).slice(8)));
+    status = words.status || (read ? "not_said" : status);
+    home = words.home || (read ? "not_said" : home);
   }
-  const missing = [
-    status === "not_said" ? "whether they are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card" : "",
-    home === "not_said" ? "whether they are renting" : "",
-  ].filter(Boolean);
-  if (missing.length) return { ok: false, field: missing.length > 1 ? "statusAndHome" : status === "not_said" ? "status" : "home", reason: `Nothing was planned. Ask the visitor ${missing.join(" and ")}.` };
-  const wanted = { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday };
+  const missing = [!dayKnown && "moveDay", status === "not_said" && "status", home === "not_said" && "home"].filter(Boolean);
+  if (missing.length) return { ok: false, missing, field: missing.join() === "status,home" ? "statusAndHome" : missing.length > 1 ? "details" : missing[0], reason: `Nothing was planned. Ask the visitor ${missing.map((one) => ASK[one]).join(" and ")}.` };
+  const wanted = { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday, signed: words?.signed || "" };
   const preview = desk.previewMove(wanted);
   // "March 3" said in December means next year. The model often picks this year, so name the right date.
   const nextYear = desk.nextYearIfPast(moveDate);
   if (!preview.ok) return nextYear ? { ...preview, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` } : preview;
   if (words?.keepList) return kept({ preview });
-  const items = [`Moving day: ${preview.move.date.label}`, ...preview.checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`)];
-  if (!await agreed(words?.wantsPlan, items, preview.replaces)) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed. Do not try again.", preview };
+  const items = [`Moving day: ${preview.move.date.label}`, `You are ${WHO[status]}, ${home === "rents" ? "renting" : "not renting"}`, ...preview.checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`)];
+  if (!await agreed(words?.wantsPlan, items, preview.replaces)) return { ...DECLINED, preview };
   return desk.planMove(wanted);
 }
 
-/** The rules and the list, and the last day worked out when the visitor named one moving day and their status. It changes nothing. */
+/** The rules and the list, and the last days worked out from the days the visitor named. It changes nothing. */
 function readPlan() {
   const words = said(desk.today()), plan = desk.getPlan();
-  if (words?.city && !/\blist\b|check ?list|목록|리스트/i.test(words.last)) return elsewhere(words.city);
-  if (words?.dates.length !== 1 || !words.status) return plan;
-  const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home === "rents" });
-  return yours.ok ? { ...plan, yourCase: yours } : plan;
+  if (words?.city && !/\blist\b|check ?list|목록|리스트|\blista\b/i.test(words.last)) return elsewhere(words.city);
+  if (!words) return plan;
+  const more = words.signed ? { leaseCase: desk.leaseTask(words.signed) } : {};
+  if (words.dates.length !== 1 || !words.status) return { ...plan, ...more };
+  // When they did not say whether they rent, the lease tasks stay in, each marked "if you rent".
+  const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home !== "owns", signed: words.signed });
+  return yours.ok ? { ...plan, ...more, yourCase: { ...yours, ifRent: !words.home } } : { ...plan, ...more };
 }
 
 /** Adds only what the visitor named. A date they did not name is left out. */
 async function addItem({ text, due }) {
   const words = said(desk.today());
   if (words?.keepList) return kept();
-  if (words && due && !words.dates.includes(due) && !(words.language !== "other" && words.recent.toLowerCase().includes(day(due).slice(0, 3).toLowerCase()))) due = undefined;
-  if (!await agreed(words?.wantsAdd && isTheirs(text, words.all), [due ? `${text}, by ${day(due)}` : text])) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed. Do not try again." };
+  if (words && due && !words.named.includes(due) && !(words.language !== "other" && words.recent.toLowerCase().includes(day(due).slice(0, 3).toLowerCase()))) due = undefined;
+  if (!await agreed(words?.wantsAdd && isTheirs(text, words.all), [due ? `${text}, by ${day(due)}` : text])) return { ...DECLINED };
   return desk.addTask({ text, due });
 }
 
@@ -102,7 +120,7 @@ export const ACTIONS = [
       type: "object",
       additionalProperties: false,
       required: ["item"],
-      properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, translated into English unless it is Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans." } },
+      properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, translated into English unless it is Korean, such as sofa or 냉장고. No price and no claim of the visitor. Put the number first when the visitor gave one, such as 5 desk fans." } },
     },
     execute: findItem,
   },
@@ -120,7 +138,7 @@ export const ACTIONS = [
   },
   {
     name: "get_move_plan",
-    description: "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, the last day in the visitor's own case when they named the day (yourCase), and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
+    description: "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, the last day in the visitor's own case when they named the day (yourCase), the last day of the lease report when they named the day of signing (leaseCase), and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
     effect: "read",
     inputSchema: nothing,
     execute: readPlan,
@@ -134,13 +152,13 @@ export const ACTIONS = [
       additionalProperties: false,
       required: ["moveDate", "weekday", "status", "home"],
       properties: {
-        moveDate: { type: "string", description: "The day they move in, YYYY-MM-DD. Any day from 60 days ago to one year from now works. Use the date the visitor gave. comingDays in website_get_move_plan only helps with words such as \"next Friday\" and is not a limit." },
+        moveDate: { type: "string", description: "The day they move in, YYYY-MM-DD, never the day they signed the lease. Any day from 60 days ago to one year from now works. Use the date the visitor gave. comingDays in website_get_move_plan only helps with words such as \"next Friday\" and is not a limit." },
         weekday: { type: "string", enum: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "not_said"], description: "The weekday the visitor named, or not_said. The site refuses a date that falls on another day." },
         status: { type: "string", enum: ["citizen", "foreigner", "overseas", "not_said"], description: "citizen for a Korean citizen, foreigner for a registered foreign resident, overseas for a Korean with a foreign nationality who has a domestic residence card (F-4). not_said when the visitor has not told you. Never guess it." },
         home: { type: "string", enum: ["rents", "owns", "not_said"], description: "owns when they say they own or bought the new home, rents when they rent it. not_said when the visitor has not told you. Never guess it." },
       },
     },
-    execute: planMove,
+    execute: writes(planMove),
   },
   {
     name: "add_checklist_item",
@@ -155,7 +173,7 @@ export const ACTIONS = [
         due: { type: "string", description: "Optional date, YYYY-MM-DD." },
       },
     },
-    execute: addItem,
+    execute: writes(addItem),
   },
   {
     name: "clear_checklist",
@@ -167,7 +185,7 @@ export const ACTIONS = [
       required: ["expectedVersion"],
       properties: { expectedVersion: { type: "integer", minimum: 0, description: "The version from website_get_move_plan in this turn." } },
     },
-    execute: ({ expectedVersion }) => (keepsList() ? kept() : desk.clearTasks(expectedVersion)),
+    execute: writes(({ expectedVersion }) => (keepsList() ? kept() : desk.clearTasks(expectedVersion))),
   },
 ];
 

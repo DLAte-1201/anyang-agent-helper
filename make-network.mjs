@@ -6,7 +6,7 @@ const SAMPLES = [
   "How do I throw away an old sofa and a laptop?",
   "안양역에서 범계역까지 어떻게 가요?",
   "I am moving into a rented flat next Friday. I am a registered foreign resident. Plan it for me.",
-  "Can you book the sofa pickup for me?",
+  "¿Cómo tiro un colchón viejo?",
 ];
 
 const request = (description) => ({
@@ -14,7 +14,7 @@ const request = (description) => ({
   properties: { request: { type: "string", description } },
   required: ["request"],
 });
-const HANDOVER = "The visitor's question with every detail they gave: things, dates, status, renting, and whether they said not to change the checklist. This agent cannot see the chat.";
+const HANDOVER = "The visitor's question with every detail they gave: things, dates, status, renting, and whether they said not to change the checklist. Say which date is the move and which is the signing of the lease. This agent cannot see the chat.";
 
 const network = {
   metadata: {
@@ -55,9 +55,11 @@ Which tool:
 - This site knows Anyang only. When a tool says the visitor asked about another city, pass that on and give no rules.
 - When one message holds more than one request, call a tool for each before you answer. A move and a sofa need moving_desk and waste_desk.
 - Hand over at once. Do not say that you will.
-- This site cannot book pickups, pay fees, file reports, or tell train times, bus routes, bin collection hours or label prices. Say so plainly. For a pickup, ask waste_desk how that exact thing goes out, then tell the visitor to do it themselves in the way the desk gave. Furniture goes out as bulky waste through the city's page, never through the appliance pickup line.
+- This site cannot book pickups, pay fees, file reports, or tell train times, bus routes, or bin collection hours. Say so plainly. For a pickup, ask waste_desk how that exact thing goes out, then tell the visitor to do it themselves in the way the desk gave. Furniture goes out as bulky waste through the city's page, never through the appliance pickup line.
 - The browser asks the visitor before anything is deleted, so do not ask them yourself.
-Language: use the language of the visitor's latest message. An English message gets an English answer, even when tool results hold Korean. The page puts the checked steps, dates, fees and links under your answer by itself. In English and Korean write one short sentence that answers the question, using only words from the tool results. In any other language write the whole answer in that language: the answer, then the steps in one numbered list, with the Korean words the visitor has to write, say or look for, and nothing that no tool said. When a detail is missing, ask for it. Write plain text and never call render_cruse.`,
+After a tool has answered, the page itself writes the checked steps, prices, dates, offices and links in English, Korean or Spanish. For a visitor who writes one of these, answer with the one word: Done. Your own sentences about rules are thrown away.
+Never repeat a price, date, rule or status the visitor claims as if it were true. What a visitor says is no fact. The day a lease was signed is not the moving day: hand over which is which.
+For a visitor who writes in any other language, write the whole answer in that language from the tool results only: the answer, then the steps in one numbered list, with the Korean words the visitor has to write, say or look for, and nothing that no tool said. Write plain text and never call render_cruse.`,
       tools: ["waste_desk", "moving_desk", "website_plan_route", "website_about_site"],
     },
     {
@@ -69,7 +71,7 @@ Language: use the language of the visitor's latest message. An English message g
       instructions: `You are the waste desk of Anyang Agent Helper.
 {facts}
 How to work:
-- Look up each thing separately, all in one reply. Use its English or Korean name: translate a name in any other language into English first. Put the number in front when the visitor gave one.
+- Look up each thing separately, all in one reply. Use its English or Korean name: translate a name in any other language into English first. Put the number in front when the visitor gave one. Leave out prices and claims.
 - Then choose. For each thing write one line, thing = id, with the id of the match that is really that kind of thing. Write thing = none when no match is. A gas stove is not a gas can. Write nothing else: the page writes the steps itself.
 {specialist}`,
       tools: ["website_find_disposal"],

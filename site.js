@@ -3,13 +3,14 @@ import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { cleanAnswer, plainAnswer } from "./plain.js";
-import { keepsList, visitor } from "./visitor.js";
+import { keepsList, noteNo, saidNo, visitor } from "./visitor.js";
 
-export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English or Korean. In another language I try to translate, and the checked facts always follow in English.";
+export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I try to translate, and the checked facts always follow in English.";
 
 /** What the dialog says before an action that cannot be undone, or why the site refuses it. */
 export function question(item) {
   if (item.action !== "clear_checklist") return null;
+  if (saidNo()) return { refusal: "You said no, so nothing on your checklist is changed for this message." };
   if (keepsList()) return { refusal: "You said not to change the checklist, so nothing was deleted." };
   const check = desk.checkClear(item.arguments?.expectedVersion);
   if (!check.ok) return { refusal: check.reason };
@@ -40,12 +41,15 @@ function ask(content) {
   });
 }
 
-export async function review(items, fallback) {
+export async function review(items, fallback, show = ask) {
   const mine = items.map(question);
   if (mine.some(Boolean) && items.length > 1) throw new Error("Nothing ran. Ask for that on its own.");
   if (!mine[0]) return fallback(items);
   if (mine[0].refusal) throw new Error(mine[0].refusal);
-  return ask(mine[0]);
+  const yes = await show(mine[0]);
+  // A no counts for the whole turn, whatever the agents call next.
+  if (!yes) noteNo();
+  return yes;
 }
 
 function addStarters(queries) {

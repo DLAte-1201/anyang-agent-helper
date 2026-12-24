@@ -1,6 +1,6 @@
 // Around the unchanged runtime: answers are written from checked facts, and drawn with working lists and links.
 import { PHONES } from "./data.js";
-import { cannotAct, leadOf, onlyKnownFigures, stillNeeded } from "./plain.js";
+import { cannotAct, onlyChecked, stillNeeded, withoutClaims } from "./plain.js";
 import { cityIn, elsewhere, otherNamed } from "./desk.js";
 import { languageOf, said, visitor } from "./visitor.js";
 
@@ -9,7 +9,11 @@ export const USED_UP = "allowance-used-up";
 
 export const CUT_OFF = "That answer was cut off. Please ask once more, or use the tools on this page.";
 export const STOPPED = "There was more, but it did not fit. Please ask about one thing at a time.";
-const KOREAN = { [CUT_OFF]: "답변이 중간에 끊겼습니다. 다시 한 번 물어보시거나 이 페이지의 도구를 써 주세요.", [STOPPED]: "답변이 길어 여기서 멈췄습니다. 한 번에 한 가지씩 물어봐 주세요." };
+const HELP = "I have not looked anything up for that. Ask me how to throw something away in Anyang, how to ride between its subway stations, or what to report when you move in.";
+const KOREAN = { [HELP]: "그것에 대해서는 찾아본 것이 없습니다. 안양에서 물건을 버리는 방법, 지하철 이용, 이사할 때 하는 신고를 물어봐 주세요.", [CUT_OFF]: "답변이 중간에 끊겼습니다. 다시 한 번 물어보시거나 이 페이지의 도구를 써 주세요.", [STOPPED]: "답변이 길어 여기서 멈췄습니다. 한 번에 한 가지씩 물어봐 주세요." };
+
+const SPANISH = { [HELP]: "No he consultado nada sobre eso. Pregúntame cómo tirar algo en Anyang, cómo ir entre sus estaciones de metro o qué declarar al mudarte.", [CUT_OFF]: "La respuesta se ha cortado. Pregunta otra vez o usa las herramientas de esta página.", [STOPPED]: "Había más, pero no cabía. Pregunta una sola cosa cada vez." };
+const inWords = (text, lang) => (lang === "ko" ? KOREAN : lang === "es" ? SPANISH : {})[text] || text;
 
 const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
 
@@ -44,13 +48,13 @@ export function chosen(facts, text) {
     const match = matches.find((one) => new RegExp(`(?<![\\w-])${one.id}(?![\\w-])`).test(line.split("=").at(-1)));
     if (match) return { ...fact, result: { ...fact.result, matches: [match] } };
     if (!/\bnone\b/.test(line)) return { ...fact, result: { ...fact.result, matches: matches.slice(0, 1) } };
-    return { ...fact, result: { ok: false, field: "item", asked, reason: `This site has no entry for that. The ${PHONES.city.name} can tell you: ${PHONES.city.number}.` } };
+    return { ...fact, result: { ok: false, field: "item", asked, reason: `This site has no entry for that. Ask the ${PHONES.city.name}: ${PHONES.city.number}.` } };
   });
 }
 
 /**
  * Puts code between the model and the visitor. The model chooses the desk, the lookup and its arguments, and may explain
- * in one sentence. Steps, fees, dates and links are written from what the page's own functions returned.
+ * nothing by itself: steps, fees, dates and links are written from what the page's own functions returned.
  * `write` turns facts into a finished answer, `clean` tidies text the model wrote.
  */
 export function groundAnswers(llm, { write, clean, today = () => Date.now(), things = () => [] }) {
@@ -71,11 +75,11 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
 
     if (!front) {
       // The specialist's own task text is not the visitor's language, so it is always told in English.
-      const hand = (facts, reply) => { turn.facts.push(...facts); return done(write(facts, false), reply); };
+      const hand = (facts, reply) => { turn.facts.push(...facts); return done(write(facts, "en"), reply); };
       // Every lookup named one known thing and the request seems to hold no other: there is nothing left to choose.
       const task = call.messages.findLast((message) => message.role === "user")?.content || "";
       const found = results.flatMap((one) => (one.result?.matches || []).map((match) => match.id));
-      if (names.includes("website_find_disposal") && languageOf(task) !== "other" && results.length && results.every((one) => one.result?.exact) && things(task).every((id) => found.includes(id))) return hand(chosen(results, ""));
+      if (names.includes("website_find_disposal") && !["other", "es"].includes(languageOf(task)) && results.length && results.every((one) => one.result?.exact) && things(task).every((id) => found.includes(id))) return hand(chosen(results, ""));
       let reply = await chat(call);
       // The visitor said no, or wants the list left alone. A desk that only tries the same again is stopped here.
       const tried = messages.flatMap((message) => message.tool_calls || []).map((one) => one.function?.name);
@@ -95,32 +99,32 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     if (messages.every((message) => message.role === "user")) turn = { facts: [], usedUp: "" };
     visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
     const words = said(today());
-    const korean = words?.language === "ko";
+    const lang = ["ko", "es"].includes(words?.language) ? words.language : "en";
     const facts = [...turn.facts, ...results];
     // Another city's rules are not here, so no model is asked for them. A ride has its own list of stations.
     const city = cityIn(words?.last), ride = /subway|train|metro|\bride\b|station|\bline [1-9]|지하철|전철|역에서|역까지|호선/i.test(words?.last || "");
-    if (city && !ride && !facts.length) return done(write([{ status: "succeeded", result: elsewhere(city) }], korean, words));
+    if (city && !ride && !facts.length) return done(write([{ status: "succeeded", result: elsewhere(city) }], lang, words));
     // Once the allowance is used up, another call would only be refused again.
     const reply = turn.usedUp ? null : await chat(call);
     const again = reply?.toolCalls.length && facts.some(refusedByVisitor) && reply.toolCalls.every((one) => (one.function?.name || one.name) === "moving_desk");
     if (reply?.toolCalls.length && !again) return reply;
     if (again) reply.content = "";
     if (reply?.model === USED_UP) turn.usedUp = reply.content;
-    if (turn.usedUp) return done([write(facts, korean, words), turn.usedUp].filter(Boolean).join("\n\n"), reply);
+    if (turn.usedUp) return done([write(facts, lang, words), turn.usedUp].filter(Boolean).join("\n\n"), reply);
 
     const cut = reply.finishReason === "length";
     let spoken = clean(cut ? wholeSentences(reply.content) : reply.content).trim();
-    const known = `${JSON.stringify(facts)}\n${call.messages.filter((message) => message.role === "user").map((message) => message.content).join("\n")}`;
-    const onlyAbout = facts.every((fact) => fact.result?.helpsWith);
-    // Small talk, or a question back to the visitor: there is nothing to look up, so the model answers, without figures of its own.
-    if (onlyAbout) {
-      if (spoken && onlyKnownFigures(spoken, known)) return done(cut ? `${spoken}\n\n${korean ? KOREAN[STOPPED] : STOPPED}` : spoken, reply);
-      return done(write(facts, korean, words) || (korean ? KOREAN[CUT_OFF] : CUT_OFF), reply);
+    // Small talk, or a question back to the visitor: nothing was looked up, so only sentences that claim nothing may stay.
+    // What the visitor claims is no fact either, so a price they named does not count as known.
+    if (facts.every((fact) => fact.result?.helpsWith)) {
+      spoken = withoutClaims(spoken);
+      if (spoken) return done(cut ? `${spoken}\n\n${inWords(STOPPED, lang)}` : spoken, reply);
+      return done(write(facts, lang, words) || inWords(cut || !reply.content.trim() ? CUT_OFF : HELP, lang), reply);
     }
-    const checked = write(facts, korean, words);
-    if (!checked) return done(korean ? KOREAN[CUT_OFF] : CUT_OFF, reply);
+    const checked = write(facts, lang, words);
+    if (!checked) return done(inWords(CUT_OFF, lang), reply);
     if (words?.language === "other") {
-      // The model translates. An empty reply is asked for once more, and one with figures of its own is left out.
+      // The model translates. An empty reply is asked for once more. A sentence with a figure that the checked text does not hold is left out.
       // Steps copied in English are no translation.
       const translated = (text) => languageOf(text) === "other" && !checked.split("\n").some((line) => line.length > 60 && !line.startsWith("http") && text.includes(line.replace(/^\d+\. /, "")));
       let own = translated(spoken) ? spoken : "";
@@ -128,17 +132,15 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
         const again = await chat({ ...call, tools: undefined, messages: [...call.messages, { role: "user", content: `Do not think any longer and call no tool. Write the answer for the visitor now, in the language of this message: ${words.last}\nUse only these facts:\n${checked}` }] });
         if (again.model !== USED_UP) own = clean(again.finishReason === "length" ? wholeSentences(again.content) : again.content).trim();
       }
-      spoken = own && translated(own) && onlyKnownFigures(own, `${known}\n${checked}`) ? own : "The translation did not work this time. These are the checked facts in English.";
+      own = onlyChecked(own, checked);
+      spoken = own && translated(own) ? own : "The translation did not work this time. These are the checked facts in English.";
     }
     if (words?.language === "other" && spoken) return done(`${spoken}\n\n**Checked against the official pages (English). Where the two differ, this part counts.**\n\n${checked}`, reply);
-    let opening = cannotAct(words?.recent || "", korean) || (korean || facts.length > 1 || !facts[0].result?.matches ? "" : leadOf(spoken, `${known}\n${checked}`));
-    // A sentence that only repeats the heading under it adds nothing.
-    const plainWords = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []).sort().join(" ");
-    if (checked.split("\n").some((line) => plainWords(line) === plainWords(opening))) opening = "";
+    // In English, Korean and Spanish no sentence of the model is shown beside the facts: a claim of the visitor would come back as ours.
     const beside = facts.some((fact) => fact.result?.matches || fact.result?.checklist) && otherNamed(words?.last || "");
-    if (beside) opening = [opening, korean ? `아래 내용은 안양시 규정이고 ${beside}에는 맞지 않을 수 있습니다.` : `This holds for Anyang, not for ${beside}.`].filter(Boolean).join(" ");
-    const more = facts.some((fact) => fact.result?.move || fact.result?.ok === false) ? "" : stillNeeded(words, korean);
-    return done([opening, checked, more].filter(Boolean).join("\n\n"), reply);
+    const note = beside && { en: `This holds for Anyang, not for ${beside}.`, ko: `아래 내용은 안양시 규정이고 ${beside}에는 맞지 않을 수 있습니다.`, es: `Esto vale para Anyang, no para ${beside}.` }[lang];
+    const more = facts.some((fact) => fact.result?.move || fact.result?.ok === false) ? "" : stillNeeded(words, lang);
+    return done([cannotAct(words?.recent || "", lang), note, checked, more].filter(Boolean).join("\n\n"), reply);
   };
 }
 

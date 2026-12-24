@@ -130,5 +130,5 @@ test("the example in the entry text plans at once, and nothing asks back", async
   assert.deepEqual([words.dates, words.status, words.home, words.wantsPlan], [["2027-01-08"], "citizen", "owns", true]);
 });
 test("the page says which languages its lookup knows", () => {
-  assert.match(read("index.html"), /This box knows English and Korean words\. In another language, ask the helper\./);
+  assert.match(read("index.html"), /This box knows English, Korean and Spanish words\. In another language, ask the helper\./);
 });

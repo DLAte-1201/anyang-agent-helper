@@ -4,7 +4,7 @@ import { CUT_OFF, STOPPED, USED_UP, chosen, groundAnswers, listStarts, turnOf, w
 import { ITEMS } from "../data.js";
 import { Desk } from "../desk.js";
 import { ACTIONS } from "../site-actions.js";
-import { cleanAnswer, leadOf, onlyKnownFigures, plainAnswer } from "../plain.js";
+import { cleanAnswer, onlyChecked, plainAnswer, withoutClaims } from "../plain.js";
 import { USED_UP as ROUTER_USED_UP, usedUpStream } from "../router/src/rules.js";
 import { LlmClient } from "../runtime/llm.js";
 
@@ -129,11 +129,9 @@ test("what the model invents never reaches the visitor", async () => {
   assert.doesNotMatch(text, /curb|5,000|cash|123/);
   assert.match(text, /pay for the item/); assert.match(text, /인터넷 신고완료/); assert.match(text, /key=807/);
 });
-test("one sentence of the model stays when every word of it is in the facts or the question", () => {
-  const known = "Bones go in the standard city bag, not with food waste. Which bag takes the chicken bones?";
-  assert.equal(leadOf("**Chicken bones** go in the standard city bag. Pack them in a sturdy box.", known), "Chicken bones go in the standard city bag.");
-  assert.equal(leadOf("Chicken bones go in a sturdy box.", known), "");
-  assert.equal(leadOf("Chicken bones go in 3 days in the standard city bag.", known), "");
+test("no sentence of the model stands beside the facts, not even one made of their words", async () => {
+  const text = await play("Which bag takes the chicken bones?", { desk: [ok(new Desk({ now }).findDisposal("chicken bones"))], uses: "website_find_disposal", last: says("Chicken bones go in the food waste bag.") });
+  assert.doesNotMatch(text, /go in the food waste bag/); assert.match(text, /^\*\*Bones/);
 });
 test("five or more fans are collected at home, fewer go to the community center, for the agents and the button alike", () => {
   const desk = new Desk({ now });
@@ -159,8 +157,8 @@ test("used up in the middle of a turn: what is done stays in the answer, and the
   assert.match(await play("hi", { last: usedUp }), /^\*\*Today's free use of the helper is used up/);
 });
 test("another language keeps the model's words and adds the checked facts", async () => {
-  const text = await play("¿Cómo puedo tirar un sofá viejo?", { desk: [sofa()], uses: "website_find_disposal", last: says("Es un residuo voluminoso.") });
-  assert.match(text, /^Es un residuo voluminoso\.[^]*Checked against the official pages[^]*pay for the item/);
+  const text = await play("Wie entsorge ich ein altes Sofa?", { desk: [sofa()], uses: "website_find_disposal", last: says("Das ist Sperrmüll für die Stadt.") });
+  assert.match(text, /^Das ist Sperrmüll für die Stadt\.[^]*Checked against the official pages[^]*pay for the item/);
 });
 test("a plan that lacks a detail ends with the question for it", async () => {
   const text = await play("Please plan my move on January 4.", { desk: [ok(new Desk({ now }).getPlan())], uses: "website_get_move_plan" });
@@ -172,8 +170,8 @@ test("asked to book, the site says first that it cannot", async () => {
 test("a new question starts a new turn, and small talk may not bring figures of its own", () => {
   const messages = [{ role: "system" }, { role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "user", content: "c" }, calls, tool({})];
   assert.equal(turnOf(messages).length, 3);
-  assert.equal(onlyKnownFigures("Call 031-8045-7000.", "031-8045-7000"), true);
-  assert.equal(onlyKnownFigures("It costs 5000 won.", "600 won"), false);
+  assert.equal(onlyChecked("Rufen Sie 031-8045-7000 an. Es kostet 5000.", "Call 031-8045-7000."), "Rufen Sie 031-8045-7000 an.");
+  assert.equal(withoutClaims("Hello! It costs 5000 won. How can I help?"), "Hello! How can I help?");
 });
 test("a desk that stops before the plan the visitor asked for is reminded once", async () => {
   const seen = [], llm = { chat: async (call) => { seen.push(call.messages.at(-1).content); return seen.length === 1 ? { content: "", toolCalls: [{}] } : { content: "Here are the rules.", toolCalls: seen.length === 3 ? [{ id: "p" }] : [], finishReason: "stop" }; } };
@@ -181,7 +179,6 @@ test("a desk that stops before the plan the visitor asked for is reminded once",
   await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "I'm a Korean citizen, I own the home, I move on January 8, 2027. Make my checklist." }], tools: tools(...front) });
   const reply = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "task" }, calls, tool(ok(new Desk({ now }).getPlan()))], tools: tools("website_plan_move") });
   assert.equal(reply.toolCalls.length, 1); assert.match(seen[2], /2027-01-08, citizen, owns/);
-  assert.equal(leadOf("마지막 신고 기한은 2027년 1월 3일이며, 수수료는 없습니다.", "2027 1 3"), "");
 });
 test("a second thing in the request keeps the waste desk looking", async () => {
   const desk = new Desk({ now }); let asked = 0;
@@ -207,16 +204,16 @@ test("another city is answered without the model, and a city beside Anyang gets 
 });
 test("another language: an empty reply is asked for once more, and invented figures stay out", async () => {
   const replies = (...list) => () => { const next = list.length > 1 ? list.shift() : list[0]; return says(next)(); };
-  const ask = (last) => play("¿Cómo puedo tirar un sofá viejo?", { desk: [sofa()], uses: "website_find_disposal", last });
-  assert.match(await ask(replies("", "Es un residuo voluminoso.")), /^Es un residuo voluminoso\.[^]*Checked against/);
-  assert.match(await ask(says(`Para tirar un sofá viejo, sigue estos pasos:\n1. ${sofa().result.matches[0].steps[0]}`)), /^The translation did not work this time/);
-  assert.doesNotMatch(await ask(says("Cuesta 5,000 won en efectivo.")), /5,000|efectivo/);
+  const ask = (last) => play("Wie entsorge ich ein altes Sofa?", { desk: [sofa()], uses: "website_find_disposal", last });
+  assert.match(await ask(replies("", "Das ist Sperrmüll für die Stadt.")), /^Das ist Sperrmüll für die Stadt\.[^]*Checked against/);
+  assert.match(await ask(says(`So entsorgen Sie ein altes Sofa für immer:\n1. ${sofa().result.matches[0].steps[0]}`)), /^The translation did not work this time/);
+  assert.doesNotMatch(await ask(says("Für das Sofa zahlen Sie 5,000 won in bar.")), /5,000|in bar/);
 });
 test("a request in another language does not end at the first thing found", async () => {
   const desk = new Desk({ now }); let asked = 0;
   const llm = { chat: async () => { asked++; return { content: "", toolCalls: [{}], finishReason: "tool_calls" }; } };
   groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now, things: (text) => desk.thingsIn(text) });
-  await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "¿Cómo tiro una silla vieja y una nevera en Anyang?" }, calls, tool(ok(desk.findDisposal("old chair")))], tools: tools("website_find_disposal") });
+  await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "Wie entsorge ich einen alten Stuhl und einen Kühlschrank in Anyang?" }, calls, tool(ok(desk.findDisposal("old chair")))], tools: tools("website_find_disposal") });
   assert.equal(asked, 1);
 });
 test("after the visitor's no, neither desk tries again", async () => {

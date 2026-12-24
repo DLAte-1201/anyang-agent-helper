@@ -78,6 +78,14 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--one); flex
 #checklist li time, #checklist li .when { color: var(--one); font-weight: 700; }
 #checklist li p { font-size: 15px; color: var(--soft); }
 #checklist li button { margin-left: 32px; font-size: 14px; }
+.dates ul { margin: 12px 0 8px; padding: 0 0 0 20px; }
+.dates li { margin-top: 10px; }
+.dates time, .dates .when, .dates li p { display: block; margin: 4px 0 0; }
+.dates time, .dates .when { color: var(--one); font-weight: 700; }
+.dates li p { font-size: 15px; color: var(--soft); }
+.langs { display: flex; gap: 8px; margin: -12px 0 24px; }
+.langs button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; cursor: pointer; }
+.langs button[aria-pressed=true] { border-color: var(--one); color: var(--one); font-weight: 700; }
 #checklist .done label span { text-decoration: line-through; color: var(--soft); }
 
 .starters { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
