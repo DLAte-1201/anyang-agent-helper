@@ -82,7 +82,7 @@ function one({ status, result }, ko, words) {
   if (result.removed) return ko ? "체크리스트를 모두 지웠습니다." : "Your checklist was deleted.";
   if (result.rules) {
     const list = /\blist\b|check ?list|목록|리스트/i.test(words?.last || ""), law = !list || /report|rule|deadline|how (?:long|many)|stamp|lease|registr|신고|확정|기한/i.test(words.last);
-    return [list || (result.checklist.length && !words) ? checklist(result, ko) : "", law ? rules(result, ko, words) : ""].filter(Boolean).join("\n\n");
+    return [list || (result.checklist.length && !words) ? checklist(result, ko) : "", law && result.yourCase ? checklist(result.yourCase, ko, true) : law ? rules(result, ko, words) : ""].filter(Boolean).join("\n\n");
   }
   if (result.checklist) return checklist(result, ko);
   return result.helpsWith ? about(result, ko) : "";

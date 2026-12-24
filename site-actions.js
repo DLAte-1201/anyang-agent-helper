@@ -45,6 +45,14 @@ async function planMove({ moveDate, weekday, status, home }) {
   return desk.planMove(wanted);
 }
 
+/** The rules and the list, and the last day worked out when the visitor named one moving day and their status. It changes nothing. */
+function readPlan() {
+  const words = said(desk.today()), plan = desk.getPlan();
+  if (words?.dates.length !== 1 || !words.status) return plan;
+  const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home === "rents" });
+  return yours.ok ? { ...plan, yourCase: yours } : plan;
+}
+
 /** Adds only what the visitor named. A date they did not name is left out. */
 async function addItem({ text, due }) {
   const words = said(desk.today());
@@ -87,10 +95,10 @@ export const ACTIONS = [
   },
   {
     name: "get_move_plan",
-    description: "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
+    description: "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, the last day in the visitor's own case when they named the day (yourCase), and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
     effect: "read",
     inputSchema: nothing,
-    execute: () => desk.getPlan(),
+    execute: readPlan,
   },
   {
     name: "plan_move",

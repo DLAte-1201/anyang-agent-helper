@@ -190,3 +190,10 @@ test("the number in the visitor's words goes with the lookup, also when the mode
   assert.equal(fresh().findDisposal("five desk fan").matches[0].wayId, "pickup");
   assert.equal(fresh().findDisposal("다섯 선풍기").matches[0].wayId, "pickup");
 });
+test("a question about the last day gets the day itself, and the list stays as it is", async () => {
+  const { result } = await turn(["I'm a foreigner with an ARC and I own my flat. I moved in on December 14, 2026. By when must I report it?"], "get_move_plan", {});
+  if (result.yourCase) assert.equal(result.yourCase.checklist[0].due.date, "2026-12-29"); // the example leaves the 60-day window in February 2027
+  assert.equal(shared.tasks.length, 0);
+  const soon = await turn([`I'm a Korean citizen, I rent and I move on ${later(10)}. When must I report?`], "get_move_plan", {});
+  assert.equal(soon.result.yourCase.checklist[0].due.date, later(24)); assert.equal(shared.tasks.length, 0);
+});

@@ -79,7 +79,7 @@
     },
     {
       "name": "get_move_plan",
-      "description": "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
+      "description": "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, the last day in the visitor's own case when they named the day (yourCase), and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
       "effect": "read",
       "inputSchema": {
         "type": "object",
