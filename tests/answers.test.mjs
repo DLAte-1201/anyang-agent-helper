@@ -183,3 +183,17 @@ test("a desk that stops before the plan the visitor asked for is reminded once",
   assert.equal(reply.toolCalls.length, 1); assert.match(seen[2], /2027-01-08, citizen, owns/);
   assert.equal(leadOf("마지막 신고 기한은 2027년 1월 3일이며, 수수료는 없습니다.", "2027 1 3"), "");
 });
+test("a second thing in the request keeps the waste desk looking", async () => {
+  const desk = new Desk({ now }); let asked = 0;
+  const llm = { chat: async () => { asked++; return { content: "", toolCalls: [{}], finishReason: "tool_calls" }; } };
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now, things: (text) => desk.thingsIn(text) });
+  const look = (task) => llm.chat({ messages: [{ role: "system" }, { role: "user", content: task }, calls, tool(ok(desk.findDisposal("clam shells")))], tools: tools("website_find_disposal") });
+  await look("clam shells and the styrofoam box"); assert.equal(asked, 1);
+  assert.match((await look("clam shells")).content, /standard city bag/); assert.equal(asked, 1);
+});
+test("a reply that was all thinking before any lookup is asked for once more", async () => {
+  let asked = 0;
+  const llm = { chat: async () => (++asked === 1 ? { content: "", toolCalls: [], finishReason: "length" } : { content: "", toolCalls: [{}], finishReason: "tool_calls" }) };
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: now });
+  assert.equal((await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "sofa" }], tools: tools(...front) })).toolCalls.length, 1);
+});

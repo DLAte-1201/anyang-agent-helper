@@ -121,10 +121,10 @@ export function onlyKnownFigures(text, known) {
   return figures(text.replace(/^\s*\d+[.)] /gm, "")).every((one) => have.has(one)) && (text.match(/https?:\/\/[^\s<>)"']+/g) || []).every((url) => known.includes(url.replace(/[.,;:]+$/, "")));
 }
 
-/** The model's first sentence, when each of its words stands in the facts or in the visitor's question. Otherwise "". */
+/** The model's first sentence, when it is short and each of its words stands in the facts or in the visitor's question. Otherwise "". */
 export function leadOf(text, known) {
   const first = /^[^\n]+?[.!](?=\s|$)/.exec(text.replace(/[*_`#]/g, "").trim())?.[0] || "";
-  if (/[^\x00-\x7f]/.test(first.replace(/\([^)]*\)|[‑–’“”]/g, "")) || first.length < 20 || first.length > 200 || /https?:|:$/.test(first)) return "";
+  if (/[^\x00-\x7f]/.test(first.replace(/\([^)]*\)|[‑–’“”]/g, "")) || first.length < 20 || first.length > 90 || /https?:|:$/.test(first)) return "";
   const have = new Set([...wordsOf(known), ...[...COMMON].map(stem)]);
   return wordsOf(first).every((word) => have.has(word)) && onlyKnownFigures(first, known) ? first : "";
 }

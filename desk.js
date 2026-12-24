@@ -122,6 +122,12 @@ export class Desk {
     return { ok: true, asked: String(text).trim(), exact, matches: scored.slice(0, 3).map(([, id]) => this.item(id, count)) };
   }
 
+  /** The kinds of waste a request seems to name. A hint only: "no printer" names one too. */
+  thingsIn(text) {
+    const query = tidy(text), words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]);
+    return ITEMS.filter((item) => item.words.some((word) => (isHangul(word) ? word.length > 1 && query.includes(word) : !word.includes(" ") && word.length > 2 && words.includes(word)))).map((item) => item.id);
+  }
+
   // ---- Subway
 
   planRoute(from, to) {

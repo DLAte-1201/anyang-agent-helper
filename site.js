@@ -83,7 +83,7 @@ async function start() {
       originUrl: base,
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
     });
-    groundAnswers(engine.top.llm, { write: plainAnswer, clean: cleanAnswer, today: () => desk.today() });
+    groundAnswers(engine.top.llm, { write: plainAnswer, clean: cleanAnswer, today: () => desk.today(), things: (text) => desk.thingsIn(text) });
     visitor.confirm = ask;
     showKeyDoor(engine);
     tidyAnswers(document.querySelector("#ns-msgs"));

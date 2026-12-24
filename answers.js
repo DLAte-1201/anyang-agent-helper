@@ -48,8 +48,14 @@ export function chosen(facts, text) {
  * in one sentence. Steps, fees, dates and links are written from what the page's own functions returned.
  * `write` turns facts into a finished answer, `clean` tidies text the model wrote.
  */
-export function groundAnswers(llm, { write, clean, today = () => Date.now() }) {
-  const chat = llm.chat.bind(llm);
+export function groundAnswers(llm, { write, clean, today = () => Date.now(), things = () => [] }) {
+  const ask = llm.chat.bind(llm);
+  // A model that spent its whole reply thinking, before any lookup, is asked once more.
+  const chat = async (call) => {
+    const reply = await ask(call);
+    if (reply.finishReason !== "length" || reply.content.trim() || reply.toolCalls.length || call.messages.at(-1)?.role !== "user") return reply;
+    return ask({ ...call, messages: [...call.messages, { role: "user", content: "Do not think any longer. Call the first tool you need now." }] });
+  };
   let turn = { facts: [], usedUp: "" };
   llm.chat = async (call) => {
     const names = (call.tools || []).map((tool) => tool.function.name);
@@ -61,8 +67,10 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now() }) {
     if (!front) {
       // The specialist's own task text is not the visitor's language, so it is always told in English.
       const hand = (facts, reply) => { turn.facts.push(...facts); return done(write(facts, false), reply); };
-      // Every lookup named one known thing: there is nothing left to choose.
-      if (names.includes("website_find_disposal") && results.length && results.every((one) => one.result?.exact)) return hand(chosen(results, ""));
+      // Every lookup named one known thing and the request seems to hold no other: there is nothing left to choose.
+      const task = call.messages.findLast((message) => message.role === "user")?.content || "";
+      const found = results.flatMap((one) => (one.result?.matches || []).map((match) => match.id));
+      if (names.includes("website_find_disposal") && results.length && results.every((one) => one.result?.exact) && things(task).every((id) => found.includes(id))) return hand(chosen(results, ""));
       let reply = await chat(call);
       const words = said(today());
       // The visitor asked for the plan and gave every detail, and the model stopped at reading the rules. Remind it once.
@@ -99,7 +107,7 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now() }) {
     const checked = write(facts, korean, words);
     if (!checked) return done(korean ? KOREAN[CUT_OFF] : CUT_OFF, reply);
     if (words?.language === "other" && spoken) return done(`${spoken}\n\n**Checked against the official pages (English)**\n\n${checked}`, reply);
-    let opening = cannotAct(words?.recent || "", korean) || (korean ? "" : leadOf(spoken, `${known}\n${checked}`));
+    let opening = cannotAct(words?.recent || "", korean) || (korean || facts.length > 1 || !facts[0].result?.matches ? "" : leadOf(spoken, `${known}\n${checked}`));
     // A sentence that only repeats the heading under it adds nothing.
     const plainWords = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []).sort().join(" ");
     if (checked.split("\n").some((line) => plainWords(line) === plainWords(opening))) opening = "";
