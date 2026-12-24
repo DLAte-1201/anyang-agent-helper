@@ -93,7 +93,10 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now() }) {
     const checked = write(facts, korean, words);
     if (!checked) return done(korean ? KOREAN[CUT_OFF] : CUT_OFF, reply);
     if (words?.language === "other" && spoken) return done(`${spoken}\n\n**Checked against the official pages (English)**\n\n${checked}`, reply);
-    const opening = cannotAct(words?.recent || "", korean) || (korean ? "" : leadOf(spoken, `${known}\n${checked}`));
+    let opening = cannotAct(words?.recent || "", korean) || (korean ? "" : leadOf(spoken, `${known}\n${checked}`));
+    // A sentence that only repeats the heading under it adds nothing.
+    const plainWords = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []).sort().join(" ");
+    if (checked.split("\n").some((line) => plainWords(line) === plainWords(opening))) opening = "";
     const more = facts.some((fact) => fact.result?.move || fact.result?.ok === false) ? "" : stillNeeded(words, korean);
     return done([opening, checked, more].filter(Boolean).join("\n\n"), reply);
   };

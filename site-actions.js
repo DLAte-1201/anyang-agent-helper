@@ -1,7 +1,7 @@
 // The actions the agents can call. Each one runs the same function as the page's own controls.
 import { STATIONS } from "./data.js";
 import { desk } from "./desk.js";
-import { isTheirs, said, visitor } from "./visitor.js";
+import { isTheirs, said, visitor, withCount } from "./visitor.js";
 
 const nothing = { type: "object", properties: {}, additionalProperties: false };
 const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
@@ -71,7 +71,7 @@ export const ACTIONS = [
       required: ["item"],
       properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, in English or Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans." } },
     },
-    execute: ({ item }) => nameBags(desk.findDisposal(item)),
+    execute: ({ item }) => nameBags(desk.findDisposal(withCount(item))),
   },
   {
     name: "plan_route",

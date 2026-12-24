@@ -12,7 +12,7 @@ const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, 
 /** How many things "5 desk fans", "five fans" or "선풍기 5대" names, or null. "iPhone 5" names no count. */
 export function countIn(text) {
   const query = tidy(text);
-  const found = /^(\d{1,3}|[a-z]+) /.exec(query)?.[1] ?? /(\d{1,3}|[가-힣]{1,2}) ?(?:대|개)(?: |$)/.exec(query)?.[1];
+  const found = /^(\d{1,3}|[a-z]+|[가-힣]{1,2}) /.exec(query)?.[1] ?? /(\d{1,3}|[가-힣]{1,2}) ?(?:대|개)(?: |$)/.exec(query)?.[1];
   return Number(found) || NUMBERS[found] || null;
 }
 // Words that say nothing about what kind of thing it is.

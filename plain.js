@@ -26,7 +26,7 @@ const ENGLISH_REFUSAL = {
 };
 
 function waste(item, ko) {
-  if (!ko) return [`**${item.en}**: ${stop(item.way.en)}`, list(item.steps.map(stop)), item.not || "", item.tip || "", `Source: ${item.source.url}`].filter(Boolean).join("\n\n");
+  if (!ko) return [item.en === item.way.en ? `**${item.en}**` : `**${item.en}**: ${stop(item.way.en)}`, list(item.steps.map(stop)), item.not || "", item.tip || "", `Source: ${item.source.url}`].filter(Boolean).join("\n\n");
   return [`**${item.ko}**의 배출 방법은 ${item.way.ko}입니다.`, item.koSteps ? list(item.koSteps) : `안양시 안내: “${item.city}”`, `출처: ${item.source.url}`].filter(Boolean).join("\n\n");
 }
 

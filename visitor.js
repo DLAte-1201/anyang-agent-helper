@@ -71,6 +71,17 @@ export function said(today) {
   };
 }
 
+/** "5 desk fans" for "desk fan" when the visitor wrote "five broken small desk fans". The model tends to drop the number. */
+export function withCount(item, texts = visitor.messages) {
+  if (!texts?.length || /\d/.test(item)) return item;
+  const thing = item.toLowerCase().match(/[\p{L}]+/gu)?.at(-1)?.replace(/(?:es|s)$/, "");
+  if (!thing || thing.length < 2) return item;
+  const number = "(\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
+  const text = texts.at(-1).toLowerCase();
+  const found = new RegExp(`\\b${number}(?: (?!(?:and|or|a|an|the|my) )[a-z-]+){0,4}? ${thing}`).exec(text) || new RegExp(`${thing}[가-힣]{0,2} ?(\\d{1,3}|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네) ?(?:대|개)`).exec(text);
+  return found ? `${found[1]} ${item}` : item;
+}
+
 /** Whether most of the words of `text` are the visitor's own. */
 export function isTheirs(text, words) {
   const pieces = String(text).toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [];
