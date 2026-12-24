@@ -120,12 +120,14 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     if (!checked) return done(korean ? KOREAN[CUT_OFF] : CUT_OFF, reply);
     if (words?.language === "other") {
       // The model translates. An empty reply is asked for once more, and one with figures of its own is left out.
-      let own = languageOf(spoken) === "other" ? spoken : "";
+      // Steps copied in English are no translation.
+      const translated = (text) => languageOf(text) === "other" && !checked.split("\n").some((line) => line.length > 60 && !line.startsWith("http") && text.includes(line.replace(/^\d+\. /, "")));
+      let own = translated(spoken) ? spoken : "";
       if (!own) {
         const again = await chat({ ...call, tools: undefined, messages: [...call.messages, { role: "user", content: `Do not think any longer and call no tool. Write the answer for the visitor now, in the language of this message: ${words.last}\nUse only these facts:\n${checked}` }] });
         if (again.model !== USED_UP) own = clean(again.finishReason === "length" ? wholeSentences(again.content) : again.content).trim();
       }
-      spoken = own && onlyKnownFigures(own, `${known}\n${checked}`) ? own : "The translation did not work this time. These are the checked facts in English.";
+      spoken = own && translated(own) && onlyKnownFigures(own, `${known}\n${checked}`) ? own : "The translation did not work this time. These are the checked facts in English.";
     }
     if (words?.language === "other" && spoken) return done(`${spoken}\n\n**Checked against the official pages (English). Where the two differ, this part counts.**\n\n${checked}`, reply);
     let opening = cannotAct(words?.recent || "", korean) || (korean || facts.length > 1 || !facts[0].result?.matches ? "" : leadOf(spoken, `${known}\n${checked}`));

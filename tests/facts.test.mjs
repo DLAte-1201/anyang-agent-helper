@@ -36,8 +36,8 @@ test("broken glass never goes with bottles", () => {
   assert.equal(withCount("fan", ["I have a broken fan"]), "fan");
 });
 test("metal does not go in the city bag", () => {
-  for (const thing of ["metal chopsticks", "stainless steel chopsticks", "metal hanger", "쇠젓가락"]) assert.equal(fresh().findDisposal(thing).matches[0].id, "scrap-metal", thing);
-  assert.match(say("chopsticks"), /Wooden ones go in the standard city bag[^]*Metal ones are scrap metal/); assert.match(say("coat hanger"), /all metal is scrap metal/);
+  for (const thing of ["metal chopsticks", "stainless steel chopsticks", "쇠젓가락"]) assert.equal(fresh().findDisposal(thing).matches[0].id, "scrap-metal", thing);
+  assert.match(say("chopsticks"), /Wooden ones go in the standard city bag[^]*Metal ones are scrap metal/); for (const thing of ["wire hangers", "metal hanger", "coat hanger"]) assert.match(say(thing), /Disposable hangers[^]*city bag[^]*made to be used again, all of metal, is scrap metal/, thing);
 });
 test("free pickup: screens by inches, other electronics by size and weight, very small things only along", () => {
   assert.match(say("tv"), /31 inches or more: one is enough[^]*30 inches or less[^]*five or more/);

@@ -209,6 +209,7 @@ test("another language: an empty reply is asked for once more, and invented figu
   const replies = (...list) => () => { const next = list.length > 1 ? list.shift() : list[0]; return says(next)(); };
   const ask = (last) => play("¿Cómo puedo tirar un sofá viejo?", { desk: [sofa()], uses: "website_find_disposal", last });
   assert.match(await ask(replies("", "Es un residuo voluminoso.")), /^Es un residuo voluminoso\.[^]*Checked against/);
+  assert.match(await ask(says(`Para tirar un sofá viejo, sigue estos pasos:\n1. ${sofa().result.matches[0].steps[0]}`)), /^The translation did not work this time/);
   assert.doesNotMatch(await ask(says("Cuesta 5,000 won en efectivo.")), /5,000|efectivo/);
 });
 test("a request in another language does not end at the first thing found", async () => {
