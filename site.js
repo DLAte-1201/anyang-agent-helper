@@ -1,6 +1,7 @@
 // Starts the agent runtime inside the page and asks before anything is deleted.
 import { rescueEmptyReplies, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
+import { plainAnswer } from "./plain.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Any language works.";
 
@@ -79,7 +80,7 @@ async function start() {
       originUrl: base,
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
     });
-    rescueEmptyReplies(engine.top.llm);
+    rescueEmptyReplies(engine.top.llm, plainAnswer);
     tidyAnswers(document.querySelector("#ns-msgs"));
     const fallback = engine.onActionConfirm;
     engine.onActionConfirm = (items) => review(items, fallback);
