@@ -167,10 +167,10 @@ function noEntry(asked, lang) {
 
 /** Why the desk refused, in the visitor's language. The page's own boxes use it too. */
 export function refusalText(result, language) {
-  const lang = codeOf(language);
+  const lang = codeOf(language), city = result.city === "another city" ? pick(lang, "", "다른 도시", "otra ciudad") : result.city;
   if (result.field === "item") return result.asked ? noEntry(result.asked, lang) : pick(lang, stop(result.reason), "버릴 물건 하나를 적어 주세요. 예: 소파.", "Escribe una sola cosa para tirar, por ejemplo: sofá.");
   if (result.field === "city") return lang === "en" ? result.reason : result.known
-    ? pick(lang, "", `이 사이트는 안양시 규정만 알고 있는데 ${result.city} 이야기를 하셨습니다. 쓰레기 배출 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.`, `Este sitio solo conoce las normas de Anyang y has nombrado ${result.city}. Cada ciudad tiene sus propias normas y oficinas. Pregunta en esa ciudad o llama al 110, la línea de ayuda del gobierno para todas las ciudades. Si tu casa está en Anyang, dímelo.`)
+    ? pick(lang, "", `이 사이트는 안양시 규정만 알고 있는데 ${city} 이야기를 하셨습니다. 쓰레기 배출 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.`, `Este sitio solo conoce las normas de Anyang y has nombrado ${city}. Cada ciudad tiene sus propias normas y oficinas. Pregunta en esa ciudad o llama al 110, la línea de ayuda del gobierno para todas las ciudades. Si tu casa está en Anyang, dímelo.`)
     : pick(lang, "", `${result.city}이(가) 안양에 있나요? 이 사이트는 안양시 규정만 알고 있고 그곳은 모릅니다. 안양이면 “네, 안양이에요”라고 알려 주세요. 아니면 그 도시의 시청이나 구청에 묻거나 110에 전화하세요.`, `¿${result.city} está en Anyang? No conozco ese lugar y este sitio solo conoce las normas de Anyang. Si está en Anyang, responde «sí, en Anyang». Si no, pregunta en esa ciudad o llama al 110, la línea de ayuda del gobierno.`);
   const missing = result.missing || MISSING[result.field];
   if (missing) return askFor(missing, lang);
@@ -227,12 +227,13 @@ const CLAIM = new RegExp([
   "\\d|[₩$€]|https?:", "\\b(?:won|krw|free|fees?|prices?|costs?|charges?|cash|pay|paid|hundred|thousand|million|billion)\\b",
   "\\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\\b|\\b(?:january|february|march|april|june|july|august|september|october|november|december|tomorrow|deadline|within)\\b",
   "\\b(?:offices?|cent(?:er|re)s?|hall|embassy|police|immigration|ministry|curb|bins?|bags?|bulky|recycl\\w*|labels?|stickers?|pickups?)\\b", "\\b(?:must|have to|has to|need to|should|allowed|illegal|required|yes|correct|right)\\b",
-  "\\b(?:you|you['’]re|you are) (?:are )?(?:a |an )?(?:korean|citizen|foreign\\w*|f-4)\\b",
+  "\\byou(?:['’]re| are) (?:a |an )?(?:korean|citizen|foreign\\w*|f-4)\\b",
   "원(?![가-힣]{2})|무료|수수료|요금|요일|기한|이내|까지|시청|구청|센터|사무소|봉투|스티커|재활용|해야|하세요|맞습니다|네[,.]",
   "\\b(?:wones|gratis|precio|tarifa|cuesta|oficina|centro|ayuntamiento|bolsa|etiqueta|debes?|tienes que|hay que|plazo|lunes|martes|miércoles|jueves|viernes|sábado|domingo|mil)\\b",
 ].join("|"), "i");
-/** The model's sentences that claim nothing. For a greeting or a question back, when nothing was looked up. */
-export const withoutClaims = (text) => sentencesOf(text).filter((one) => !CLAIM.test(one)).join(" ");
+const TALK = /^(?:hello|hi|hey|welcome|thanks?|thank you|you['’]re welcome|sorry|glad|good (?:morning|afternoon|evening)|i can|i am|i['’]m|안녕|감사|고맙|천만|죄송|저는|.*도와드|hola|buen[oa]s|gracias|de nada|puedo|soy|lo siento)/iu;
+/** The model's sentences that claim nothing: a greeting, what it can help with, or a question back. "Sofas go in the river" is none of these. */
+export const withoutClaims = (text, anyLanguage = false) => sentencesOf(text).filter((one) => !CLAIM.test(one) && (anyLanguage || TALK.test(one) || /[?？]$/.test(one))).join(" ");
 
 const WORD_NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }, MONTH_NAMES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const figuresOf = (text) => (text.match(/\d[\d.,:-]*\d|\d/g) || []).map((one) => one.replace(/\D/g, ""));

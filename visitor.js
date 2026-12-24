@@ -62,6 +62,8 @@ function daysAt(text, today) {
   all("(20\\d\\d)[-./](\\d{1,2})[-./](\\d{1,2})", (m) => add(m, m[1], +m[2], +m[3]));
   all("(?:(20\\d\\d)년 ?)?(\\d{1,2})월 ?(\\d{1,2})일", (m) => add(m, m[1], +m[2], +m[3]));
   all(`\\b(\\d{1,2}) de (${MESES.join("|")})(?:,? (?:de |del )?(20\\d\\d))?`, (m) => add(m, m[3], mes(m[2]), +m[1]));
+  // "January 4 or 5" names two days.
+  all(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)? ?(?:or|and|to|-|–) ?(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d| ?(?:am|pm|:))(?:,? (20\\d\\d))?`, (m) => { add(m, m[4], month(m[1]), +m[2]); add(m, m[4], month(m[1]), +m[3]); });
   all(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (20\\d\\d))?`, (m) => add(m, m[3], month(m[1]), +m[2]));
   all(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? (20\\d\\d))?`, (m) => add(m, m[3], month(m[2]), +m[1]));
   const count = "(\\d{1,2}|a|one|two|three|four|five|six)", number = (word) => Number(word) || { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[word.toLowerCase()];
@@ -131,7 +133,7 @@ const STATUS = {
 };
 const HOME = {
   owns: /\b(?:i|we) (?:now |already )?(?:do not |don['’]?t )?own\b|\bown(?:ed)? (?:it|the|my|our)\b|\bmy own (?:home|house|flat|apartment|place)\b|homeowner|\b(?:bought|buying|purchased) (?:(?:it|this|a|the|my|our|new|own) ?)*(?:home|house|flat|apartment|place|condo)\b|자가|매매|집을 ?(?:샀|사서)|\b(?:casa|piso|apartamento) propi[oa]\b|\b(?:soy|es) (?:el |la )?(?:dueñ[oa]|propietari[oa])\b|\bcompr(?:é|amos|ado) (?:la|una|mi|el|un) (?:casa|piso|apartamento)/giu,
-  rents: /\brent(?:s|ed|ing|al|er)?\b|\blease\b|\btenant\b|jeonse|wolse|월세|전세|임대(?!인)|임차|세 ?들|\balquil\w*|\barrend\w*|\barriendo\b|\binquilin[oa]\b/giu,
+  rents: /\brent(?:s|ed|ing|al|er)?\b|\blease\b|\b(?:am|i['’]?m|as) (?:a|the) tenant\b|jeonse|wolse|월세|전세|임대(?!인)|임차|세 ?들|\balquil\w*|\barrend\w*|\barriendo\b|\binquilin[oa]\b/giu,
 };
 const NOT_BEFORE = /(?:\bnot\b|\bno(?! (?:i|i['’]m|we|it)\b)|n['’]t\b|\bdont\b|\bnever\b|\bneither\b|\bnor\b|\bwithout\b|\bsin\b|\btampoco\b)(?:\s+[\p{L}'’-]+){0,4}\s*$/iu;
 const NOT_AFTER = /^\s*(?:카드|비자|동포|자격|신분|국적|계약)?(?:이|가|은|는|도|로)?\s*(?:아니|아닌|아닙|아녜|아녀|없|안 )/;

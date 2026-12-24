@@ -117,7 +117,7 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     // Small talk, or a question back to the visitor: nothing was looked up, so only sentences that claim nothing may stay.
     // What the visitor claims is no fact either, so a price they named does not count as known.
     if (facts.every((fact) => fact.result?.helpsWith)) {
-      spoken = withoutClaims(spoken);
+      spoken = withoutClaims(spoken, words?.language === "other" && facts.length > 0);
       if (spoken) return done(cut ? `${spoken}\n\n${inWords(STOPPED, lang)}` : spoken, reply);
       return done(write(facts, lang, words) || inWords(cut || !reply.content.trim() ? CUT_OFF : HELP, lang), reply);
     }

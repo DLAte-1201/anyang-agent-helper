@@ -47,7 +47,7 @@ const CITY_NAMES = Object.entries(OTHER_CITIES).map(([name, others]) => [name, n
 const LEFT = (name) => new RegExp(`\\b(?:from|left|leaving|desde)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮)`, "i");
 
 // A place this site does not know at all: "in Atlantis", "역삼동에 살아요". Words that only look like one are left out.
-const NO_PLACE = /^(?:korea|south korea|korean|english|spanish|hangul|gyeonggi|the|my|a|an|i|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|seollal|chuseok|line|corea|enero|gov|government|google|naver|kakao|christmas|styrofoam|plastic)$/i;
+const NO_PLACE = /^(?:korea|south korea|korean|english|spanish|hangul|gyeonggi|the|my|a|an|i|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|seollal|chuseok|line|building|apartment|block|unit|room|tower|corea|enero|gov|government|google|naver|kakao|christmas|styrofoam|plastic)$/i;
 const NO_KOREAN_PLACE = /^(?:다시|역시|혹시|즉시|잠시|임시|몇시|도시|우리시|접시|택시|가구|도구|입구|출구|친구|기구|누구|항구|배구|지구|창구|이동|운동|행동|자동|활동|수동|작동|공동|동|시|구|군)$/;
 function unknownPlace(text) {
   for (const [, name] of text.matchAll(/\b(?:in|to|en|a) (?:the city of )?(\p{Lu}\p{Ll}+(?:-\p{Ll}+)?)(?=$|[\s,.;:?!])/gu)) if (!NO_PLACE.test(name)) return name;
@@ -55,12 +55,15 @@ function unknownPlace(text) {
   return "";
 }
 
+const ANOTHER = "another city";
 /** The other city a text asks about, or "". A place the visitor only came from does not count, nor does one named beside Anyang. */
 export function cityIn(text) {
-  const words = String(text ?? "").replace(/\b(?:not|outside|leaving|left|from)(?: (?!in\b)\w+)? anyang\b|\bnot (?:in|live in|living in) anyang\b|안양(?:시)?(?:이|가|은|는)? ?(?:아니|아닌|아닙|말고|에서 (?:이사|나가|떠나))/gi, " ");
+  const words = String(text ?? "").replace(/\b(?:not|outside|leaving|left|from|out of)(?: (?!in\b)\w+)? anyang\b|\bnot (?:in|live in|living in) anyang\b|안양(?:시)?(?:이|가|은|는)? ?(?:아니|아닌|아닙|말고|에서 (?:이사|나가|떠나))/gi, " ");
   if (/gwanak-?gu|관악구/i.test(words)) return "Seoul";
   if (HOME_NAMES.test(words)) return "";
   const known = CITY_NAMES.find(([name, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words))?.[0];
+  // "I'm moving out of Anyang": the rules of the next city count, and it was not named.
+  if (!known && /\b(?:out of|outside|leaving|not (?:live )?in) anyang\b|안양(?:시)?(?:에서|을|를) ?(?:이사 ?(?:가|나)|나가|떠나)/i.test(String(text))) return ANOTHER;
   return known || (CITY_NAMES.some(([, pattern]) => pattern.test(words)) ? "" : unknownPlace(words));
 }
 /** Another city named beside Anyang, unless the visitor only came from it. */
@@ -69,7 +72,7 @@ export const namesHome = (text) => HOME_NAMES.test(text) && !cityIn(text);
 
 /** What the site says instead of Anyang's rules when the visitor asks about another city, or names a place this site does not know. */
 export const elsewhere = (city) => {
-  const known = Object.hasOwn(OTHER_CITIES, city);
+  const known = city === ANOTHER || Object.hasOwn(OTHER_CITIES, city);
   return { ...refuse(known
     ? `This site knows Anyang's rules only, and you named ${city}. Each city sets its own rules for waste and has its own offices. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`
     : `Is ${city} in Anyang? I do not know that place, and this site knows Anyang's rules only. If it is in Anyang, say "yes, in Anyang". If not, ask that city's office, or call ${PHONES.government.number}, the government's help line for every city.`, "city"), city, known };

@@ -88,6 +88,7 @@ test("a claim is dropped in every language, also when nothing was looked up", as
     assert.doesNotMatch(await chat(ask, [], claim), /9,?000/, ask);
     assert.doesNotMatch(await chat(ask, [["find_disposal", { item: "sofa" }]], claim), /9,?000/, ask);
   }
+  assert.doesNotMatch(await chat("Do sofas go in the river?", [], "Sofas go in the river."), /river/);
   assert.doesNotMatch(await chat("The office is in Beomgye tower and closes on Friday, right?", [], "Yes, the office is in Beomgye tower. It closes on Friday."), /tower|Friday/);
 });
 test("a true figure beside the wrong thing is dropped from a translation", async () => {
@@ -118,6 +119,7 @@ const SENTENCES = [
 ];
 test(`${SENTENCES.length} sentences with negations and mixed statuses`, () => {
   for (const [text, status, home] of SENTENCES) { const words = read(text); assert.deepEqual([words.status, words.home], [status, home], text); }
+  assert.equal(read("The new tenant moves in soon.").home, null); assert.deepEqual(read("Is my move on January 4 or 5?").dates, ["2027-01-04", "2027-01-05"]);
   assert.equal(read("I'm a foreigner.", "Sorry, I'm not a foreigner.").status, null);
 });
 test("the day of signing is not the moving day", async () => {
@@ -170,7 +172,7 @@ test("the city's mattress prices", () => assert.match(say("mattress"), /single: 
 
 // ---- 5. Another place
 test("a place that is not Anyang gets no Anyang rules, known or not", async () => {
-  for (const text of ["I live in Sokcho. How do I throw away a sofa?", "속초에서 소파 버리는 법", "I live in Atlantis. How do I throw away a sofa?", "역삼동에 살아요. 소파는요?", "Vivo en Yeosu. ¿Cómo tiro un sofá?"]) {
+  for (const text of ["I live in Sokcho. How do I throw away a sofa?", "속초에서 소파 버리는 법", "I live in Atlantis. How do I throw away a sofa?", "역삼동에 살아요. 소파는요?", "Vivo en Yeosu. ¿Cómo tiro un sofá?", "I am moving out of Anyang on January 5. When do I report it?"]) {
     const { result } = await during([text], false, () => act("find_disposal", { item: "sofa" }));
     assert.equal(result.field, "city", text); for (const lang of ["en", "ko", "es"]) assert.doesNotMatch(plainAnswer([ok(result)], lang), /key=|2,000|인터넷 신고완료/, text);
     assert.doesNotMatch(await chat(text, [["find_disposal", { item: "sofa" }]], "Leave it on the curb."), /curb|key=807/, text);
