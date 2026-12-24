@@ -1,5 +1,7 @@
 // Writes the tools' facts as a finished answer, with no model. The page uses it when the model's own reply is empty or cut off.
 
+import { SOURCES } from "./data.js";
+
 const list = (lines) => lines.map((line, i) => `${i + 1}. ${line}`).join("\n");
 const stop = (text) => (/[.!?…]["”)]?$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 const koreanDate = ({ date }) => { const [year, month, day] = date.split("-").map(Number); return `${year}년 ${month}월 ${day}일(${"일월화수목금토"[new Date(`${date}T00:00:00Z`).getUTCDay()]})`; };
@@ -80,4 +82,57 @@ export function plainAnswer(facts, ko = false) {
   const refused = kept.filter((fact) => fact.result?.ok === false && fact.result.field !== "item");
   const useful = refused.length ? kept.filter((fact) => !fact.result?.rules && (!refused.includes(fact) || fact === refused.at(-1))) : kept;
   return [...new Set(useful.map((fact) => one(fact, ko)).filter(Boolean))].join("\n\n");
+}
+
+// ---- Small repairs to an answer the model did write.
+
+const HOSTS = new Set(Object.values(SOURCES).map((source) => new URL(source.url).host));
+const isOfficial = (url) => { try { return HOSTS.has(new URL(url).host); } catch { return false; } };
+
+/** Where the JSON that starts at `from` ends, or -1 when it never closes. */
+function jsonEnd(text, from) {
+  let depth = 0, quoted = false;
+  for (let i = from; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === "\\") i++; else if (c === '"') quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === "{" || c === "[") depth++;
+    else if ((c === "}" || c === "]") && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+
+/** Raw data becomes the official links it holds, or nothing. */
+function dropJson(text) {
+  const start = /\{\s*(?:"|\})|\[\s*[{"]/g;
+  let out = "", at = 0, found = false;
+  for (let match; (match = start.exec(text)); ) {
+    const end = jsonEnd(text, match.index);
+    // Data that was cut off runs to the end of the text.
+    const stop = end < 0 ? text.length : end;
+    const links = [...new Set(text.slice(match.index, stop).match(/https:\/\/[^\s"\\<>]+/g) || [])].filter(isOfficial);
+    out += text.slice(at, match.index) + links.join(" ");
+    at = start.lastIndex = stop;
+    found = true;
+  }
+  if (!found) return text;
+  // A label or a code fence with nothing left in it goes too.
+  return (out + text.slice(at)).replace(/```\w*\s*```/g, "").split("\n")
+    .filter((line, i, all) => !/^[\s>*_-]*(?:\d+\.\s*)?[*_]*(?:sources?|links?|official links?|출처|링크)[*_]*\s*[:：][\s*_`]*$/i.test(line) || /^\s*(?:[-*]\s*)?\S*https:/.test(all.slice(i + 1).find((next) => next.trim()) || ""))
+    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+const MONTH = "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+const WEEKDAY = "(?:Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:rs(?:day)?)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)";
+const BAG = "(?:도시\\s?가방|시티\\s?백|종량제\\s?봉투)";
+const PARTICLE = { 은: "는", 이: "가", 을: "를", 과: "와", 으로: "로" };
+
+/** An answer as the visitor should see it: no raw data, ordinary spaces, dates as on the page, and the bag's real Korean name. */
+export function cleanAnswer(text) {
+  return dropJson(text)
+    .replace(/[\u00a0\u2000-\u200a\u202f\u205f]/g, " ")
+    .replace(new RegExp(`\\b(${MONTH}) (\\d{1,2}),? (20\\d\\d)\\b`, "g"), "$1 $2, $3")
+    .replace(new RegExp(`\\b(${WEEKDAY}) (?=${MONTH} \\d)`, "g"), "$1, ")
+    // "봉투" ends in a vowel and "가방" does not, so the particle after it changes too.
+    .replace(new RegExp(`${BAG}(?:\\s?\\(${BAG}\\))?(으로|[은이을과](?![가-힣]))?`, "g"), (all, particle) => (/가방|백/.test(all) ? `종량제봉투${PARTICLE[particle] || ""}` : all));
 }

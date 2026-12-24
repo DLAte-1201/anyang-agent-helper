@@ -50,7 +50,8 @@ export function rescue(messages, toolNames, plain = () => "", known = new Map())
   return said.length && said.every(Boolean) ? said.join("\n\n") : korean ? KOREAN[CUT_OFF] : CUT_OFF;
 }
 
-export function rescueEmptyReplies(llm, plain) {
+/** `plain` writes facts as an answer. `clean` repairs an answer before the visitor sees it. */
+export function rescueEmptyReplies(llm, plain, clean = (text) => text) {
   const chat = llm.chat.bind(llm);
   const known = new Map();
   llm.chat = async (call) => {
@@ -60,14 +61,20 @@ export function rescueEmptyReplies(llm, plain) {
     const written = reply.content.trim(), cut = reply.finishReason === "length";
     if (reply.toolCalls.length) return reply;
     if (written && !cut) {
-      if (!front) known.set(written, factsOf(resultsOf(call.messages)));
-      return reply;
+      if (!front) {
+        known.set(written, factsOf(resultsOf(call.messages)));
+        return reply;
+      }
+      const tidy = clean(reply.content);
+      // A reply that was nothing but raw data counts as empty.
+      if (tidy.trim()) return { ...reply, content: tidy };
     }
     let content = rescue(call.messages, names, plain, known);
     const korean = asksInKorean(call.messages);
     // No facts to fall back on: keep the sentences that were finished, and say that there was more.
-    const kept = wholeSentences(reply.content);
+    const kept = cut ? wholeSentences(reply.content) : "";
     if (kept && (!content || content === CUT_OFF || content === KOREAN[CUT_OFF])) content = front ? `${kept}\n\n${korean ? KOREAN[STOPPED] : STOPPED}` : kept;
+    if (front) content = clean(content);
     if (content && !written) call.onContentDelta?.(content);
     return { ...reply, content };
   };

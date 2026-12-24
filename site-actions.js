@@ -5,6 +5,11 @@ import { desk } from "./desk.js";
 const nothing = { type: "object", properties: {}, additionalProperties: false };
 const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
 
+/** The same facts, with the bag's Korean name beside every "city bag", so that the model does not translate it word for word. */
+export function nameBags(facts) {
+  return JSON.parse(JSON.stringify(facts).replace(/\bcity bags?\b(?! \(종량제봉투\))/gi, "$& (종량제봉투)"));
+}
+
 /** Asks for what the visitor has not said, and turns the model's words into the desk's values. */
 function planMove({ moveDate, weekday, status, home }) {
   const missing = [
@@ -37,7 +42,7 @@ export const ACTIONS = [
       required: ["item"],
       properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, in English or Korean, such as sofa or 냉장고." } },
     },
-    execute: ({ item }) => desk.findDisposal(item),
+    execute: ({ item }) => nameBags(desk.findDisposal(item)),
   },
   {
     name: "plan_route",
