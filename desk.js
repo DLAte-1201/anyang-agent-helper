@@ -252,7 +252,7 @@ export class Desk {
     const { date, label, moved, movedDate } = lastDay(start, MOVE[status].days);
     const report = { ...add("plan-report", MOVE[status], { date, label }), days: MOVE[status].days, moved, movedDate };
     if (moved) {
-      report.note = `Day ${MOVE[status].days} is ${moved}, a weekend or a public holiday, so the law moves the last day to the next working day. ${report.note}`;
+      report.note = `Day ${MOVE[status].days} is ${moved}, ${/^S/.test(moved) ? "a weekend day" : "a public holiday"}, so the law moves the last day to the next working day. ${report.note}`;
       report.more.push({ ...SOURCES.lastday });
     }
     return [report, ...(renting ? [add("plan-lease-report", MOVE.leaseReport, null), add("plan-lease", MOVE.lease, null)] : [])];

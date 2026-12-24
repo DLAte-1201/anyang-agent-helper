@@ -64,7 +64,7 @@ test("a last day on a Saturday, Sunday or public holiday moves on", () => {
   assert.deepEqual(due("2027-02-14", "foreigner"), ["2027-03-02", "2027-03-01"]);
   assert.deepEqual(due("2027-01-24", "citizen"), ["2027-02-10", "2027-02-07"]); // Seollal and its substitute day
   assert.deepEqual(due("2027-01-08", "citizen"), ["2027-01-22", ""]);
-  assert.match(plan("2027-01-30", "citizen")[0].note, /^Day 14 is Sat, Feb 13, 2027, a weekend or a public holiday/);
+  assert.match(plan("2027-01-30", "citizen")[0].note, /^Day 14 is Sat, Feb 13, 2027, a weekend day/);
   const text = plainAnswer([ok(fresh().planMove({ moveDate: "2027-01-30", status: "citizen", renting: false }))], true);
   assert.match(text, /2027년 2월 15일\(월\)까지[^]*2027년 2월 13일\(토\)이 쉬는 날/);
 });

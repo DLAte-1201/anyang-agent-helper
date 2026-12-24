@@ -11,7 +11,7 @@ function el(tag, props = {}, ...children) {
 }
 const ko = (text, className = "") => el("span", { lang: "ko", className }, text);
 
-const links = (sources) => sources.flatMap((source, i) => [i ? ", " : "", el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title)]);
+const links = (sources) => el("span", { className: "src" }, ...sources.map((source) => el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title)));
 
 function drawWaste(result) {
   const box = $("waste-result");
@@ -28,7 +28,7 @@ function drawWaste(result) {
       el("ol", {}, ...item.steps.map((step) => el("li", {}, step))),
       item.not ? el("p", { className: "not" }, item.not) : null,
       item.tip ? el("p", {}, item.tip) : null,
-      el("blockquote", {}, ko(item.city), " ", ...links([item.source, ...item.more])),
+      el("blockquote", {}, ko(item.city), " ", links([item.source, ...item.more])),
     ),
   );
   if (others.length) {
@@ -78,7 +78,7 @@ function drawChecklist() {
       el("label", {}, tick, el("span", {}, task.text)),
       task.due ? el("time", { dateTime: task.due.date }, `By ${task.due.label}`) : task.when ? el("b", { className: "when" }, task.when) : null,
       task.note ? el("p", {}, task.note) : null,
-      task.source ? el("p", {}, ...links([task.source, ...(task.more || [])])) : null,
+      task.source ? el("p", {}, links([task.source, ...(task.more || [])])) : null,
       remove);
   });
   const clear = el("button", { type: "button", className: "link" }, "Delete the whole list");
