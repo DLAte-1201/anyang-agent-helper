@@ -61,6 +61,7 @@
   "actions": {
     "version": 1,
     "module": "./site-actions.js",
+    "catalog": "./actions.json",
     "agentTools": [
       "about_site",
       "find_disposal",

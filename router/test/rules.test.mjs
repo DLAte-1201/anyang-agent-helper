@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, worstCase } from "../src/rules.js";
+import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, usedUpStream, worstCase } from "../src/rules.js";
 
 const T = Date.parse("2026-12-22T01:00:00Z");
 const ask = { messages: [{ role: "user", content: "hi" }] };
@@ -31,7 +31,7 @@ test("the day never spends more than its limit", () => {
   let taken = 0;
   for (let i = 0; i < 50; i += 1) if (!book.reserve(`v${i}`, 7, T)) taken += 7;
   assert.equal(taken, 98);
-  assert.match(book.reserve("late", 7, T), /today's allowance/);
+  assert.match(book.reserve("late", 7, T), /^day$/);
   assert.equal(book.reserve("late", 7, T + 86_400_000), null);
 });
 test("one visitor gets half a day at most, and 120 calls in ten minutes", () => {
@@ -41,7 +41,7 @@ test("one visitor gets half a day at most, and 120 calls in ten minutes", () => 
   assert.equal(book.reserve("b", 10, T), null);
   const busy = new DayBook(1e6);
   for (let i = 0; i < 120; i += 1) assert.equal(busy.reserve("a", 1, T), null);
-  assert.match(busy.reserve("a", 1, T), /ten minutes/);
+  assert.match(busy.reserve("a", 1, T), /^busy$/);
   assert.equal(busy.reserve("a", 1, T + 600_000), null);
 });
 test("a finished call gives back what it did not use, but not into the next day", () => {
@@ -60,4 +60,14 @@ test("reads the total from the last usage line and matches the price list", () =
   assert.ok(Math.abs(neurons(usage.prompt_tokens, usage.completion_tokens) - 5.1182) < 0.001);
   assert.equal(usageFrom("data: [DONE]"), null);
   assert.ok(worstCase(1000) > neurons(1000, LIMITS.maxTokens) - 1e-9);
+});
+test("a used-up answer is an ordinary finished stream that says what happened and what works", () => {
+  const read = (why, content) => usedUpStream(why, [{ role: "user", content }]).split("\n\n").filter((line) => line.startsWith("data: {")).map((line) => JSON.parse(line.slice(6)));
+  const chunks = read("share", "sofa?");
+  assert.ok(chunks.every((one) => one.object === "chat.completion.chunk" && one.id && one.choices.length === 1));
+  assert.equal(chunks.at(-1).choices[0].finish_reason, "stop");
+  const text = chunks.map((one) => one.choices[0].delta.content || "").join("");
+  assert.match(text, /used up[^]*Use your own AI key[^]*Look it up[^]*Make my checklist/);
+  assert.match(read("busy", "sofa?").map((one) => one.choices[0].delta.content || "").join(""), /ten minutes/);
+  assert.match(read("day", "소파는요?")[1].choices[0].delta.content, /무료 이용이 끝났습니다/);
 });

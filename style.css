@@ -73,8 +73,8 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--one); flex
 #checklist ul { margin: 0 0 8px; padding: 0; list-style: none; }
 #checklist li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
 #checklist li label { display: flex; gap: 12px; font-weight: 500; }
-#checklist li time, #checklist li p { display: block; margin: 4px 0 0 32px; }
-#checklist li time { color: var(--one); font-weight: 700; }
+#checklist li time, #checklist li .when, #checklist li p { display: block; margin: 4px 0 0 32px; }
+#checklist li time, #checklist li .when { color: var(--one); font-weight: 700; }
 #checklist li p { font-size: 15px; color: var(--soft); }
 #checklist li button { margin-left: 32px; font-size: 14px; }
 #checklist .done label span { text-decoration: line-through; color: var(--soft); }
@@ -94,6 +94,18 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--one); flex
 #agent-app .ns-header { flex-wrap: wrap; }
 #agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; height: auto; }
 #agent-app button { margin: 0; }
+
+.own-key { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; color: var(--soft); }
+#agent-app #own-key { min-height: 44px; padding: 0; border: 0; background: none; color: var(--one); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
+
+/* A finger needs 44 px. The text keeps its size and place; the area around it grows. */
+#agent-app :is(.ns-inputbar input, .ns-inputbar button, .ns-settings-body button, .ns-settings-body select, .ns-settings-body input:not([type=checkbox]), .ns-key-help a, .ns-devtoggle), .starters button { min-height: 44px; }
+#agent-app summary, .behind summary, footer summary { min-height: 44px; line-height: 44px; padding-top: 0; padding-bottom: 0; }
+#agent-app .ns-key-help a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+#agent-app .ns-settings-body .ns-row-inline { min-height: 44px; }
+.tools button.link { min-height: 44px; }
+#checklist li label { min-height: 44px; }
+#checklist li a { display: inline-block; padding: 11px 0; margin: -11px 0; }
 
 dialog { max-width: 460px; padding: 24px; border: 2px solid var(--ink); border-radius: 0; }
 dialog::backdrop { background: rgb(20 32 46 / .55); }

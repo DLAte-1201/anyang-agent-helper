@@ -74,8 +74,9 @@ function drawChecklist() {
     remove.addEventListener("click", () => desk.removeTask(task.id));
     return el("li", { className: task.done ? "done" : "" },
       el("label", {}, tick, el("span", {}, task.text)),
-      task.due ? el("time", { dateTime: task.due.date }, `By ${task.due.label}`) : null,
+      task.due ? el("time", { dateTime: task.due.date }, `By ${task.due.label}`) : task.when ? el("b", { className: "when" }, task.when) : null,
       task.note ? el("p", {}, task.note) : null,
+      task.source ? el("p", {}, el("a", { href: task.source.url, target: "_blank", rel: "noopener" }, task.source.title)) : null,
       remove);
   });
   const clear = el("button", { type: "button", className: "link" }, "Delete the whole list");

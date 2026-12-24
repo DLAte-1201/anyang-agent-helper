@@ -1,6 +1,7 @@
 // The actions the agents can call. Each one runs the same function as the page's own controls.
 import { STATIONS } from "./data.js";
 import { desk } from "./desk.js";
+import { isTheirs, said, visitor } from "./visitor.js";
 
 const nothing = { type: "object", properties: {}, additionalProperties: false };
 const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
@@ -10,18 +11,46 @@ export function nameBags(facts) {
   return JSON.parse(JSON.stringify(facts).replace(/\bcity bags?\b(?! \(종량제봉투\))/gi, "$& (종량제봉투)"));
 }
 
-/** Asks for what the visitor has not said, and turns the model's words into the desk's values. */
-function planMove({ moveDate, weekday, status, home }) {
+const day = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
+
+/** Asks on the page before a change the visitor's own words did not ask for. */
+async function agreed(wanted, items) {
+  if (!visitor.messages || wanted || !visitor.confirm) return true;
+  return visitor.confirm({ title: "Put this on your checklist?", items, yes: "Add it", no: "No, leave my list as it is" });
+}
+
+/** Takes date, status and home from the visitor's own words, asks for what is missing, and never lets a guess through. */
+async function planMove({ moveDate, weekday, status, home }) {
+  const words = said(desk.today());
+  if (words) {
+    // One date in the visitor's words is the moving day, whatever the model made of it.
+    if (words.dates.length === 1 && weekday === "not_said") moveDate = words.dates[0];
+    else if (words.dates.length && !words.dates.includes(moveDate)) return { ok: false, field: "moveDate", reason: `Nothing was planned. The visitor named ${words.dates.join(" and ")}, not ${moveDate}. Use one of those, or ask which day they move in.` };
+    const known = words.language !== "other";
+    status = words.status || (known ? "not_said" : status);
+    home = words.home || (known ? "not_said" : home);
+  }
   const missing = [
     status === "not_said" ? "whether they are a Korean citizen or a registered foreign resident" : "",
     home === "not_said" ? "whether they are renting" : "",
   ].filter(Boolean);
-  if (missing.length) return { ok: false, field: status === "not_said" ? "status" : "home", reason: `Nothing was planned. Ask the visitor ${missing.join(" and ")}.` };
-  const result = desk.planMove({ moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday });
+  if (missing.length) return { ok: false, field: missing.length > 1 ? "statusAndHome" : status === "not_said" ? "status" : "home", reason: `Nothing was planned. Ask the visitor ${missing.join(" and ")}.` };
+  const wanted = { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday };
+  const preview = desk.previewMove(wanted);
   // "March 3" said in December means next year. The model often picks this year, so name the right date.
   const nextYear = desk.nextYearIfPast(moveDate);
-  if (!result.ok && nextYear) return { ...result, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` };
-  return result;
+  if (!preview.ok) return nextYear ? { ...preview, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` } : preview;
+  const items = [`Moving day: ${preview.move.date.label}`, ...preview.checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`)];
+  if (!await agreed(words?.wantsPlan, items)) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed.", preview };
+  return desk.planMove(wanted);
+}
+
+/** Adds only what the visitor named. A date they did not name is left out. */
+async function addItem({ text, due }) {
+  const words = said(desk.today());
+  if (words && due && !words.dates.includes(due) && !(words.language !== "other" && words.recent.toLowerCase().includes(day(due).slice(0, 3).toLowerCase()))) due = undefined;
+  if (!await agreed(words?.wantsAdd && isTheirs(text, words.all), [due ? `${text}, by ${day(due)}` : text])) return { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed." };
+  return desk.addTask({ text, due });
 }
 
 export const ACTIONS = [
@@ -34,13 +63,13 @@ export const ACTIONS = [
   },
   {
     name: "find_disposal",
-    description: "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns up to 3 matches, best first, each with the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
+    description: "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns up to 3 matches, best first, each with its id, the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
     effect: "read",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       required: ["item"],
-      properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, in English or Korean, such as sofa or 냉장고." } },
+      properties: { item: { type: "string", minLength: 1, maxLength: 80, description: "The thing alone, in English or Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans." } },
     },
     execute: ({ item }) => nameBags(desk.findDisposal(item)),
   },
@@ -65,7 +94,7 @@ export const ACTIONS = [
   },
   {
     name: "plan_move",
-    description: "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. overdue true means the deadline has passed.",
+    description: "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page asks the visitor first when they did not ask for a plan. overdue true means the deadline has passed.",
     effect: "write",
     inputSchema: {
       type: "object",
@@ -82,7 +111,7 @@ export const ACTIONS = [
   },
   {
     name: "add_checklist_item",
-    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task.",
+    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. The page asks the visitor first when the item is not in their words.",
     effect: "write",
     inputSchema: {
       type: "object",
@@ -93,7 +122,7 @@ export const ACTIONS = [
         due: { type: "string", description: "Optional date, YYYY-MM-DD." },
       },
     },
-    execute: (args) => desk.addTask(args),
+    execute: addItem,
   },
   {
     name: "clear_checklist",

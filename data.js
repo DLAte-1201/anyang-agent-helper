@@ -1,5 +1,6 @@
-// What this site knows. Every entry comes from a page named in SOURCES, read on 22 December 2026.
+// What this site knows. Every entry comes from a page named in SOURCES, read on 22 and 24 December 2026.
 // `city` is the source's own Korean wording. `steps` is our English version of it.
+// `koSteps` keeps close to the source's wording where one quoted line does not hold every step.
 
 export const SOURCES = {
   sorting: { title: "Anyang City: how to put out waste", url: "https://www.anyang.go.kr/main/contents.do?key=806" },
@@ -33,6 +34,12 @@ const BULKY_STEPS = [
   "Apartments: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags.",
   "Collection runs Tuesday to Friday. Items without a label are not collected.",
 ];
+const BULKY_KO = [
+  "안양시 대형폐기물 페이지에서 신청하고 수수료를 결제하세요.",
+  "납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요.",
+  "아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요.",
+  "수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다.",
+];
 const BULKY_CITY = "대형생활폐기물 신청 후 폐기물품에 납부필증을 필히 부착하여 배출해주시기 바랍니다.";
 
 export const ITEMS = [
@@ -50,7 +57,7 @@ export const ITEMS = [
     steps: ["Empty it and rinse it once.", "Take off any plastic lid.", "Press it flat and put it out in a bag."],
     city: "내용물을 비우고 물로 한번 헹군 후 압착" },
   { id: "gas-can", en: "Gas canister or spray can", ko: "부탄가스·살충제 용기", way: "recycle", source: "sorting",
-    words: ["gas", "butane", "spray", "aerosol", "insecticide", "부탄가스", "부탄", "스프레이", "살충제"],
+    words: ["gas", "butane", "spray", "spray can", "gas can", "aerosol", "insecticide", "부탄가스", "부탄", "스프레이", "살충제"],
     steps: ["Make a hole and let everything out first. The city asks for this to prevent fires.", "Put it out with metal."],
     city: "구멍을 뚫어 내용물을 비운 후 배출 (화재위험 방지)" },
   { id: "scrap-metal", en: "Scrap metal", ko: "고철", way: "recycle", source: "sorting",
@@ -97,6 +104,7 @@ export const ITEMS = [
     words: ["food", "leftovers", "vegetable", "fruit", "kimchi", "peel", "음식물", "음식물쓰레기", "음식", "채소", "과일", "김치"],
     steps: ["Drain as much water as you can. Rinse salty food such as kimchi first.", "Apartments: use the RFID food waste bin, or a food waste bag in the bin. Houses: put the bag in the food waste bin or at your door."],
     not: "Bones, shells, eggshells, fruit stones and tea bags are not food waste. They go in the standard city bag.",
+    koSteps: ["물기를 최대한 빼세요. 김치처럼 짠 음식은 먼저 물에 헹구세요.", "공동주택은 RFID 종량기에 버리거나, 음식물 봉투에 넣어 전용수거 용기에 버리세요. 단독주택은 봉투에 넣어 전용수거 용기나 문 앞에 내놓으세요."],
     city: "음식물쓰레기는 최대한 수분을 제거한 후 분리배출" },
   { id: "bones", en: "Bones, shells, eggshells, tea bags", ko: "뼈·조개껍데기·계란껍질", way: "bag", source: "food",
     words: ["bone", "bones", "chicken bones", "shell", "shells", "eggshell", "clam", "tea bag", "nutshell", "seed", "toothpick", "chopsticks", "뼈", "조개", "껍데기", "계란껍질", "달걀껍질", "티백", "이쑤시개"],
@@ -108,22 +116,32 @@ export const ITEMS = [
     city: "이불, 쿠션, 방석, 스펀지, 1회용 옷걸이 등은 ⇒ 종량제봉투에 배출" },
   { id: "furniture", en: "Furniture", ko: "가구", way: "bulky", source: "bulky",
     words: ["furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
-    steps: BULKY_STEPS, not: "The free pickup line, 1599-0903, takes appliances only. It does not take furniture.", city: BULKY_CITY },
+    steps: BULKY_STEPS, koSteps: BULKY_KO, not: "The free pickup line, 1599-0903, takes appliances only. It does not take furniture.", city: BULKY_CITY },
   { id: "mirror", en: "Mirror, frame, carpet or wood", ko: "거울·액자·카펫·목재", way: "bulky", source: "sorting",
     words: ["mirror", "frame", "carpet", "rug", "wood", "glass table top", "baby walker", "거울", "액자", "카펫", "목재", "나무", "유리", "보행기"],
-    steps: BULKY_STEPS, city: "거울, 식탁유리, 액자, 카펫, 목재, 보행기 등은 ⇒ 대형폐기물 스티커를 구입하여 부착 배출" },
+    steps: BULKY_STEPS, koSteps: BULKY_KO, city: "거울, 식탁유리, 액자, 카펫, 목재, 보행기 등은 ⇒ 대형폐기물 스티커를 구입하여 부착 배출" },
   { id: "large-appliance", en: "Large appliance", ko: "대형가전", way: "pickup", source: "pickup",
     words: ["appliance", "fridge", "refrigerator", "freezer", "washing machine", "washer", "dryer", "air conditioner", "aircon", "tv", "television", "oven", "dishwasher", "treadmill", "microwave", "가전", "냉장고", "세탁기", "건조기", "에어컨", "텔레비전", "티비", "식기세척기", "러닝머신", "전자레인지"],
     steps: ["Book a free pickup at 15990903.or.kr or call 1599-0903, Monday to Friday 08:00 to 18:00, closed 12:00 to 13:00.", "One item is enough. The crew comes into your home, so someone has to be there.", "Empty it first. Anything fixed to a wall, such as an air conditioner or a wall TV, has to be taken down before they come."],
+    koSteps: ["15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. 월요일부터 금요일 08:00~18:00이고 12:00~13:00은 쉽니다.", "한 개부터 됩니다. 집 안에서 수거할 때는 사람이 있어야 합니다.", "안에 든 것을 비우세요. 에어컨과 벽걸이 TV처럼 고정된 제품은 미리 철거되어 있어야 합니다."],
     not: "Appliances that are broken into parts are not collected. Furniture is not either.",
+    tip: "A TV of 30 inches or less is collected only when you have five or more small appliances.",
     city: "단일 품목 : 1개 부터 가능" },
   { id: "small-appliance", en: "Small appliance", ko: "소형가전", way: "center", source: "sorting",
-    words: ["small appliance", "laptop", "computer", "phone", "printer", "fan", "vacuum", "rice cooker", "humidifier", "heater", "kettle", "hair dryer", "노트북", "컴퓨터", "휴대폰", "핸드폰", "프린터", "선풍기", "청소기", "밥솥", "가습기", "히터", "소형가전", "드라이기"],
+    words: ["small appliance", "laptop", "computer", "phone", "printer", "fan", "vacuum", "rice cooker", "humidifier", "heater", "kettle", "hair dryer", "monitor", "toaster", "blender", "iron", "coffee maker", "speaker", "노트북", "컴퓨터", "휴대폰", "핸드폰", "프린터", "선풍기", "청소기", "밥솥", "가습기", "히터", "소형가전", "드라이기", "모니터", "토스터", "믹서기", "다리미", "커피메이커", "스피커"],
     steps: ["Fewer than five: take them to your neighborhood community center (행정복지센터), free.", "Five or more: book a free pickup at 15990903.or.kr or call 1599-0903.", "Some apartment complexes have their own collection sacks. Ask the management office."],
-    city: "5개미만 소형가전 등 배출 시 : 동행정복지센터에 무상배출" },
+    koSteps: ["5개 미만이면 동 행정복지센터에 무료로 내세요.", "5개 이상이면 15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요.", "폐가전 수거함이 있는 아파트도 있습니다. 관리사무소에 물어보세요."],
+    city: "5개미만 소형가전 등 배출 시 : 동행정복지센터에 무상배출",
+    // What applies when the visitor has five or more.
+    fromFive: { way: "pickup", source: "pickup",
+      steps: ["Five or more small appliances are collected free at your home. Book at 15990903.or.kr or call 1599-0903, Monday to Friday 08:00 to 18:00, closed 12:00 to 13:00.", "The crew comes into your home, so someone has to be there. To have them collected at your front door or yard instead, ask for that when you book."],
+      koSteps: ["소형가전 5개 이상은 무료로 방문 수거합니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. 월요일부터 금요일 08:00~18:00이고 12:00~13:00은 쉽니다.", "집 안에서 수거하므로 사람이 있어야 합니다. 현관문 앞이나 마당에서 가져가기를 원하면 예약할 때 말하세요."],
+      not: "Appliances that are broken into parts are not collected.",
+      city: "주민이 예약한 배출 품목 내 방문수거 (단, 주민의 요청 시 현관문 앞, 마당 등 문전 수거)" } },
   { id: "battery", en: "Batteries", ko: "폐전지", way: "recycle", source: "ewaste",
     words: ["battery", "batteries", "power bank", "배터리", "건전지", "폐전지", "보조배터리"],
     steps: ["Apartment complexes that joined the city's service have a battery box. Ask the management office.", "No box where you live? Ask the city at 031-8045-5755."],
+    koSteps: ["안양시 통합수거 서비스에 참여하는 공동주택에는 배터리수거함이 있습니다. 관리사무소에 물어보세요.", "수거함이 없으면 안양시 031-8045-5755에 물어보세요."],
     city: "폐가전·폐전지 통합 수거 서비스" },
 ];
 
@@ -148,7 +166,7 @@ export const TRANSFER = "geumjeong";
 export const MOVE = {
   citizen: { days: 14, source: "movein",
     task: "Report your move at your new neighborhood's community center (행정복지센터) or on gov.kr",
-    bring: "Your ID card, plus the household head's ID and seal. Forms are at the center. No fee.",
+    bring: "At the center: the ID cards of the people moving in and of the household head, the household head's seal and your own seal. Forms are there. On gov.kr: a digital certificate (공인인증서). No fee.",
     city: "전입신고는 전입한 날로부터 14일 이내에 신거주지 동 행정복지센터에 신고" },
   foreigner: { days: 15, source: "foreigners",
     task: "Report your new address at the community center, city office or immigration office",
@@ -156,6 +174,7 @@ export const MOVE = {
     city: "전입한 날부터 15일 이내에 새로운 체류지의 시ㆍ군ㆍ구 또는 읍ㆍ면ㆍ동의 장이나 … 전입신고를 하여야 한다" },
   lease: { source: "movein",
     task: "Get the fixed-date stamp (확정일자) on your lease",
-    bring: "The original signed lease and 600 won. Get it when you report your move, and do not wait for the last day. It protects your deposit if the home is auctioned.",
+    when: "Do it when you report your move",
+    bring: "The original lease, signed or sealed by you and the landlord, and 600 won. The community center can stamp it at the same visit. It protects your deposit if the home is auctioned.",
     city: "전세금을 변제받기 위해서는 전입신고 시 확정일자를 받으셔야 합니다" },
 };

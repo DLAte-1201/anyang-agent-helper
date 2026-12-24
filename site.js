@@ -1,7 +1,9 @@
 // Starts the agent runtime inside the page and asks before anything is deleted.
-import { rescueEmptyReplies, tidyAnswers } from "./answers.js";
+import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
+import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { cleanAnswer, plainAnswer } from "./plain.js";
+import { visitor } from "./visitor.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Any language works.";
 
@@ -10,7 +12,7 @@ export function question(item) {
   if (item.action !== "clear_checklist") return null;
   const check = desk.checkClear(item.arguments?.expectedVersion);
   if (!check.ok) return { refusal: check.reason };
-  return { title: "Delete your whole checklist?", items: check.items, yes: "Delete it", no: "Keep it" };
+  return { title: "Delete your whole checklist?", items: check.items, note: "This cannot be undone.", yes: "Delete it", no: "Keep it" };
 }
 
 /** Shows the dialog and resolves to true only when the visitor presses the yes button. */
@@ -21,7 +23,7 @@ function ask(content) {
     dialog.setAttribute("aria-labelledby", "ask-title");
     const list = document.createElement("ul");
     for (const text of content.items) list.append(Object.assign(document.createElement("li"), { textContent: text }));
-    const note = Object.assign(document.createElement("p"), { textContent: "This cannot be undone." });
+    const note = Object.assign(document.createElement("p"), { textContent: content.note || "" });
     const yes = Object.assign(document.createElement("button"), { textContent: content.yes });
     const no = Object.assign(document.createElement("button"), { textContent: content.no, className: "quiet" });
     yes.addEventListener("click", () => dialog.close("yes"));
@@ -75,12 +77,15 @@ async function start() {
   const status = document.querySelector("#assistant-status");
   const base = new URL("./", import.meta.url).href;
   try {
+    keepKeysForThisVisit();
     const { boot } = await import("./runtime/index.js");
     const { engine } = await boot("#agent-app", {
       originUrl: base,
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
     });
-    rescueEmptyReplies(engine.top.llm, plainAnswer, cleanAnswer);
+    groundAnswers(engine.top.llm, { write: plainAnswer, clean: cleanAnswer, today: () => desk.today() });
+    visitor.confirm = ask;
+    showKeyDoor(engine);
     tidyAnswers(document.querySelector("#ns-msgs"));
     const fallback = engine.onActionConfirm;
     engine.onActionConfirm = (items) => review(items, fallback);

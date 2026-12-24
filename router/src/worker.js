@@ -1,7 +1,7 @@
 // A small OpenAI-style router in front of Workers AI, so visitors can use the assistant without a
 // key. It runs one model, stores no messages, and stops for the day before the free allowance ends.
 import { DurableObject } from "cloudflare:workers";
-import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, worstCase } from "./rules.js";
+import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, usedUpStream, worstCase } from "./rules.js";
 
 const plain = (status, text, headers) =>
   new Response(text, { status, headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" } });
@@ -59,7 +59,11 @@ export default {
     const visitor = await visitorName(request);
     const held = worstCase(bytes);
     const ticket = await budget.reserve(visitor, held);
-    if (ticket.refusal) return plain(429, ticket.refusal, headers);
+    if (ticket.refusal) {
+      return new Response(usedUpStream(ticket.refusal, cleaned.request.messages), {
+        headers: { ...headers, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
 
     let stream;
     try {

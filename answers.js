@@ -1,17 +1,16 @@
-// Two repairs around the unchanged runtime: a model reply that is empty or cut off, and how answers are drawn.
+// Around the unchanged runtime: answers are written from checked facts, and drawn with working lists and links.
+import { PHONES } from "./data.js";
+import { cannotAct, leadOf, onlyKnownFigures, stillNeeded } from "./plain.js";
+import { said, visitor } from "./visitor.js";
+
+/** The model name the router puts on its "used up" answer. The same word stands in router/src/rules.js. */
+export const USED_UP = "allowance-used-up";
 
 export const CUT_OFF = "That answer was cut off. Please ask once more, or use the tools on this page.";
 export const STOPPED = "There was more, but it did not fit. Please ask about one thing at a time.";
 const KOREAN = { [CUT_OFF]: "답변이 중간에 끊겼습니다. 다시 한 번 물어보시거나 이 페이지의 도구를 써 주세요.", [STOPPED]: "답변이 길어 여기서 멈췄습니다. 한 번에 한 가지씩 물어봐 주세요." };
 
 const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
-const isData = (text) => /^[[{]/.test(text);
-
-/** Whether the visitor's latest message is mostly Korean. */
-export function asksInKorean(messages) {
-  const text = String(messages.findLast((message) => message.role === "user")?.content ?? "");
-  return (text.match(/\p{Script=Hangul}/gu) || []).length > (text.match(/\p{Script=Latin}/gu) || []).length;
-}
 
 /** The text up to its last finished sentence, or "" when no sentence is finished. */
 export function wholeSentences(text) {
@@ -22,61 +21,81 @@ export function wholeSentences(text) {
   return (kept.match(/\*\*/g) || []).length % 2 ? `${kept}**` : kept;
 }
 
-/** What the tools and specialists returned since the visitor's last message. */
-function resultsOf(messages) {
-  const from = messages.findLastIndex((message) => message.role === "user") + 1;
-  return messages.slice(from).filter((message) => message.role === "tool").map((message) => parse(message.content));
-}
 const factsOf = (results) => results.filter((one) => one?.result || one?.status === "cancelled" || one?.status === "unknown").map(({ status, result }) => ({ status, result }));
 
-/**
- * What to say when the model spent its reply thinking and wrote nothing, or was cut off.
- * A specialist hands on the facts its tools returned. The front desk repeats what the specialist said,
- * and `plain` turns facts into a finished answer. `known` maps a specialist's text to the facts behind it.
- */
-export function rescue(messages, toolNames, plain = () => "", known = new Map()) {
-  const results = resultsOf(messages);
-  if (!toolNames.includes("waste_desk")) {
-    const facts = factsOf(results);
-    return facts.length ? JSON.stringify(facts) : "";
-  }
-  const korean = asksInKorean(messages);
-  const said = results.map((one) => {
-    if (typeof one?.text !== "string") return plain(factsOf([one]), korean);
-    const text = one.text.trim();
-    if (isData(text)) return plain([parse(text)].flat().filter(Boolean), korean);
-    return (korean && known.has(text) && plain(known.get(text), korean)) || text;
-  });
-  return said.length && said.every(Boolean) ? said.join("\n\n") : korean ? KOREAN[CUT_OFF] : CUT_OFF;
+/** The messages of the turn that is running. A finished answer has text and no tool call. */
+export function turnOf(messages) {
+  const from = messages.findLastIndex((message) => message.role === "assistant" && !message.tool_calls?.length) + 1;
+  return messages.slice(Math.max(from, 1));
 }
 
-/** `plain` writes facts as an answer. `clean` repairs an answer before the visitor sees it. */
-export function rescueEmptyReplies(llm, plain, clean = (text) => text) {
+/** The matches the waste desk chose. It answers "thing = id" or "thing = none" for each lookup; the best match counts when it named none of them. */
+export function chosen(facts, text) {
+  const lines = text.toLowerCase().split(/\n|;/);
+  return facts.map((fact) => {
+    const { matches, asked = "" } = fact.result || {};
+    if (!matches) return fact;
+    const line = facts.length === 1 ? text.toLowerCase() : lines.find((one) => one.includes(asked.toLowerCase())) || "";
+    const match = matches.find((one) => new RegExp(`(?<![\\w-])${one.id}(?![\\w-])`).test(line.split("=").at(-1)));
+    if (match) return { ...fact, result: { ...fact.result, matches: [match] } };
+    if (!/\bnone\b/.test(line)) return { ...fact, result: { ...fact.result, matches: matches.slice(0, 1) } };
+    return { ...fact, result: { ok: false, field: "item", asked, reason: `This site has no entry for that. The ${PHONES.city.name} can tell you: ${PHONES.city.number}.` } };
+  });
+}
+
+/**
+ * Puts code between the model and the visitor. The model chooses the desk, the lookup and its arguments, and may explain
+ * in one sentence. Steps, fees, dates and links are written from what the page's own functions returned.
+ * `write` turns facts into a finished answer, `clean` tidies text the model wrote.
+ */
+export function groundAnswers(llm, { write, clean, today = () => Date.now() }) {
   const chat = llm.chat.bind(llm);
-  const known = new Map();
+  let turn = { facts: [], usedUp: "" };
   llm.chat = async (call) => {
-    const reply = await chat(call);
     const names = (call.tools || []).map((tool) => tool.function.name);
     const front = names.includes("waste_desk");
-    const written = reply.content.trim(), cut = reply.finishReason === "length";
-    if (reply.toolCalls.length) return reply;
-    if (written && !cut) {
-      if (!front) {
-        known.set(written, factsOf(resultsOf(call.messages)));
-        return reply;
-      }
-      const tidy = clean(reply.content);
-      // A reply that was nothing but raw data counts as empty.
-      if (tidy.trim()) return { ...reply, content: tidy };
+    const messages = turnOf(call.messages);
+    const results = factsOf(messages.filter((message) => message.role === "tool").map((message) => parse(message.content)));
+    const done = (content, reply) => ({ usage: null, model: "", ...reply, content, toolCalls: [], finishReason: "stop" });
+
+    if (!front) {
+      // The specialist's own task text is not the visitor's language, so it is always told in English.
+      const hand = (facts, reply) => { turn.facts.push(...facts); return done(write(facts, false), reply); };
+      // Every lookup named one known thing: there is nothing left to choose.
+      if (names.includes("website_find_disposal") && results.length && results.every((one) => one.result?.exact)) return hand(chosen(results, ""));
+      const reply = await chat(call);
+      if (reply.model === USED_UP) turn.usedUp = reply.content;
+      else if (reply.toolCalls.length) return reply;
+      if (!results.length) return { ...reply, content: reply.model === USED_UP ? "" : reply.content || CUT_OFF };
+      return hand(chosen(results, reply.content), reply);
     }
-    let content = rescue(call.messages, names, plain, known);
-    const korean = asksInKorean(call.messages);
-    // No facts to fall back on: keep the sentences that were finished, and say that there was more.
-    const kept = cut ? wholeSentences(reply.content) : "";
-    if (kept && (!content || content === CUT_OFF || content === KOREAN[CUT_OFF])) content = front ? `${kept}\n\n${korean ? KOREAN[STOPPED] : STOPPED}` : kept;
-    if (front) content = clean(content);
-    if (content && !written) call.onContentDelta?.(content);
-    return { ...reply, content };
+
+    if (messages.every((message) => message.role === "user")) turn = { facts: [], usedUp: "" };
+    visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content)).slice(-4);
+    const words = said(today());
+    const korean = words?.language === "ko";
+    const facts = [...turn.facts, ...results];
+    // Once the allowance is used up, another call would only be refused again.
+    const reply = turn.usedUp ? null : await chat(call);
+    if (reply?.toolCalls.length) return reply;
+    if (reply?.model === USED_UP) turn.usedUp = reply.content;
+    if (turn.usedUp) return done([write(facts, korean, words), turn.usedUp].filter(Boolean).join("\n\n"), reply);
+
+    const cut = reply.finishReason === "length";
+    const spoken = clean(cut ? wholeSentences(reply.content) : reply.content).trim();
+    const known = `${JSON.stringify(facts)}\n${call.messages.filter((message) => message.role === "user").map((message) => message.content).join("\n")}`;
+    const onlyAbout = facts.every((fact) => fact.result?.helpsWith);
+    // Small talk, or a question back to the visitor: there is nothing to look up, so the model answers, without figures of its own.
+    if (onlyAbout) {
+      if (spoken && onlyKnownFigures(spoken, known)) return done(cut ? `${spoken}\n\n${korean ? KOREAN[STOPPED] : STOPPED}` : spoken, reply);
+      return done(write(facts, korean, words) || (korean ? KOREAN[CUT_OFF] : CUT_OFF), reply);
+    }
+    const checked = write(facts, korean, words);
+    if (!checked) return done(korean ? KOREAN[CUT_OFF] : CUT_OFF, reply);
+    if (words?.language === "other" && spoken) return done(`${spoken}\n\n**Checked against the official pages (English)**\n\n${checked}`, reply);
+    const opening = cannotAct(words?.recent || "", korean) || (korean ? "" : leadOf(spoken, `${known}\n${checked}`));
+    const more = facts.some((fact) => fact.result?.move || fact.result?.ok === false) ? "" : stillNeeded(words, korean);
+    return done([opening, checked, more].filter(Boolean).join("\n\n"), reply);
   };
 }
 

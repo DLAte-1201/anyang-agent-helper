@@ -18,6 +18,8 @@ The agents run in the visitor's browser on the challenge's reference runtime. Ea
 
 - Dates are worked out in code. A plan is refused when the date does not fall on the weekday the visitor named, or when the agent would have to guess whether they rent.
 - `clear_checklist` cannot be undone, so the page lists what will go and asks first.
+- The model chooses: which desk, which lookup, which match, and one opening sentence. The steps, fees, dates and links of an English or Korean answer are written by code from what the page's functions returned (`answers.js`, `plain.js`). In other languages the model translates, and the checked facts follow in English.
+- Date, status and renting are read from the visitor's own words (`visitor.js`). When their words did not ask for a change to the checklist, the page asks before it makes one.
 - When the site has no answer, such as collection hours or label prices, the agents say so and give the city's phone number.
 
 ## Where the facts come from
@@ -26,12 +28,12 @@ Anyang City's own pages, the national free appliance pickup service, and Article
 
 ## The model
 
-`router/` is a small Cloudflare Worker that pays for the visitor's model calls. It runs one open model, `gpt-oss-20b`, on Workers AI and stores no messages. It has a daily cap, a share per visitor and a rate limit. It also makes each agent look something up before its first answer. Visitors can use their own key instead, and that key never goes to this router.
+`router/` is a small Cloudflare Worker that pays for the visitor's model calls. It runs one open model, `gpt-oss-20b`, on Workers AI and stores no messages. It has a daily cap, a share per visitor and a rate limit. It also makes each agent look something up before its first answer. When the free use is over, it answers with an ordinary streamed message that says so and names the way on, and no model runs. Visitors can use their own key instead. It goes only to the provider they choose, never to this router, and is forgotten with the tab unless they ask the page to remember it (`own-key.js`).
 
 ## Run it
 
 ```sh
-npm run build   # writes the manifest, network and links files
+npm run build   # writes the manifest, network, actions and links files
 npm test        # our own checks; Node 24, no packages to install
 ```
 

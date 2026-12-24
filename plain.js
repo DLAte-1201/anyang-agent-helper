@@ -7,26 +7,27 @@ const stop = (text) => (/[.!?…]["”)]?$/.test(text.trim()) ? text.trim() : `$
 const koreanDate = ({ date }) => { const [year, month, day] = date.split("-").map(Number); return `${year}년 ${month}월 ${day}일(${"일월화수목금토"[new Date(`${date}T00:00:00Z`).getUTCDay()]})`; };
 
 const KOREAN_TASKS = {
-  citizen: "새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 세대주의 신분증, 도장을 가져가세요.",
+  citizen: "새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 전입자와 세대주의 신분증, 세대주 도장과 신고인 도장을 가져가세요. 정부24에서는 공인인증서가 필요합니다. 수수료는 없습니다.",
   foreigner: "행정복지센터, 시청 또는 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증을 가져가세요.",
-  lease: "임대차계약서에 확정일자를 받으세요. 계약서 원본과 600원이 필요합니다. 마지막 날까지 미루지 말고 전입신고를 할 때 함께 받으세요.",
+  lease: "임대차계약서에 확정일자를 받으세요. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본과 600원이 필요합니다. 전입신고를 할 때 함께 받으세요.",
 };
 const KOREAN_REFUSAL = {
   item: "이 사이트에는 그 품목의 정보가 없습니다. 안양시 콜센터 031-8045-7000에 물어보세요.",
   moveDate: "그 날짜로는 계획을 만들지 못했습니다. 이사하는 날을 연도까지 알려 주세요.",
-  status: "대한민국 국민인지 등록외국인인지, 그리고 세를 들어 사는지 알려 주세요.",
+  status: "대한민국 국민인지 등록외국인인지 알려 주세요.",
+  statusAndHome: "대한민국 국민인지 등록외국인인지, 그리고 세를 들어 사는지 알려 주세요.",
   home: "새 집에 세를 들어 사는지 알려 주세요.",
 };
 const ENGLISH_REFUSAL = {
   moveDate: "I could not plan that date. Please tell me the day you move in, with the year.",
-  status: "Please tell me whether you are a Korean citizen or a registered foreign resident, and whether you are renting.",
+  status: "Please tell me whether you are a Korean citizen or a registered foreign resident.",
+  statusAndHome: "Please tell me whether you are a Korean citizen or a registered foreign resident, and whether you are renting.",
   home: "Please tell me whether you are renting the new home.",
 };
 
 function waste(item, ko) {
   if (!ko) return [`**${item.en}**: ${stop(item.way.en)}`, list(item.steps.map(stop)), item.not || "", item.tip || "", `Source: ${item.source.url}`].filter(Boolean).join("\n\n");
-  const call = { pickup: "무상 방문 수거는 1599-0903 또는 15990903.or.kr에서 예약하세요.", bulky: "안양시 대형폐기물 페이지에서 신청하고 수수료를 내세요. 수거는 화요일부터 금요일까지입니다." }[item.wayId] || "";
-  return [`**${item.ko}**의 배출 방법은 ${item.way.ko}입니다.`, `안양시 안내: “${item.city}”`, call, `출처: ${item.source.url}`].filter(Boolean).join("\n\n");
+  return [`**${item.ko}**의 배출 방법은 ${item.way.ko}입니다.`, item.koSteps ? list(item.koSteps) : `안양시 안내: “${item.city}”`, `출처: ${item.source.url}`].filter(Boolean).join("\n\n");
 }
 
 function route({ rides, change, note }, ko) {
@@ -37,21 +38,30 @@ function route({ rides, change, note }, ko) {
   return [list(lines), via, ko ? "이 사이트에는 열차 시간이 없습니다. 출발 전에 지도 앱을 확인하세요." : note].filter(Boolean).join("\n\n");
 }
 
-function checklist(result, ko) {
+function sourcesOf(sources, ko) {
+  const urls = [...new Set(sources.filter(Boolean).map((source) => source.url))];
+  return urls.length ? `${ko ? "출처" : urls.length > 1 ? "Sources" : "Source"}:${urls.length > 1 ? "\n" : " "}${urls.join("\n")}` : "";
+}
+
+function checklist(result, ko, only = false) {
   if (!result.checklist.length) return ko ? "체크리스트가 비어 있습니다." : "Your checklist is empty.";
   const lines = result.checklist.map((task) => {
     const planned = task.id === "plan-lease" ? "lease" : task.id === "plan-report" ? result.move?.status : "";
+    if (ko && planned === "lease") return KOREAN_TASKS.lease;
     if (ko) return `${planned ? KOREAN_TASKS[planned] : stop(task.text)}${task.due ? ` 기한은 ${koreanDate(task.due)}까지입니다.` : ""}`;
-    return [stop(task.text), task.due ? `Do it by ${task.due.label}.` : "", task.note ? (planned ? `What to bring: ${stop(task.note)}` : stop(task.note)) : ""].filter(Boolean).join(" ");
+    return [stop(task.text), task.due ? `Do it by ${task.due.label}.` : task.when ? stop(task.when) : "", task.note ? (planned ? `What to bring: ${stop(task.note)}` : stop(task.note)) : ""].filter(Boolean).join(" ");
   });
   const late = result.overdue ? (ko ? "신고 기한이 이미 지났습니다. 되도록 빨리 신고하세요." : "The deadline has already passed, so report as soon as you can.") : "";
-  return [ko ? "페이지의 체크리스트입니다." : "This is on your checklist on the page:", list(lines), late].filter(Boolean).join("\n\n");
+  return [only ? (ko ? "해야 할 일은 다음과 같습니다." : "This is what the rules ask of you:") : ko ? "페이지의 체크리스트입니다." : "This is on your checklist on the page:", list(lines), late, sourcesOf(result.checklist.map((task) => task.source), ko)].filter(Boolean).join("\n\n");
 }
 
-function rules({ rules: { citizen, foreigner, lease } }, ko) {
-  const sources = [...new Set([citizen, foreigner, lease].map((rule) => rule.source.url))].join("\n");
-  if (ko) return [list([`대한민국 국민은 전입한 날부터 ${citizen.days}일 안에 신고합니다. ${KOREAN_TASKS.citizen}`, `등록외국인은 전입한 날부터 ${foreigner.days}일 안에 신고합니다. ${KOREAN_TASKS.foreigner}`, `세를 들어 산다면 ${KOREAN_TASKS.lease}`]), `출처:\n${sources}`].join("\n\n");
-  return [list([`Korean citizens have ${citizen.days} days from the move. ${stop(citizen.task)} Bring: ${citizen.bring}`, `Registered foreign residents have ${foreigner.days} days from the move. ${stop(foreigner.task)} Bring: ${foreigner.bring}`, `If you rent: ${stop(lease.task)} Bring: ${lease.bring}`]), `Sources:\n${sources}`].join("\n\n");
+/** The rules for the visitor's own case, or for every case when they have not said which it is. */
+function rules({ rules: { citizen, foreigner, lease } }, ko, words) {
+  const use = [words?.status !== "foreigner" && citizen, words?.status !== "citizen" && foreigner, words?.home !== "owns" && lease];
+  const pick = (lines) => list(lines.filter((_, i) => use[i]));
+  const sources = sourcesOf(use.map((rule) => rule && rule.source), ko);
+  if (ko) return [pick([`대한민국 국민은 전입한 날부터 ${citizen.days}일 안에 신고합니다. ${KOREAN_TASKS.citizen}`, `등록외국인은 전입한 날부터 ${foreigner.days}일 안에 신고합니다. ${KOREAN_TASKS.foreigner}`, `세를 들어 산다면 ${KOREAN_TASKS.lease}`]), sources].join("\n\n");
+  return [pick([`Korean citizens have ${citizen.days} days from the move. ${stop(citizen.task)} Bring: ${citizen.bring}`, `Registered foreign residents have ${foreigner.days} days from the move. ${stop(foreigner.task)} Bring: ${foreigner.bring}`, `If you rent: ${stop(lease.task)} ${stop(lease.when)} Bring: ${lease.bring}`]), sources].join("\n\n");
 }
 
 function about(result, ko) {
@@ -60,29 +70,68 @@ function about(result, ko) {
   return `I can help with ${result.helpsWith.join("; ")}.\n\nI cannot ${result.cannot.join("; ")}. ${result.note} For anything else, call the ${city.name}: ${city.number}.`;
 }
 
-function one({ status, result }, ko) {
+function one({ status, result }, ko, words) {
   if (status === "cancelled") return ko ? "아무것도 바뀌지 않았습니다." : "Nothing was changed.";
   if (status === "unknown") return ko ? "처리되었는지 확인하지 못했습니다. 페이지의 체크리스트를 확인해 주세요." : "I could not confirm that. Please look at the checklist on the page.";
   if (!result) return "";
+  if (result.field === "declined") return [ko ? "체크리스트는 바꾸지 않았습니다." : "I left your checklist as it was.", result.preview ? checklist(result.preview, ko, true) : ""].filter(Boolean).join("\n\n");
+  if (result.field === "item" && result.asked) return ko ? `“${result.asked}”: ${KOREAN_REFUSAL.item}` : `**${result.asked}**: ${stop(result.reason)}`;
   if (result.ok === false) return ko ? KOREAN_REFUSAL[result.field] || "요청을 처리하지 못했습니다. 아무것도 바뀌지 않았습니다." : ENGLISH_REFUSAL[result.field] || stop(result.reason);
   if (result.matches) return waste(result.matches[0], ko);
   if (result.rides) return route(result, ko);
   if (result.removed) return ko ? "체크리스트를 모두 지웠습니다." : "Your checklist was deleted.";
-  if (result.rules) return result.checklist.length ? `${checklist(result, ko)}\n\n${rules(result, ko)}` : rules(result, ko);
+  if (result.rules) {
+    const list = /\blist\b|check ?list|목록|리스트/i.test(words?.last || ""), law = !list || /report|rule|deadline|how (?:long|many)|stamp|lease|registr|신고|확정|기한/i.test(words.last);
+    return [list || (result.checklist.length && !words) ? checklist(result, ko) : "", law ? rules(result, ko, words) : ""].filter(Boolean).join("\n\n");
+  }
   if (result.checklist) return checklist(result, ko);
   return result.helpsWith ? about(result, ko) : "";
 }
 
 /** One finished text for all the facts of a turn, or "" when there is nothing to say. */
-export function plainAnswer(facts, ko = false) {
+export function plainAnswer(facts, ko = false, words = null) {
   // Reading the list comes before changing it. After a change, only the last change counts.
   const changes = facts.filter((fact) => ["cancelled", "unknown"].includes(fact.status) || (fact.result?.checklist && !fact.result.rules));
   const last = changes.at(-1);
   const kept = last ? facts.filter((fact) => fact === last || fact.result?.matches || fact.result?.rides || fact.result?.field === "item") : facts;
   const refused = kept.filter((fact) => fact.result?.ok === false && fact.result.field !== "item");
   const useful = refused.length ? kept.filter((fact) => !fact.result?.rules && (!refused.includes(fact) || fact === refused.at(-1))) : kept;
-  return [...new Set(useful.map((fact) => one(fact, ko)).filter(Boolean))].join("\n\n");
+  return [...new Set(useful.map((fact) => one(fact, ko, words)).filter(Boolean))].join("\n\n");
 }
+
+// ---- What the model may add in its own words.
+
+const COMMON = new Set("yes no you your can the and for are this that with from have has will need needs should must what where when which here there their them they then than into onto also both each every more most only just very after before while because these those would could does done make made take takes goes going gone get gets put puts use uses using follow steps step below how old new right please want own first next one two not anyang thing things item items count counts".split(" "));
+const stem = (word) => word.replace(/(?:ing|ed|es|s|e|ly)$/, "");
+const wordsOf = (text) => (text.toLowerCase().match(/[a-z]{3,}/g) || []).map(stem);
+/** Figures a visitor could act on: two digits or more, or one with a unit. */
+const figures = (text) => [...text.matchAll(/(?<![\w-])(\d{2,}|\d(?= ?(?:won\b|days?\b|weeks?\b|hours?\b|minutes?\b|items?\b|stops?\b|%|[일개원주층])))/g)].map((match) => match[1]);
+
+/** What is still missing when the visitor asked for a moving plan and none was made, or "". */
+export function stillNeeded(words, ko) {
+  if (!words?.wantsPlan || !/\bmov(?:e|ing)\b|이사|전입/i.test(words.recent)) return "";
+  const day = words.dates.length || /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\bweek|요일|다음 ?주/i.test(words.all);
+  const missing = [!day && (ko ? "이사하는 날" : "the day you move in"), !words.status && (ko ? "대한민국 국민인지 등록외국인인지" : "whether you are a Korean citizen or a registered foreign resident"), !words.home && (ko ? "세를 들어 사는지" : "whether you are renting")].filter(Boolean);
+  return missing.length ? (ko ? `체크리스트를 만들려면 알려 주세요: ${missing.join(", ")}.` : `To put this on your checklist, please tell me ${missing.join(", and ")}.`) : "";
+}
+
+/** Whether every figure and link of a text stands in the facts or in the visitor's words. */
+export function onlyKnownFigures(text, known) {
+  const have = new Set(known.match(/\d+/g) || []);
+  return figures(text.replace(/^\s*\d+[.)] /gm, "")).every((one) => have.has(one)) && (text.match(/https?:\/\/[^\s<>)"']+/g) || []).every((url) => known.includes(url.replace(/[.,;:]+$/, "")));
+}
+
+/** The model's first sentence, when each of its words stands in the facts or in the visitor's question. Otherwise "". */
+export function leadOf(text, known) {
+  const first = /^[^\n]+?[.!](?=\s|$)/.exec(text.replace(/[*_`#]/g, "").trim())?.[0] || "";
+  if (first.length < 20 || first.length > 200 || /https?:|:$/.test(first)) return "";
+  const have = new Set([...wordsOf(known), ...[...COMMON].map(stem)]);
+  return wordsOf(first).every((word) => have.has(word)) && onlyKnownFigures(first, known) ? first : "";
+}
+
+const ASKS_US = /\b(?:can|could|will|would) you\b[^.?!]*\b(?:book|pay|file|submit|apply|order|arrange|call|report|register)\b|\b(?:book|pay|file|submit|arrange|order)\b[^.?!]*\bfor me\b|(?:예약|신청|신고|납부|결제|접수)\s?(?:좀 |대신 )?(?:해\s?(?:줘|주|줄)|대신)/i;
+/** Said first when the visitor asks the helper to act outside this page. */
+export const cannotAct = (question, ko) => (!ASKS_US.test(question) ? "" : ko ? "이 사이트는 예약, 수수료 납부, 신고를 대신할 수 없습니다. 직접 하는 방법은 다음과 같습니다." : "This site cannot book, pay or file anything for you. Here is how to do it yourself.");
 
 // ---- Small repairs to an answer the model did write.
 

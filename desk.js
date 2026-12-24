@@ -8,6 +8,15 @@ const LONGEST = 40;
 
 const refuse = (reason, field) => ({ ok: false, reason, field });
 const tidy = (text) => String(text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, 한: 1, 하나: 1, 두: 2, 둘: 2, 세: 3, 셋: 3, 네: 4, 넷: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10 };
+/** How many things "5 desk fans", "five fans" or "선풍기 5대" names, or null. "iPhone 5" names no count. */
+export function countIn(text) {
+  const query = tidy(text);
+  const found = /^(\d{1,3}|[a-z]+) /.exec(query)?.[1] ?? /(\d{1,3}|[가-힣]{1,2}) ?(?:대|개)(?: |$)/.exec(query)?.[1];
+  return Number(found) || NUMBERS[found] || null;
+}
+// Words that say nothing about what kind of thing it is.
+const FILLER = new Set("a an the my our some old new used broken dead empty small big large leftover household home apartment 헌 낡은 고장난 빈 큰 작은 오래된".split(" "));
 const isHangul = (word) => /\p{Script=Hangul}/u.test(word);
 
 function parseDate(text) {
@@ -36,6 +45,9 @@ export class Desk {
         this.tasks = saved.tasks;
         this.move = saved.move || null;
         this.version = Number(saved.version) || 0;
+        // A list saved by an earlier version of the page gets the present wording and dates.
+        const planned = MOVE[this.move?.status] ? this.moveTasks(this.move.status, this.move.renting, dateFacts(Date.parse(this.move.date.date) + MOVE[this.move.status].days * DAY)) : [];
+        this.tasks = this.tasks.map((task) => ({ ...task, ...planned.find((one) => one.id === task.id), done: !!task.done }));
       }
     } catch {
       // A damaged save starts an empty list.
@@ -63,20 +75,23 @@ export class Desk {
 
   // ---- Waste
 
-  item(id) {
+  item(id, count = null) {
     const item = ITEMS.find((one) => one.id === id);
     if (!item) return null;
-    const { words, way, source, ...facts } = item;
-    return { ...facts, steps: [...item.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] } };
+    const { words, fromFive, way, source, ...facts } = { ...item, ...(count >= 5 ? item.fromFive : null) };
+    return { ...facts, steps: [...facts.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] } };
   }
 
   /** Finds what the visitor named. The best match comes first. */
   findDisposal(text) {
     const query = tidy(text);
     if (!query) return refuse("Name one thing to throw away, such as a sofa.", "item");
+    const count = countIn(text);
     const words = query.split(" ");
     // "boxes" and "bottles" also count as "box" and "bottle".
     const forms = [query, words.map((word) => word.replace(/(?<=..)s$/, "")).join(" "), words.map((word) => word.replace(/(?<=..)es$/, "")).join(" ")];
+    const singular = (word) => [word, word.replace(/(?<=..)s$/, ""), word.replace(/(?<=..)es$/, "")];
+    const core = words.filter((word) => !FILLER.has(word) && !Number(word) && !NUMBERS[word] && !/^\d+(?:대|개)$/.test(word));
     const scored = [];
     for (const item of ITEMS) {
       let best = 0;
@@ -84,18 +99,24 @@ export class Desk {
         const hit = isHangul(word)
           ? query.replace(/ /g, "").includes(word)
           : forms.some((form) => ` ${form} `.includes(` ${word} `));
-        if (hit) best = Math.max(best, word.length * (isHangul(word) ? 3 : 1));
+        // The last word names the thing: a "desk fan" is a fan.
+        const last = !isHangul(word) && forms.some((form) => ` ${form}`.endsWith(` ${word}`)) ? 20 : 0;
+        if (hit) best = Math.max(best, word.length * (isHangul(word) ? 3 : 1) + last);
       }
       if (best) scored.push([best, item.id]);
     }
     scored.sort((a, b) => b[0] - a[0]);
     if (!scored.length) {
       return {
+        asked: String(text).trim(),
         ...refuse(`This site has no entry for that. The ${PHONES.city.name} can tell you: ${PHONES.city.number}.`, "item"),
         known: ITEMS.map((item) => item.en),
       };
     }
-    return { ok: true, matches: scored.slice(0, 3).map(([, id]) => this.item(id)) };
+    const known = ITEMS.find((item) => item.id === scored[0][1]).words.flatMap((word) => word.split(" "));
+    const exact = core.length > 0 && core.every((word) => singular(word).some((one) => known.includes(one)));
+    // exact: the words name one known thing, so there is nothing left to choose.
+    return { ok: true, asked: String(text).trim(), exact, matches: scored.slice(0, 3).map(([, id]) => this.item(id, count)) };
   }
 
   // ---- Subway
@@ -144,7 +165,8 @@ export class Desk {
     };
   }
 
-  planMove({ moveDate, status, renting, weekday = null }) {
+  /** Checks a move and works out its tasks. It changes nothing. */
+  previewMove({ moveDate, status, renting, weekday = null }) {
     const start = parseDate(moveDate);
     if (start === null) return refuse("Give the moving date as YYYY-MM-DD.", "moveDate");
     if (start < this.today() - 60 * DAY || start > this.today() + 365 * DAY) {
@@ -158,15 +180,25 @@ export class Desk {
     if (typeof renting !== "boolean") return refuse("Say whether you are renting.", "renting");
     const rule = MOVE[status];
     const due = dateFacts(start + rule.days * DAY);
-    const add = (id, one) => ({ id, text: one.task, note: one.bring, due, done: false });
-    const planned = [add("plan-report", rule)];
-    if (renting) planned.push(add("plan-lease", MOVE.lease));
+    const planned = this.moveTasks(status, renting, due);
     const own = this.tasks.filter((task) => !task.id.startsWith("plan-"));
     if (own.length + planned.length > LONGEST) return refuse(`The checklist holds ${LONGEST} items. Remove some first.`, "moveDate");
-    this.move = { date: dateFacts(start), status, renting };
-    this.tasks = [...planned, ...own];
+    return { ok: true, move: { date: dateFacts(start), status, renting }, overdue: start + rule.days * DAY < this.today(), checklist: planned };
+  }
+
+  planMove(wanted) {
+    const plan = this.previewMove(wanted);
+    if (!plan.ok) return plan;
+    this.move = plan.move;
+    this.tasks = [...plan.checklist, ...this.tasks.filter((task) => !task.id.startsWith("plan-"))];
     this.changed();
-    return { ok: true, move: { ...this.move }, overdue: start + rule.days * DAY < this.today(), ...this.receipt() };
+    return { ok: true, move: { ...this.move }, overdue: plan.overdue, ...this.receipt() };
+  }
+
+  /** The moving tasks. Only the report has a last day: the city ties the lease stamp to the report. */
+  moveTasks(status, renting, due) {
+    const add = (id, one, last) => ({ id, text: one.task, note: one.bring, when: one.when || "", due: last, done: false, source: { ...SOURCES[one.source] } });
+    return [add("plan-report", MOVE[status], due), ...(renting ? [add("plan-lease", MOVE.lease, null)] : [])];
   }
 
   /** The same day one year later, when a date is too long ago to plan and that later day is not. */

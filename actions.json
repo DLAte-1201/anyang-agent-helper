@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "module": "./site-actions.js",
+  "network": "anyang_helper",
+  "note": "Agents call these as website_<name>. effect irreversible: the page asks the visitor first. effect write: the page asks first when the visitor's own words did not ask for the change.",
+  "actions": [
+    {
+      "name": "about_site",
+      "description": "Read what this site can and cannot do, with phone numbers and official links. Call it for greetings, thanks, questions about the site, and anything the other tools do not cover.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_disposal",
+      "description": "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns up to 3 matches, best first, each with its id, the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item"
+        ],
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The thing alone, in English or Korean, such as sofa or 냉장고. Put the number first when the visitor gave one, such as 5 desk fans."
+          }
+        }
+      }
+    },
+    {
+      "name": "plan_route",
+      "description": "Plan a subway ride between two stations in Anyang on Lines 1 and 4. Returns each ride with its line, direction and number of stops, and where to change. It has no train times, fares or buses.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "enum": [
+              "seoksu",
+              "gwanak",
+              "anyang",
+              "myeonghak",
+              "geumjeong",
+              "indeogwon",
+              "pyeongchon",
+              "beomgye"
+            ],
+            "description": "Where the visitor starts."
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "seoksu",
+              "gwanak",
+              "anyang",
+              "myeonghak",
+              "geumjeong",
+              "indeogwon",
+              "pyeongchon",
+              "beomgye"
+            ],
+            "description": "Where the visitor is going."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_move_plan",
+      "description": "Read today's date, a small calendar for words such as \"next Friday\", the rules for reporting a move, and the visitor's checklist with its version. Call it before you answer about moving or the checklist, and again in each turn that needs it: the visitor can change the list on the page.",
+      "effect": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plan_move",
+      "description": "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page asks the visitor first when they did not ask for a plan. overdue true means the deadline has passed.",
+      "effect": "write",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "moveDate",
+          "weekday",
+          "status",
+          "home"
+        ],
+        "properties": {
+          "moveDate": {
+            "type": "string",
+            "description": "The day they move in, YYYY-MM-DD. Any day from 60 days ago to one year from now works. Use the date the visitor gave. comingDays in website_get_move_plan only helps with words such as \"next Friday\" and is not a limit."
+          },
+          "weekday": {
+            "type": "string",
+            "enum": [
+              "Sun",
+              "Mon",
+              "Tue",
+              "Wed",
+              "Thu",
+              "Fri",
+              "Sat",
+              "not_said"
+            ],
+            "description": "The weekday the visitor named, or not_said. The site refuses a date that falls on another day."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "citizen",
+              "foreigner",
+              "not_said"
+            ],
+            "description": "citizen for a Korean citizen, foreigner for a registered foreign resident. not_said when the visitor has not told you. Never guess it."
+          },
+          "home": {
+            "type": "string",
+            "enum": [
+              "rents",
+              "owns",
+              "not_said"
+            ],
+            "description": "owns when they say they own or bought the new home, rents when they rent it. not_said when the visitor has not told you. Never guess it."
+          }
+        }
+      }
+    },
+    {
+      "name": "add_checklist_item",
+      "description": "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. The page asks the visitor first when the item is not in their words.",
+      "effect": "write",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What to do, in the visitor's words."
+          },
+          "due": {
+            "type": "string",
+            "description": "Optional date, YYYY-MM-DD."
+          }
+        }
+      }
+    },
+    {
+      "name": "clear_checklist",
+      "description": "Delete every checklist item for good. Call it only when the visitor asks. First call website_get_move_plan in the same turn and wait for its version. The page asks the visitor to confirm.",
+      "effect": "irreversible",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The version from website_get_move_plan in this turn."
+          }
+        }
+      }
+    }
+  ]
+}

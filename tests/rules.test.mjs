@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { parseHocon } from "../runtime/hocon.js";
 import { ActionRegistry } from "../runtime/actions.js";
+import { keepKeysForThisVisit, keyProblem } from "../own-key.js";
 import { ACTIONS, registerActions } from "../site-actions.js";
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
@@ -57,6 +58,31 @@ test("N10 the site actions, the manifest and the network name the same capabilit
   const names = ACTIONS.map((action) => action.name);
   assert.deepEqual(manifest.actions.agentTools, names);
   for (const name of names) assert.deepEqual(byName.get(`website_${name}`), { name: `website_${name}`, toolbox: `website_${name}` });
+});
+test("actions.json lists the same actions, and the manifest and the page link it", () => {
+  assert.equal(manifest.actions.catalog, "./actions.json");
+  assert.match(read("index.html"), /href="actions\.json"/);
+  assert.deepEqual(JSON.parse(read("actions.json")).actions, JSON.parse(JSON.stringify(ACTIONS.map(({ name, description, effect, inputSchema }) => ({ name, description, effect, inputSchema })))));
+});
+test("a key waits until its provider is known, and never goes to this site's router", () => {
+  const siteRouter = manifest.llm_router.base_url;
+  assert.match(keyProblem({ key: "abc", router: "", provider: null, siteRouter }), /Choose the provider/);
+  assert.match(keyProblem({ key: "abc", router: `${siteRouter}/`, provider: {}, siteRouter }), /never takes a key/);
+  assert.equal(keyProblem({ key: "abc", router: "https://llm.example/v1", provider: null, siteRouter }), "");
+  assert.equal(keyProblem({ key: "gsk_x", router: "", provider: {}, siteRouter }), "");
+});
+test("a key is kept for the tab only, until the visitor asks to remember it", () => {
+  class Box { #m = new Map(); getItem(k) { return this.#m.get(k) ?? null; } setItem(k, v) { this.#m.set(k, v); } }
+  const names = ["localStorage", "sessionStorage"], before = names.map((name) => Object.getOwnPropertyDescriptor(globalThis, name));
+  const raw = Box.prototype.getItem;
+  for (const name of names) Object.defineProperty(globalThis, name, { value: new Box(), configurable: true });
+  try {
+    keepKeysForThisVisit(Box.prototype);
+    localStorage.setItem("nsweb-byok-profiles-v1", "secret");
+    assert.equal(raw.call(localStorage, "nsweb-byok-profiles-v1"), null); assert.equal(localStorage.getItem("nsweb-byok-profiles-v1"), "secret");
+    localStorage.setItem("anyang-helper-remember-key", "yes"); localStorage.setItem("nsweb-byok-profiles-v1", "secret");
+    assert.equal(raw.call(localStorage, "nsweb-byok-profiles-v1"), "secret");
+  } finally { names.forEach((name, i) => (before[i] ? Object.defineProperty(globalThis, name, before[i]) : delete globalThis[name])); }
 });
 test("placeholders in instructions all resolve", () => {
   const known = network.commondefs.replacement_strings;
