@@ -70,7 +70,7 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     const facts = () => [...turn.facts, ...results];
     const finish = (reply) => {
       const answer = compose(words, facts(), lang);
-      visitor.question = answer.question;
+      visitor.question = answer.question && { ...answer.question, lang };
       return done([answer.empty && turn.usedUp ? "" : answer.text, turn.usedUp].filter(Boolean).join("\n\n"), reply);
     };
     // A question that only fixed words answer needs no agent.

@@ -53,6 +53,8 @@ export const saidNo = () => !!visitor.messages && (visitor.declined === turnKey(
 export const noteNo = () => { visitor.declined = turnKey(); visitor.vetoed = visitor.messages?.length || 0; };
 
 const SPANISH = new Set("el los las un una unos unas de del que qué cómo como dónde donde cuándo cuando cuánto en con para por mi mis tengo tiro tirar vivo soy me puedo hay está es y mudo mudé mude alquilo lista viejo vieja al se ya cuánto cuanto precio multa plazo mudanza extranjero extranjera registrado registrada coreano coreana tarde casero alquiler hasta soy no reportar declarar aviso avisar firmé firmo hola buenos buenas días gracias haz añade nos sello fecha gratis".split(" "));
+/** "No" and "me" are English too: where English little words are as many, the message is English. */
+const ENGLISH = new Set("the is are was i my your you to of for from with and or how much what when where do does did can have has in on at it this that not don t if we our be will report move moved throw".split(" "));
 /** Little words of other languages. Without one of them, plain letters are read as English: what is not understood gives no fact. */
 const FOREIGN = /\b(?:wie|ich|der|das|den|dem|ein|eine|einen|und|ist|wo|kann|mein|meine|nicht|comment|je|les|une|pour|dans|mon|il|gli|della|dove|posso|uma|onde|como posso|saya|bagaimana|cara|dan|hoe|een|het|waar|jak|gdzie|toi|lam|sao)\b/i;
 const NOT_SPANISH = /[ãõçàèìòùâêîôûäöüßøåœ]|(?<!\p{L})(?:não|você|uma|meu|minha|são|onde fica|il|gli|della|perché|sono|le|les|des|une|est|je|où|amb|els|què)(?!\p{L})/iu;
@@ -63,7 +65,8 @@ export function languageOf(text) {
   const [hangul, latin] = [count("Hangul"), count("Latin")];
   if (hangul > latin) return "ko";
   if (latin && !NOT_SPANISH.test(text)) {
-    const spanish = new Set((text.toLowerCase().match(/[a-zà-ÿ]+/g) || []).filter((word) => SPANISH.has(word))).size;
+    const own = new Set(text.toLowerCase().match(/[a-zà-ÿ]+/g) || []), spanish = [...own].filter((word) => SPANISH.has(word)).length, english = [...own].filter((word) => ENGLISH.has(word)).length;
+    if (english && english >= spanish && !/[¿¡ñ]/i.test(text)) return "en";
     if (/[¿¡ñ]/i.test(text) ? spanish > 0 || latin < 12 : spanish >= 2 || (/[áéíóú]/i.test(text) && mentions(text, true).length > 0 && !FOREIGN.test(text))) return "es";
   }
   if ((text.match(/\p{L}/gu) || []).length > (hangul + latin) * 1.2 || /[à-öø-ÿ\u0100-\u024f\u1e00-\u1eff]/i.test(text)) return "other";

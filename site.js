@@ -3,7 +3,7 @@ import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { DESTINATION, clearLines } from "./site-actions.js";
-import { SAY, keepsList, languageOf, noteNo, saidNo, visitor } from "./visitor.js";
+import { SAY, keepsList, noteNo, saidNo, visitor } from "./visitor.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I look things up and answer with the checked facts in English.";
 
@@ -76,7 +76,7 @@ function showQuestion(box) {
   if (old && old.question === wanted && old.previousElementSibling === last) return;
   old?.remove();
   if (!wanted || (!wanted.options.length && !SAY[wanted.slot]?.call)) return;
-  const row = Object.assign(document.createElement("div"), { className: "choices starters", question: wanted }), lang = ["ko", "es"].includes(languageOf(last.textContent)) ? languageOf(last.textContent) : "en";
+  const row = Object.assign(document.createElement("div"), { className: "choices starters", question: wanted }), { lang = "en" } = wanted;
   const answer = (text) => { visitor.question = null; visitor.sent = true; row.remove(); send(text); };
   for (const text of wanted.options) { const button = Object.assign(document.createElement("button"), { type: "button", textContent: text }); button.addEventListener("click", () => answer(text)); row.append(button); }
   if (typeof SAY[wanted.slot] === "function") {

@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { desk } from "../desk.js";
 import { ACTIONS, clearLines } from "../site-actions.js";
 import { question, review } from "../site.js";
-import { statusIn, visitor } from "../visitor.js";
+import { languageOf, statusIn, visitor } from "../visitor.js";
 import { grade } from "./grade.mjs";
 import { empty, play, setToday } from "./play.mjs";
 
@@ -38,6 +38,10 @@ test("more than one person or status, or an uncertain one: nobody is assigned, a
   // For the list the button settles whose it is.
   const open = await say("My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist."); assert.equal(open.question.slot, "status"); assert.equal(open.tasks.length, 0);
   const list = await say(["My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist.", open.question.options[1]]); assert.equal(list.dialogs.length, 1); assert.equal(list.tasks[0].due.date, "2027-01-25");
+});
+test("the date box speaks the language of the answer, and English with \"no\" and \"me\" is English", async () => {
+  for (const [text, lang] of [["I'm Korean, homeowner. I move tomorrow or the day after. Make my checklist.", "en"], ["저 한국인 자가예요 내일이나 모레 이사하는데 목록 만들어주세요", "ko"], ["Soy coreana y propietaria. Me mudo hoy o mañana. Haz mi lista.", "es"]]) assert.equal((await say(text)).question.lang, lang, text);
+  for (const text of ["Is there no fee for me?", "No, tell me when I report my move", "no lease for me, what do I report"]) assert.equal(languageOf(text), "en", text);
 });
 test("the lease fine is no fine of the move because a card's name holds 거소", async () => { const { content } = await say("F-4 거소증입니다 전월세신고 미신고 벌금은"); assert.match(content, /2만원에서 30만원/); assert.doesNotMatch(content, /거소이전|14일/); });
 test("the town comes before every local fact, in three languages and with words after it", async () => {
