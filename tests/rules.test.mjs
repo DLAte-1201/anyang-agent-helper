@@ -132,3 +132,8 @@ test("the example in the entry text plans at once, and nothing asks back", async
 test("the page says which languages its lookup knows", () => {
   assert.match(read("index.html"), /This box knows English, Korean and Spanish words\. In another language, ask the helper\./);
 });
+test("every name a page file imports is there: page.js runs in a browser only, so no other test loads it", async () => {
+  for (const name of readdirSync(new URL("..", import.meta.url)).filter((one) => one.endsWith(".js"))) for (const [, list, from] of read(name).matchAll(/import \{ ([^}]+) \} from "\.\/([\w-]+\.js)"/g)) {
+    const there = from === "page.js" ? {} : await import(`../${from}`); for (const one of list.split(", ")) assert.ok(one.split(" as ")[0] in there, `${name}: ${one} from ${from}`);
+  }
+});

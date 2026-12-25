@@ -1,6 +1,7 @@
 // Draws the page and connects its controls to the desk.
 import { ITEMS, LINES, SOURCES, STATIONS } from "./data.js";
-import { desk, fold } from "./desk.js";
+import { desk } from "./desk.js";
+import { fold } from "./things.js";
 import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
