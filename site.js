@@ -2,7 +2,7 @@
 import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
-import { DESTINATION } from "./site-actions.js";
+import { DESTINATION, clearLines } from "./site-actions.js";
 import { SAY, keepsList, languageOf, noteNo, saidNo, visitor } from "./visitor.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I look things up and answer with the checked facts in English.";
@@ -14,7 +14,7 @@ export function question(item) {
   if (keepsList()) return { refusal: "You said not to change the checklist, so nothing was deleted." };
   const check = desk.checkClear(item.arguments?.expectedVersion);
   if (!check.ok) return { refusal: check.reason };
-  return { title: "Delete your whole checklist?", items: check.items, note: `This cannot be undone. ${DESTINATION.replace("Goes to", "Deletes from")} List version: ${item.arguments.expectedVersion}.`, yes: "Delete it", no: "Keep it" };
+  return { title: "Delete your whole checklist?", items: clearLines(check), note: `This cannot be undone. ${DESTINATION.replace("Goes to", "Deletes from")} List version: ${item.arguments.expectedVersion}.`, yes: "Delete it", no: "Keep it" };
 }
 
 /** Shows the dialog and resolves to true only when the visitor presses the yes button. */
@@ -48,10 +48,15 @@ export async function review(items, fallback, show = ask) {
   if (mine.some(Boolean) && items.length > 1) throw new Error("Nothing ran. Ask for that on its own.");
   if (!mine[0]) return fallback(items);
   if (mine[0].refusal) throw new Error(mine[0].refusal);
-  const yes = await show(mine[0]);
-  // A no counts for the whole turn, whatever the agents call next.
-  if (!yes) noteNo();
-  return yes;
+  for (let asked = mine[0]; ;) {
+    // A no counts for the whole turn, whatever the agents call next.
+    if (!await show(asked)) { noteNo(); return false; }
+    // What goes is what was shown: a list that reads otherwise now, as after midnight, is shown anew.
+    const now = question(items[0]);
+    if (now.refusal) throw new Error(now.refusal);
+    if (now.items.join("\n") === asked.items.join("\n")) return true;
+    asked = now;
+  }
 }
 
 /** Sends a sentence as if the visitor had typed it. */

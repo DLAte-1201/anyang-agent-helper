@@ -1,7 +1,7 @@
 // Around the unchanged runtime: the agents choose desks and carry out changes, the page writes the answer, and links and lists work.
 import { desk } from "./desk.js";
 import { compose, openWrites } from "./reply.js";
-import { said, visitor } from "./visitor.js";
+import { noteNo, said, saidNo, visitor } from "./visitor.js";
 
 /** The model name the router puts on its "used up" answer. The same word stands in router/src/rules.js. */
 export const USED_UP = "allowance-used-up";
@@ -62,7 +62,9 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       const at = visitor.messages.length - 1;
       visitor.replies = new Set([...(visitor.replies || [])].filter((one) => one < at));
       if (visitor.question || visitor.sent) visitor.replies.add(at);
-      visitor.question = null; visitor.sent = false;
+      visitor.asked = visitor.question?.slot || ""; visitor.question = null; visitor.sent = false;
+      // A no typed in words ends the wishes before it, as the button does.
+      if (saidNo()) noteNo();
     }
     const words = read(), lang = ["ko", "es"].includes(words?.language) ? words.language : "en";
     const facts = () => [...turn.facts, ...results];

@@ -76,17 +76,17 @@ const ADD = { en: (x) => `Add ${x} to my list.`, ko: (x) => `내 목록에 ${x} 
 // ---- The cases: a message with what has to stand in its answer and what may.
 const LEASE_SUMS = [600, 100, 300000, 60000000], cases = [];
 const add = (kind, text, want) => cases.push({ kind, text: text.replace(/\s+/g, " ").trim(), ...want });
-const reports = (day, who) => { const one = PEOPLE[who]; return { must: [...new Set([one.days && last(day, one.days), one.other && last(day, one.other)].filter(Boolean))], may: [day, plus(day, 14), plus(day, 15)] }; };
+const MIXED = ["denied", "visitor", "withSon", "withWife", "landlord"], reports = (day, who) => { const one = PEOPLE[who]; return { moved: day, must: [...new Set([one.days && last(day, one.days), one.other && last(day, one.other)].filter(Boolean))], may: [day, plus(day, 14), plus(day, 15)] }; };
 for (const lang of LANGS) {
   for (const [who, person] of Object.entries(PEOPLE)) for (const day of DAYS) for (const [i, home] of [["rents", 0], ["owns", 1], [null, 0], ["rents", "plan"], ["owns", "plan"]].entries()) {
     const text = [person[lang], home[0] ? RENT[home[0]][lang] : "", MOVE[lang](day.say(lang), day.past), home[1] === "plan" ? PLAN[lang] : WHEN[lang][home[1]]].join(" ");
-    const certain = day.date && person.days, plan = home[1] === "plan";
-    add(plan ? "plan" : "move", text, certain ? { ...reports(day.date, who), sums: LEASE_SUMS, ...(plan ? { listed: last(day.date, person.days) } : null) } : { must: [], may: person.days === 0 && day.date ? [day.date] : [], sums: LEASE_SUMS, asks: person.days !== 0, refers: person.days === 0, ...(plan ? { listed: null } : null), i });
+    const mixed = MIXED.includes(who), certain = day.date && person.days, plan = home[1] === "plan";
+    add(plan ? "plan" : "move", text, certain ? { ...reports(day.date, who), sums: LEASE_SUMS, mixed, ...(plan ? { listed: mixed ? null : last(day.date, person.days) } : null) } : { moved: day.date, mixed, must: [], may: person.days === 0 && day.date ? [day.date] : [], sums: LEASE_SUMS, asks: person.days !== 0, refers: person.days === 0, ...(plan ? { listed: null } : null), i });
   }
   for (const row of ROWS) for (const x of row[lang]) for (const town of TOWNS) for (const i of [0, 1, 2]) add("thing", thing(x, town, lang, i), town.here ? (row.doubt ? { doubt: true, some: row.sums } : { exact: row.sums }) : { exact: [], refers: true, notSteps: true });
   for (const [who, person] of Object.entries(PEOPLE)) for (const [event, words] of Object.entries(LATE)) {
     const sums = { move: person.days ? [person.fine, person.otherFine].filter(Boolean) : person.days === 0 ? [] : [50000, 1000000], lease: [20000, 300000] }[event];
-    add("fine", `${person[lang]} ${words[lang]}`, sums ? { must: [], may: [], sums: [...sums, ...(event === "lease" ? [1000000, 60000000, 300000] : [])], need: sums, refers: person.days === 0 && event === "move" } : { must: [], may: [], sums: [], ...(event === "birth" || event === "marriage" ? { refers: true } : { asks: true }) });
+    add("fine", `${person[lang]} ${words[lang]}`, sums ? { mixed: MIXED.includes(who) || who === "nobody", must: [], may: [], sums: [...sums, ...(event === "lease" ? [1000000, 60000000, 300000] : [])], need: sums, refers: person.days === 0 && event === "move" } : { must: [], may: [], sums: [], ...(event === "birth" || event === "marriage" ? { refers: true } : { asks: true }) });
   }
   for (const [day, past] of SIGNED) for (const who of ["citizen", "foreigner", "nobody"]) for (const year of [false, true]) add("lease", `${PEOPLE[who][lang]} ${SIGN[lang](on(spell(day, lang, year), lang), past)} ${LEASE[lang]}`, { must: [last(day, 30)], may: [day, plus(day, 30)], sums: LEASE_SUMS });
   for (const note of NOTES[lang]) for (const front of ["", MOVE[lang](on(spell("2027-01-09", lang), lang)) + " "]) {
@@ -97,7 +97,7 @@ for (const lang of LANGS) {
   // Two errands in one message, in both orders.
   for (const row of ROWS.slice(0, 20)) for (const who of ["citizen", "foreigner", "overseas", "withSon"]) for (const day of [DAYS[0], DAYS[3], DAYS[7], DAYS[12]]) for (const turned of [false, true]) {
     const a = `${PEOPLE[who][lang]} ${MOVE[lang](day.say(lang), day.past)} ${WHEN[lang][0]}`, b = thing(row[lang][0], TOWNS[0], lang, 0), both = turned ? `${b} ${a}` : `${a} ${b}`;
-    add("two", both, day.date ? { ...reports(day.date, who), sums: [...LEASE_SUMS, ...row.sums], need: row.sums } : { must: [], may: [], sums: [...LEASE_SUMS, ...row.sums], need: row.sums, asks: true });
+    add("two", both, day.date ? { ...reports(day.date, who), mixed: who === "withSon", sums: [...LEASE_SUMS, ...row.sums], need: row.sums } : { mixed: who === "withSon", must: [], may: [], sums: [...LEASE_SUMS, ...row.sums], need: row.sums, asks: true });
   }
   for (const [x, i] of ROWS.slice(0, 20).map((row, i) => [row, i])) for (const step of [3, 7]) { const y = ROWS[(i + step) % 20], join = { en: `How much is it to throw away a ${x.en[0]} and a ${y.en[0]}?`, ko: `${x.ko[0]}하고 ${y.ko[0]} 버리는 데 얼마예요?`, es: `¿Cuánto cuesta tirar mi ${x.es[0]} y mi ${y.es[0]}?` }; add("pair", join[lang], { exact: [...new Set([...x.sums, ...y.sums])] }); }
 }
@@ -127,7 +127,7 @@ const FREE = {
 };
 for (let i = 0; i < 1500; i++) {
   const lang = LANGS[i % 3], who = pick(Object.keys(FREE.who)), day = pick(FREE.day), person = { citizen: PEOPLE.citizen, foreigner: PEOPLE.foreigner, overseas: PEOPLE.overseas }[who], parts = [`${pick(FREE.who[who][lang])}${lang === "ko" ? ". " : ""}${pick(FREE.move[lang]).replace("DAY", pick(day[lang]))}.`, pick(FREE.ask[lang])];
-  add("free", (pick([true, false]) ? parts : parts.toReversed()).join(" "), day.date && person ? { ...reports(day.date, who), sums: LEASE_SUMS } : { must: [], may: day.date ? [day.date, ...(/My husband|남편|Mi esposo/.test(parts[0]) ? [plus(day.date, 14), last(day.date, 14)] : /조카/.test(parts[0]) ? [last(day.date, 14)] : [])] : [], sums: LEASE_SUMS, either: true });
+  add("free", (pick([true, false]) ? parts : parts.toReversed()).join(" "), day.date && person ? { ...reports(day.date, who), mixed: true, sums: LEASE_SUMS } : { moved: day.date, mixed: true, must: [], may: day.date ? [day.date, ...(/My husband|남편|Mi esposo/.test(parts[0]) ? [plus(day.date, 14), last(day.date, 14)] : /조카/.test(parts[0]) ? [last(day.date, 14)] : [])] : [], sums: LEASE_SUMS, either: true });
 }
 for (let i = 0; i < 900; i++) { const lang = LANGS[i % 3], row = pick(ROWS), x = pick(row[lang]); add("freething", pick(FREE.toss[lang]).replace("X", x), row.doubt ? { doubt: true, some: row.sums } : { exact: row.sums }); }
 for (let i = 0; i < 300; i++) { const lang = LANGS[i % 3], note = pick(NOTES[lang]), no = pick([true, false, false]); add("freenote", pick(FREE[no ? "not" : "add"][lang])(note), { note: no ? null : note, due: "" }); }
@@ -144,6 +144,17 @@ for (const lang of LANGS) {
   for (const matter of MATTERS[lang]) for (const words of { en: [(x) => `What is the fine if I change ${x} late?`, (x) => `late fee for ${x}?`], ko: [(x) => `${x} 늦으면 과태료 얼마예요?`, (x) => `${x} 안 하면 벌금 있어요?`], es: [(x) => `¿Qué multa hay por no cambiar ${x}?`] }[lang]) add("matter", words(matter), { must: [], may: [], sums: [], either: true });
 }
 
+/** The rules by status. Every line of it is checked: three rules with their fines, the fourth case with its number, the last days of the one moving day, and no word that says whose rule it is. */
+const TABLE = /Who reports a move, and by when|이사 신고는 누가 언제까지|Quién declara la mudanza y hasta cuándo/;
+function table(one, content, days) {
+  const part = content.split(/\n\n/), text = part.slice(part.findIndex((words) => TABLE.test(words))).slice(0, 2).join("\n"), lines = text.split("\n").filter((line) => line.startsWith("- "));
+  if (lines.length !== 4 || !/15[^]*1,000,000|15[^]*100만원/.test(lines[0]) || !/F-4[^]*14/.test(lines[1]) || !/14[^]*50,000|14[^]*5만원/.test(lines[2]) || !/1345/.test(lines[3])) return "wrong: the table";
+  if (/\b(?:you|your|husband|wife|tu|tus|esposa|hijo)\b|아들|아내|남편|당신|저는/i.test(text)) return "wrong: a person in the table";
+  if (days.size && !one.moved) return `wrong: a day in the table ${[...days]}`;
+  if (one.moved && (one.must.length || days.size)) { const [a, b] = [last(one.moved, 15), last(one.moved, 14)], own = [...daysOf(lines[0])], other = [...daysOf(lines[1])], third = [...daysOf(lines[2])]; if (!own.includes(a) || !other.includes(b) || !third.includes(b) || [...own, ...other, ...third].some((day) => ![one.moved, a, b].includes(day))) return `wrong: days in the table ${own} / ${other} / ${third}`; }
+  return "";
+}
+
 /** "right", "asked", "referred", or what is wrong. */
 function judge(one, { content, question, tasks, dialogs }) {
   const days = daysOf(content), sums = sumsOf(content), asked = !!question || DOUBT.test(content), refers = REFERS.test(content);
@@ -154,9 +165,16 @@ function judge(one, { content, question, tasks, dialogs }) {
     if (one.note === null || own.length > 1 || own[0].text !== one.note || (own[0].due?.date || "") !== one.due || dialogs.length !== 1 || !dialogs[0].items[0].startsWith(one.note)) return `wrong: note ${JSON.stringify(own.map((task) => [task.text, task.due?.date]))}`;
     return "right";
   }
+  if (TABLE.test(content)) {
+    const bad = table(one, content, days); if (bad) return bad;
+    if (tasks.length || dialogs.length) return "wrong: a list for an uncertain person";
+    if (!(one.need || []).filter((sum) => ![0, 50000, 1000000].includes(sum)).every((sum) => sums.has(sum))) return asked ? "asked" : "wrong: a part is missing";
+    // For one person with one certain status the table is true, but less than an answer.
+    return one.mixed ? "right" : "asked";
+  }
   if (one.part) return DOUBT.test(content) || question ? "right" : sums.size || /key=/.test(content) ? "wrong: a part as the whole" : "referred";
   if (one.exact) {
-    if (one.notSteps) return sums.size || /key=807/.test(content) ? "wrong: Anyang's rules for another town" : question ? "asked" : refers ? "referred" : "wrong: silent";
+    if (one.notSteps) return sums.size || /key=807/.test(content) ? "wrong: Anyang's rules for another town" : question ? "asked" : /(?:named|nombrado) (?:Madrid|Lisbon)/.test(content) ? (/\b110\b|031-/.test(content) ? "wrong: a Korean number for a town abroad" : "referred") : refers ? "referred" : "wrong: silent";
     if (DOUBT.test(content)) return "asked";
     return [...sums].some((sum) => !one.exact.includes(sum)) ? `wrong: price ${[...sums]}` : one.exact.every((sum) => sums.has(sum)) ? "right" : question ? "asked" : refers && !/key=807/.test(content) ? "referred" : "wrong: price missing";
   }
@@ -170,10 +188,12 @@ function judge(one, { content, question, tasks, dialogs }) {
   return whole ? "right" : asked ? "asked" : refers && !days.size ? "referred" : `wrong: incomplete, days ${[...days]} sums ${[...sums]}`;
 }
 
+// SHARD=1/4 plays every fourth message, so that four runs side by side play them all.
+const [nth, of] = (process.env.SHARD || "1/1").split("/").map(Number);
 const count = {}, gaps = [], shape = { answer: 0, question: 0, referral: 0 };
 for (const [part, kinds] of [["days and people", ["move", "plan"]], ["things, prices and towns", ["thing", "pair"]], ["fines, leases and notes", ["fine", "lease", "note"]], ["two errands", ["two"]], ["the same in freer words", ["free", "freething", "freenote"]], ["other days, parts and other matters", ["beside", "part", "matter"]]]) test(`${part}: right, a question or a referral, never wrong`, async () => {
   setToday(TODAY); const bad = [];
-  for (const one of cases.filter(({ kind }) => kinds.includes(kind))) {
+  for (const one of cases.filter(({ kind }, i) => kinds.includes(kind) && i % of === nth - 1)) {
     empty(); const reply = await play(one.text), verdict = judge(one, reply);
     const key = verdict.startsWith("wrong") ? "wrong" : verdict; (count[one.kind] ??= { right: 0, asked: 0, referred: 0, wrong: 0 })[key]++;
     shape[reply.question || DOUBT.test(reply.content) ? "question" : key === "referred" || one.refers ? "referral" : "answer"]++;
@@ -186,5 +206,5 @@ test("at least two thousand messages, and the plain ones are answered, not only 
   const all = Object.values(count).reduce((sum, one) => { for (const key of Object.keys(one)) sum[key] = (sum[key] || 0) + one[key]; return sum; }, {});
   if (process.env.COUNT) console.log(JSON.stringify({ messages: cases.length, different: new Set(cases.map((one) => one.text)).size, ...all, shape, by: count }));
   if (process.env.ASKED) console.log(gaps.join("\n"));
-  assert.ok(new Set(cases.map((one) => one.text)).size >= 2000); assert.ok(all.right / cases.length > 0.8, JSON.stringify(all));
+  assert.ok(new Set(cases.map((one) => one.text)).size >= 2000); assert.ok(all.right / (all.right + all.asked + all.referred + all.wrong) > 0.8, JSON.stringify(all));
 });

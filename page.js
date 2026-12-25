@@ -5,7 +5,7 @@ import { fold } from "./things.js";
 import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
-import { planLines } from "./site-actions.js";
+import { clearLines, planLines } from "./site-actions.js";
 import { refusalText, rideText, taskText, wasteText } from "./plain.js";
 import { languageOf } from "./visitor.js";
 
@@ -106,7 +106,13 @@ function drawChecklist() {
   });
   const clear = el("button", { type: "button", className: "link" }, word("clear"));
   clear.addEventListener("click", () => {
-    if (window.confirm(word("sureClear", checklist.length))) desk.clearTasks(version);
+    for (let shown = null; ;) {
+      const check = desk.checkClear(version); if (!check.ok) return;
+      const lines = clearLines(check).map((text) => `- ${text}`).join("\n");
+      if (lines === shown) return void desk.clearTasks(version);
+      if (!window.confirm(`${word("sureClear", checklist.length)}\n\n${lines}`)) return;
+      shown = lines;
+    }
   });
   const save = el("button", { type: "button", className: "quiet", id: "save-calendar" }, word("calendar"));
   save.addEventListener("click", () => {
@@ -172,8 +178,13 @@ function start() {
   $("move-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const wanted = wish();
-    const preview = desk.previewMove(wanted), lines = (tasks) => tasks.map((text) => `- ${text}`).join("\n");
-    if (preview.ok && preview.replaces.length && !preview.same && !window.confirm(`${word("replace")}\n\n${word("goes")}:\n${lines(preview.replaces)}\n\n${word("comes")}:\n${lines(planLines(preview))}`)) return showMove();
+    const lines = (tasks) => tasks.map((text) => `- ${text}`).join("\n");
+    for (let shown = null; ;) {
+      const preview = desk.previewMove(wanted), text = preview.ok && preview.replaces.length && !preview.same ? `${word("replace")}\n\n${word("goes")}:\n${lines(preview.replaces)}\n\n${word("comes")}:\n${lines(planLines(preview))}` : "";
+      if (!text || text === shown) break;
+      if (!window.confirm(text)) return showMove();
+      shown = text;
+    }
     const result = desk.planMove(wanted);
     redrawDates = () => {}; $("move-dates").replaceChildren();
     $("move-error").textContent = result.ok ? (result.overdue ? word("late") : "") : refusalText(result, lang);

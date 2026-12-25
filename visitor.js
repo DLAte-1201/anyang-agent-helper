@@ -24,21 +24,38 @@ export const visitor = {
   question: null,
   /** Which messages came while a question of ours was open. null: not known, as in a test of the reader alone. */
   replies: null,
+  /** What the question before this message was about, or "". Only "do you rent?" and its like can be answered with a no. */
+  asked: "",
   /** A button of the question sent this message. */
   sent: false,
 };
 
 /** Names the running turn: the same words sent again later are another turn. */
 export const turnKey = () => (visitor.messages ? `${visitor.messages.length} ${visitor.messages.at(-1)}` : "");
-/** A message that is a no and nothing else. */
-const ONLY_NO = /^\s*(?:no+|nope|nah|no[, ]+(?:thanks|thank you|don['’]?t|please don['’]?t|leave it|stop)|don['’]?t|stop|cancel|never ?mind|아니요?|아뇨|아니에요|아니오|싫어요?|됐어요?|괜찮아요|하지 ?마(?:세요|요)?|취소(?:해 ?주세요|요)?|no,? gracias|déjalo|cancela)[\s.!,]*$/iu;
-export const saidNo = () => !!visitor.messages && (visitor.declined === turnKey() || ONLY_NO.test(visitor.messages.at(-1) || ""));
+/** Words that take a wish back, at the start or at the end of a message. */
+const NO_FIRST = /^\s*(?:no+(?! (?:soy|somos|estoy|estamos|tengo|tenemos|vivo|vivimos|sé|puedo|encuentro|hay|me|nos|es|deposit|card|arc|printer|landlord)(?!\p{L}))|nope|nah|don['’]?t|dont|please don['’]?t|stop|cancel|never ?mind|forget (?:it|the|that)|아니(?:요|에요|오|야|다)?|아뇨|안 ?돼요?|싫(?:어|다)요?|됐(?:어|고|다|습니다)요?|괜찮(?:아|습니다)요?|하지 ?마(?:세요|요)?|취소(?:해 ?(?:줘|주세요)?요?|할래요?|요)?|그만|déjalo|déjala|cancela|mejor no)(?!\p{L})/iu;
+const TAKES_BACK = /하지 ?마|하지 ?말|(?<!\p{L})(?:됐(?:어|고|습)|싫(?:어|다)|취소|그만|괜찮)|그냥 ?(?:둬|두세|놔)|필요 ?없|\b(?:stop|cancel|never ?mind|forget (?:it|the|that)|leave (?:it|my|the)|don['’]?t|dont|anything|nothing)\b|\b(?:no quiero|cancela|mejor no|nada|no,? gracias|no hagas|no lo hagas)\b|(?<!\p{L})déjal[oa]/iu;
+const NO_LAST = /(?:하지 ?마(?:세요|요|라)?|하지 ?말\S*|됐어요?|그만(?:해|둬)\S*|그냥 ?(?:둬|두세요|놔둬\S*)|\bleave it(?: as it is)?|\bnever ?mind|\bforget it|\b(?:but )?(?:please )?don['’]?t(?: do (?:it|that))?|déjalo(?: así)?|\bno lo hagas)[\s.!,]*$/iu;
+const BUT = /\b(?:but|though)\b|(?<!\p{L})(?:pero|aunque)(?!\p{L})|는데|은데|인데|지만|안 ?(?:할|해|하)/iu;
+/** A no typed in words is the no button, also with other words around it. A message that itself asks for a list or a note is a new wish. "No, I own it" answers an open question. */
+export function saysNo(text, open = false) {
+  if (FIXED.has(text.trim()) || (!NO_FIRST.test(text) && !NO_LAST.test(text))) return false;
+  if (notesIn(text, 0).notes.length || (PLAN.test(text) && !KEEP.test(text) && !TAKES_BACK.test(text))) return false;
+  return !open || (open === "but" && BUT.test(text)) || TAKES_BACK.test(text) || !tellsDetail(text.replace(NO_FIRST, " "), 0);
+}
+/** With no wish for the list before it, "no, I have an ARC" corrects a detail and takes nothing back. */
+function typedNo() {
+  const texts = visitor.messages || []; if (!texts.length) return false;
+  const wished = texts.slice(visitor.vetoed < texts.length ? visitor.vetoed : 0, -1).some((text) => PLAN.test(text) || CLEARS.test(text) || notesIn(text, 0).notes.length > 0);
+  return saysNo(texts.at(-1), !wished || (["home", "status", "town"].includes(visitor.asked) && "but"));
+}
+export const saidNo = () => !!visitor.messages && (visitor.declined === turnKey() || typedNo());
 export const noteNo = () => { visitor.declined = turnKey(); visitor.vetoed = visitor.messages?.length || 0; };
 
-const SPANISH = new Set("el los las un una unos unas de del que qué cómo como dónde donde cuándo cuando cuánto en con para por mi mis tengo tiro tirar vivo soy me puedo hay está es y mudo mudé mude alquilo lista viejo vieja al se ya cuánto cuanto precio multa plazo mudanza extranjero extranjera registrado registrada coreano coreana tarde casero alquiler hasta soy no reportar declarar".split(" "));
+const SPANISH = new Set("el los las un una unos unas de del que qué cómo como dónde donde cuándo cuando cuánto en con para por mi mis tengo tiro tirar vivo soy me puedo hay está es y mudo mudé mude alquilo lista viejo vieja al se ya cuánto cuanto precio multa plazo mudanza extranjero extranjera registrado registrada coreano coreana tarde casero alquiler hasta soy no reportar declarar aviso avisar firmé firmo hola buenos buenas días gracias haz añade nos sello fecha gratis".split(" "));
 /** Little words of other languages. Without one of them, plain letters are read as English: what is not understood gives no fact. */
 const FOREIGN = /\b(?:wie|ich|der|das|den|dem|ein|eine|einen|und|ist|wo|kann|mein|meine|nicht|comment|je|les|une|pour|dans|mon|il|gli|della|dove|posso|uma|onde|como posso|saya|bagaimana|cara|dan|hoe|een|het|waar|jak|gdzie|toi|lam|sao)\b/i;
-const NOT_SPANISH = /[ãõçàèìòùâêîôûäöüßøåœ]|\b(?:não|você|uma|meu|minha|são|onde fica|il|lo|gli|della|perché|sono|le|les|des|une|est|je|où|amb|els|què)\b/i;
+const NOT_SPANISH = /[ãõçàèìòùâêîôûäöüßøåœ]|(?<!\p{L})(?:não|você|uma|meu|minha|são|onde fica|il|gli|della|perché|sono|le|les|des|une|est|je|où|amb|els|què)(?!\p{L})/iu;
 
 /** "ko", "en", "es" or "other". The first three are answered from fixed wording. */
 export function languageOf(text) {
@@ -58,6 +75,7 @@ const iso = (y, m, d) => {
   return new Date(time).getUTCMonth() === m - 1 && d > 0 ? new Date(time).toISOString().slice(0, 10) : null;
 };
 
+const SPOKEN = Object.fromEntries("primero dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve treinta".split(" ").map((word, i) => [word, i + 1]));
 // The tense says on which side of today a day without a year lies.
 const BEHIND = /\b(?:moved|signed|arrived|came|was|were|did|got|since|already|bought|started|ago)\b|(?:이사|전입|계약|입주|서명)(?:를|을)? ?(?:했|하였|왔|갔|한 ?(?:지|날|뒤|후)|마쳤|끝냈)|(?:왔|갔|했|됐|었|았)(?:어|는데|습니다|고|지만|네|다)|(?:^|[^\p{L}])(?:me mud[eé]|nos mudamos|firmé|firmamos|llegué|ya)(?!\p{L})/iu;
 const AHEAD = /\b(?:will|going to|gonna|plan to|want to|about to)\b|['’]ll\b|\b(?:i|we) (?:move|sign)\b|\b(?:am|are|is|['’]m|['’]re) (?:also )?(?:moving|signing)\b|^\s*(?:moving|move)\b|(?:이사|전입|계약|입주)(?:를|을)? ?(?:해요|합니다|할|하려|갈|가요|갑니다|예정|들어가|하는데|하고)|\b(?:me mudo|nos mudamos el|firmo|voy a|vamos a)\b/iu;
@@ -80,20 +98,23 @@ function daysAt(text, today) {
   const month = (name) => MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1, mes = (name) => MESES.indexOf(name.toLowerCase()) + 1;
   const day = (match, more) => put(new Date(today + more * DAY).toISOString().slice(0, 10), match);
   all("(20\\d\\d)[-./](\\d{1,2})[-./](\\d{1,2})", (m) => add(m, m[1], +m[2], +m[3]));
+  all("(내년|올해|작년) ?(\\d{1,2})월 ?(\\d{1,2})일", (m) => add(m, year + { 내년: 1, 올해: 0, 작년: -1 }[m[1]], +m[2], +m[3]));
   all("(?:(20\\d\\d)년 ?)?(\\d{1,2})월 ?(\\d{1,2})일", (m) => add(m, m[1], +m[2], +m[3]));
   all(`\\b(\\d{1,2}) de (${MESES.join("|")})(?:,? (?:de |del )?(20\\d\\d))?`, (m) => add(m, m[3], mes(m[2]), +m[1]));
   // "January 4 or 5" names two days.
   all(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)? ?(?:or|and|to|-|–) ?(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d| ?(?:am|pm|:))(?:,? (20\\d\\d))?`, (m) => { add(m, m[4], month(m[1]), +m[2]); add(m, m[4], month(m[1]), +m[3]); });
   all(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (20\\d\\d))?`, (m) => add(m, m[3], month(m[1]), +m[2]));
   all(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? (20\\d\\d))?`, (m) => add(m, m[3], month(m[2]), +m[1]));
-  const count = "(\\d{1,2}|a|one|two|three|four|five|six)", number = (word) => Number(word) || { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[word.toLowerCase()];
+  const NUMBER = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20 }, count = `(\\d{1,2}|${Object.keys(NUMBER).join("|")})`, number = (word) => Number(word) || NUMBER[word.toLowerCase()];
   all(`\\b${count} (day|week)s? ago\\b`, (m) => day(m, -number(m[1]) * (/week/i.test(m[2]) ? 7 : 1)));
   all(`\\bin ${count} (day|week)s?\\b`, (m) => day(m, number(m[1]) * (/week/i.test(m[2]) ? 7 : 1)));
-  all("\\bhace (\\d{1,2}|un|una|dos|tres|cuatro|cinco|seis) (d[ií]as?|semanas?)(?!\\p{L})", (m) => day(m, -(Number(m[1]) || { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }[m[1].toLowerCase()]) * (/sem/i.test(m[2]) ? 7 : 1)));
+  all(`\\bhace (\\d{1,2}|un|una|${Object.keys(SPOKEN).join("|")}) (d[ií]as?|semanas?)(?!\\p{L})`, (m) => day(m, -(Number(m[1]) || { un: 1, una: 1, ...SPOKEN }[m[1].toLowerCase()]) * (/sem/i.test(m[2]) ? 7 : 1)));
   all(`\\b(?:been|is) ${count} (day|week)s? since\\b`, (m) => day(m, -number(m[1]) * (/week/i.test(m[2]) ? 7 : 1)));
   all("(\\d{1,2}) ?(일|주)(?:이|가)? ?(?:됐|되었|된|지났|지난)", (m) => day(m, -m[1] * (m[2] === "주" ? 7 : 1)));
   all("일주일 ?(뒤|후|전)(?!입)", (m) => day(m, m[1] === "전" ? -7 : 7));
   all("(\\d{1,2}) ?(일|주) ?(뒤|후|전)(?!입)", (m) => day(m, m[1] * (m[2] === "주" ? 7 : 1) * (m[3] === "전" ? -1 : 1)));
+  all(`\\b(${Object.keys(SPOKEN).join("|")}) de (${MESES.join("|")})(?:,? (?:de |del )?(20\\d\\d))?`, (m) => add(m, m[3], mes(m[2]), SPOKEN[m[1].toLowerCase()]));
+  all("\\bday before yesterday\\b|그저께|그제(?!서)|\\banteayer\\b|\\bantes de ayer\\b", (m) => day(m, -2)); all("글피", (m) => day(m, 3));
   all("\\bday after tomorrow\\b|모레|\\bpasado mañana", (m) => day(m, 2));
   all("\\btomorrow\\b|내일|(?<!\\bla |\\bpor la )\\bmañana(?![\\p{L}])", (m) => day(m, 1));
   all("\\byesterday\\b|어제|\\bayer\\b", (m) => day(m, -1));
@@ -169,15 +190,16 @@ function weekdaysIn(text, today) {
 
 const STATUS = {
   // A card that is still to come, lost or run out: nobody can say from here which rule holds.
-  pending: /거소 ?신고(?:를|는)? ?(?:아직 ?)?(?:안|못)|(?:등록|거소증|등록증|카드|비자)(?:을|를|은|이|가)? ?(?:신청 ?중|신청했|신청하고|만료|분실|잃어)|\b(?:no|without|w\/o)(?: an?| my)? (?:arc|(?:residence|registration|alien registration) card)|\b(?:arc|card|registration)\b[^.?!]{0,20}\b(?:pending|expired|lost)\b|\b(?:applied|applying|waiting) for (?:my |an? |the )?(?:arc|residence card|registration card|alien registration)|\boverstay\w*|\bsin (?:la |mi )?tarjeta\b/giu,
+  pending: /거소 ?신고(?:를|는)? ?(?:아직 ?)?(?:안|못)|(?:등록|거소증|등록증|카드|비자)(?:을|를|은|이|가)? ?(?:신청 ?중|신청했|신청하고|만료(?!\s*(?:는|일|예정))|분실|잃어)|\b(?:no|without|w\/o)(?: an?| my)? (?:arc|(?:residence|registration|alien registration) card)|\b(?:arc|card|registration)\b[^.?!]{0,20}\b(?:pending|expired|lost)\b|\b(?:applied|applying|waiting) for (?:my |an? |the )?(?:arc|residence card|registration card|alien registration)|\boverstay\w*|\bsin (?:la |mi )?tarjeta\b/giu,
   // On a short visit, or not registered: Article 36 of the Immigration Act speaks of registered foreigners only.
   visitor: /\b[ABC]-?[1-9]\b(?! ?(?:paper|size|sheet))|\b(?:tourist|short[- ]term) visa\b|\btourists?\b|\bvisa[- ]?(?:free|waiver)\b|\bK-?ETA\b|\b(?:not|never|un)[- ]?(?:yet )?registered(?: (?:as a foreign\w*(?: resident)?|foreign\w*(?: resident)?|in korea|with immigration|yet|resident))?(?=\s*(?:$|[.,;!?]|\b(?:and|but|so)\b))|미등록|(?:외국인 ?)?등록(?:을|이|은)? ?(?:아직 ?)?(?:안 ?(?:했|한|돼|되)|하지 않|되지 않|못 ?했)|관광 ?비자|단기 ?비자|관광객|\bturistas?\b|\bvisado de turista\b|\bno (?:estoy|estamos) registrad[oa]s?\b/giu,
   overseas: /\bF-?4\b|domestic residence (?:card|report)|(?:overseas|ethnic) koreans?|foreign[- ]national(?:ity)? koreans?|korean (?:with|of|who has) (?:a |an )?(?:foreign|other|another|us|american) (?:nationality|passport|citizenship)|거소|재외동포|외국국적|외국 국적 동포|corean[oa] (?:con|de) (?:nacionalidad|pasaporte) (?:extranjer[oa]|estadounidense)/giu,
   foreigner: /\bforeign(?:ers?| residents?| nationals?)?\b(?! (?:citizen|currency|language))|\bexpats?\b|\bresidence card|alien registration|\bARC\b|\b(?:[DEGH]-?\d{1,2}|F-?[1-356])(?= ?(?:visa|card|비자))|\b(?:[DEGH]-\d{1,2}|F-[1-356])(?!\d)|외국인|\bextranjer[oa]s?\b|tarjeta de residencia/giu,
   citizen: /(?<=\b(?:wife|husband|son|daughter|partner|mother|father|spouse) is (?:a )?)korean\b(?![- ](?:american|canadian|chinese|russian))|(?<=(?:^|[,.;])\s*)korean(?=\s*(?:$|[,.;?]))|\bkorean (?:citizens?|nationals?|citizenship)\b(?! of)|\bnacionalidad (?:sur)?coreana\b|\bcitizens? of (?:south )?korea\b|\b(?:i['’]?m|i am|we are|we['’]re) (?:not )?(?:a |both )?(?:south )?korean\b(?![- ](?:american|canadian|australian|chinese|russian|with (?:an? )?\w+ (?:nationality|passport|citizenship)|by|descent|adoptee|language|speaker))|내국인|한국인|대한민국 국민|한국 ?국적|한국 사람|\bciudadan[oa]s? (?:sur)?corean[oa]s?|\bsoy (?:sur)?corean[oa]\b(?! (?:con|de|estadounidense))/giu,
 };
+const KIN_KO = "(?:아내|부인|와이프|남편|배우자|여자친구|남자친구|친구|룸메이트|집주인|임대인|부모님?|어머니|아버지|가족|아이|아들|딸|자녀|동생|언니|오빠|누나|형)";
 const HOME = {
-  owns: /\b(?:i|we) (?:now |already )?(?:do not |don['’]?t )?own\b|\bown(?:ed)? (?:it|the|my|our)\b|\bmy own (?:home|house|flat|apartment|place)\b|homeowner|\b(?:bought|buying|purchased) (?:(?:it|this|a|the|my|our|new|own) ?)*(?:home|house|flat|apartment|place|condo)\b|자가|매매|집을 ?(?:샀|사서)|\b(?:casa|piso|apartamento) propi[oa]\b|\b(?:soy|es) (?:el |la )?(?:dueñ[oa]|propietari[oa])\b|\bcompr(?:é|amos|ado) (?:la|una|mi|el|un) (?:casa|piso|apartamento)/giu,
+  owns: /\b(?:i|we) (?:now |already )?(?:do not |don['’]?t )?own\b|\bown(?:ed)? (?:it|the|my|our)\b|\bmy own (?:home|house|flat|apartment|place)\b|homeowner|\b(?:bought|buying|purchased) (?:(?:it|this|a|the|my|our|new|own) ?)*(?:home|house|flat|apartment|place|condo)\b|자가|매매|집을 ?(?:샀|사서)|\b(?:casa|piso|apartamento) propi[oa]\b|\b(?:soy|es|somos) (?:el |la )?(?:dueñ[oa]|propietari[oa])\b|(?:^|\bsoy\b[^.;?!]{0,30})\s*\bpropietari[oa]s?\s*$|\bcasa propia\b|\bcompr(?:é|amos|ado) (?:la|una|mi|el|un) (?:casa|piso|apartamento)/giu,
   rents: /\brent(?:s|ed|ing|al|er)?\b|\blease\b|\b(?:am|i['’]?m|as) (?:a|the) tenant\b|jeonse|wolse|월세|월셋|전세|전셋|임대(?!인)|임차|세 ?들|\balquil\w*|\barrend\w*|\barriendo\b|\binquilin[oa]\b/giu,
 };
 const NOT_BEFORE = /(?:\bnot\b|\bno(?! (?:i|i['’]m|we|it)\b)|n['’]t\b|\bdont\b|\bnever\b|\bneither\b|\bnor\b|\bwithout\b|\bsin\b|\bni\b|\btampoco\b)(?:\s+[\p{L}'’-]+){0,4}\s*$/iu;
@@ -188,78 +210,104 @@ const NOT_AFTER = /^\s*(?:카드|비자|동포|자격|신분|국적|계약)?(?:�
 const PAST = /\b(?:was|were|used to be|formerly|former|ex|era)\b(?:\s+[\p{L}'’-]+){0,3}\s*$/iu;
 const IF = /\bif\b|\bwhether\b|\bfor\b(?! me)|만약|라면|이면|\bsi\b/i;
 const PERSON = /(?<!\bwith )\b(?:my|his|her|their|our|the|a) (?:[a-z]+ ){0,2}?(?:wife|husband|spouse|partner|girlfriend|boyfriend|friend|landlord|landlady|roommate|flatmate|boss|mother|father|mom|dad|parents|son|daughter|brother|sister|cousin|colleague|neighbou?r|child|kids?|children|owner|agent)\b|\b(?:he|she|they)\b|(?:아내|남편|친구|집주인|임대인|부모님|어머니|아버지|와이프|배우자|룸메이트|아이|아들|딸|자녀|동생|언니|오빠|누나|형)(?:는|은|가|이|도)(?=\s)|(?<!con )\bmi (?:esposa|esposo|marido|mujer|pareja|amig[oa]|caser[oa]|madre|padre|hij[oa]|herman[oa])\b/giu;
-// Whom somebody lives with or is married to says nothing of themselves: "with my foreign wife", "외국인 아내와", "mi esposa extranjera".
-const KIN = "(?:wife|husband|spouse|partner|girlfriend|boyfriend|fianc[eé]e?|friend|landlord|landlady|roommate|flatmate|housemate|boss|mother|father|mom|dad|parents|son|daughter|brother|sister|cousin|colleague|neighbou?r|child|kids?|children|family|owner|agent)s?";
-const KIN_ES = "(?:esposa|esposo|marido|mujer|pareja|novi[oa]|amig[oa]|caser[oa]|madre|padre|hij[oa]|herman[oa])s?";
-const KIN_KO = "(?:아내|부인|와이프|남편|배우자|여자친구|남자친구|친구|룸메이트|집주인|임대인|부모님?|어머니|아버지|가족|아이|아들|딸|자녀|동생|언니|오빠|누나|형)";
-const NEAR_ONES = new RegExp([
-  `(?<=\\b(?:my|our|his|her|their|a|an|the) )(?:(?!(?:and|or|but|my|is|the|with|card|visa|i)\\b)[\\w-]+ ){1,4}?(?=${KIN}\\b)`, `(?<=\\b${KIN}\\b,? )(?:who|whose|that)\\b[^.;?!]*?(?=,|$|[.;?!]| and I\\b)`, `(?<=\\bwith (?:my|our|a|the) ${KIN}['’]?s? )[^.;,?!]*?(?=$|[.;,?!]| and\\b)`,
-  "\\b(?:married|engaged) to [^.;,?!]*?(?=$|[.;,?!]| and\\b| but\\b)", "\\bcasad[oa] con [^.;,?!]*?(?=$|[.;,?!]| y\\b| pero\\b)",
-  `(?<=\\b(?:mi|mis|un|una) ${KIN_ES} )(?:es )?(?:extranjer|corean|surcorean|F-?4)\\p{L}*`,
-  `(?:등록 ?)?(?:외국인|한국인|한국 ?사람|내국인|재외동포|동포|F-?4)(?:인|의|이신|비자|인 제|인 우리)? ?(?=${KIN_KO})`, "(?:외국인|한국인|한국 ?사람|재외동포)(?:이랑|랑|과|와|하고) ?(?:결혼|같이|함께)",
-].join("|"), "giu");
+/** Everybody a message can name beside its writer. */
+const PEOPLE = new RegExp([
+  "\\b(?:wife|husband|hubby|spouse|partner|girlfriend|boyfriend|fianc[eé]e?|friend|roommate|flatmate|housemate|mother|father|mom|mum|dad|parent|son|daughter|brother|sister|sibling|cousin|nephew|niece|uncle|aunt|grand(?:ma|pa|mother|father|parent|son|daughter|child)|colleague|coworker|co-worker|neighbou?r|child|children|kid|baby|toddler|family|families|in-laws?|relative)s?(?:['’]s?)?\\b(?!['’]?s? (?:toilet|bed|chair|desk|bike|crib))",
+  "\\b(?:he|she|both of us|one of us|all of us|we both|we all|the other)\\b|\\bthey (?:have|has|hold|are|move|moved|live)\\b",
+  "(?<![가-힣])(?:우리 ?|제 ?|내 ?)?(?:아내|집사람|부인|와이프|남편|신랑|배우자|여자 ?친구|남자 ?친구|여친|남친|친구|룸메(?:이트)?|부모|어머니|아버지|엄마|아빠|장모|장인|시어머니|시아버지|시부모|할머니|할아버지|이모|고모|삼촌|조카|사촌|가족|식구|아이(?=[는가도들와랑의만한 ,.]|$)|애(?=[는가도들만랑] ?|\\s)|아기(?=[는가도와랑의만 ])|아들|딸(?=[은이도과이들만 ])|자녀|동생|여동생|남동생|언니|오빠|누나|형(?=[은이도님제과 ])|손자|손녀|며느리|사위|동료)",
+  "둘 ?다|둘이|각자",
+  "(?<!\\p{L})(?:espos[oa]|marido|mujer|pareja|novi[oa]|amig[oa]|padre|madre|papá|mamá|hij[oa]|herman[oa]|suegr[oa]|cuñad[oa]|abuel[oa]|tí[oa]|prim[oa]|sobrin[oa]|niet[oa]|compañer[oa]|bebé|niñ[oa]|familia)s?(?!\\p{L})|\\b(?:los dos|las dos|ambos|ambas|ella)\\b",
+].join("|"), "iu");
+/** These move nowhere. They count only when the message says a status of theirs. */
+const OTHERS = /\b(?:landlord|landlady|owner|agent|boss|employer|teacher|tenant)\b[^.;!?]*?\b(?:is|has|holds|from)\b|집주인|임대인|사장님|부동산|(?<!\p{L})(?:caser[oa]|jef[ea]|dueñ[oa])(?!\p{L})/iu;
+/** A card or a registration that is still to come, lost, run out or not there. */
+const UNSURE = [
+  /\bundocumented\b|\bsin papeles\b|\bindocumentad[oa]|불법 ?체류|(?:등록증|거소증|카드)(?:이|가|은|는)?[^.?!,]{0,14}(?:나온|나올|나와|받을|받으면|올 ?예정)/iu,
+  /(?:등록증|거소증|거소 ?신고증?|외국인 ?등록|카드|비자|(?<!전입 ?)(?<!임대차 ?)(?<!번호 ?)등록)(?:만|을|를|이|가|은|는|도)*\s*(?:신청|발급|갱신|재발급|신고)?(?:을|를|이|가|은|는|도)?\s*(?:아직|없|대기|처리|분실|잃|만료(?!\s*(?:는|일|예정))|기다|안 ?(?:나|했|한|받|됐|된|되|왔|돼)|못 ?(?:받|했|한)|전(?:이|에|인|입|$|\s)|중(?:이|인|입|$|\s)|했는데 ?아직)/u,
+  /아직[^.?!,]{0,14}(?:외국인 ?등록|등록증|거소증|거소 ?신고|카드)|(?:카드|등록증)[^.?!,]{0,6}(?:도 ?)?(?:없|아직)/u,
+  /\b(?:registration|arc|(?:residence|alien|registration|foreigner) card|(?<=my )card|visa|residency)\b[^.?!,;]{0,30}(?:\b(?:pending|still|process\w*|wait\w*|not|expired?|lost|stolen|coming|yet)\b|n['’]t\b)/i,
+  /\b(?:wait\w*|applied|applying|appl(?:y|ication)|lost|expired|before)\b[^.?!,;]{0,30}\b(?:arc|card|(?<!lease )(?<!address )registration|registered|visa)\b/i,
+  /(?:\b(?:not|never|no|without|w\/o|neither|nor|used to|formerly)\b|n['’]t\b|\bdont\b)[^.?!,;]{0,24}\b(?:(?:un)?registered(?! (?:my|our|the|it|this|that|mail))|arc|(?:residence|alien registration|registration|foreigner) card|\bcard)\b/i,
+  /(?:(?<!\p{L})(?:sin|no (?:tengo|tenemos|tiene|estoy|estamos|está)|todavía no|aún no|esperando|perd[ií]|solicit(?:é|ado|ando))(?!\p{L}))[^.?!,;]{0,40}(?:tarjeta|registrad[oa]|registro|visado|extranjero|\bARC\b)/iu,
+  /(?:tarjeta|registro|visado|\bARC\b)[^.?!,;]{0,30}(?:(?<!\p{L})(?:trámite|pendiente|caducad[oa]|perdid[oa]|todavía|aún)(?!\p{L}))/iu,
+];
+/** Said by the visitor of themselves alone, with "registered", a card or a citizenship: the word "foreigner" beside an F-4 card names the same person. */
+const ONLY_WORD = /\bforeign(?:er|er resident| resident| national)\b|(?<!등록 ?)외국인(?! ?등록)|(?<!\p{L})extranjer[oa](?! registrad)/iu;
+const PLAIN_KOREAN = /(?:^|[.;,!?]\s*)korean (?=(?:here|tenant|homeowner|owner|renter|and|with a lease)\b)|\bas a korean\b|(?:^|[^\p{L}])(?:sur)?corean[oa](?=\s*[,.])/giu;
+
 const SELF = /\bI\b|\bi['’]?m\b|\bwe\b|\bme\b(?! mud)|(?:^|\s)(?:저|나|제가|내가|저희|우리)(?:는|도|가)?(?=\s)|\byo\b|\bsoy\b/giu;
 
 /** A subject this page has no word for: "my nephew is", "조카는". What follows is said of that person. */
-const SOMEONE = /\b(?:my|our|his|her|their|the) (?:\w+ )?\w+ (?=(?:is|has|holds|was)\b)|(?<![가-힣])(?!(?:저|나|제|내|우리|저희|비자|카드|국적|신분|자격)[은는이가도])[가-힣]{1,6}(?:은|는)(?= (?:등록|외국|한국|F|재외|대한|내국))/giu;
+const SOMEONE = /\b(?:my|our|his|her|their|the) (?:\w+ )?(?!(?:status|visa|card|nationality|citizenship|passport)\b)\w+ (?=(?:is|has|holds|was)\b)|(?<![가-힣])(?!(?:저|나|제|내|우리|저희|본인|비자|카드|국적|신분|자격|상태|지금|현재|이제|이번|원래|여기|체류|이사|신고)[은는이가도])[가-힣]{1,6}(?:은|는|이|가|께서)(?= ?(?:등록|외국|한국|F-?4|재외|대한|내국|국내|거소|동포))/giu;
+/** Somebody else is or has it: "Minho is Korean". "My status is" and "there is" are no persons. */
+const THIRD = /(?<!\b(?:status|visa|card|nationality|citizenship|passport|it|this|that|there|here|which|what|who) )\b(?:is|has|holds|carries)\b|(?<!\p{L})(?:es|tiene|son|tienen)(?!\p{L})/iu;
+/** A nationality word that none of the patterns for the visitor's own took. */
+const LEFTOVER = /\bkoreans?\b(?! (?:language|speaker|lease|address|law|rules?|phone|won|bank|government|name|immigration|community|only|text|age|style|landlord))|한국 ?(?:인|사람|국적)|내국인|(?<!\p{L})(?:sur)?corean[oa]s?(?!\p{L})/iu;
 
-/** Which kinds a text says of the visitor, which it denies, and what it says of others. */
+/** Which kinds a text says of the visitor and which it denies. */
 function claims(text, kinds) {
-  const yes = new Set(), no = new Set(), others = [];
-  const tell = (who, kind) => { if (!others.some((one) => one.who === who && one.kind === kind)) others.push({ who, kind }); };
-  let other = "";
-  text = text.replace(NEAR_ONES, (hit, ...rest) => {
-    const at = rest.findLast((one) => typeof one === "number"), kin = new RegExp(`^\\s?(?:${KIN}|${KIN_KO})`, "iu").exec(text.slice(at + hit.length))?.[0] || new RegExp(`(?:${KIN}|${KIN_ES})(?=[ ,]*$)`, "iu").exec(text.slice(0, at))?.[0];
-    if (kin) for (const [kind, pattern] of Object.entries(kinds)) if (hit.search(pattern) >= 0 && !/\bnot\b|아니/.test(hit)) { tell(kin.trim(), kind); break; }
-    return "\u0002".repeat(hit.length);
-  });
+  const yes = new Set(), no = new Set(); let other = "";
   for (const [a, b] of clausesOf(text)) {
     let clause = text.slice(a, b);
     // Who rents is told anew in each sentence: "My wife is a foreigner. We rent."
-    if (kinds === HOME && /[.!?\n]\s*$/.test(text.slice(0, a))) other = "";
-    const people = [...[...clause.matchAll(PERSON), ...clause.matchAll(SOMEONE)].map((match) => [match.index, match[0].trim()]), ...[...clause.matchAll(SELF)].map((match) => [match.index, ""])].sort((x, y) => x[0] - y[0]);
-    const before = other;
+    if (/[.!?\n]\s*$/.test(text.slice(0, a))) other = "";
+    const people = [...[...clause.matchAll(PERSON), ...clause.matchAll(SOMEONE)].map((match) => [match.index, match[0].trim()]), ...[...clause.matchAll(SELF)].map((match) => [match.index, ""])].sort((x, y) => x[0] - y[0]), before = other;
     for (const [kind, pattern] of Object.entries(kinds)) {
       for (const match of [...clause.matchAll(pattern)]) {
         // The match may hold the "I" itself.
-        const about = people.filter(([at]) => at <= match.index).at(-1), who = about ? about[1] : before;
-        const lead = clause.slice(0, match.index), tail = clause.slice(match.index + match[0].length);
-        if (IF.test(lead) || /^(?:이|인)?(?:라면|면(?=\s|$))/.test(tail) || PAST.test(lead) || /^이?었|^였/.test(tail)) continue;
-        if (kind === "pending") { yes.add(kind); continue; }
-        const denied = NOT_BEFORE.test(lead) || NOT_OR.test(lead) || BOTH_AFTER.test(tail) || (kind !== "visitor" && kind !== "pending" && /\bnot\b|n['’]t\b|\bdont\b/i.test(match[0])) || NOT_AFTER.test(tail);
-        if (who) { if (!denied) tell(who.replace(/^(?:my|our|his|her|their|the|an?|mi) |(?<=[가-힣])(?:은|는|이|가|도)$/giu, ""), kind); } else (denied ? no : yes).add(kind);
+        const about = people.filter(([at]) => at <= match.index).at(-1), who = about ? about[1] : before, lead = clause.slice(0, match.index), tail = clause.slice(match.index + match[0].length);
+        if (who || supposed(lead, tail)) continue;
+        (denies(lead, match[0], tail) ? no : yes).add(kind);
       }
-      // "Domestic residence card" is not also a "residence card".
       clause = clause.replace(pattern, (hit) => "\u0001".repeat(hit.length));
     }
     if (people.length) other = people.at(-1)[1];
   }
-  return { yes, no, others };
+  return { yes, no };
 }
+const supposed = (lead, tail) => IF.test(lead) || /^(?:이|인)?(?:라면|면(?=\s|$))/.test(tail) || PAST.test(lead) || /^이?었|^였/.test(tail);
+const denies = (lead, hit, tail) => NOT_BEFORE.test(lead) || NOT_OR.test(lead) || BOTH_AFTER.test(tail) || /\bnot\b|n['’]t\b|\bdont\b/i.test(hit) || NOT_AFTER.test(tail);
 
-/** The newest thing the visitor said of themselves, or null when they said nothing, denied it or said two things at once. */
-function newestClaim(texts, kinds, settle) {
+/**
+ * What one message says of status. This is the only place where a status can become the visitor's own, and it does so only
+ * when the message names one person and one status and leaves no doubt about it. { kind }: that one. { mixed }: more than
+ * one person or status, or one that is denied, pending, supposed or somebody else's. { people }: others are named, without
+ * a status. { none }: the visitor says that they are not registered.
+ */
+export function statusIn(text) {
+  const kinds = new Set(), people = PEOPLE.test(text); let doubt = UNSURE.some((one) => one.test(text)), rest = text, else_ = false;
+  if (new RegExp(STATUS.pending.source, "iu").test(text)) doubt = true;
+  const none = new RegExp(STATUS.visitor.source, "iu").test(text); rest = rest.replace(STATUS.visitor, " ");
+  for (const [a, b] of clausesOf(rest)) {
+    let clause = rest.slice(a, b);
+    for (const [kind, pattern] of [["overseas", STATUS.overseas], ["citizen", STATUS.citizen], ["citizen", PLAIN_KOREAN], ["foreigner", STATUS.foreigner]]) {
+      for (const match of [...clause.matchAll(pattern)]) {
+        const lead = clause.slice(0, match.index), tail = clause.slice(match.index + match[0].length);
+        if (supposed(lead, tail) || denies(lead, match[0], tail)) doubt = true;
+        kinds.add(kind === "foreigner" && ONLY_WORD.test(match[0] + tail.slice(0, 14)) && !/등록|registered/i.test(match[0]) && !/(?:등록 ?|registered )$/i.test(lead) ? "word" : kind);
+        if (OTHERS.test(clause) || clause.search(SOMEONE) >= 0 || THIRD.test(lead)) else_ = true;
+      }
+      clause = clause.replace(pattern, (hit) => "\u0001".repeat(hit.length));
+    }
+    if (LEFTOVER.test(clause)) { else_ = true; if (!kinds.size) kinds.add("citizen"); }
+  }
+  if (kinds.has("word")) { kinds.delete("word"); if (!kinds.size) kinds.add("foreigner"); else if (kinds.has("citizen")) kinds.add("foreigner"); }
+  if (!kinds.size && !doubt && !none) return people ? { people } : {};
+  if (people || else_ || doubt || none || kinds.size > 1) return { mixed: true, people, none: none && !people && !kinds.has("citizen") && !kinds.has("overseas") };
+  return { kind: [...kinds][0] };
+}
+/** The newest thing the visitor said of their home, or null when they said nothing, denied it or said two things at once. "Not renting" is enough to leave the lease out. "I do not own it" does not say that they rent. */
+export function homeOf(texts) {
   const denied = new Set();
   for (const text of texts.toReversed()) {
-    const { yes, no } = claims(text, kinds);
+    const { yes, no } = claims(text, HOME);
     for (const kind of yes) if (denied.has(kind)) yes.delete(kind);
-    const value = settle(yes, no);
+    const value = yes.size > 1 ? null : yes.size ? [...yes][0] : no.has("rents") ? "owns" : undefined;
     if (value !== undefined) return value;
     for (const kind of no) denied.add(kind);
   }
   return null;
 }
-/** An F-4 card holder is a foreigner too, so both together mean the card. Any other two contradict each other. */
-export const statusOf = (texts) => newestClaim(texts, STATUS, (yes) => {
-  if (yes.has("pending")) return null;
-  if (yes.has("visitor") && !yes.has("citizen") && !yes.has("overseas")) return "visitor";
-  if (yes.has("overseas") && !yes.has("citizen") && !yes.has("visitor")) return "overseas";
-  return yes.size > 1 ? null : [...yes][0];
-});
-/** The family and housemates a text names with a status of their own. A landlord or a boss moves nowhere. */
-const peopleIn = (text) => claims(text, STATUS).others.filter(({ who }) => !/landlord|landlady|boss|agent|owner|\b(?:he|she|they)\b|\bother\b|\bone\b|caser[oa]|집주인|임대인|신고|전입/iu.test(who)).filter((one, i, all) => all.findIndex((other) => other.who === one.who) === i || one.kind === "overseas");
-/** "Not renting" is enough to leave the lease out. "I do not own it" does not say that they rent. */
-export const homeOf = (texts) => newestClaim(texts, HOME, (yes, no) => (yes.size > 1 ? null : yes.size ? [...yes][0] : no.has("rents") ? "owns" : undefined));
 
 // A request for a plan or a list needs a word that asks for one: "what is on my list?" does not ask for a change.
 const PLAN = /\bplan (?:it|this|that|my|the|our|everything)\b|\b(?:make|create|prepare|fill|build|start|write|draw|put|add|set|give|get|update|redo|replace|change|remake)\b[^.?!]{0,60}\b(?:plan|check ?list|list|to-?dos?)\b|\b(?:need|want|like) (?:a|an|the|my) (?:[\w-]+ ){0,3}(?:plan|check ?list|list)\b|\borgani[sz]e (?:my|the|it|this)\b|\bremind me\b|\btrack (?:my|it|the)\b|(?:계획|체크리스트|목록|리스트)[^.?!]{0,20}(?:세워|짜|만들|넣|추가|정리|작성|바꿔|변경|부탁)|(?:만들어|짜|정리해|세워) ?(?:줘|주)|\b(?:haz|hazme|crea|créame|prepara|prepárame|pon|ponlo|añade|agrega)(?!\p{L})[^.?!]{0,60}\b(?:lista|plan)\b/iu;
@@ -290,7 +338,7 @@ export function keepsList(texts = visitor.messages) {
 
 const LIST = "(?:check ?list|list|to-?dos?|plan)", ADDS = /\b(?:please |also |just |can you |could you )*(add|remind me to|remind me|write down|note down|put(?! (?:it|this|that|them) )(?=[^.!?\n]*\b(?:check ?list|list|to-?dos?)\b))\s+|(?<!\p{L})(añade|añádeme|agrega|agrégame|apunta|anota|recuérdame|pon(?=[^.!?\n]*\blista\b))\s+/giu;
 /** A wish for a note is an order: nothing but these words stands before it. "Can I add my son to the report?" is a question. */
-const ORDER = /(?:^|[,;:]|\b(?:and|then|also|please|just|but|instead|you|y|pero|también|por favor|no))\s*["'“]?$/iu;
+const ORDER = /(?:^|[,;:]|(?<!\p{L})(?:only|solo|sólo|solamente|and|then|also|please|just|but|instead|you|y|pero|también|por favor|no))\s*["'“]?$/iu, ONLY = /^(?:only|just|solo|sólo|solamente|nada más)\s+/iu;
 const NOT_ADD = /(?:\b(?:do not|don['’]?t|dont|never|not|no need to|without|no)\s+(?:\w+\s+){0,2})$/i;
 const PLANNISH = /^(?:(?:please|my|our|the|all|both|these|those|a|new|moving|move|things|for|mudanza|mis?|las?|los?|이사|이사하는|제|내|관련|신고|모든) ?)*(?:plan|tasks?|deadlines?|dates?|checklist|list|it|this|that|them|these|those|everything|things|tareas|plazos|fechas|todo|esto|eso|계획|할 ?일|기한|일정|날짜|이것|이거|그거|전부|모두|다|좀)?$/iu;
 const trimNote = (text) => text.replace(/^[\s,;:]+/, "").replace(/^(["'“‘])(.*)["'”’]\s*$/u, "$2").replace(/(?:[\s,;:]+(?:and|but|then|y|pero|please|instead|por favor))*[\s,;:.!?]*$/iu, "").trim();
@@ -300,13 +348,13 @@ export function notesIn(text, today) {
   const notes = [], spans = [];
   let denied = false, unsure = false;
   const put = (raw, from, to) => {
-    const note = trimNote(raw);
+    const note = trimNote(raw.trim().replace(ONLY, ""));
     if (/^(?:nothing|nada)$/i.test(note)) { denied = true; spans.push([from, to]); return; }
     if (!note || PLANNISH.test(note)) return;
     if (/^(?:it|this|that|them|these)\b|\b(?:no wait|wait no|I mean|scratch that)\b/i.test(note)) { unsure = true; spans.push([from, to]); return; }
     spans.push([from, to]);
     const { found, text: left } = daysAt(note, today), days = new Set(found.map((one) => one.date));
-    notes.push({ text: note, due: days.size === 1 && Date.parse([...days][0]) >= today && !found.some((one) => BESIDE.test(note.slice(0, one.from)) || /(?:\bnot(?: on)?|\bno(?: el)?)\s*$/i.test(note.slice(0, one.from)) || /^\s*(?:에는?\s*)?(?:전|이전|이후|후|부터|말고)(?!입)/.test(note.slice(one.to))) && !LOOSE.test(left) && !weekdaysIn(left, today).length ? [...days][0] : "" });
+    notes.push({ text: note, due: days.size === 1 && Date.parse([...days][0]) >= today && !found.some((one) => BESIDE.test(note.slice(0, one.from)) || /(?:\bnot(?: on)?|\bno(?: el)?)\s*$/i.test(note.slice(0, one.from)) || /^\s*(?:에는?\s*)?(?:전|이전|이후|후|부터|말고)(?!입)/.test(note.slice(one.to))) && !LOOSE.test(left) && !choicesIn(left, found).length && !weekdaysIn(left, today).length ? [...days][0] : "" });
   };
   for (const match of text.matchAll(/[^.!?\n]+(?:[.](?=\d)[^.!?\n]*)*[.!?]*/g)) {
     const sentence = match[0], hits = [...sentence.matchAll(ADDS)].filter((hit) => !/\p{L}$/u.test(sentence.slice(0, hit.index)));
@@ -321,15 +369,22 @@ export function notesIn(text, today) {
       if (!list && !front && /\b(?:how|when|what|where|which|tell me|can i|do i|cómo|cuándo|cuánto|dónde|dime)\b/iu.test(wish)) { unsure = true; return; }
       // "Add my wife to the lease" is no wish for the list, and a word taken back leaves the note open.
       if (!list && !front && /\b(?:to|on|in) (?:the|my|our) [\w ]*(?:lease|report|form|contract|registration|address|house|household|card)\b/i.test(wish)) return;
-      if (list && /^[\s,;]*(?:no\b|not\b|but\b|wait|actually|or\b|I mean)|\d/i.test(rest.slice(list.index + list[0].length))) { unsure = true; spans.push([match.index + hit.index, match.index + sentence.length]); return; }
+      const only = ONLY.test(wish.trim()) || /(?<!\p{L})(?:only|just|solo|sólo|solamente)\s*$/iu.test(sentence.slice(0, hit.index)) || /\b(?:only|just)\b/i.test(hit[0]);
+      const others = only && /^[\s,;]*(?:and |but |y |pero )?(?:not?|sin)\s+(?!wait|no\b|that|today|tomorrow|on\b|el\b)[^\d]*$/iu.test(rest.slice(list ? list.index + list[0].length : rest.length));
+      if (list && !others && /^[\s,;]*(?:no\b|not\b|but\b|wait|actually|or\b|I mean)|\d/i.test(rest.slice(list.index + list[0].length))) { unsure = true; spans.push([match.index + hit.index, match.index + sentence.length]); return; }
       put(wish, match.index + hit.index, match.index + from + (list ? list.index + list[0].length : rest.length));
     });
     const colon = /^\s*(?:내 |제 )?(?:체크 ?리스트|목록|리스트|할 ?일)에? ?(?:추가|넣어|적어)[^:]{0,6}[:：]\s*(.+)$/su.exec(sentence);
     if (colon) { put(colon[1], match.index, match.index + sentence.length); continue; }
     const ko = /^(?<lead>.*?)(?:추가|넣어|적어|메모해|기록해|올려)(?<tail>.*)$/su.exec(sentence);
-    if (ko && /목록|리스트|할 ?일|추가|메모|기록/.test(sentence)) {
+    if (ko && /목록|리스트|할 ?일|추가|메모|기록|(?:말고|빼고)[^.?!]*만 ?(?:넣|적)|만 ?(?:넣|적)[^.?!]*(?:말고|빼고)/.test(sentence)) {
       if (/^[^,]*(?:안 |않|말|못|마세요|마요|지 ?마|필요 ?없)/.test(ko.groups.tail) || /(?:안|못) $/.test(ko.groups.lead)) { denied = true; spans.push([match.index, match.index + sentence.length]); continue; }
-      const raw = ko.groups.lead.replace(/(?:^|\s)(?:(?:제|내|저의|나의|이사) ?)?(?:체크 ?리스트|목록|리스트|할 ?일)(?:에다가?|에|으로|로)?(?=\s|$)/u, " ").replace(/\s+/g, " ").trim().replace(/(?<=[가-힣])(?:을|를|도|좀)$/u, "");
+      let raw = ko.groups.lead.replace(/(?:^|\s)(?:(?:제|내|저의|나의|이사) ?)?(?:체크 ?리스트|목록|리스트|할 ?일)(?:에다가?|에|으로|로)?(?=\s|$)/u, " ").replace(/\s+/g, " ").trim().replace(/(?<=[가-힣])(?:을|를|도|좀)$/u, "");
+      // "세탁은 말고 청소만": only the one that stays. "1월 9일 이사, 월세 내기 1월 5일": the move is no part of the note.
+      raw = raw.replace(/^.*(?:말고|빼고),? (?=\S)/su, "").replace(/(?<=[가-힣])(?<!그)만$/u, "").replace(/(?<=\d일)(?:자로|에|로)$/u, "").trim();
+      const pieces = raw.split(/,\s*/);
+      while (pieces.length > 1 && (statusIn(pieces[0]).kind || homeOf([pieces[0]]) || (rolesIn(pieces[0]).some((one) => one.role === "move") && daysAt(pieces[0], today).found.length))) pieces.shift();
+      raw = pieces.join(", ");
       if (/(?:고|며|는데|은데|니까|어요|아요|에요|예요|니다),? /.test(raw)) { if (!PLAN.test(sentence) || !/이사|계획/.test(raw)) unsure = true; continue; }
       put(raw, match.index, match.index + sentence.length);
     }
@@ -346,6 +401,14 @@ const LOOSE = new RegExp(`\\b(?:last|next) year\\b|작년|재작년|내년|\\b(?
 const sentencesOf = (text) => { const parts = []; let from = 0; for (const match of text.matchAll(/[.!?\n](?=\s|$)/g)) { parts.push([from, match.index]); from = match.index + 1; } parts.push([from, text.length]); return parts; };
 const sameMonth = (date, day) => { const [y, m] = date.split("-").map(Number); return iso(y, m, day); };
 
+/** "내일이나 모레", "between", "or the day after": the days beside such a word are choices, never one day. */
+const WEEKDAY = `(?:\\s*\\(?(?:${WEEKDAYS.flat().join("|")}|[월화수목금토일]\\))\\)?)?`;
+const OR_AFTER = new RegExp(`^${WEEKDAY}(?:에|날)?\\s*(?:(?:이나|이든|이거나|거나|인가|인지|나(?=\\s)|아니면|또는|혹은)|(?:에서|부터)? ?[~∼–-] ?\\d|에서\\s*\\d|[^.!?\\n]{0,6}사이|,?\\s*(?:or|o|u|maybe|possibly|quizás?|tal vez)(?![\\p{L}])|\\s*/\\s*\\d)`, "iu");
+const OR_BEFORE = /(?:이나|이든|거나|인가|인지|(?<=\s|\u0001)나|아니면|또는|혹은|(?<!\p{L})(?:or|o|u|either|between|entre|maybe|quizás?))\s*(?:(?:on|the|el|la|it['’]s) )*$/iu;
+const NEXT_DAY = new RegExp(`^${WEEKDAY}(?:이나|에)?,?\\s*(?:(?:or|o|아니면|또는|혹은|maybe|on|el|al|the|그)\\s*)*(?:day after|next day|following day|다음 ?날|(?:día )?siguiente)`, "iu");
+/** The days that stand beside an "or", each with the day after it when that is the other choice. */
+const choicesIn = (text, found) => found.filter((one, i) => [found[i - 1], found[i + 1]].some((other) => other && other.date !== one.date && /^[\s,·]*$/.test(text.slice(Math.min(one.to, other.to), Math.max(one.from, other.from)))) || OR_AFTER.test(text.slice(one.to)) || OR_BEFORE.test(text.slice(0, one.from)) || NEXT_DAY.test(text.slice(one.to))).map((one) => ({ ...one, dates: [one.date, ...(NEXT_DAY.test(text.slice(one.to)) ? [new Date(Date.parse(one.date) + DAY).toISOString().slice(0, 10)] : [])] }));
+
 /** Before or after a day is another day. */
 const BESIDE = /\b(?:before|after|until|since|from|between|antes del?|después del?|desde el|hasta el)\s+(?:the )?$/i, BESIDE_AFTER = /^\s*(?:전|이전|이후|후|까지|부터)(?!입)/;
 /** The days of one message by role. A role holds `sure` (one day) or `ask` (the days it can be, maybe none). null: the message names no day for it. */
@@ -361,6 +424,10 @@ function readDays(text, today) {
     for (const one of here) {
       const [from, to] = clauses.find(([start, end]) => start <= one.from && one.from < end) || [a, b], lead = left.slice(from, one.from);
       if (BESIDE.test(lead) || BESIDE_AFTER.test(left.slice(one.to)) || (/\b(?:not|never)\b|n['’]t\b|\bno (?:me|nos)\b/i.test(lead) && roles(lead).has("move"))) raise(left.slice(from, to), here.map((other) => other.date));
+    }
+    for (const one of choicesIn(left, found).filter((one) => one.from >= a && one.from < b)) {
+      const [from, to] = clauses.find(([start, end]) => start <= one.from && one.from < end) || [a, b], [c, d] = roles(left.slice(from, to)).size ? [from, to] : [a, b];
+      raise(left.slice(c, d), [...one.dates, ...here.filter((other) => other.from >= c && other.from < d).map((other) => other.date)]);
     }
     const twins = here.filter((one) => one.twin);
     if (twins.length) raise(part, twins.flatMap((one) => [one.date, one.twin]));
@@ -402,7 +469,7 @@ export const isAnswer = (text, asked = true) => FIXED.has(text.trim()) || ["en",
   || (asked && text.split(/\s+/).length <= 12 && !/[?？]|\b(?:how|what|when|where|make|add|delete)\b|어떻게|언제|얼마|어디|추가|만들|\b(?:cómo|cuándo|cuánto|dónde|haz|añade)\b/iu.test(text) && !mentions(text).length);
 
 /** "Sorry, the 14th", "no, I have an F-4 card": a detail for the question before it. */
-const tellsDetail = (text, today) => daysAt(text, today).found.length > 0 || !!statusOf([text]) || !!homeOf([text]);
+const tellsDetail = (text, today) => daysAt(text, today).found.length > 0 || !!statusIn(text).kind || !!statusIn(text).mixed || !!homeOf([text]);
 let read = { key: "", words: null };
 /** Everything the checks need, read from the visitor's words. null when there is no chat turn. */
 export function said(today) {
@@ -425,23 +492,25 @@ function readAll(today) {
   const day = (role) => newest((text) => readDays(text, today)[role]) || {};
   const move = day("move"), sign = day("sign"), { notes, unsure, left } = notesIn(request, today), keepList = keepsList(every);
   const city = spoken.reduce((city, text, i) => (SAY.town.en[1] === text || SAY.town.ko[1] === text || SAY.town.es[1] === text ? city || "another city" : cityIn(text) || (namesHome(text) || (i && /^\s*(?:yes|yeah|yep|yup|sí|si|네|넵|예|맞아요|맞습니다)(?!\p{L})/iu.test(text)) ? "" : city)), "");
-  const languages = texts.slice(start).map(languageOf);
+  const languages = texts.slice(start).map(languageOf), typed = typedNo();
+  // The newest message that says anything of status decides, and the message being answered when it names others.
+  const at = spoken.findLastIndex((text) => { const { kind, mixed } = statusIn(text); return kind || mixed; }), who = at >= 0 ? statusIn(spoken[at]) : {}, wish = every.length - texts.length + start;
+  const mixed = !!who.mixed || (statusIn(left).people === true && at <= wish);
   return {
     /** The message before the request, for "how much?" and "the frame only". */
     before: texts[start - 1] || "",
     language: languages[0] === "other" ? "other" : languages.at(-1), last, request: left, whole: request, answers, all: texts.join("\n"),
     /** The one certain moving day, or the days to ask about. The same for the day of signing. */
     dates: move.sure ? [move.sure] : [], askDay: move.ask || null, signed: sign.sure || "", askSigned: sign.ask || null,
-    city, town: answers.some((text) => SAY.town.en[0] === text || SAY.town.ko[0] === text || SAY.town.es[0] === text) ? {} : city && !cityIn(left) ? { city } : townOf(left),
-    keepList, past: !!move.sure && Date.parse(move.sure) < today,
-    status: statusOf(spoken), home: homeOf(spoken),
-    /** Others in the message with a status of their own: each has a rule of their own. */
-    people: peopleIn(left),
-    notes: keepList ? [] : notes, noteUnsure: !keepList && unsure,
-    wantsPlan: !keepList && !unsure && !!PLAN.test(left) && !/^\s*$/.test(left),
+    city, homeTown: answers.some((text) => SAY.town.en[0] === text || SAY.town.ko[0] === text || SAY.town.es[0] === text), town: answers.some((text) => SAY.town.en[0] === text || SAY.town.ko[0] === text || SAY.town.es[0] === text) ? {} : city && !cityIn(left) ? { city } : townOf(left),
+    keepList: keepList || typed, no: typed, past: !!move.sure && Date.parse(move.sure) < today,
+    /** The visitor's own status, only when it is certain. "visitor": they say that they are not registered. `mixed`: the rules stand side by side, and nobody is told which is theirs. */
+    status: mixed ? (who.none ? "visitor" : null) : who.kind || null, mixed, home: homeOf(spoken),
+    notes: keepList || typed ? [] : notes, noteUnsure: !keepList && !typed && unsure,
+    wantsPlan: !keepList && !typed && !unsure && !!PLAN.test(left) && !/^\s*$/.test(left),
     /** One item off the list, or ticked: the page's own buttons do that. */
     takesOff: /\b(?:remove|delete|erase|take|cross)\b[^.?!]*\b(?:from|off) (?:my |the )?(?:check ?)?list\b|^\s*(?:please )?(?:remove|delete|erase|mark|tick|cross)(?: off)? (?:it|that|this)\b[^.?!]{0,8}[.!?]*\s*$|\bdone with\b|\b(?:quita|borra|elimina)(?!\p{L})[^.?!]*\blista\b|(?:목록|리스트)에서[^.?!]*(?:지워|빼|삭제)/iu.test(left) && !/\b(?:everything|all|whole|todo|toda)\b|전부|모두|다 지/iu.test(left),
-    clears: !keepList && CLEARS.test(left) && /\b(?:check ?list|list|everything|plan)\b|목록|리스트|\blista\b/i.test(left),
+    clears: !keepList && !typed && CLEARS.test(left) && /\b(?:check ?list|list|everything|plan)\b|목록|리스트|\blista\b/i.test(left),
   };
 }
 

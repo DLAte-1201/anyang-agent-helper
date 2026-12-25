@@ -1,6 +1,6 @@
 // The site's rules. The page's own controls and the assistant's actions both call this one object,
 // so they always give the same answer.
-import { HOLIDAY_SPAN, HOLIDAYS, HOME_PLACES, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
+import { ABROAD, HOLIDAY_SPAN, HOLIDAYS, HOME_PLACES, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, PLACED, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
 import { BROKEN, NUMBERS, fold, isHangul, mentions, namesOf, tidy } from "./things.js";
 
 const KEY = "anyang-helper-checklist-v2";
@@ -43,16 +43,23 @@ const HOME_NAMES = new RegExp(["anyang", "안양", "安養", "安阳", "アニ�
 /** "I live in Seoul": where the visitor's home is now. "I used to live" is not. */
 const LIVES = /(?<!used to )(?<!to )\b(?:live|living|reside|staying|based) in ([^.?!,;]{1,40})|\b(?:vivo|vivimos|resido) en ([^.?!,;]{1,40})|((?:[가-힣]+(?:시|구|군)? ?){1,3})에(?:서)? (?:살아|살고|삽니다|사는데|거주)/giu;
 const COMES = /\bmov\w*\b[^.?!]{0,40}\b(?:in)?to\b[^.?!]{0,20}\banyang\b|\bnow\b[^.?!]{0,30}\banyang\b|안양(?:시)?(?:으로|로|에)[^.?!]{0,12}(?:이사|전입|옮)|\bmud\p{L}*[^.?!]{0,20}\ba anyang\b/iu;
-const WORLD = /\bin (london|paris|berlin|madrid|barcelona|tokyo|osaka|kyoto|beijing|shanghai|hong kong|taipei|singapore|bangkok|hanoi|saigon|manila|jakarta|delhi|mumbai|sydney|melbourne|new york|los angeles|chicago|toronto|vancouver|mexico city|lima|bogota|moscow|rome|vienna|dubai|japan|china|vietnam|thailand|america|the us|the usa|the uk|canada|australia)\b/i;
 const NO_LIVING = /^(?:an?|the|my|our|this|that|his|her|their|one|two|house|apartment|flat|villa|officetel|korea|south|studio|dorm|building|here|there|peace|rented|new|old|same|small|big|un|una|el|la|mi)\b/i;
 const PLACE_ONLY = (text) => text.trim().replace(/\s+(?:and|but|near|next|close|with|since|for|now|where|y|cerca|con)\b.*$/i, "").trim();
-const CITY_NAMES = Object.entries(OTHER_CITIES).map(([name, others]) => [name, new RegExp(`\\b${name}\\b|${others}`, "i")]);
+/** "광명시" also stands as "광명에서" or "광명으로". Without such an ending the bare word is mostly another word. */
+const bare = (others) => others.split("|").filter((one) => /^[가-힣]{2,}[시군]$/.test(one)).map((one) => `${one.slice(0, -1)}(?=(?:에서|으로|로|에)(?:는|도)?(?: |$)(?! ?(?:된|만든)))`).join("|");
+const latin = (others) => others.split("|").map((one) => (/^[a-zà-ÿ]/i.test(one) ? `(?<![\\p{L}])(?:${one})(?![\\p{L}])` : one)).filter(Boolean).join("|");
+const CITY_NAMES = [
+  ...Object.entries(OTHER_CITIES).map(([name, others]) => [name, `\\b${name}\\b|${others}${bare(others) && `|${bare(others)}`}`]),
+  ...Object.entries(ABROAD).map(([name, others]) => [name, [`\\b${name}\\b`, latin(others)].filter(Boolean).join("|")]),
+  ...Object.entries(PLACED).map(([name, others]) => [name, [name, ...others.split("|")].filter(Boolean).map((one) => (/[가-힣]/.test(one) ? one : `(?<=(?<!born )\\b(?:in|en) )${one}(?![\\p{L}])`)).join("|")]),
+].map(([name, source]) => [name, new RegExp(source.replace(/(?<=[가-힣])에서(?=\||$)/g, "(?=에서)"), "iu")]);
+export const isAbroad = (city) => Object.hasOwn(ABROAD, city) || Object.hasOwn(PLACED, city);
 const once = (make) => { const made = new Map(); return (name) => made.get(name) || (made.set(name, make(name)), made.get(name)); };
-const TOWARD = once((name) => new RegExp(`\\b(?:to|into|a) (?:${name})\\b|(?:${name})(?:시|특별시|광역시)?(?:으로|로)[^.?!]{0,20}(?:이사|전입|옮|가)`, "i"));
-const LEFT = once((name) => new RegExp(`\\b(?:from|left|leaving|desde)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮)`, "i"));
+const TOWARD = once((name) => new RegExp(`\\b(?:to|into|a) (?:${name})\\b|(?:${name})(?:시|특별시|광역시)?(?:으로|로)[^.?!]{0,20}(?:이사|전입|옮|가)`, "iu"));
+const LEFT = once((name) => new RegExp(`\\b(?:from|left|leaving|desde)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|온 |전입(?! ?스티커)|옮)`, "iu"));
 
 // A place this site does not know at all: "in Atlantis", "역삼동에 살아요". Words that only look like one are left out.
-const NO_PLACE = /^(?:korea|south korea|korean|english|spanish|hangul|gyeonggi|the|my|a|an|i|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|seollal|chuseok|line|building|apartment|block|unit|room|tower|corea|enero|gov|government|google|naver|kakao|christmas|styrofoam|plastic)$/i;
+const NO_PLACE = /^(?:south|north|korea|south korea|korean|english|spanish|hangul|gyeonggi|the|my|a|an|i|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|seollal|chuseok|line|building|apartment|block|unit|room|tower|corea|enero|gov|government|google|naver|kakao|christmas|styrofoam|plastic)$/i;
 const NO_KOREAN_PLACE = /^(?:다시|역시|혹시|즉시|잠시|임시|몇시|도시|우리시|접시|택시|가구|도구|입구|출구|친구|기구|누구|항구|배구|지구|창구|이동|운동|행동|자동|활동|수동|작동|공동|동|시|구|군)$/;
 function unknownPlace(text) {
   for (const [, name] of text.matchAll(/\b(?:in|to|en|a) (?:the city of )?(\p{Lu}\p{Ll}+(?:-\p{Ll}+)?)(?=$|[\s,.;:?!])/gu)) if (!NO_PLACE.test(name)) return name;
@@ -81,19 +88,19 @@ export function cityIn(text) {
   const known = CITY_NAMES.find(([name, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words))?.[0];
   // "I'm moving out of Anyang": the rules of the next city count, and it was not named.
   if (!known && /\b(?:out of|outside|leaving|not (?:live )?in) anyang\b|안양(?:시)?(?:에서|을|를) ?(?:이사 ?(?:가|나)|나가|떠나)/i.test(String(text))) return ANOTHER;
-  const abroad = !known && WORLD.exec(words)?.[1];
-  if (abroad) return abroad.replace(/(?<=^| )[a-z]/g, (letter) => letter.toUpperCase());
   return known || (CITY_NAMES.some(([, pattern]) => pattern.test(words)) ? "" : unknownPlace(words));
 }
 /** Another city named beside Anyang, unless the visitor only came from it. */
 export const otherNamed = (text) => (HOME_NAMES.test(text) && CITY_NAMES.find(([, pattern]) => pattern.test(text) && !LEFT(pattern.source).test(text))?.[0]) || "";
+/** Any other town a text names, or "". */
+export const otherTown = (text) => CITY_NAMES.find(([, pattern]) => pattern.test(text))?.[0] || "";
 /** A town's name as the Korean answer writes it. */
-export const koreanTown = (city) => (OTHER_CITIES[city] || "").split("|").find((name) => /^[가-힣]+$/.test(name)) || city;
+export const koreanTown = (city) => (OTHER_CITIES[city] || ABROAD[city] || PLACED[city] || "").split("|").map((name) => name.replace(/\(\?=.*|에서$/, "")).find((name) => /^[가-힣]+$/.test(name)) || city;
 export const namesHome = (text) => HOME_NAMES.test(text) && !cityIn(text);
 
 // What can follow "in" and is no place.
-const NO_TOWN = new Set("a an the my our your his her their this that these those which what one two three four five january february march april may june july august september october november december spring summer winter autumn english korean spanish general advance cash person front order case time total bulk half parts pieces korea recycling trash bags bag boxes box paper plastic apartment apartments villa villas villages houses house home here there bed it la el los las mi un una este esta casa efectivo general bolsa bolsas linea internet ingles coreano espanol corea que cual cuanto partes trozos total apartamento apartamentos good bad working use storage perfect fair".split(" "));
-const AT = once((name) => new RegExp(`\\b(?:in|en|at)\\s+(?:central |downtown )?(?:${name})|(?:${name})(?:시|특별시|광역시)?(?: 집)?(?:에서|에 있는)(?! ?[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮|쓰던|사용하던|산 |샀|가져온|구입))`, "i"));
+const NO_TOWN = new Set("a an the my our your his her their this that these those which what one two three four five january february march april may june july august september october november december spring summer winter autumn english korean spanish general advance cash person front order case time total bulk half parts pieces korea recycling trash bags bag boxes box paper plastic apartment apartments villa villas villages houses house home here there bed it la el los las mi un una este esta casa efectivo general bolsa bolsas linea internet ingles coreano espanol corea que cual cuanto partes trozos total apartamento apartamentos good bad working use storage perfect fair transit tramite tramites mayo coche camion buen mal estado persona cash metro venta enero febrero marzo abril junio julio agosto septiembre octubre noviembre diciembre breve serio".split(" "));
+const AT = once((name) => new RegExp(`\\b(?:in|en|at)\\s+(?:central |downtown )?(?:${name})|(?:${name})(?:시|특별시|광역시)?(?: 집)?(?:에서|에 있는)(?! ?[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|온 |전입(?! ?스티커)|옮|쓰던|사용하던|산 |샀|가져온|구입))`, "iu"));
 /** Where the thing to throw away is: {} in Anyang, { city } elsewhere, { ask } when the words leave it open. */
 export function townOf(text) {
   const words = String(text ?? ""), here = /\b(?:in|en|at) anyang\b|안양(?:시|역)?(?:에서|에 있|집)/i.test(words);
@@ -106,18 +113,31 @@ export function townOf(text) {
   if (city) return { city };
   if (/\b(?:resident|living) of\b|\bresident\b/i.test(words) && CITY_NAMES.some(([, pattern]) => pattern.test(words))) return { ask: CITY_NAMES.find(([, pattern]) => pattern.test(words))[0] };
   if (here) return {};
-  for (const [, name] of fold(words.toLowerCase()).matchAll(/\b(?:in|en) ([a-z]{3,}(?:-[a-z]+)?)(?=\s*(?:$|[.,;:?!]))/g)) if (!NO_TOWN.has(name) && !HOME_NAMES.test(name) && !mentions(name).length) return { city: name.replace(/^./, (letter) => letter.toUpperCase()) };
+  for (const [, name] of fold(words.toLowerCase()).matchAll(/\b(?:in|en) ([a-z]{3,}(?:-[a-z]+)?)(?=\s*(?:$|[.,;:?!]|(?:porfa\w*|por favor|please|pls|plz|thanks|thx|gracias|hoy|ahora|manana|today|tonight|now|tomorrow|before|antes)\b))/g)) if (!NO_TOWN.has(name) && !HOME_NAMES.test(name) && !mentions(name).length) return { city: name.replace(/^./, (letter) => letter.toUpperCase()) };
   // Still to move, from another city: the thing can be in either.
   const from = CITY_NAMES.find(([, pattern]) => pattern.test(words))?.[0];
   return from && !/\b(?:moved|came|arrived)\b|왔|이사했|옮겼|\b(?:me mudé|llegué)(?!\p{L})/iu.test(words) && /\bmov|이사|전입|\bmud/i.test(words) ? { ask: from } : {};
 }
 
+const LEAVES = once((name) => new RegExp(`\\b(?:from|leav\\w+|left|out of|de|desde|dejo|dejar|dejamos|in|en|at)\\s+(?:${name})|(?:${name})(?:시|특별시|광역시)?(?:에서|서 |을|를| ?(?:살|집))`, "iu"));
+/** Whose waterworks settles the last bill: the town somebody leaves, not the one they go to. {} in Anyang, { city } elsewhere, { ask } when only the new town is named. */
+export function waterTown(text) {
+  const words = String(text ?? ""), named = CITY_NAMES.filter(([, pattern]) => pattern.test(words));
+  if (/\b(?:from|leav\w+|left|out of|in|en|at|de|desde|dejo|dejar) anyang\b(?! station)|안양(?:시)? ?(?:에서|서 |을|를|집|수도)/i.test(words)) return {};
+  const left = named.find(([, pattern]) => LEAVES(pattern.source).test(words)) || named.find(([, pattern]) => !TOWARD(pattern.source).test(words));
+  if (left) return { city: left[0] };
+  if (named.length) return { ask: named[0][0] };
+  const { city } = townOf(words);
+  return city ? { city } : {};
+}
+
 /** What the site says instead of Anyang's rules when the visitor asks about another city, or names a place this site does not know. */
 export const elsewhere = (city) => {
+  if (isAbroad(city)) return { ...refuse(`This site knows Anyang's rules only, and you named ${city}. It holds nothing about that place, so ask that city's office. If your home is in Anyang, tell me so.`, "city"), city, known: true, abroad: true };
   const known = city === ANOTHER || Object.hasOwn(OTHER_CITIES, city);
   return { ...refuse(known
-    ? `This site knows Anyang's rules only, and you named ${city}. Each city sets its own rules for waste and has its own offices. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`
-    : `Is ${city} in Anyang? I do not know that place, and this site knows Anyang's rules only. If it is in Anyang, say "yes, in Anyang". If not, ask that city's office, or call ${PHONES.government.number}, the government's help line for every city.`, "city"), city, known };
+    ? `This site knows Anyang's rules only, and you named ${city}. Each city has its own rules and offices for waste, water bills and reports. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`
+    : `Is ${city} in Anyang? I do not know that place, and this site knows Anyang's rules only. If it is in Anyang, say "yes, in Anyang". If not, ask that city's office. Within Korea you can also call ${PHONES.government.number}, the government's help line for every city.`, "city"), city, known };
 };
 
 const LABEL = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
@@ -126,6 +146,9 @@ export function dateFacts(time) {
 }
 
 const taskOf = (id, one, due) => ({ id, text: one.task, note: one.bring, when: one.when || "", due, moved: "", movedDate: "", done: false, source: { ...SOURCES[one.source] }, more: (one.also || []).map((name) => ({ ...SOURCES[name] })) });
+
+/** One task as every preview shows it: what, where and by when. */
+export const taskLine = (task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}` : ""}`;
 
 export class Desk {
   constructor({ storage = null, now = () => Date.now() } = {}) {
@@ -175,7 +198,7 @@ export class Desk {
     const item = ITEMS.find((one) => one.id === id);
     if (!item) return null;
     const { words, fromFive, way, source, also = [], ...facts } = { ...item, ...(count >= 5 ? item.fromFive : null) };
-    const fee = priced && { ...priced, lines: priced.lines.map(({ en, ko, es, rows, page }) => ({ en, ko, es, rows, page: { ...SOURCES[page] } })) };
+    const fee = priced && { ...priced, lines: priced.lines.map(({ en, ko, es, rows, page, note }) => ({ en, ko, es, rows, ...(note ? { note } : null), page: { ...SOURCES[page] } })) };
     return { ...facts, ...(count >= 5 && fromFive ? { five: true } : null), ...(fee ? { fee } : null), steps: [...facts.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] }, more: also.map((id) => ({ ...SOURCES[id] })) };
   }
 
@@ -396,7 +419,7 @@ export class Desk {
   checkClear(expectedVersion) {
     if (!this.tasks.length) return refuse("The checklist is already empty.", "expectedVersion");
     if (expectedVersion !== this.version) return refuse("The checklist changed. Read it again first.", "expectedVersion");
-    return { ok: true, count: this.tasks.length, items: this.tasks.map((task) => task.text) };
+    return { ok: true, count: this.tasks.length, move: this.move, items: this.current().map(taskLine) };
   }
 
   clearTasks(expectedVersion) {

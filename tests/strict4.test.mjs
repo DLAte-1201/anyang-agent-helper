@@ -95,12 +95,13 @@ test("the city's price for the very thing, and no price where nothing surely fit
   assert.match(say("boiler"), /100 cm or higher, but under 150 cm: 8,000 won; 150 cm or higher: 10,000 won/); assert.match(say("caldera", "es"), /pero menos de 150 cm: 8,000/);
 });
 
+// Two persons or two statuses in one message, or one that is denied: the page takes none of them for the visitor's.
 const PEOPLE = [
-  ["I am Korean with my foreign wife.", "citizen"], ["I am a registered foreign resident with my F-4 wife.", "foreigner"], ["I'm not a Korean citizen or a foreigner.", null], ["I'm a Korean citizen married to a foreigner.", "citizen"],
-  ["I'm a foreign resident and my Korean husband rents the flat.", "foreigner"], ["I live with my wife, who is a foreigner. I'm a Korean citizen.", "citizen"], ["저는 한국인이고 외국인 아내와 이사해요.", "citizen"], ["외국인 남편이랑 살아요. 저는 한국인이에요.", "citizen"],
-  ["저는 등록외국인이고 한국인 아내가 있어요.", "foreigner"], ["한국인도 외국인도 아니에요.", null], ["Soy ciudadana coreana y mi esposo extranjero viene conmigo.", "citizen"], ["Soy extranjero, casado con una ciudadana coreana.", "foreigner"], ["No soy ciudadano coreano ni extranjero.", null], ["I have an F-4 card and my roommate is a foreigner.", "overseas"], ["No soy coreano ni tengo la F-4.", null],
+  ["I am Korean with my foreign wife.", null], ["I am a registered foreign resident with my F-4 wife.", null], ["I'm not a Korean citizen or a foreigner.", null], ["I'm a Korean citizen married to a foreigner.", null],
+  ["I'm a foreign resident and my Korean husband rents the flat.", null], ["I live with my wife, who is a foreigner. I'm a Korean citizen.", null], ["저는 한국인이고 외국인 아내와 이사해요.", null], ["외국인 남편이랑 살아요. 저는 한국인이에요.", null],
+  ["저는 등록외국인이고 한국인 아내가 있어요.", null], ["한국인도 외국인도 아니에요.", null], ["Soy ciudadana coreana y mi esposo extranjero viene conmigo.", null], ["Soy extranjero, casado con una ciudadana coreana.", null], ["No soy ciudadano coreano ni extranjero.", null], ["I have an F-4 card and my roommate is a foreigner.", null], ["No soy coreano ni tengo la F-4.", null],
 ];
-test("one person per statement", () => { for (const [text, status] of PEOPLE) assert.equal(read(text).status, status, text); });
+test("two persons, two statuses or a denied one: nobody is assigned", () => { for (const [text, status] of PEOPLE) assert.equal(read(text).status, status, text); });
 test("past and present are read from the tense", () => {
   const dates = (text) => read(text).dates;
   for (const [text, date] of [["I moved on September 1.", "2026-09-01"], ["9월 1일에 이사했어요.", "2026-09-01"], ["Me mudé el 1 de septiembre.", "2026-09-01"], ["I moved in on December 20.", "2026-12-20"], ["1월 20일에 이사해요.", "2027-01-20"], ["Me mudo el 3 de enero.", "2027-01-03"]]) assert.deepEqual(dates(text), [date], text);
@@ -189,9 +190,9 @@ test("the exceptions stand in Korean too, and the hand-written label is stuck on
 test("four facts in fixed words: water bill, old bags, late fine, stamp online", async () => {
   const ask = async (text) => { const { content, models } = await front(text, "Call 031-8045-5610 within five days."); assert.equal(models, 0, text); assert.doesNotMatch(content, /5610|five days/); return content; };
   assert.match(await ask("Who settles my last water bill when I move out?"), /031-8045-2445 or 031-8045-2446/); assert.match(await ask("이사할 때 수도요금은 어떻게 정산해요?"), /수도요금팀 031-8045-2445/); assert.match(await ask("¿Cómo liquido la factura del agua al mudarme?"), /031-8045-2445/);
-  assert.match(await ask("Can I use my city bags from Seoul?"), /sticker for new residents[^]*within 1 month/); assert.match(await ask("I moved from Suwon to Anyang yesterday. Can I still use my old bags, and who do I call about the water bill?"), /2445[^]*sticker for new residents/); assert.match(await ask("Is it true that the late fee for foreigners is 300,000 won?"), /^Which report is late\?/); assert.match(await ask("서울에서 쓰던 종량제봉투 써도 돼요?"), /인증스티커[^]*1개월/);
+  assert.match(await ask("Can I use my city bags from Seoul?"), /sticker for new residents[^]*within 1 month/); assert.match(await ask("I moved from Suwon to Anyang yesterday. Can I still use my old bags, and who do I call about the water bill?"), /named Suwon[^]*110[^]*sticker for new residents/); assert.match(await ask("Is it true that the late fee for foreigners is 300,000 won?"), /^Which report is late\?/); assert.match(await ask("서울에서 쓰던 종량제봉투 써도 돼요?"), /인증스티커[^]*1개월/);
   const fine = await ask("I'm a registered foreign resident. What is the fine if I report my address late?"); assert.match(fine, /15 days[^]*벌금\) of up to 1,000,000 won[^]*immigration office/); assert.doesNotMatch(fine, /50,000|과태료|100,000 to/);
-  assert.match(await ask("I'm a Korean citizen. Is there a fine for a late moving report?"), /up to 50,000 won \(과태료\)/); const all = await ask("전입신고가 늦으면 과태료가 있어요?"); assert.match(all, /5만원 이하[^]*100만원 이하의 벌금/);
+  assert.match(await ask("I'm a Korean citizen. Is there a fine for a late moving report?"), /up to 50,000 won \(과태료\)/); const all = await ask("전입신고가 늦으면 과태료가 있어요?"); assert.match(all, /100만원 이하의 벌금[^]*5만원 이하/);
   assert.match(await ask("Can I get the fixed-date stamp online?"), /www\.iros\.go\.kr/);
   for (const text of ["I use city bags. Where do I buy them?", "Where do bones go? In which bag?"]) assert.doesNotMatch((await front(text, "x")).content, /new residents/);
 });

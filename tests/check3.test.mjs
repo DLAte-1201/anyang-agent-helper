@@ -105,19 +105,19 @@ test("a visitor's own note on the list is marked as theirs", async () => {
 // ---- 3. Status, days and home as said
 test("the check's two sentences: citizen gets day 14, foreign resident day 15", () => {
   const due = (text) => { const words = read(text); return fresh().previewMove({ moveDate: words.dates[0], status: words.status, renting: false }).checklist[0].due.date; };
-  assert.equal(due("I'm a Korean citizen, not a foreigner. I move on January 20, 2027."), "2027-02-03");
-  assert.equal(due("I'm a registered foreign resident, not F-4. I move on January 20, 2027."), "2027-02-04");
+  assert.equal(due("I'm a Korean citizen. I move on January 20, 2027."), "2027-02-03");
+  assert.equal(due("I'm a registered foreign resident. I move on January 20, 2027."), "2027-02-04");
 });
 const SENTENCES = [
-  ["I'm not a foreigner, I'm a Korean citizen.", "citizen", null], ["I am not a Korean citizen, I'm a registered foreign resident.", "foreigner", null],
+  ["I'm not a foreigner, I'm a Korean citizen.", null, null], ["I am not a Korean citizen, I'm a registered foreign resident.", null, null],
   ["I'm not a foreigner.", null, null], ["I'm not on an F-4 visa.", null, null], ["I'm neither a Korean citizen nor F-4.", null, null],
-  ["I don't have an F-4 card, I have a residence card and I rent.", "foreigner", "rents"], ["I'm a foreigner with an F-4 card.", "overseas", null],
-  ["I'm a US citizen and I rent.", null, "rents"], ["I'm Korean American.", null, null], ["My wife is a Korean citizen and I'm a foreign resident.", "foreigner", null],
-  ["My husband is a foreigner. I'm a Korean citizen.", "citizen", null], ["I used to be a foreigner but now I'm a Korean citizen.", "citizen", null],
+  ["I don't have an F-4 card, I have a residence card and I rent.", null, "rents"], ["I'm a foreigner with an F-4 card.", "overseas", null],
+  ["I'm a US citizen and I rent.", null, "rents"], ["I'm Korean American.", null, null], ["My wife is a Korean citizen and I'm a foreign resident.", null, null],
+  ["My husband is a foreigner. I'm a Korean citizen.", null, null], ["I used to be a foreigner but now I'm a Korean citizen.", null, null],
   ["I do not rent, I own the flat. I'm a Korean citizen.", "citizen", "owns"], ["I don't own it, I rent.", null, "rents"], ["What if I were a foreigner?", null, null],
-  ["외국인이 아니라 한국인이에요. 전세예요.", "citizen", "rents"], ["저는 F-4가 아니고 등록외국인이에요.", "foreigner", null], ["외국인이 아니에요.", null, null],
-  ["남편은 한국인이고 저는 외국인이에요. 월세 아니고 자가예요.", "foreigner", "owns"], ["No soy extranjero, soy ciudadano coreano. No alquilo.", "citizen", "owns"],
-  ["Soy extranjera registrada, no tengo la F-4. Vivo de alquiler.", "foreigner", "rents"], ["My landlord is a Korean citizen.", null, null],
+  ["외국인이 아니라 한국인이에요. 전세예요.", null, "rents"], ["저는 F-4가 아니고 등록외국인이에요.", null, null], ["외국인이 아니에요.", null, null],
+  ["남편은 한국인이고 저는 외국인이에요. 월세 아니고 자가예요.", null, "owns"], ["No soy extranjero, soy ciudadano coreano. No alquilo.", null, "owns"],
+  ["Soy extranjera registrada, no tengo la F-4. Vivo de alquiler.", null, "rents"], ["My landlord is a Korean citizen.", null, null],
 ];
 test(`${SENTENCES.length} sentences with negations and mixed statuses`, () => {
   for (const [text, status, home] of SENTENCES) { const words = read(text); assert.deepEqual([words.status, words.home], [status, home], text); }

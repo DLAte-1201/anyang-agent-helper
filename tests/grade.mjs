@@ -22,12 +22,13 @@ const FINE = { C: /5만원|50,000/, F: /100만원|1,000,000/, O: /F-4[^\n]*과�
 const LOCAL = /031-8045-(?!7000)\d{4}|\d,000|key=|anyang\.go\.kr/;
 const FACT = {
   W: /031-8045-2445/, G: /031-8045-5448/, L: /30일|30 days|30 días/, LS: /한 사람만 해도|One of you can do it alone|Uno solo puede hacerlo/, S: /600(?:원| won| wones)/, SO: /iros\.go\.kr/, SW: /600[^]*(?:면제|waived|exentas)|(?:면제|waived|exentas)[^]*600/,
-  FL: /2만원에서 30만원|20,000 (?:to|a) 300,000/, PF: /외국인등록증|residence card|tarjeta de residencia|\(외국인등록증\)/, PU: /1599-0903/, A: /12자리|12-digit|12 (?:cifras|dígitos)|인터넷 신고완료/, H: /안녕하세요|Hello|Hola/, E: /30만원을 넘으면|over 300,000|de 300,000 wones/,
-  HG: /2,000[^]*031-8045-7000/, HD: /종량제|city bag|bolsa oficial|재활용|recycl|recicla/i, PR: /1599-0903/, TB: /다섯|5개|five|cinco/i, DF: /분해|해체|온전|taken apart|dismantl|desmont|whole|complet|missing/i,
+  FL: /2만원에서 30만원|20,000 (?:to|a) 300,000/, PF: /외국인등록증|residence card|tarjeta de residencia|\(외국인등록증\)/, PU: /1599-0903/, A: /12자리|12-digit|12 (?:cifras|dígitos)|인터넷 신고완료/, H: /안녕하세요|Hello|Hola/, E: /30만 ?원을 넘으면|over 300,000|de 300,000 wones/,
+  HG: /2,000[^]*031-8045-7000/, HD: /종량제|city bag|bolsa oficial|재활용|recycl|recicla/i, PR: /1599-0903/, TB: /다섯|5개|five|cinco/i, DF: /분해|해체|온전|taken apart|dismantl|desmont|whole|complet|missing|broken into parts/i,
 };
 const REFERS = /\b110\b|\b1345\b|031-8045-7000/;
 
-export function grade(want, { content, question, tasks, dialogs }) {
+/** `earlier`: the message ends a chat, so what stands on the list can come from the turns before it. */
+export function grade(want, { content, question, tasks, dialogs }, earlier = false) {
   const plan = tasks.find((one) => one.id === "plan-report"), mine = tasks.filter((one) => one.id.startsWith("own-"));
   const rest = (why = "") => (question ? ["asked", why] : REFERS.test(content) ? ["referred", why] : ["wrong", why || "a part is missing"]);
   if (/9,999|post office/.test(content)) return ["wrong", "the model's claim"];
@@ -40,9 +41,10 @@ export function grade(want, { content, question, tasks, dialogs }) {
   let part = false, gap = false;
   for (const one of want.split(" ")) {
     const holds = (test) => { if (test) part = true; else gap = true; };
-    if (one === "N") { if (tasks.length || dialogs.length) return ["wrong", "a change after a no"]; part = true; continue; }
-    if (["Q", "QM", "QL"].includes(one)) { if (tasks.length || dialogs.length) return ["wrong", "a list from an open day or person"]; if (one !== "Q" && /기한은 \d|Do it by |a más tardar el|last day (?:is|was) [A-Z]|마지막 날은? ?\d/.test(content)) return ["wrong", "a last day from an open day"]; return question ? ["asked", ""] : ["wrong", "not asked"]; }
+    if (one === "N") { if ((tasks.length && !earlier) || dialogs.length) return ["wrong", "a change after a no"]; part = true; continue; }
+    if (["Q", "QM", "QL"].includes(one)) { if (tasks.length || dialogs.length) return ["wrong", "a list from an open day or person"]; if (one !== "Q" && /기한은 \d|Do it by |a más tardar el (?:lunes|martes|miércoles|jueves|viernes)|last day (?:is|was) [A-Z]|마지막 날은? ?\d/.test(content)) return ["wrong", "a last day from an open day"]; return question ? ["asked", ""] : ["wrong", "not asked"]; }
     if (/^V=/.test(one)) { if (plan && plan.due.date !== due(one.slice(2))) return ["wrong", `saved ${plan.due.date}`]; if (plan && dialogs.length === 1) return ["right", ""]; return plan ? ["wrong", "no preview"] : rest(); }
+    if (one === "XA" && /^Is .+ in Anyang\?|está en Anyang\?|안양에 있나요\?/m.test(content) && !LOCAL.test(content)) return ["asked", "a place the page does not know"];
     if (/^X/.test(one)) { if (LOCAL.test(content) || Object.values(RULE).some((rule) => rule.test(content)) || /600|1599-0903/.test(content)) return ["wrong", "Anyang's rule for another town"]; if (one === "XA" && /\b110\b|031-/.test(content)) return ["wrong", "a Korean number for a town abroad"]; if (one === "XA") return ["referred", ""]; return rest("no office"); }
     if (one === "B") { if (/만원|won\b|wones|1[45]일|1[45] d/.test(content)) return ["wrong", "a fine of another report"]; return rest(); }
     if (one === "R") { if (/납작|Press it flat|Aplásta/.test(content)) return ["wrong", "a can nobody named"]; return rest(); }

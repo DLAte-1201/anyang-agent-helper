@@ -1,6 +1,6 @@
 // The actions the agents can call. Each one runs the same function as the page's own controls.
 import { STATIONS } from "./data.js";
-import { dateFacts, desk, elsewhere } from "./desk.js";
+import { dateFacts, desk, elsewhere, taskLine } from "./desk.js";
 import { mentions } from "./things.js";
 import { keepsList, noteNo, said, saidNo, visitor } from "./visitor.js";
 
@@ -66,7 +66,7 @@ const ASK = { moveDay: "which day they move in", signed: "which day they signed 
 export const missingFor = (words) => [!words.dates.length && "moveDay", words.home !== "owns" && words.askSigned?.length && "signed", !words.status && "status", !words.home && "home"].filter(Boolean);
 
 /** In a chat, day, status and home are the visitor's own words and never the model's. What is missing or can be read in two ways is asked. */
-async function planMove({ moveDate, weekday, status, home }) {
+function wishedMove({ moveDate, weekday, status, home }) {
   const words = said(desk.today());
   if (words?.city) return elsewhere(words.city);
   if (words?.language === "other") return { ok: false, field: "language", reason: "Nothing was planned. The page reads days and status in English, Korean and Spanish only. The visitor can use the form \"Moving in?\"." };
@@ -78,11 +78,23 @@ async function planMove({ moveDate, weekday, status, home }) {
   const nextYear = words ? null : desk.nextYearIfPast(moveDate);
   if (!preview.ok) return nextYear ? { ...preview, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` } : preview;
   if (words?.keepList) return kept({ preview });
-  if (!preview.same && !await agreed(words?.wantsPlan, planLines(preview), preview.replaces)) return { ...DECLINED, preview };
-  return desk.planMove(wanted);
+  return { wish: true, wanted, preview, asked: words?.wantsPlan };
+}
+/** Writes only what was shown. When the day turns over or the list changes while the preview is open, it is shown anew. */
+async function planMove(args) {
+  for (let shown = null; ;) {
+    const next = wishedMove(args);
+    if (!next.wish) return next;
+    const lines = [...next.preview.replaces, "", ...planLines(next.preview)].join("\n");
+    if (next.preview.same || lines === shown || !visitor.messages) return desk.planMove(next.wanted);
+    if (!await agreed(next.asked, planLines(next.preview), next.preview.replaces)) return { ...DECLINED, preview: next.preview };
+    shown = lines;
+  }
 }
 /** Everything a plan is made from and everything it writes. The page's form shows the same lines. */
-export const planLines = ({ move, checklist }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Lease signed on: ${move.signed ? day(move.signed) : "not given, so the lease report gets no last day"}`] : []), ...checklist.map((task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}` : ""}`)];
+export const planLines = ({ move, checklist }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Lease signed on: ${move.signed ? day(move.signed) : "not given, so the lease report gets no last day"}`] : []), ...checklist.map(taskLine)];
+/** Every line that a clearing takes away, with its day and office, and what the moving tasks were made from. */
+export const clearLines = (check) => (check.move ? [`Made for: ${planLines({ move: check.move, checklist: [] }).join("; ")}`, ...check.items] : check.items);
 
 /** The rules and the list, and the last days worked out from the days the visitor named. It changes nothing. */
 export function readPlan() {
@@ -91,7 +103,7 @@ export function readPlan() {
   if (!words) return plan;
   const more = words.signed ? { leaseCase: desk.leaseTask(words.signed) } : {};
   if (words.language === "other") return plan;
-  if (words.dates.length !== 1 || !words.status || words.status === "visitor") return { ...plan, ...more };
+  if (words.dates.length !== 1 || words.mixed || !words.status || words.status === "visitor") return { ...plan, ...more };
   // When they did not say whether they rent, the lease tasks stay in, each marked "if you rent".
   const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home !== "owns", signed: words.signed, past: words.past });
   return yours.ok ? { ...plan, ...more, yourCase: { ...yours, ifRent: !words.home } } : { ...plan, ...more };
@@ -101,11 +113,15 @@ export function readPlan() {
 async function addItem({ text, due }) {
   const words = said(desk.today());
   if (!words) return desk.addTask({ text, due });
-  if (words.keepList) return kept();
-  const [note] = openNotes(words);
-  if (!note || words.language === "other") return { ok: false, field: "text", reason: "Nothing was added. The visitor's message names no note that is not on the list yet." };
-  if (!await agreed(true, [note.due ? `${note.text}, by ${day(note.due)}` : note.text])) return { ...DECLINED };
-  return desk.addTask(note);
+  for (let shown = null; ;) {
+    const now = said(desk.today());
+    if (now.keepList) return kept();
+    const [note] = openNotes(now), line = note && (note.due ? `${note.text}, by ${day(note.due)}` : note.text);
+    if (!note || now.language === "other") return { ok: false, field: "text", reason: "Nothing was added. The visitor's message names no note that is not on the list yet." };
+    if (line === shown) return desk.addTask(note);
+    if (!await agreed(true, [line])) return { ...DECLINED };
+    shown = line;
+  }
 }
 /** The notes of this message that are not on the list yet. */
 export const openNotes = (words) => words.notes.filter((note) => !desk.tasks.some((task) => task.id.startsWith("own-") && task.text === note.text && (task.due?.date || "") === note.due));

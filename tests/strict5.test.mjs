@@ -24,9 +24,9 @@ test("a fine belongs to its report", async () => {
   assert.match(await text("I am a Korean citizen. What is the fine for a late report?", open.question.options[2]), /no facts/);
 });
 test("each person has their own rule, and someone who is not registered has none", async () => {
-  const family = await text("저는 등록외국인이고 아들은 F-4입니다. 1월 20일에 이사해요. 전입신고 언제까지?"); assert.match(family, /기한은 2027년 2월 4일\(목\)까지[^]*아들[^]*마지막 날은 2027년 2월 3일/);
+  const family = await text("저는 등록외국인이고 아들은 F-4입니다. 1월 20일에 이사해요. 전입신고 언제까지?"); assert.match(family, /등록외국인[^\n]*마지막 날은 2027년 2월 4일[^]*F-4[^\n]*마지막 날은 2027년 2월 3일[^]*대한민국 국민[^]*1345/); assert.doesNotMatch(family, /아들/);
   assert.match(await text("저는 등록외국인이고 아들은 F-4입니다. 제 체류지 변경 신고가 늦으면 벌금이 있나요?"), /등록외국인[^]*100만원 이하의 벌금[^]*F-4/);
-  const visit = await say("I have a C-3 visa. I am not registered. I move on Jan 20. I rent. Make a checklist."); assert.match(visit.content, /for registered foreign residents[^]*1345/); assert.doesNotMatch(visit.content, /Feb 4|15 days/); assert.equal(visit.tasks.length, 0); assert.equal(visit.dialogs.length, 0);
+  const visit = await say("I have a C-3 visa. I am not registered. I move on Jan 20. I rent. Make a checklist."); assert.match(visit.content, /no registration:\*\* this site has no last day[^]*1345/); assert.equal(visit.question, null); assert.equal(visit.tasks.length, 0); assert.equal(visit.dialogs.length, 0);
 });
 test("the holiday list is the official one for the whole span, and no day is worked out beyond it", () => {
   const official = Object.keys(JSON.parse(readFileSync(new URL("official-holidays.json", import.meta.url), "utf8")).days).filter((date) => date >= HOLIDAY_SPAN[0] && date <= HOLIDAY_SPAN[1] && new Date(date).getUTCDay());
@@ -51,7 +51,8 @@ test("the visitor's own words stay with the price", async () => {
   const two = await text("How much for a sofa and a desk?"); assert.match(two, /\*\*Sofa\*\*[^]*\*\*Desk\*\*/);
 });
 test("another town gets no price and no steps of Anyang", async () => {
-  for (const ask of ["¿Cuánto cuesta tirar un sofá en madrid?", "How do I throw away a sofa in lisbon?", "How do I dispose of a sofa in Seoul before I move to Anyang?", "Can I use my old Seoul bags in Suwon?", "서울에서 소파 버리는 데 얼마예요?"]) { const content = await text(ask); assert.match(content, /110/, ask); assert.doesNotMatch(content, /\d,000|key=|031-8045/, ask); }
+  for (const ask of ["¿Cuánto cuesta tirar un sofá en madrid?", "How do I throw away a sofa in lisbon?"]) { const content = await text(ask); assert.match(content, /Madrid|Lisbon/, ask); assert.doesNotMatch(content, /110|\d,000|key=|031-8045/, ask); }
+  for (const ask of ["How do I dispose of a sofa in Seoul before I move to Anyang?", "Can I use my old Seoul bags in Suwon?", "서울에서 소파 버리는 데 얼마예요?"]) { const content = await text(ask); assert.match(content, /110/, ask); assert.doesNotMatch(content, /\d,000|key=|031-8045/, ask); }
   const open = await say("I am moving from Seoul to Anyang on January 9. How much is it to throw away my sofa?"); assert.equal(open.question.slot, "town"); assert.doesNotMatch(open.content, /won/);
   assert.match(await text("I am moving from Seoul to Anyang on January 9. How much is it to throw away my sofa?", "Yes, in Anyang."), /2,000 won/); assert.match(await text("I am moving from Seoul to Anyang on January 9. How much is it to throw away my sofa?", "No, not in Anyang."), /110/);
 });

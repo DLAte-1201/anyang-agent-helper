@@ -1,6 +1,6 @@
 // Writes the site's facts as text, in English, Korean or Spanish. No model has a word in it.
 
-import { ITEMS, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
+import { ITEMS, MOVE, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
 import { koreanTown } from "./desk.js";
 import { ITEMS_ES, TASKS_ES, WAYS_ES } from "./spanish.js";
 
@@ -26,7 +26,7 @@ const KOREAN_TASKS = {
   overseasLate: `${LATE_TASK_KO} 국내거소신고증, 여권, ${PROOF}를 가져가세요.`,
   overseas: `새 거소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 국내거소 이전을 신고하세요. 국내거소신고증, 여권, ${PROOF}를 가져가세요. 수수료는 없습니다. ${LATE_KO}`,
   leaseReport: "보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다.",
-  lease: "늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우).",
+  lease: "늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우).",
 };
 const REFUSED = {
   en: { moveDate: "I could not plan that date. Please tell me the day you move in, with the year.", text: "I added nothing. Please write in one message what to put on your list, in your own words.", other: "" },
@@ -52,8 +52,9 @@ export function feeText(fee, language) {
   if (!fee) return "";
   const lang = codeOf(language), size = { en: 0, ko: 1, es: 2 }[lang];
   const lines = fee.lines.map((line) => `${line[lang]}: ${line.rows.map((row) => [row[size], won(row[3], lang)].filter(Boolean).join(lang === "ko" ? " " : ": ")).join("; ")}`);
-  if (fee.sure) return `${pick(lang, "Price on the city's list", "안양시 수수료표", "Precio en la lista de la ciudad")} (${pick(lang, "read December 25, 2026", "2026년 12월 25일 확인", "leída el 25 de diciembre de 2026")}), ${lines[0]}.`;
-  return `${pick(lang, `I cannot tell for certain which line of the city's price list is yours, so choose the one that fits. If none does, ask ${PHONES.city.number}.`, `안양시 수수료표에서 어느 줄에 해당하는지 확실하지 않습니다. 맞는 줄을 골라 주세요. 맞는 줄이 없으면 ${PHONES.city.number}에 물어보세요.`, `No puedo saber con seguridad qué línea de la lista de precios de la ciudad es la tuya, así que elige la que corresponda. Si no hay ninguna, pregunta al ${PHONES.city.number}.`)}\n${lines.map((line) => `- ${line}`).join("\n")}`;
+  const notes = fee.lines.map((line) => line.note?.[lang]).filter(Boolean).map((note) => ` ${note}`).join("");
+  if (fee.sure) return `${pick(lang, "Price on the city's list", "안양시 수수료표", "Precio en la lista de la ciudad")} (${pick(lang, "read December 25, 2026", "2026년 12월 25일 확인", "leída el 25 de diciembre de 2026")}), ${lines[0]}.${notes}`;
+  return `${pick(lang, `I cannot tell for certain which line of the city's price list is yours, so choose the one that fits. If none does, ask ${PHONES.city.number}.`, `안양시 수수료표에서 어느 줄에 해당하는지 확실하지 않습니다. 맞는 줄을 골라 주세요. 맞는 줄이 없으면 ${PHONES.city.number}에 물어보세요.`, `No puedo saber con seguridad qué línea de la lista de precios de la ciudad es la tuya, así que elige la que corresponda. Si no hay ninguna, pregunta al ${PHONES.city.number}.`)}\n${lines.map((line) => `- ${line}`).join("\n")}${notes && `\n${notes.trim()}`}`;
 }
 
 /** The entry as data.js has it. A tool result leaves the Korean steps out to keep the model's reading short. */
@@ -169,9 +170,10 @@ export function noEntry(asked, lang) {
 export function refusalText(result, language) {
   const lang = codeOf(language), city = result.city === "another city" ? pick(lang, "", "다른 도시", "otra ciudad") : lang === "ko" ? koreanTown(result.city) : result.city;
   if (result.field === "item") return result.asked ? noEntry(result.asked, lang) : pick(lang, stop(result.reason), "버릴 물건 하나를 적어 주세요. 예: 소파.", "Escribe una sola cosa para tirar, por ejemplo: sofá.");
+  if (result.field === "city" && result.abroad && lang !== "en") return pick(lang, "", `이 사이트는 안양시 규정만 알고 있는데 ${city} 이야기를 하셨습니다. 그곳의 규정은 이 사이트에 없으니 그 도시에 물어보세요. 집이 안양에 있으면 그렇게 알려 주세요.`, `Este sitio solo conoce las normas de Anyang y has nombrado ${city}. No tiene nada sobre ese lugar: pregunta en esa ciudad. Si tu casa está en Anyang, dímelo.`);
   if (result.field === "city") return lang === "en" ? result.reason : result.known
-    ? pick(lang, "", `이 사이트는 안양시 규정만 알고 있는데 ${city} 이야기를 하셨습니다. 쓰레기 배출 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.`, `Este sitio solo conoce las normas de Anyang y has nombrado ${city}. Cada ciudad tiene sus propias normas y oficinas. Pregunta en esa ciudad o llama al 110, la línea de ayuda del gobierno para todas las ciudades. Si tu casa está en Anyang, dímelo.`)
-    : pick(lang, "", `${result.city}이(가) 안양에 있나요? 이 사이트는 안양시 규정만 알고 있고 그곳은 모릅니다. 안양이면 “네, 안양이에요”라고 알려 주세요. 아니면 그 도시의 시청이나 구청에 묻거나 110에 전화하세요.`, `¿${result.city} está en Anyang? No conozco ese lugar y este sitio solo conoce las normas de Anyang. Si está en Anyang, responde «sí, en Anyang». Si no, pregunta en esa ciudad o llama al 110, la línea de ayuda del gobierno.`);
+    ? pick(lang, "", `이 사이트는 안양시 규정만 알고 있는데 ${city} 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.`, `Este sitio solo conoce las normas de Anyang y has nombrado ${city}. Cada ciudad tiene sus propias normas y oficinas para la basura, el agua y las declaraciones. Pregunta en esa ciudad o llama al 110, la línea de ayuda del gobierno para todas las ciudades. Si tu casa está en Anyang, dímelo.`)
+    : pick(lang, "", `${result.city}이(가) 안양에 있나요? 이 사이트는 안양시 규정만 알고 있고 그곳은 모릅니다. 안양이면 “네, 안양이에요”라고 알려 주세요. 아니면 그 도시에 물어보세요. 한국 안이면 전국 정부민원 안내 110에 전화해도 됩니다.`, `¿${result.city} está en Anyang? No conozco ese lugar y este sitio solo conoce las normas de Anyang. Si está en Anyang, responde «sí, en Anyang». Si no, pregunta en esa ciudad. Dentro de Corea también puedes llamar al 110, la línea de ayuda del gobierno.`);
   const missing = result.missing || MISSING[result.field];
   if (missing) return askFor(missing, lang);
   return REFUSED[lang][result.field] || REFUSED[lang].other || stop(result.reason);
@@ -213,3 +215,27 @@ export function topicsText(ids, language) {
 const PART = { en: "**The other part of your question.** ", ko: "**질문의 다른 부분.** ", es: "**La otra parte de tu pregunta.** " };
 /** The fixed referral. `beside`: other parts of the same message were answered. */
 export const noFacts = (language, beside = false) => { const lang = codeOf(language); return (beside ? PART[lang] : "") + NO_FACTS[lang]; };
+
+const WHOSE = {
+  en: { head: "**Who reports a move, and by when.** It goes by the card of each person who moves. These are the rules side by side.", days: (n) => `${n} days from the move`, last: (move, due, late) => ` For a move on ${move} the last day ${late ? "was" : "is"} ${due}.`, rest: "A last day on a Saturday, a Sunday or a public holiday moves to the next working day.",
+    foreigner: ["Registered foreign resident (외국인등록증)", "Where: the community center or city office of the new address, or its immigration office. With: the residence card, the passport and a paper that shows the address. Late: a criminal fine (벌금) of up to 1,000,000 won is possible, and only the immigration office takes the report."],
+    overseas: ["F-4 with a domestic residence card (국내거소신고증)", "Where: the community center or city office of the new address, or its immigration office. With: the domestic residence card, the passport and a paper that shows the address. Late: a fine (과태료) is possible, and only the immigration office takes the report. It also names the sum."],
+    citizen: ["Korean citizen (대한민국 국민)", "Where: the community center (행정복지센터) of the new neighborhood or gov.kr. With: the ID card. Late without a good reason: a fine (과태료) of up to 50,000 won."],
+    none: "**Card not issued yet, run out or lost, or no registration:** this site has no last day and no fine for that. The Immigration Contact Center answers: 1345." },
+  ko: { head: "**이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다.", days: (n) => `이사한 날부터 ${n}일 안`, last: (move, due, late) => ` ${move} 이사라면 마지막 날은 ${due}${late ? "이었습니다" : "입니다"}.`, rest: "마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다.",
+    foreigner: ["등록외국인(외국인등록증)", "신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다."],
+    overseas: ["국내거소신고를 한 F-4(국내거소신고증)", "신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 과태료 대상이고, 출입국·외국인관서에서만 신고를 받습니다. 금액도 그곳에서 알려 줍니다."],
+    citizen: ["대한민국 국민", "신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다."],
+    none: "**카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다." },
+  es: { head: "**Quién declara la mudanza y hasta cuándo.** Depende de la tarjeta de cada persona que se muda. Estas son las normas, una al lado de otra.", days: (n) => `${n} días desde la mudanza`, last: (move, due, late) => ` Para una mudanza el ${move}, el último día ${late ? "fue" : "es"} el ${due}.`, rest: "Un último día en sábado, domingo o festivo pasa al siguiente día laborable.",
+    foreigner: ["Residente extranjero registrado (외국인등록증)", "Dónde: el centro comunitario o el ayuntamiento de la nueva dirección, o su oficina de inmigración. Con: la tarjeta de residencia, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa penal (벌금) de hasta 1,000,000 wones, y solo la oficina de inmigración acepta la declaración."],
+    overseas: ["F-4 con tarjeta de residencia nacional (국내거소신고증)", "Dónde: el centro comunitario o el ayuntamiento de la nueva dirección, o su oficina de inmigración. Con: la tarjeta de residencia nacional, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa (과태료), y solo la oficina de inmigración acepta la declaración. También dice la cantidad."],
+    citizen: ["Nacionalidad coreana (대한민국 국민)", "Dónde: el centro comunitario (행정복지센터) del nuevo barrio o gov.kr. Con: el documento de identidad. Tarde sin causa justificada: una multa (과태료) de hasta 50,000 wones."],
+    none: "**Tarjeta aún no emitida, caducada o perdida, o sin registro:** este sitio no tiene plazo ni multa para ese caso. Lo dice el centro de atención de inmigración: 1345." },
+};
+/** The rules by status, for a message with more than one person or status, or an uncertain one. Nobody in it is told which is theirs. `plans`: the moving plan of each status when the day is known. */
+export function byStatus(plans, language) {
+  const lang = codeOf(language), words = WHOSE[lang];
+  const row = (kind) => { const plan = plans[kind], task = plan?.ok && plan.checklist[0]; return `- **${words[kind][0]}:** ${words.days(MOVE[kind].days)}.${task ? words.last(dateIn(plan.move.date, lang), dateIn(task.due, lang), task.late) : ""} ${words[kind][1]}`; };
+  return [words.head, [row("foreigner"), row("overseas"), row("citizen"), `- ${words.none}`].join("\n"), words.rest, sourcesOf(["foreigners", "latefine", "gov24overseas", "late", "movein", "registeract"].map((name) => SOURCES[name]), lang)].join("\n\n");
+}
