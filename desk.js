@@ -56,7 +56,7 @@ const LOCATIVE = "(?=에서|에 ?(?:살|사|있)|(?:으로|로) ?(?:이사|가|�
 const OFFICIAL = new Map();
 for (const full of TOWNS) {
   const stem = full.slice(0, -1), known = Object.entries(OTHER_CITIES).find(([, others]) => others.split("|").some((one) => one === full || one === stem))?.[0];
-  const forms = [`(?<![가-힣])${full}(?!석)`, ...(ONLY_WHOLE.has(stem) ? [] : [`(?<![가-힣])${stem}${ALSO_WORDS.has(stem) ? LOCATIVE : ENDING}`])];
+  const forms = [`(?<![가-힣])${full}(?!석)`, ...(ONLY_WHOLE.has(stem) ? [] : [`(?<![가-힣])${stem}${ALSO_WORDS.has(stem) ? LOCATIVE : ENDING}`, ...(ALSO_WORDS.has(stem) ? [`(?<=(?:경기|강원|충청?[남북]도?|충남|충북|전남|전북|경남|경북|전라[남북]도|경상[남북]도)(?:도)? )${stem}(?![가-힣]{3})`] : [])])];
   OFFICIAL.set(known || full, [...(OFFICIAL.get(known || full) || []), ...forms]);
 }
 /** "구리 의자": the town or the metal. Asked, never assumed. */

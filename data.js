@@ -101,7 +101,7 @@ export const ITEMS = [
     koSteps: ["내용물을 비우고 물로 헹구세요.", "라벨과, 안에 철제 스프링이 든 펌프를 떼세요.", "가능하면 눌러서 부피를 줄이세요.", "재떨이, 식기, 도자기, 장난감은 플라스틱으로 재활용되지 않습니다."],
     city: "가능하면 압착하여 부피 축소" },
   { id: "can", en: "Drink or food can", ko: "캔", way: "recycle", source: "sorting",
-    words: ["can", "tin", "aluminium", "aluminum", "beer can", "캔", "알루미늄", "통조림"],
+    words: ["can", "tin", "aluminium", "aluminum", "beer can", "캔", "맥주캔", "음료수캔", "음료캔", "콜라캔", "알루미늄", "통조림"],
     steps: ["Empty it and rinse it once.", "Take off any plastic lid.", "Press it flat and put it out in a bag."],
     koSteps: ["내용물을 비우고 물로 한 번 헹구세요.", "플라스틱 뚜껑은 떼세요.", "눌러서 봉투에 넣어 내놓으세요."],
     city: "내용물을 비우고 물로 한번 헹군 후 압착" },
