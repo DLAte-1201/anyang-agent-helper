@@ -1,0 +1,40 @@
+-	D=2026-12-11/14	한국인 12월 8일에 열쇠만 받고 사흘 있다가 들어왔어요 전입신고 언제까지
+-	D=2026-12-16/14	한국인 수능 끝나고도 아니고 12월 14일 다다음날 이사했어요 마감일은
+-	QM	한국인 12월 11일쯤 이사한 것 같은데 전입신고 마감 알려줘요
+-	QM	I'm Korean. We moved over the weekend after December 10. Exact deadline?
+-	D=2026-12-07/14	I'm Korean. The lease began December 5, and I moved in two days afterwards. Last day to report the move?
+-	QM	Soy coreano. Me mudé unos días antes de Navidad. ¿Último día exacto?
+p	D=2026-12-23/14	한국인 사흘 전에 이사했어요 전입신고 언제까지예요
+p	D=2026-12-22/14	한국인 이번 달 22일에 이사 왔어요 전입신고 마감일
+p	D=2027-01-08/14	I am Korean and move in on January 8. By when do I report it?
+p	D=2026-12-17/15	ARC 카드 있어요 12월 17일 이사했는데 신고 언제까지예요
+-	U	등록증 재발급 말고 처음 신청했는데 이사했어요 며칠 안에 신고해요
+-	U	외국인등록 접수증만 들고 있어요 이사 신고 기한이 며칠이에요
+-	U	I overstayed and my card is no longer valid. I moved. How many days to report?
+-	U	I came on a working holiday visa two weeks ago and moved. When must I report?
+-	U	Soy estudiante de intercambio y cambié de habitación. ¿En cuántos días aviso?
+p	RF	외국인등록증 발급받았어요 이사하면 어디로 신고해요
+p	RO	국내거소신고증 있는 동포예요 이사 신고 며칠 안에 해요
+p	U	어학연수생인데 이사했어요 신고 며칠 안에 해야 돼요
+-	NT	식탁 상판만 버리려고요 얼마예요
+-	NT	유모차 바퀴만 떼서 버리면 얼마
+-	NT	자전거는 동생 줬어요
+-	NT	How do I throw away the remote of an air conditioner?
+-	NT	Already sold the fridge, thanks
+-	$4000 ~2,000	의자는 놔두고 자전거만 버릴 건데 얼마예요
+-	$8000 ~4,000	Keeping the table. Double mattress, how much?
+-	NT	남은 페인트랑 시너 버리는 법
+-	NT	인조잔디 버리는 값
+p	$2000	유모차 하나 버리는 값 얼마예요
+p	$3000 $5000	2인용 소파랑 싱글 매트리스 버리면 얼마
+-	W S	수도 정산 번호하고 확정일자 받는 값
+-	GAS L	가스 이사 번호랑 월세 신고 기한 둘 다 알려주세요
+-	T:^(?=[^]*한국전력)[^]*1544-3002	전기랑 가스 둘 다 이사 정산해야 돼요
+-	$2000 O4	의자 버리는 값이랑 혼인신고 서류
+-	RC O4	한국인 전입신고 기한이랑 운전면허 주소 변경
+-	NB	스티커 잘못 샀는데 환불돼요
+-	NB	I booked a fridge pickup for Monday and need another day
+-	NB	대형폐기물 신청 내역 취소 어디서 해요
+p	W PU	이사 수도 정산 번호랑 세탁기 무료수거 번호 알려줘요
+p	S W	확정일자 얼마고 수도 정산은 어디로 전화해요
+p	GAS T20	가스 이사 전화하고 종량제 20리터 가격이요
