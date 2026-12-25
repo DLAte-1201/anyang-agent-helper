@@ -14,10 +14,16 @@ const set = (text) => new Set(text.split(" "));
 /** Words that end the phrase a thing stands in. */
 const STOP = set("a an the my our your his her their this that these those some any i we you it is are was were be to of for from in on at with without and or but how do does can could should what where when which much fee price cost costs throw throwing throws put putting get getting rid dispose disposing disposal discard discarding dump recycle recycling remove take away out old have has got need want wants there about please if so also now un una unos unas el la los las mi mis tu su sus este esta ese esa que como donde cuanto cuesta cuestan vale tirar tiro tirare tengo de del para por con sin en y o a al se me lo es son hay quiero puedo desechar botar reciclar tarifa precio favor hoy manana ya antes cuando tambien pero no ni si esta estan");
 /** Words that leave the kind of thing as it is. */
-const PLAIN = set("old new used broken dead empty small big large leftover household home apartment person people seat seats seater single double twin leather fabric wooden wood metal black white brown red blue green grey gray beige kitchen dining office study living room bathroom wide high long tall cm m meter meters metre metres clear heavy very nice cheap ikea dead entire whole tier tiers viejo vieja viejos viejas usado usada usados usadas roto rota rotos rotas grande pequeno pequena persona personas plaza plazas individual doble cuero tela madera blanco blanca negro negra comedor cocina oficina anyang korean picture household wall mounted damaged torn dirty ugly spare extra");
+const PLAIN = set("old new used broken dead empty small big large leftover household home apartment person people seat seats seater single double twin leather wooden wood black white brown red blue green grey gray beige kitchen dining office study living room bathroom wide high long tall cm m meter meters metre metres clear heavy very nice cheap ikea dead entire whole tier tiers viejo vieja viejos viejas usado usada usados usadas roto rota rotos rotas grande pequeno pequena persona personas plaza plazas individual doble cuero madera blanco blanca negro negra comedor cocina oficina anyang korean picture household wall mounted damaged torn dirty ugly spare extra");
 const CHILD = /^(?:child|children|childs|kid|kids|baby|babys|toddler|toddlers|infant|son|sons|daughter|daughters|nino|ninos|nina|ninas|bebe|bebes|infantil|infantiles|hijo|hija|hijos)$|아이|아기|유아|어린이|애기|아동|아들|딸/;
-const K_PLAIN = /^(?:낡은|오래된|고장난|고장|헌|새|큰|작은|대형|소형|빈|가죽|천|원목|나무|목재|철제|사무용|사무실|학생용|주방|거실|흰색|검은색|갈색|하얀|검은|우리|저희|제|내|저|집|우리집|안양|안양시|안양에서|혹시|지금|그|이|저런|그럼|다|쓴|안|쓰는|안쓰는|쓰던|버릴|무거운|깨진|부서진|망가진|남은|반쯤|[한두세네]|다섯|여섯|\d+)$|^\d+(?:인용|인|단|개|대|cm|m|센티|미터)$|^[일이삼사오]인용$|^(?:싱글|더블)$/;
+const K_PLAIN = /^(?:낡은|오래된|고장난|고장|헌|새|큰|작은|대형|소형|빈|가죽|원목|나무|목재|철제|사무용|사무실|학생용|주방|거실|흰색|검은색|갈색|하얀|검은|우리|저희|제|내|저|집|우리집|안양|안양시|안양에서|평촌|범계|인덕원|만안구|동안구|혹시|지금|그|이|저런|그럼|다|쓴|안|쓰는|안쓰는|쓰던|버릴|무거운|깨진|부서진|망가진|남은|반쯤|[한두세네]|다섯|여섯|\d+)$|^\d+(?:인용|인|단|개|대|cm|m|센티|미터)$|^[일이삼사오]인용$|^(?:싱글|더블)$/;
 const K_TAIL = /^(?:들|을|를|이|가|은|는|도|의|와|과|랑|이랑|하고|이나|나|에|만|까지|부터|로|으로|요|예요|이에요|인데|이고|그리고|버리|버려|버릴|수수료|값|가격|요금|폐기|처리|배출|얼마|한|두|세|네|\d+|개|대|좀|하나|세트|낡은)*$/;
+/** Sizes and kinds the city's table does not name. */
+const KIND = /^(?:queen|king|super|folding|electric|gaming|퀸|킹|슈퍼싱글|접이식|전동|전기)/;
+/** What can follow a thing's name in English or Korean without making it another thing: a "toilet seat" is no toilet. */
+const AFTER = set("disposal pickup collection sticker label stickers labels today tomorrow asap thanks pls plz total each only thrown trash garbage waste bulky tall inch inches one ones broke broken shattered is was then now gone free w wide big go goes going gets that thats which who near until while because its has cost costs");
+const K_AFTER = /^(?:버|처리|폐기|배출|내놓|내다|내버|수거|얼마|가격|값|비용|수수료|요금|스티커|어떻|어디|언제|하나|둘|셋|\d|한|두|세|네|다섯|큰|작은|좀|지금|오늘|내일|같은|등|및|그리고|무료|공짜|안양|이거|이걸|어케|싱글|더블|[일이삼사오]인|돈|은|는|요$|그냥|혹시|신청|있|없|고장|깨|망가|부서|무상|신고|때문|사이즈|총|전부|모두|다 |다$|총|대형|짜리|방문|필요|때)/;
+const BRANDLESS = set("metal steel few several many just only inch other desk table floor standing portable cordless pizza delivery moving parcel shipping soda beer wine soju juice soy orange coca cola pepsi samsung lg hp dell apple android gaming office aa aaa lithium alkaline rechargeable chicken pork beef fish egg clam oyster banana apple winter summer kids child children men women school sports christmas butane camping insecticide mosquito hair bug spray wall leftover instant drip stand ceiling usb smart dishwasher robot stick upright handheld mobile cell home laser inkjet color colour photo");
 const DETERMINER = set("a an the my this that these those one some any empty old used dead broken beer drink drinks beverage food tin soda cola soup tuna metal aluminium aluminum mi un una");
 /** English words that are mostly no thing: "What can I", "book a pickup". */
 const DOUBTFUL = set("can book iron pet milk");
@@ -40,6 +46,8 @@ const like = (a, b) => (isHangul(a) ? isHangul(b) && a.length > 1 && b.length > 
 const alike = (fee) => [fee, ...FEES.filter((one) => one !== fee && (PAIRS.some((pair) => pair.includes(one.en) && pair.includes(fee.en)) || one.words.some((a) => fee.words.some((b) => like(a, b)))))].slice(0, 6);
 const FOR_CHILDREN = /child|crib|tricycle|baby|stroller|car seat/;
 
+/** The rows to choose from when a later message changes the thing. */
+export const doubtful = (fee) => ({ sure: false, lines: alike(FEES.find((one) => one.en === fee.en)) });
 /** The city's rows for a thing: { sure } with its own rows, or { sure: false } with the rows to choose from. */
 function priced({ fee, rest, phrase }) {
   if (!fee) return null;
@@ -70,10 +78,10 @@ function latin(text, spanish) {
     const [a, b] = [found[i - 1], found[i]];
     if (a.last + 1 !== b.first || !joined(b.first)) continue;
     const [head, other] = spanish ? [a, b] : [b, a];
-    found.splice(i - 1, 2, { ...head, first: a.first, last: b.last, rest: [...head.rest, ...other.rest, ...other.said.split(" ").filter((word) => !PLAIN.has(word))], said: `${a.said} ${b.said}` });
+    found.splice(i - 1, 2, { ...head, compound: head.compound || (!head.fee && !!other.fee && !BRANDLESS.has(other.said)), first: a.first, last: b.last, rest: [...head.rest, ...other.rest, ...other.said.split(" ").filter((word) => !PLAIN.has(word))], said: `${a.said} ${b.said}` });
   }
   return found.map((one) => {
-    const rest = [...one.rest], after = spanish || !ITEMS.some((item) => item.words.includes(one.name)); let count = null, from = one.first, to = one.last;
+    const rest = [...one.rest], after = spanish || !ITEMS.some((item) => item.words.includes(one.name)); let count = null, from = one.first, to = one.last, vague = false;
     for (let i = one.first; joined(i) && one.first - i < 6; i--) {
       const { word } = words[i - 1];
       if (word === "s") continue;
@@ -85,20 +93,27 @@ function latin(text, spanish) {
     }
     for (let i = one.last + 1; i < words.length && joined(i) && i - one.last < 6; i++) {
       const { word } = words[i], next = words[i + 1]?.word || "";
+      if (word === "seat" && i === one.last + 1) { vague = true; break; }
       if (PLAIN.has(word) || /^\d/.test(word)) { to = i; continue; }
       if (/^(?:for|para|de|of|made|con|with|sin|without)$/.test(word)) {
         const more = words.slice(i + 1, i + 5).map((each) => each.word);
         const kid = more.slice(0, 3).find((each) => CHILD.test(each)); if (kid) rest.push(kid);
         if (/^(?:con|with|sin|without)$/.test(word) && more.slice(0, 2).some((each) => ["mattress", "colchon", "motor"].includes(each))) rest.push(/^(?:sin|without)$/.test(word) ? word : more[0]);
         if (/^(?:de|made)$/.test(word)) { const noun = word === "made" ? more[1] : next; if (noun && !STOP.has(noun) && !PLAIN.has(noun) && !/\d/.test(noun) && !NUMBERS[noun]) rest.push(noun); }
+        const whom = more.find((each) => !/^(?:a|an|the|my|our|un|una|mi|el|la)$/.test(each)) || "";
+        if (/^(?:for|para)$/.test(word) && !kid && whom && !STOP.has(whom) && !PLAIN.has(whom) && !AFTER.has(whom) && !NUMBERS[whom] && !/^\d|^(?:free|recycling|two|pick|bulky|waste)/.test(whom)) vague = true;
         if (/^\d/.test(next) || NUMBERS[next]) { to = i + 2; }
         break;
       }
-      if (STOP.has(word) || !after) break;
+      if (KIND.test(word)) { rest.push(word); break; }
+      if (STOP.has(word) || AFTER.has(word) || NUMBERS[word]) break;
+      if (!after) { vague = true; break; }
       rest.push(word); to = i;
     }
     const begin = words[from].from, end = words[Math.min(to, words.length - 1)].to;
-    return { ...one, rest, count, from: begin, to: end, phrase: text.slice(begin, end) };
+    // For a thing without a row an unknown noun before it makes another thing: a flower pot, toilet paper.
+    if (one.compound || !one.fee && !after && rest.slice(one.rest.length).some((word) => !/(?:ed|ing|y|ish|en)$|^\d/.test(word) && !BRANDLESS.has(word))) vague = true;
+    return { ...one, rest, vague, count, from: begin, to: end, phrase: text.slice(begin, end) };
   });
 }
 
@@ -114,7 +129,8 @@ function korean(text) {
       const name = K_NAMES.find((one) => { const at = solid.lastIndexOf(one); return at >= 0 && at < words[i].word.length && at + one.length > before && (one.length > 1 || (at === 0 && K_TAIL.test(solid.slice(1)))); });
       if (name && (!hit || name.length > hit.name.length)) hit = { ...NAMES.get(name), n, at: solid.lastIndexOf(name), solid };
     }
-    if (!hit) continue;
+    // "받침대" holds "침대" and is another word.
+    if (!hit || (hit.at === 1 && !/^(?:돌|헌|새|큰|흙|물|내|제|이|그|빈)/.test(hit.solid))) continue;
     const { n, at, solid, ...one } = hit, tail = solid.slice(at + one.name.length), rest = [];
     if (at && !K_PLAIN.test(solid.slice(0, at))) rest.push(solid.slice(0, at));
     if (!K_TAIL.test(tail) && !/^(?:이|가|를|을|은|는|도|랑|이랑|와|과|에|로|으로|예|이에|인데|버|요|들|하고|처리|배출|수거|폐기|수수료|얼마|깨|한테)/.test(tail)) rest.push(tail);
@@ -127,7 +143,14 @@ function korean(text) {
       from = k - 1;
     }
     const next = `${words[i + n]?.word || ""}${joined(i + n + 1) ? words[i + n + 1].word : ""}`, number = /^(\d{1,3}|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네)(?:대|개)/.exec(`${tail.replace(/^[을를이가은는도]/, "")}${joined(i + n) ? next : ""}`)?.[1] || (from < i && words.slice(from, i).map((each) => each.word).find((each) => Number(each) || NUMBERS[each]));
-    found.push({ ...one, said: one.name, rest, count: Number(number) || NUMBERS[number] || null, from: words[from].from, to: words[i + n - 1].to, phrase: text.slice(words[from].from, words[joined(i + n) && K_PLAIN.test(words[i + n].word) ? i + n : i + n - 1].to) });
+    const after = !tail && joined(i + n) ? words[i + n].word : "", vague = !!after && !K_AFTER.test(after) && !KIND.test(after) && !K_PLAIN.test(after) && !K_NAMES.some((name) => name.length > 1 && after.startsWith(name));
+    if (KIND.test(after)) rest.push(after);
+    // "플라스틱 의자" is a chair: a material before a name is no thing of its own.
+    const before = found.at(-1);
+    if (before && !before.tail && before.last === i - 1 && joined(i) && ["plastic-container", "glass-bottle", "broken-glass", "scrap-metal", "mirror", "other-bulky"].includes(before.id) && /^(?:플라스틱|유리|나무|목재|고철|철사|자전거)$/.test(before.said)) { found.pop(); rest.push(before.said); }
+    // "소파 쿠션", "피아노 의자": two bare names side by side are a list or one thing. The first is asked about.
+    else if (before && !before.tail && before.last === i - 1 && joined(i)) { before.vague = true; if (one.fee) rest.push(before.said); }
+    found.push({ ...one, tail, last: i + n - 1, vague, said: one.name, rest, count: Number(number) || NUMBERS[number] || null, from: words[from].from, to: words[i + n - 1].to, phrase: text.slice(words[from].from, words[joined(i + n) && K_PLAIN.test(words[i + n].word) ? i + n : i + n - 1].to) });
     i += n - 1;
   }
   return found;
@@ -148,6 +171,6 @@ export function mentions(text, spanish = null) {
   if (all.some((one) => !inside(plain, one))) all = all.filter((one) => !inside(plain, one));
   return all.map((one) => {
     const broken = BROKEN.test(plain) && one.id === "glass-bottle", either = !broken && !one.rest.length ? EITHER[one.said] || null : null;
-    return { id: broken ? "broken-glass" : one.id, said: one.said, phrase: one.phrase, count: one.count, either, fee: broken ? null : priced(one), from: one.from, to: one.to };
+    return { id: broken ? "broken-glass" : one.id, said: one.said, phrase: one.phrase, count: one.count, either, vague: !!one.vague, fee: broken ? null : priced(one.vague || (one.said === "frame" && /\b(?:bed|mattress)\b/.test(plain)) ? { ...one, rest: [...one.rest, "part"] } : one), from: one.from, to: one.to };
   });
 }

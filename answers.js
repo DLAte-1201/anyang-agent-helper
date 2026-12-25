@@ -55,8 +55,15 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       return hand(reply);
     }
 
-    if (messages.every((message) => message.role === "user")) turn = { facts: [], usedUp: "" };
+    const begins = messages.every((message) => message.role === "user");
+    if (begins) turn = { facts: [], usedUp: "" };
     visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
+    if (begins) {
+      const at = visitor.messages.length - 1;
+      visitor.replies = new Set([...(visitor.replies || [])].filter((one) => one < at));
+      if (visitor.question || visitor.sent) visitor.replies.add(at);
+      visitor.question = null; visitor.sent = false;
+    }
     const words = read(), lang = ["ko", "es"].includes(words?.language) ? words.language : "en";
     const facts = () => [...turn.facts, ...results];
     const finish = (reply) => {

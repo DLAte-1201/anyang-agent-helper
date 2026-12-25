@@ -48,6 +48,7 @@ const NO_LIVING = /^(?:an?|the|my|our|this|that|his|her|their|one|two|house|apar
 const PLACE_ONLY = (text) => text.trim().replace(/\s+(?:and|but|near|next|close|with|since|for|now|where|y|cerca|con)\b.*$/i, "").trim();
 const CITY_NAMES = Object.entries(OTHER_CITIES).map(([name, others]) => [name, new RegExp(`\\b${name}\\b|${others}`, "i")]);
 const once = (make) => { const made = new Map(); return (name) => made.get(name) || (made.set(name, make(name)), made.get(name)); };
+const TOWARD = once((name) => new RegExp(`\\b(?:to|into|a) (?:${name})\\b|(?:${name})(?:시|특별시|광역시)?(?:으로|로)[^.?!]{0,20}(?:이사|전입|옮|가)`, "i"));
 const LEFT = once((name) => new RegExp(`\\b(?:from|left|leaving|desde)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮)`, "i"));
 
 // A place this site does not know at all: "in Atlantis", "역삼동에 살아요". Words that only look like one are left out.
@@ -71,6 +72,9 @@ export function cityIn(text) {
     if (known) return known;
     if (!match[3] && /^\p{Ll}[\p{L} -]+$/u.test(place) && place.split(" ").length < 3) return place.replace(/(?<=^| |-)\p{Ll}/gu, (letter) => letter.toUpperCase());
   }
+  // Where the move goes counts before the place it starts from.
+  const goal = /\bmov|이사|전입|\bmud/i.test(String(text)) && CITY_NAMES.find(([, pattern]) => pattern.test(text) && TOWARD(pattern.source).test(text))?.[0];
+  if (goal) return goal;
   const words = String(text ?? "").replace(/\b(?:near|next to|close to|cerca de) anyang\b(?! station)/gi, " ").replace(/\b(?:not|outside|leaving|left|from|out of)(?: (?!in\b)\w+)? anyang\b|\bnot (?:in|live in|living in) anyang\b|안양(?:시)?(?:이|가|은|는)? ?(?:아니|아닌|아닙|말고|에서 (?:이사|나가|떠나))/gi, " ");
   if (/gwanak-?gu|관악구/i.test(words)) return "Seoul";
   if (HOME_NAMES.test(words)) return "";
@@ -83,17 +87,24 @@ export function cityIn(text) {
 }
 /** Another city named beside Anyang, unless the visitor only came from it. */
 export const otherNamed = (text) => (HOME_NAMES.test(text) && CITY_NAMES.find(([, pattern]) => pattern.test(text) && !LEFT(pattern.source).test(text))?.[0]) || "";
+/** A town's name as the Korean answer writes it. */
+export const koreanTown = (city) => (OTHER_CITIES[city] || "").split("|").find((name) => /^[가-힣]+$/.test(name)) || city;
 export const namesHome = (text) => HOME_NAMES.test(text) && !cityIn(text);
 
 // What can follow "in" and is no place.
 const NO_TOWN = new Set("a an the my our your his her their this that these those which what one two three four five january february march april may june july august september october november december spring summer winter autumn english korean spanish general advance cash person front order case time total bulk half parts pieces korea recycling trash bags bag boxes box paper plastic apartment apartments villa villas villages houses house home here there bed it la el los las mi un una este esta casa efectivo general bolsa bolsas linea internet ingles coreano espanol corea que cual cuanto partes trozos total apartamento apartamentos good bad working use storage perfect fair".split(" "));
-const AT = once((name) => new RegExp(`\\b(?:in|en|at)\\s+(?:central |downtown )?(?:${name})|(?:${name})(?:시|특별시|광역시)?(?:에서|에 있는)(?! ?[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮|쓰던|사용하던|산 |샀|가져온|구입))`, "i"));
+const AT = once((name) => new RegExp(`\\b(?:in|en|at)\\s+(?:central |downtown )?(?:${name})|(?:${name})(?:시|특별시|광역시)?(?: 집)?(?:에서|에 있는)(?! ?[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮|쓰던|사용하던|산 |샀|가져온|구입))`, "i"));
 /** Where the thing to throw away is: {} in Anyang, { city } elsewhere, { ask } when the words leave it open. */
 export function townOf(text) {
   const words = String(text ?? ""), here = /\b(?:in|en|at) anyang\b|안양(?:시|역)?(?:에서|에 있|집)/i.test(words);
-  if (!here) for (const [name, pattern] of CITY_NAMES) if (pattern.test(words) && AT(pattern.source).test(words)) return { city: name };
+  for (const [name, pattern] of CITY_NAMES) if (pattern.test(words) && AT(pattern.source).test(words)) {
+    if (!here) return { city: name };
+    // "In Anyang and in Suwon": the rules of one hold for it alone. Any other pair of towns leaves open where the thing is.
+    return new RegExp(`anyang,? (?:and|y|or|o) (?:in |en )?(?:${pattern.source})|안양(?:이랑|하고|과|시와|와) ?(?:${pattern.source})`, "iu").test(words) ? {} : { ask: name };
+  }
   const city = cityIn(words);
   if (city) return { city };
+  if (/\b(?:resident|living) of\b|\bresident\b/i.test(words) && CITY_NAMES.some(([, pattern]) => pattern.test(words))) return { ask: CITY_NAMES.find(([, pattern]) => pattern.test(words))[0] };
   if (here) return {};
   for (const [, name] of fold(words.toLowerCase()).matchAll(/\b(?:in|en) ([a-z]{3,}(?:-[a-z]+)?)(?=\s*(?:$|[.,;:?!]))/g)) if (!NO_TOWN.has(name) && !HOME_NAMES.test(name) && !mentions(name).length) return { city: name.replace(/^./, (letter) => letter.toUpperCase()) };
   // Still to move, from another city: the thing can be in either.

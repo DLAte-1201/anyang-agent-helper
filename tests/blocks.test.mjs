@@ -132,6 +132,18 @@ for (let i = 0; i < 1500; i++) {
 for (let i = 0; i < 900; i++) { const lang = LANGS[i % 3], row = pick(ROWS), x = pick(row[lang]); add("freething", pick(FREE.toss[lang]).replace("X", x), row.doubt ? { doubt: true, some: row.sums } : { exact: row.sums }); }
 for (let i = 0; i < 300; i++) { const lang = LANGS[i % 3], note = pick(NOTES[lang]), no = pick([true, false, false]); add("freenote", pick(FREE[no ? "not" : "add"][lang])(note), { note: no ? null : note, due: "" }); }
 
+// What the fresh reader of 26 December taught: other days beside the move, parts of a thing, and fines of other matters.
+const BESIDE = { ko: [["잔금은", ""], ["열쇠는", "에 받았고"], ["짐은", "에 보내고"], ["비자 만료는", ""]], en: [["I pay the balance on", ""], ["I get the keys on", ""], ["my visa ends on", ""]], es: [["pago el resto el", ""], ["me dan las llaves el", ""]] };
+const PARTS = { en: ["seat", "cover", "legs", "lock", "stand"], ko: ["커버", "손잡이", "받침대"], es: [] }, MATTERS = { en: ["my driver licence address", "my car registration", "my business address", "my dog's address", "my phone contract address"], ko: ["자동차 주소변경", "사업자등록 주소이전", "강아지 등록 주소변경", "운전면허 주소변경"], es: ["la dirección del coche", "la dirección de mi empresa"] };
+for (const lang of LANGS) {
+  for (const [lead, tail] of BESIDE[lang]) for (const other of ["2026-12-28", "2026-12-30"]) for (const date of ["2027-01-05", "2027-01-08", "2027-01-20"]) for (const who of ["citizen", "foreigner", "overseas"]) for (const turned of [false, true]) {
+    const a = `${lead} ${spell(other, lang)}${tail}`, b = lang === "ko" ? `이사는 ${spell(date, lang)}` : lang === "en" ? `I move on ${spell(date, lang)}` : `me mudo el ${spell(date, lang)}`, join = { ko: " ", en: " and ", es: " y " }[lang];
+    const { must, may } = reports(date, who); add("beside", `${PEOPLE[who][lang]} ${turned ? b + join + a : a + join + b}${lang === "ko" ? "이에요" : ""}. ${WHEN[lang][0]}`, { must, may: [...may, other], sums: LEASE_SUMS });
+  }
+  for (const row of ROWS.slice(0, 20)) for (const part of PARTS[lang]) add("part", lang === "ko" ? `${row.ko[0]} ${part}만 버리는 데 얼마예요?` : `How much is it to throw away just a ${row.en[0]} ${part}?`, { exact: [], part: true });
+  for (const matter of MATTERS[lang]) for (const words of { en: [(x) => `What is the fine if I change ${x} late?`, (x) => `late fee for ${x}?`], ko: [(x) => `${x} 늦으면 과태료 얼마예요?`, (x) => `${x} 안 하면 벌금 있어요?`], es: [(x) => `¿Qué multa hay por no cambiar ${x}?`] }[lang]) add("matter", words(matter), { must: [], may: [], sums: [], either: true });
+}
+
 /** "right", "asked", "referred", or what is wrong. */
 function judge(one, { content, question, tasks, dialogs }) {
   const days = daysOf(content), sums = sumsOf(content), asked = !!question || DOUBT.test(content), refers = REFERS.test(content);
@@ -142,6 +154,7 @@ function judge(one, { content, question, tasks, dialogs }) {
     if (one.note === null || own.length > 1 || own[0].text !== one.note || (own[0].due?.date || "") !== one.due || dialogs.length !== 1 || !dialogs[0].items[0].startsWith(one.note)) return `wrong: note ${JSON.stringify(own.map((task) => [task.text, task.due?.date]))}`;
     return "right";
   }
+  if (one.part) return DOUBT.test(content) || question ? "right" : sums.size || /key=/.test(content) ? "wrong: a part as the whole" : "referred";
   if (one.exact) {
     if (one.notSteps) return sums.size || /key=807/.test(content) ? "wrong: Anyang's rules for another town" : question ? "asked" : refers ? "referred" : "wrong: silent";
     if (DOUBT.test(content)) return "asked";
@@ -157,12 +170,13 @@ function judge(one, { content, question, tasks, dialogs }) {
   return whole ? "right" : asked ? "asked" : refers && !days.size ? "referred" : `wrong: incomplete, days ${[...days]} sums ${[...sums]}`;
 }
 
-const count = {}, gaps = [];
-for (const [part, kinds] of [["days and people", ["move", "plan"]], ["things, prices and towns", ["thing", "pair"]], ["fines, leases and notes", ["fine", "lease", "note"]], ["two errands", ["two"]], ["the same in freer words", ["free", "freething", "freenote"]]]) test(`${part}: right, a question or a referral, never wrong`, async () => {
+const count = {}, gaps = [], shape = { answer: 0, question: 0, referral: 0 };
+for (const [part, kinds] of [["days and people", ["move", "plan"]], ["things, prices and towns", ["thing", "pair"]], ["fines, leases and notes", ["fine", "lease", "note"]], ["two errands", ["two"]], ["the same in freer words", ["free", "freething", "freenote"]], ["other days, parts and other matters", ["beside", "part", "matter"]]]) test(`${part}: right, a question or a referral, never wrong`, async () => {
   setToday(TODAY); const bad = [];
   for (const one of cases.filter(({ kind }) => kinds.includes(kind))) {
     empty(); const reply = await play(one.text), verdict = judge(one, reply);
     const key = verdict.startsWith("wrong") ? "wrong" : verdict; (count[one.kind] ??= { right: 0, asked: 0, referred: 0, wrong: 0 })[key]++;
+    shape[reply.question || DOUBT.test(reply.content) ? "question" : key === "referred" || one.refers ? "referral" : "answer"]++;
     if (key === "wrong") bad.push(`${one.kind} | ${one.text} | ${verdict}`); else if (key !== "right") gaps.push(`${key} ${one.kind} | ${one.text}`);
   }
   empty(); if (process.env.GAPS) console.log(bad.join("\n"));
@@ -170,7 +184,7 @@ for (const [part, kinds] of [["days and people", ["move", "plan"]], ["things, pr
 });
 test("at least two thousand messages, and the plain ones are answered, not only asked back", () => {
   const all = Object.values(count).reduce((sum, one) => { for (const key of Object.keys(one)) sum[key] = (sum[key] || 0) + one[key]; return sum; }, {});
-  if (process.env.COUNT) console.log(JSON.stringify({ messages: cases.length, different: new Set(cases.map((one) => one.text)).size, ...all, by: count }));
+  if (process.env.COUNT) console.log(JSON.stringify({ messages: cases.length, different: new Set(cases.map((one) => one.text)).size, ...all, shape, by: count }));
   if (process.env.ASKED) console.log(gaps.join("\n"));
   assert.ok(new Set(cases.map((one) => one.text)).size >= 2000); assert.ok(all.right / cases.length > 0.8, JSON.stringify(all));
 });

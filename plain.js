@@ -1,6 +1,7 @@
 // Writes the site's facts as text, in English, Korean or Spanish. No model has a word in it.
 
 import { ITEMS, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
+import { koreanTown } from "./desk.js";
 import { ITEMS_ES, TASKS_ES, WAYS_ES } from "./spanish.js";
 
 /** "en", "ko" or "es". Any other language gets the English facts. */
@@ -166,7 +167,7 @@ export function noEntry(asked, lang) {
 
 /** Why the desk refused, in the visitor's language. The page's own boxes use it too. */
 export function refusalText(result, language) {
-  const lang = codeOf(language), city = result.city === "another city" ? pick(lang, "", "다른 도시", "otra ciudad") : result.city;
+  const lang = codeOf(language), city = result.city === "another city" ? pick(lang, "", "다른 도시", "otra ciudad") : lang === "ko" ? koreanTown(result.city) : result.city;
   if (result.field === "item") return result.asked ? noEntry(result.asked, lang) : pick(lang, stop(result.reason), "버릴 물건 하나를 적어 주세요. 예: 소파.", "Escribe una sola cosa para tirar, por ejemplo: sofá.");
   if (result.field === "city") return lang === "en" ? result.reason : result.known
     ? pick(lang, "", `이 사이트는 안양시 규정만 알고 있는데 ${city} 이야기를 하셨습니다. 쓰레기 배출 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.`, `Este sitio solo conoce las normas de Anyang y has nombrado ${city}. Cada ciudad tiene sus propias normas y oficinas. Pregunta en esa ciudad o llama al 110, la línea de ayuda del gobierno para todas las ciudades. Si tu casa está en Anyang, dímelo.`)

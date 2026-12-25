@@ -13,9 +13,15 @@ export const setToday = (date) => { desk.now = () => Date.parse(`${date}T03:00:0
 export const empty = () => { desk.tasks = []; desk.move = null; };
 
 /** `thing`: what the careless model looks up. `desks`: which desks it calls. `answer`: yes or no in every dialog. */
-export async function play(messages, { thing = "sofa", desks = ["waste_desk", "moving_desk"], answer = true, broken = false } = {}) {
+export async function play(messages, more = {}) {
+  const all = [messages].flat(); let reply; visitor.question = null; visitor.replies = null; visitor.vetoed = 0;
+  // Each message is a turn of its own, as in a real chat.
+  for (let i = 1; i <= all.length; i++) reply = await turn(all.slice(0, i), more);
+  return reply;
+}
+async function turn(messages, { thing = "sofa", desks = ["waste_desk", "moving_desk"], answer = true, broken = false } = {}) {
   const dialogs = [], user = [messages].flat().flatMap((content, i, all) => (i < all.length - 1 ? [{ role: "user", content }, { role: "assistant", content: "ok" }] : [{ role: "user", content }]));
-  Object.assign(visitor, { messages: null, declined: "", vetoed: 0, question: null, confirm: async (one) => { dialogs.push(one); return answer; } });
+  Object.assign(visitor, { messages: null, declined: "", confirm: async (one) => { dialogs.push(one); return answer; } });
   let models = 0;
   const llm = { chat: async (call) => {
     models++; if (broken) throw new Error("timeout");
