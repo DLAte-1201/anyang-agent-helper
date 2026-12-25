@@ -20,31 +20,28 @@ At the end of September 2026, 12,686 foreign nationals were registered in Anyang
 
 The agents run in the visitor's browser on the challenge's reference runtime. Each action calls the same function as the page's own buttons (`desk.js`), so both work from the same rules.
 
-- Dates are worked out in code. A plan is refused when the date does not fall on the weekday the visitor named, when two moving days are named, or when the moving day, the status or whether they rent is missing. The page asks one short question instead. A day without a year is read from the tense: "I moved on September 1" lies behind, "I move" ahead. The lease report is counted from the day of signing, never from the move.
-- A last day on a Saturday, Sunday or public holiday moves to the next working day, for the move report and for the lease report, in the answer and in the calendar file. A foreign resident whose last day has passed is sent to the immigration office, which alone takes a late report. The holidays stand in `data.js` through 2028 and a test compares them with the decree and the lunar calendar.
-- The checklist's deadlines can be saved as a calendar file (`calendar.js`). It holds only the last days the rules set, with their official pages, and no reminder.
-- Before every change an agent makes to the checklist, the page shows where it goes and what it writes, and the visitor presses yes or no. A note may hold only the visitor's own words and day.
-- The model chooses which desk, which lookup and which match. No sentence of it is shown in English, Korean or Spanish: on a topic without data the answer is a fixed line with the city's phone number. In English, Korean and Spanish the whole answer is written by code from the data files (`answers.js`, `plain.js`, `spanish.js`). In any other language the model gets the checked text alone and tries to translate it; a sentence with a price, or with a figure the checked text does not hold, is dropped, and the checked facts always follow in English.
-- What a visitor claims, such as a price, is never repeated as a fact.
-- Moving day, signing day, status and renting are read from the visitor's own words (`visitor.js`), and "not a foreigner" or "my wife is a citizen" does not count as theirs. After a no, nothing is written until their next message. When the visitor says not to change the list, nothing changes it until they ask for a change.
-- A question about another city gets no rules from Anyang. The page says so and names the government help line, 110. A place it does not know is asked about first.
-- When the site has no answer, such as collection hours, the agents say so and give the city's phone number. Where two official pages differ, the answer says that too. Prices for bulky things people often ask about are copied from the city's list with the day they were read, and the list is linked. Where no line of the list surely fits the thing, no price is given.
-- The lookup and the buttons know English, Korean and Spanish.
+How an answer is made. The agents choose the desks, look things up and carry out changes to the list. The page writes the answer. In English, Korean and Spanish it reads the visitor's own words (`visitor.js`, `things.js`) and shows a fee, a day, a fine or an office only when what it depends on is certain: the event, the person, the town, the one day, the row of the city's table. When something is missing or can be read in two ways, it asks one question with buttons, or gives a phone number (`reply.js`). No sentence of the model is shown, in any language.
 
-## Tested, with the misses
+- Days. Two possible days, a weekday that does not fit its date, a weekday alone or "next month" are asked back. A day without a year follows the tense, and when it is more than half a year away both years are offered. The lease report is counted from the day of signing, never from the move.
+- A last day on a Saturday, Sunday or public holiday moves to the next working day. The holiday list in `data.js` runs from October 2025 to December 2028. A test compares it with the calendar data of the Korea Astronomy and Space Science Institute, with May 1 and July 17, 2026 added from the amended law. Beyond that span no day is worked out.
+- Persons. Each person in a message with a status of their own gets their own rule. Someone who is not registered gets none, only the number of the Immigration Contact Center.
+- Prices. The words beside a thing count: a stone sofa is no sofa. When a word is not in the city's row, the rows with a like name are shown to choose from.
+- Fines. A fine belongs to its report. For births, marriages and other reports the site has no facts and says so.
+- Towns. A thing in another town gets no price and no steps from Anyang, only 110, the government help line.
+- The checklist. Before each change an agent makes, the page shows every input and every line it writes, and the visitor presses yes or no. A note is the visitor's own clause, whole. After a no, nothing is written until their next message. The list is read with today's date, so a late task names the right office. Its last days can be saved as a calendar file, without a reminder.
+- Another language. The agents look the thing up, and the answer is the checked English text. It gives no day for the visitor's own case and no single price.
+- Where two official pages differ, the answer says so. This is not legal advice, and each answer links its official pages.
 
-An AI model from another company marked our answers against the official pages. It marked builds before the present one, and the present build repairs what it found. Thirty errands: the agents three times each, the buttons once.
+## Tested, and what that does not show
 
-- Agents: 77 of 90 right (build `eb4a04b`). The 13 misses: broken glass sent to the wrong bag (3), wire hangers sent to scrap metal (3), milk cartons without the place to bring them (3), leftover paint answered with a phone number only (3), a half-translated Spanish answer (1).
-- Buttons: 22 of 30 right (build `f5b6284`). The 8 misses: batteries with cartons, a foreign resident's plan and a spray can with English steps for a Korean speaker, paint, a list filled although the visitor wanted it left alone, broken glass, a lease report worked out from an invented moving day, a Spanish mattress question that needed the English word.
-- The same check found worse faults outside the thirty: a false price from the visitor repeated as a fact, "not a foreigner" read as a foreigner, a list written to after the visitor had said no, Anyang's rules given for another city. Each has a test now (`tests/check3.test.mjs`).
-- A fourth reading of build `6618189` by the same outside model found more: a lease report whose last day fell on a holiday, late foreign residents sent to the wrong office, the price of a bed for a bed frame, "Korean with a foreign wife" read as a foreigner. Each has a test now (`tests/strict4.test.mjs`).
-- These checks read words by rules. A sentence nobody thought of can still be misread, which is why each answer links its official page.
-- The present build has not been marked yet. No residents have tested the site.
+- `npm test` runs 170 checks. One of them puts 9,827 messages together from building blocks (event, person, town, wording of the day, thing with its qualifier, negation, two errands, three languages), works out the right answer from the blocks and the official tables, and plays each through the page with a deliberately careless model. In 5,313 the answer was given, in 2,576 the page asked back, in 1,938 it referred, such as for a sofa in another town. None was wrong. In 72 it asked back although the message held the answer.
+- These messages are ours. A sentence nobody thought of can still be misread, which is why each answer links its page.
+- An AI model from another company read earlier builds against the official pages and found faults each time. Each fault it reported has a test now (`tests/check3.test.mjs`, `strict4`, `strict5`). It has not read the present build, and there is no score for it yet.
+- A second reader, an AI that had not seen the code, tried 918 messages of its own and found some 25 kinds of fault, such as the day of the last payment taken for the moving day. The kinds that gave a wrong fee, day, fine or note were repaired and have tests (`tests/fresh.test.mjs`). It has not read the repaired build. No residents have tested the site.
 
 ## Where the facts come from
 
-Anyang City's own pages, the national free appliance pickup service, Government24, the ministries' guides, the fire agency, the Anyang Urban Corporation, which sells the city bags, and the laws themselves. Links are in `data.js`, next to the Korean wording of each rule. This is not an official city site.
+Anyang City's own pages, the national free appliance pickup service, Government24, the ministries' guides, the fire agency, the Anyang Urban Corporation, which sells the city bags, and the laws themselves. Links are in `data.js`, next to the Korean wording of each rule. They were read between 22 and 26 December 2026. This is not an official city site.
 
 ## The model
 
