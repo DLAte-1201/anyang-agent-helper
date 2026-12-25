@@ -4,6 +4,7 @@ import { desk, fold } from "./desk.js";
 import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
+import { planLines } from "./site-actions.js";
 import { refusalText, rideText, taskText, wasteText } from "./plain.js";
 import { languageOf } from "./visitor.js";
 
@@ -42,8 +43,8 @@ function drawWaste(result, own = lang) {
       el("header", {}, el("strong", {}, text.way), own === "ko" ? null : ko(item.way.ko)),
       el("h3", {}, text.name, " ", own === "ko" ? null : ko(item.ko)),
       el("ol", {}, ...text.steps.map((step) => el("li", {}, step))),
-      ...text.extra.map((line) => el("p", { className: line === item.not ? "not" : "" }, line)),
-      el("blockquote", {}, ko(item.city), " ", links([item.source, item.fee?.page, ...item.more].filter(Boolean), own)),
+      ...text.extra.map((line) => el("p", { className: line === item.not ? "not" : "price" }, line)),
+      el("blockquote", {}, ko(item.city), " ", links([item.source, ...(item.fee?.lines || []).map((line) => line.page), ...item.more].filter(Boolean), own)),
     ),
   );
   }
@@ -108,7 +109,7 @@ function drawChecklist() {
   });
   const save = el("button", { type: "button", className: "quiet", id: "save-calendar" }, word("calendar"));
   save.addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([calendarFile(checklist, move?.status, lang)], { type: "text/calendar;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([calendarFile(desk.getPlan().checklist, move?.status, lang)], { type: "text/calendar;charset=utf-8" }));
     el("a", { href: url, download: "anyang-deadlines.ics" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   });
@@ -170,9 +171,8 @@ function start() {
   $("move-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const wanted = wish();
-    const { replaces = [], checklist = [] } = desk.previewMove(wanted);
-    const lines = (tasks) => tasks.map((text) => `- ${text}`).join("\n");
-    if (replaces.length && !window.confirm(`${word("replace")}\n\n${word("goes")}:\n${lines(replaces)}\n\n${word("comes")}:\n${lines(checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`))}`)) return showMove();
+    const preview = desk.previewMove(wanted), lines = (tasks) => tasks.map((text) => `- ${text}`).join("\n");
+    if (preview.ok && preview.replaces.length && !preview.same && !window.confirm(`${word("replace")}\n\n${word("goes")}:\n${lines(preview.replaces)}\n\n${word("comes")}:\n${lines(planLines(preview))}`)) return showMove();
     const result = desk.planMove(wanted);
     redrawDates = () => {}; $("move-dates").replaceChildren();
     $("move-error").textContent = result.ok ? (result.overdue ? word("late") : "") : refusalText(result, lang);
@@ -203,6 +203,10 @@ function start() {
     $("sources").append(el("li", {}, el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title)));
   }
   desk.onChange(drawChecklist);
+  // A list that stays open overnight is read anew: after its last day a task names another office.
+  let day = desk.getPlan().today.date;
+  const newDay = () => { const { date } = desk.getPlan().today; if (date !== day) { day = date; drawChecklist(); redrawDates(); redrawLease(); } };
+  setInterval(newDay, 60_000); document.addEventListener("visibilitychange", newDay); window.addEventListener("focus", newDay);
   desk.onChange(showMove);
   showMove();
   drawChecklist();

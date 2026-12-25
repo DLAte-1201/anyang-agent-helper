@@ -1,8 +1,7 @@
 name: make-demo-video
 on:
+  # By hand only. It makes a plain slide film, not the entry film: that one is shot on the live page.
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/make-video.yml']
 jobs:
   video:
     runs-on: ubuntu-latest
@@ -21,12 +20,12 @@ jobs:
               return ImageFont.truetype(p, size)
           slides=[
            ('Anyang Agent Helper', ['An open agentic website for daily life', 'in Anyang, South Korea', '', 'Open Agentic Web Challenge demo']),
-           ('The problem', ['Local information - recycling days, bulky waste,', 'subway routes, moving paperwork - is scattered', 'across notices and websites.', 'New residents do not know where to ask.']),
-           ('What I built', ['A front-man agent greets visitors and routes', 'each question to a specialist agent:', '', 'recycling_agent   transit_agent   checklist_agent']),
-           ('Live demo', ['Ask: How do I recycle a PET bottle?', '-> recycling_agent explains separation.', '', 'Ask: Anyang Station to Beomgye Station?', '-> transit_agent explains the transfer.']),
-           ('Agentic web pieces', ['agent-manifest.json - discovery manifest', 'anyang_helper.network.json - agent network', 'runtime.js - browser runtime', '', 'Other agents can discover and use this site.']),
-           ('Site actions and safety', ['get_local_guide(topic) - read-only', 'create_checklist(title, items) - write,', 'only after explicit user confirmation,', 'saved only in the visitor browser.', 'Bring your own LLM key - never sent to the site.']),
-           ('Try it', ['dlate-1201.github.io/anyang-agent-helper', '', 'Demo mode works with no API key.', 'Built in Anyang. Thank you!']),
+           ('The problem', ['Rules for waste, moving reports and leases', 'stand on many Korean pages.', 'Many new residents do not read Korean.']),
+           ('What I built', ['front_man takes the question and calls', 'waste_desk or moving_desk. It plans subway', 'rides itself, with the action plan_route.', '', 'front_man   waste_desk   moving_desk']),
+           ('Try these', ['How do I throw away an old sofa and a laptop?', '-> waste_desk looks up each thing.', '', 'From Anyang Station to Beomgye Station?', '-> front_man plans the ride.']),
+           ('Agentic web pieces', ['agent-manifest.json - discovery manifest', 'anyang_helper.network.json - agent network', 'actions.json - the seven site actions', 'runtime/ - browser runtime, copied unchanged']),
+           ('Site actions and safety', ['find_disposal, plan_route, get_move_plan,', 'about_site - read only', 'plan_move, add_checklist_item - write,', 'clear_checklist - delete. Each shows a', 'preview and waits for yes or no.']),
+           ('Try it', ['dlate-1201.github.io/anyang-agent-helper', '', 'No key needed, with a daily limit.', 'Not an official city site.']),
           ]
           for i,(title,lines) in enumerate(slides):
               img=Image.new('RGB',(1280,720),(13,110,79))
@@ -50,11 +49,3 @@ jobs:
         with:
           name: demo-video
           path: demo.mp4
-      - name: Publish demo video to repo
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp slides/00.png cover.png
-          git add demo.mp4 cover.png
-          git commit -m "Add demo video and cover" || echo nothing-to-commit
-          git push
