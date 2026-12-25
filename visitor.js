@@ -442,7 +442,9 @@ export function notesIn(text, today) {
     if (/^(?:it|this|that|them|these)\b|\b(?:no wait|wait no|I mean|scratch that)\b/i.test(note)) { unsure = true; spans.push([from, to]); return; }
     spans.push([from, to]);
     const { found, text: left } = daysAt(note, today), days = new Set(found.map((one) => one.date));
-    notes.push({ text: note, due: days.size === 1 && Date.parse([...days][0]) >= today && !found.some((one) => BESIDE.test(note.slice(0, one.from)) || /(?:\bnot(?: on)?|\bno(?: el)?)\s*$/i.test(note.slice(0, one.from)) || /^\s*(?:에는?\s*)?(?:전|이전|이후|후|부터|말고)(?!입|월|세|화|기|에 ?살)/.test(note.slice(one.to))) && !LOOSE.test(left) && !choicesIn(left, found).length && !weekdaysIn(left, today).length ? [...days][0] : "" });
+    // The day of a move is not the last day of its report: "12월 30일 이사 전입신고" is saved without a day.
+    const reportsMove = /전입|신고|\b(?:report|register|registration|filing)\b|\bdeclara/i.test(note) && /이사|입주|전입 ?(?:일|날)|\b(?:mov(?:e|ed|ing))\b|\bmud/i.test(note) && !/까지|기한|마감|\b(?:by|before|due|deadline|until|hasta|antes)\b/i.test(note);
+    notes.push({ text: note, due: !reportsMove && days.size === 1 && Date.parse([...days][0]) >= today && !found.some((one) => BESIDE.test(note.slice(0, one.from)) || /(?:\bnot(?: on)?|\bno(?: el)?)\s*$/i.test(note.slice(0, one.from)) || /^\s*(?:에는?\s*)?(?:전|이전|이후|후|부터|말고)(?!입|월|세|화|기|에 ?살)/.test(note.slice(one.to))) && !LOOSE.test(left) && !choicesIn(left, found).length && !weekdaysIn(left, today).length ? [...days][0] : "" });
   };
   for (const match of text.matchAll(/[^.!?\n]+(?:[.](?=\d)[^.!?\n]*)*[.!?]*/g)) {
     const sentence = match[0], hits = [...sentence.matchAll(ADDS)].filter((hit) => !/\p{L}$/u.test(sentence.slice(0, hit.index)));

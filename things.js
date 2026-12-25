@@ -167,11 +167,20 @@ const GONE_LEAD = /(?:\b(?:not|forget(?: about)?|skip|except|instead of|keep(?:i
 const GONE_TAIL = /^s? (?:is|are|was|were)? ?(?:already |now )?(?:gone|sold|staying|thrown (?:out|away))\b|^s? (?:ya no|se queda)\b/;
 /** "Legs of a sofa", "의자 바퀴", "세탁기 호스": a part, a cover or a thing made for it is another thing. */
 const PART_KO = /^(?:용(?= )|(?:이?랑|하고|와|과) ?(?:모양(?:이)? ?)?비슷|(?:의)? ?(?:다리|바퀴|날개|호스|선반|안장|커버|덮개|코드|전선|손잡이|문짝|문 ?(?:한|두|만|하나)|클리너|세제|리모컨|필터|헤드|등받이|팔걸이|받침)(?!\S*(?:포함|달린|있는)| ?(?:달린|있는|딸린|까지|포함|붙)))/, PART_ONLY_KO = /^(?:의)? ?(?:서랍|유리|뚜껑|쿠션|방석|솜|천)(?:[가-힣]{0,2})? ?(?:만|따로|하나만|하나 ?버)/;
-const PART_EN = /\b(?:legs?|wheels?|drawers?|doors?|handles?|covers?|cushions?|lid|shelf|shelves|hose|cord|cable|blades?|saddle|seat|armrests?|cleaner)(?: only)? (?:of|from|off) (?:the|a|an|my|our) (?:[a-z-]+ )?$/, PART_ES = /(?:^|[^a-z])(?:patas?|ruedas?|cajon(?:es)?|puertas?|asas?|fundas?|cojin(?:es)?|tapa|estantes?|manguera|cable|aspas?|sillin) (?:del|de la|de mi|de un|de una|de) (?:[a-z]+ )?$/;
+const PART_EN = /\b(?:legs?|wheels?|drawers?|doors?|handles?|covers?|cushions?|lid|shelf|shelves|hose|cord|cable|blades?|saddle|seat|armrests?|cleaner|remote(?: control)?|filter)(?: only)? (?:of|from|off) (?:the|a|an|my|our) (?:[a-z-]+ )?$/, PART_ES = /(?:^|[^a-z])(?:patas?|ruedas?|cajon(?:es)?|puertas?|asas?|fundas?|cojin(?:es)?|tapa|estantes?|manguera|cable|aspas?|sillin|mando|filtro) (?:del|de la|de mi|de un|de una|de) (?:[a-z]+ )?$/;
 const WHOLE_THING = /통째|통으로|전체|붙어 ?있|까지 ?다|멀쩡|\bwhole\b|\bentero\b/;
+/** Where the name itself stands: "유아용책상세트" is written with spaces too, and words before it are no part of it. */
+function whereSaid(plain, one) {
+  const korean = /[가-힣]/.test(one.said), hit = korean && new RegExp([...one.said].map((letter) => letter.replace(/[^가-힣a-z0-9]/g, "\\$&")).join(" ?")).exec(plain.slice(one.from));
+  const from = hit ? one.from + hit.index : Math.max(plain.indexOf(one.said, one.from), one.from);
+  return { from, to: korean ? from + (hit ? hit[0].length : one.said.length) : one.to };
+}
+/** "바퀴만 떼서 버리면": only the piece is to go. */
+const PIECE_KO = /^(?:의)? ?(?:모터|문짝|문|날개|호스|선반|서랍|다리|바퀴|뚜껑|유리|상판) ?만 ?(?:떼서|떼어|빼서|분리해서|따로)? ?버(?:리|려|릴)/;
 /** "" for a thing the message wants to be rid of as a whole, "gone" for one it rejects or no longer has, "part" for a piece of one. */
 export function fateOf(plain, one) {
-  const at = Math.max(plain.indexOf(one.said, one.from), one.from), lead = plain.slice(0, at), clause = lead.slice(Math.max(...[".", "?", "!", ";", ",", "\n"].map((mark) => lead.lastIndexOf(mark))) + 1), tail = plain.slice(/[가-힣]/.test(one.said) ? at + one.said.length : one.to).split(/[.?!;\n]/)[0];
+  const spot = whereSaid(plain, one), at = spot.from, lead = plain.slice(0, at), clause = lead.slice(Math.max(...[".", "?", "!", ";", ",", "\n"].map((mark) => lead.lastIndexOf(mark))) + 1), tail = plain.slice(spot.to).split(/[.?!;\n]/)[0];
+  if (PIECE_KO.test(tail)) return "part";
   // "냉장고 문짝은 떼서 버렸고": the part is gone, the thing is still there and no longer whole.
   if (/^(?:의)? ?(?:모터|부품|기판|냉각기|컴프레서|드럼|문짝|문|날개|호스|선반|서랍|다리|바퀴|뚜껑|유리)\S{0,3} ?[^.?!]{0,8}(?:빼|뺐|떼|뗐|뗀|버렸|버린|팔았|없)/.test(tail)) return "";
   if (GONE_KO.test(tail) || GAVE_UP_KO.test(tail) || GONE_TAIL.test(tail) || GONE_LEAD.test(clause)) return "gone";

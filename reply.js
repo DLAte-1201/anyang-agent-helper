@@ -27,7 +27,7 @@ const BAGS = /\bbags?\b|봉투|\bbolsas?\b/i, OLD_BAGS = /타 ?(?:시|지역)|(?
 const RIDES = /subway|\btrain\b|metro|\bride\b|station|\bline [1-9]|지하철|전철|역에서|역까지|호선|\btren\b|\bestaci[oó]n/i;
 const SICK = /\bfever\b|\bpharmac|\bdoctor\b|\bhospital\b|\bclinic\b|\bambulance\b|\bemergency\b|열이 (?:나|있)|소아과|약국|응급|병원|\bfarmacia|\bmédico\b|\bfiebre\b|\burgencias?\b/i;
 const HELLO = /^\s*(?:hello|hi|hey|good (?:morning|afternoon|evening)|thanks?|thank you|안녕|감사|고마|고맙|hola|buen[oa]s|gracias)(?!\p{L}{4})/iu;
-const LISTS = /(?:남은|내) ?일정|\b(?:check ?list|list)\b|목록|리스트|\blista\b/i;
+const LISTS = /(?:남은|내) ?일정|(?:일정|할 ?일)(?:을|를|이)? ?(?:다시 ?)?(?:보여|뭐)|\b(?:check ?list|list)\b|목록|리스트|\blista\b/i;
 // Errands people bring to a city office that this site holds nothing about.
 const OUTSIDE = /(?:주민 ?센터|행정복지센터|동사무소|구청|시청)[^.?!]{0,6}(?:주소|위치|전화|번호)|확인서|증명서|등본|초본|\b(?:birth|newborn|born|baby|married|cars?|vehicles?|driver licen[cs]e|regist\w* (?:my|our|a|the) (?:\w+ )?(?:baby|son|daughter|child)|marriage|marry|wedding|divorce|death|dead|funeral|passport|visa (?:extension|renewal)|extend my visa|driv(?:er'?s|ing) licen[cs]e|health insurance|pension|tax(?:es)?|school|kindergarten|day ?care|parking|internet (?:line|contract|provider)|bank account|seal certificate|dog|cat (?:regist|licen)|pet registration|job|library)\b|출생|출산|태어|혼인|자동차 ?등록|차량 ?등록|결혼 ?신고|이혼|사망|장례|여권|비자 ?연장|운전면허|건강보험|국민연금|세금|재산세|주민세|학교|유치원|어린이집|주차|누수|체납|가스 ?요금|인감|반려동물 ?등록|도서관|통장 ?개설|\b(?:nacimiento|recién nacid[oa]|beb[eé](?!\p{L})|matrimonio|divorcio|defunción|pasaporte|renovar (?:mi |el )?visado|carné de conducir|seguro (?:médico|de salud)|impuestos?|escuela|colegio|guardería|aparcamiento|biblioteca)\b/iu;
 const ASKS_US = /\b(?:can|could|will|would) you\b[^.?!]*\b(?:book|pay|file|submit|apply|order|arrange|call|report|register)\b|\b(?:book|pay|file|submit|arrange|order)\b[^.?!]*\bfor me\b|(?:예약|신청|신고|납부|결제|접수)\s?(?:좀 |대신 )?(?:해\s?(?:줘|주|줄)|대신)|\b(?:puedes|podrías|podéis) [^.?!]*(?:reservar|pagar|pedir|solicitar|declarar)/i;
@@ -132,7 +132,7 @@ export function wantedIn(text, spanish = false) {
 const APART = /분해(?! ?(?:안|하지|없이|금지))|해체|뜯어|(?:부품|모터|기판|냉각기|컴프레서|콤프레샤|문짝|드럼|열교환기)[^.?!]{0,8}(?:빠|없|(?<!안 ?)(?:뺀|빼|뺐|떼|뗐|뗀|팔))|껍데기만|몸통만|\bdismantl|\bdisassembl|\b(?:took|taken|take)\b[^.?!]{0,20}\bapart\b|\bin (?:pieces|parts)\b|\bmissing parts\b|\bdesmont|\bdesarm|\bdespiez|\ben piezas\b/i;
 const APPLIANCES = ["large-appliance", "other-appliance", "small-appliance", "tiny-appliance", "tv"];
 /** Things people ask for that neither the city's pages nor this site's list settle. */
-const UNLISTED = /석고 ?보드|벽돌|시멘트|콘크리트|(?<![가-힣])(?:화분 ?)?흙|타일|아크릴 ?판?|대리석(?! ?식탁)|안테나|전기 ?매트 ?코드|\\b(?:plasterboard|drywall|bricks?|cement|concrete|tiles?|soil)\\b|\\b(?:ladrillos?|cemento|azulejos?|baldosas?|escayola)\\b|커피 ?(?:찌꺼기|가루|박)|\bcoffee grounds?\b|\bposos de café\b|형광등|전구|\b(?:fluorescent (?:lamp|tube)|light ?bulb)s?\b|\btubos? fluorescentes?\b|\bbombillas?\b/i;
+const UNLISTED = /석고 ?보드|(?<![가-힣])(?:시너|신나(?=$|[ ,.?!]|를|랑|하고|통))|\bthinner\b|\bdisolvente\b|벽돌|시멘트|콘크리트|(?<![가-힣])(?:화분 ?)?흙|타일|아크릴 ?판?|대리석(?! ?식탁)|안테나|전기 ?매트 ?코드|\b(?:plasterboard|drywall|bricks?|cement|concrete|tiles?|soil)\b|\b(?:ladrillos?|cemento|azulejos?|baldosas?|escayola)\b|커피 ?(?:찌꺼기|가루|박)|\bcoffee grounds?\b|\bposos de café\b|형광등|전구|\b(?:fluorescent (?:lamp|tube)|light ?bulb)s?\b|\btubos? fluorescentes?\b|\bbombillas?\b/i;
 /** The thing named before stays or goes to somebody else. */
 const KEPT = /기부|그냥 ?(?:쓸|쓰)|안 ?버(?:릴|려|리)|\b(?:keep|donate|donating)\b|\b(?:donar|me lo quedo)/iu;
 /** The day and the hour the bins are emptied, which this site does not hold. */
@@ -234,6 +234,9 @@ export function compose(given, facts, lang) {
       if (apart.length) parts.push(topicsText(["apart"], lang));
       parts.push(...desk.answered(sure.filter((one) => !apart.includes(one))).map((item) => waste(item, lang)));
       if (open) ask("thing", say("guess", lang), open.vague ? [askThing(open.id, lang, open.fee?.lines[0])] : open.either.map((id) => askThing(id, lang)));
+      // "페인트랑 시너", "tiles and a chair": the one without an entry is named beside the one that has one.
+      const alone = things.length > 0 && UNLISTED.exec(request);
+      if (alone && (/^(?:이?랑|하고|와|과|,| ?(?:and|y|or|o)\b)/i.test(request.slice(alone.index + alone[0].length)) || /(?:랑|하고|와|과|,|\b(?:and|y|or|o)(?: (?:some|a|the|old|unos?|unas?|los|las))*) ?$/i.test(request.slice(0, alone.index)))) parts.push(noEntry(alone[0], lang));
       if (!things.length) {
         const found = UNLISTED.test(request) || COLLECTION_DAY.test(request) ? [] : facts.filter(({ result }) => result?.matches).flatMap(({ result }) => result.matches.slice(0, 2).map((one) => one.id)).filter((id) => id !== "furniture"), missing = facts.find(({ result }) => result?.field === "item");
         if (nothing) { if (aside2.part.length) ask("thing", say("unknown", lang)); else if (!parts.length) ask("thing", say("thing", lang)); }

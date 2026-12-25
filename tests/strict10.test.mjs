@@ -15,6 +15,10 @@ for (const [name, file, least, most] of [["two hundred messages against the four
   if (process.env.COUNT) console.log(JSON.stringify({ file, ...all }));
   assert.deepEqual(bad, []); assert.ok(all.right >= least && all.asked <= most, JSON.stringify(all));
 });
+test("forty more, written after the repair: the first run had three wrong, now one whose expectation leaves no room for the right answer", async () => {
+  const bad = []; for (const [, want, text] of lines("blind10-messages.txt")) if (grade(want, await say(text))[0] === "wrong") bad.push(text);
+  assert.deepEqual(bad, ["남은 페인트랑 시너 버리는 법"]);
+});
 // Four expectations were written wrongly and are not changed after a run: a stamp question need not say the last day again, a cushion
 // does go into the city bag, and a preview that takes the lease off the list has to name it.
 const MISWRITTEN = new Set(["1.4", "18.2", "23.2", "24.2"]);
@@ -32,6 +36,8 @@ test("rule 1: a count of days beside another day is offered and asked for, never
   const pressed = await say("12월 1일 말고 그 이틀 뒤 이사 전입마감", "저는 대한민국 국민이에요."); assert.doesNotMatch(pressed.content, DAY); assert.equal(pressed.question?.slot, "moveDay");
   assert.match((await say("한국인 전입신고 12월1일 말고 그 이틀 뒤 이사 마감", "이사하는 날은 2026년 12월 3일 목요일이에요.")).content, /2026년 12월 17일/);
   for (const chat of [["I am Korean. I moved on December 15. Last day to report?", "Sorry, it was two days after that."], ["한국인 12월 10일 이사 전입신고 마감일", "아니 그 전날이요"], ["한국인 12월 10일 이사 전입신고 마감일", "이사가 이틀 밀렸어요"]]) { const { content } = await say(...chat); assert.doesNotMatch(content, DAY, chat.join(" >> ")); }
+  // A note keeps the day it was given, but the day of a move is not the last day of its report.
+  for (const [text, date] of [["한국인 12월 30일 이사 전입신고 할 일에 넣어줘", undefined], ["1월 5일까지 전입신고 할 일에 추가해줘", "2027-01-05"], ["Add report my move by January 5 to my list", "2027-01-05"], ["12월 30일 치과 예약 할 일에 넣어줘", "2026-12-30"]]) { const { tasks } = await say(text); assert.equal(tasks.length, 1, text); assert.equal(tasks[0].due?.date || undefined, date, text); }
   assert.match((await say("한국인 열흘 전에 이사했어요 전입신고 기한")).content, /2026년 12월 30일/); assert.match((await say("I'm Korean and moved ten days ago. Last day?")).content, /Dec 30, 2026/);
 });
 test("rule 2: the rule of the registered needs a card in hand or a registration that is done", async () => {
@@ -42,6 +48,8 @@ test("rule 2: the rule of the registered needs a card in hand or a registration 
 test("rule 3: no steps, price or booking for a thing that is rejected, gone, a part or not in the tables", async () => {
   for (const text of ["소파 다리만 버리려는데 얼마예요", "의자 바퀴 하나만 버리고 싶어요", "쇼파 아니고 쇼파커버만 버림", "소파용 가죽클리너 폐기방법", "대형 냉장고 문짝 하나만 무료회수?", "소파는 어제 버렸어요", "책상 버리려다 그냥 쓰기로 했어요", "석고보드 남은 거 버리는 법", "How much to throw away just the legs of a sofa?", "I already threw the sofa away yesterday"]) assert.doesNotMatch((await say(text)).content, STEPS, text);
   for (const [text, yes, no] of [["소파는 안버려요 싱글매트만 얼마", /5,000/, /4,000원/], ["Not the two-seat sofa, just one chair. How much?", /2,000/, /3,000/], ["냉장고는 안버리고 밥솥 한대만 공짜방문?", /소형가전/, /냉장고·세탁기/], ["냉장고 문짝은 떼서 버렸고 몸통만 무상수거됨?", /무상수거 대상이 아닙니다/, /2,000원/]]) { const { content } = await say(text); assert.match(content, yes, text); assert.doesNotMatch(content, no, text); }
+  for (const text of ["유모차 바퀴만 떼서 버리면 얼마", "How do I throw away the remote of an air conditioner?", "¿Cómo tiro el mando del aire acondicionado?", "How do I throw away bricks?"]) assert.doesNotMatch((await say(text)).content, STEPS, text);
+  for (const [text, ...all] of [["안양에서 유아용 책상 세트 버릴 때 얼마예요?", /5,000원/], ["남은 페인트랑 시너 버리는 법", /남은 페인트/, /“시너”: /], ["How do I get rid of old tiles and a chair?", /\*\*Chair\*\*/, /\*\*tiles\*\*/]]) { const { content } = await say(text); for (const one of all) assert.match(content, one, text); }
   assert.match((await say("3인용 소파랑 책상", "책상 빼줘", "소파도 빼고 냉장고")).content, /^(?![^]*소파)[^]*1599-0903/); assert.doesNotMatch((await say("couch and desk fees", "forget desk", "forget couch too")).content, STEPS);
 });
 test("rule 4: every errand is answered or named, and a booking that exists gets its office", async () => {
