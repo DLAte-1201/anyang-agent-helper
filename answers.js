@@ -42,6 +42,12 @@ export function forgotten(text, facts, asked, things) {
   return [!waste && THROWS.test(text) && things(text).length && "waste_desk", !move && MOVES.test(text) && FILES.test(text) && "moving_desk"].filter((name) => name && !asked.includes(name));
 }
 
+const UNDONE = {
+  en: { waste_desk: "I did not finish the part about throwing things away. Please ask that again on its own.", moving_desk: "I did not finish the part about moving. Please ask that again on its own, or use the moving form on this page." },
+  ko: { waste_desk: "버리는 방법은 답을 끝내지 못했습니다. 그것만 따로 다시 물어봐 주세요.", moving_desk: "이사에 대한 답을 끝내지 못했습니다. 그것만 따로 다시 묻거나 이 페이지의 이사 양식을 써 주세요." },
+  es: { waste_desk: "No he terminado la parte sobre qué tirar. Pregúntala otra vez por separado.", moving_desk: "No he terminado la parte sobre la mudanza. Pregúntala otra vez por separado o usa el formulario de esta página." },
+};
+
 const SICK = /\bfever\b|\bpharmac|\bdoctor\b|\bhospital\b|\bclinic\b|\bambulance\b|\bemergency\b|열이 (?:나|있)|소아과|약국|응급|병원|\bfarmacia|\bmédico\b|\bfiebre\b|\burgencias?\b/i;
 const HEALTH = {
   en: "This site cannot help with illness. In an emergency call 119. Pharmacies open at night and on holidays, in Korean: http://www.pharm114.or.kr",
@@ -162,7 +168,9 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     const beside = facts.some((fact) => fact.result?.matches || fact.result?.checklist) && otherNamed(words?.last || "");
     const note = beside && { en: `This holds for Anyang, not for ${beside}.`, ko: `아래 내용은 안양시 규정이고 ${beside}에는 맞지 않을 수 있습니다.`, es: `Esto vale para Anyang, no para ${beside}.` }[lang];
     const more = facts.some((fact) => fact.result?.move || fact.result?.ok === false) ? "" : stillNeeded(words, lang);
-    return done([cannotAct(words?.recent || "", lang), note, checked, more].filter(Boolean).join("\n\n"), reply);
+    // A desk that was asked and brought nothing back is named, so that half an answer does not look whole.
+    const undone = forgotten(last, facts, [], things).map((name) => UNDONE[lang][name]).join("\n\n");
+    return done([cannotAct(words?.recent || "", lang), note, checked, undone, more].filter(Boolean).join("\n\n"), reply);
   };
 }
 

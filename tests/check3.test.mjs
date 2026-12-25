@@ -238,6 +238,14 @@ test("a desk the model forgot is called by the page, once, and both halves are a
     } finally { visitor.messages = null; }
   }
 });
+test("a desk that brought nothing back is named", async () => {
+  const llm = { chat: async () => ({ content: "Done.", toolCalls: [], finishReason: "stop" }) }, desk = fresh(), tools = [{ type: "function", function: { name: "waste_desk" } }];
+  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: () => TODAY, things: (words) => desk.thingsIn(words) });
+  const called = (name) => ({ role: "assistant", content: "", tool_calls: [{ id: name, type: "function", function: { name, arguments: "{}" } }] });
+  const { content, toolCalls } = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: TWO[0] }, called("moving_desk"), { role: "tool", content: "stopped" }, called("waste_desk"), { role: "tool", content: JSON.stringify(ok(desk.findDisposal("mattress"))) }], tools });
+  visitor.messages = null;
+  assert.equal(toolCalls.length, 0); assert.match(content, /Bulky waste[^]*I did not finish the part about moving/);
+});
 test("a sick child at night: 119 in the visitor's language, and no city number", async () => {
   assert.match(await chat("밤 11시에 아이가 열이 나면 안양에서 문 연 소아과나 약국을 어디서 찾아요?", [], "031-8045-7000"), /^이 사이트는 진료 안내를 하지 않습니다\. 응급이면 119/);
   assert.match(await chat("Which pharmacy is open tonight?", [], "Call the city."), /call 119/);
