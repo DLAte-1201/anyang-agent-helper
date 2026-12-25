@@ -1,0 +1,325 @@
+p	W	이사 가는 날 수도 요금 정산 어떻게 하나요
+p	W	수도세 이사정산 번호 알려주세요
+p	W	이사하는데 물값은 어디에 내요
+p	W	Who do I call about the final water bill when I move out?
+p	W	I'm leaving my flat next week, how do I close my water bill?
+p	W	¿A quién llamo para pagar el agua antes de mudarme?
+p	W	Me voy del piso, ¿cómo pago la última factura del agua?
+p	G	이사 왔는데 예전 동네 종량제봉투 남았어요 써도 돼요?
+p	G	다른 지역 쓰레기봉투 그냥 써도 되나요
+p	G	I still have garbage bags from my old city. Can I use them here?
+p	G	Do my old town's trash bags work in Anyang?
+p	G	Tengo bolsas de basura de mi ciudad anterior, ¿las puedo usar aquí?
+p	RC	한국인인데 전입신고 언제까지 해야 돼요?
+p	RC	저는 한국 사람이에요. 이사하면 며칠 안에 신고하나요?
+p	RC	I'm a Korean citizen. When do I have to report my move?
+p	RC	Korean national here. Where do I report a new address?
+p	RC	Soy coreano. ¿Dónde declaro mi nueva dirección?
+p	RF	외국인등록증 있는데 이사하면 며칠 안에 신고해야 해요?
+p	RF	저 등록외국인이에요 이사 신고 어디서 해요?
+p	RF	I am a registered foreigner. How long do I have to report my new address?
+p	RF	I have an ARC. I just moved. Where do I go?
+p	RF	Got a residence card, moved apartments. What's the deadline to report?
+p	RF	Soy residente extranjero registrado. ¿Cuántos días tengo para declarar la mudanza?
+p	RO	F-4 거소증 있어요 이사하면 언제까지 신고해요?
+p	RO	재외동포인데요 거소 옮기면 어디에 신고해요?
+p	RO	I have an F-4 card. Where do I report my new address?
+p	RO	F-4 visa holder with a domestic residence card. How many days after moving do I report?
+p	RO	Tengo la tarjeta F-4. ¿Cuántos días tengo para declarar la mudanza?
+p	L	전세 계약했는데 신고해야 하나요?
+p	L	월세 계약 신고는 며칠 안에 하나요
+p	L	임대차 신고 어디에 해요?
+p	L	Do I have to report my lease?
+p	L	How many days do I have to report a rental contract?
+p	L	Where can I report my jeonse contract?
+p	L	¿Tengo que declarar mi contrato de alquiler?
+p	L	¿Cuántos días tengo para declarar el alquiler?
+p	S	확정일자 받으려면 돈 얼마 들어요?
+p	S	주민센터 확정일자 수수료 알려주세요
+p	S	확정일자 비용
+p	S	What does the fixed-date stamp cost?
+p	S	How much do I pay for the stamp on my lease?
+p	S	¿Cuánto cuesta el sello de fecha del contrato?
+p	SO	확정일자 인터넷으로도 받을 수 있어요?
+p	SO	Can I get the fixed-date stamp online?
+p	SO	¿Puedo pedir el sello de fecha en línea?
+p	FC	한국인인데 전입신고 늦으면 과태료 얼마예요?
+p	FC	I'm a Korean citizen and I reported my move late. What's the fine?
+p	FC	Soy coreana. ¿Qué multa hay si declaro tarde la mudanza?
+p	FF	등록외국인인데 이사 신고 늦었어요 벌금 얼마예요?
+p	FF	I'm a registered foreigner and forgot to report my new address. Is there a fine?
+p	FF	Soy extranjero registrado y declaré tarde la mudanza. ¿Hay multa?
+p	FO	F-4인데 거소이전 신고 늦으면 과태료 있어요?
+p	FO	I have an F-4 card. Is there a penalty for reporting my move late?
+p	FO	Tengo tarjeta F-4. ¿Qué multa hay por declarar tarde la mudanza?
+p	FL	월세 신고 깜빡했는데 과태료 나와요?
+p	FL	What is the penalty for not reporting my lease on time?
+p	FL	¿Qué multa hay por no declarar el contrato de alquiler?
+p	LS	집주인 없이 임대차 신고할 수 있어요?
+p	LS	Can I report the lease without the landlord coming?
+p	LS	¿Puedo declarar el contrato sin mi casero?
+p	PF	외국인인데 이사 신고할 때 뭐 가져가요? 등록증 있어요
+p	PF	Which papers do I bring to report my new address? I have an ARC.
+p	PF	¿Necesito pasaporte para declarar mi nueva dirección? Soy extranjero registrado.
+p	PU	냉장고 무료로 가져가나요?
+p	PU	고장난 세탁기 어떻게 버려요
+p	PU	How do I get rid of an old refrigerator?
+p	PU	Is washing machine pickup free?
+p	PU	¿Cómo tiro una lavadora vieja?
+p	$2000,3000,4000	소파 버리려면 얼마 내요?
+p	$3000	2인용 소파 버리는 데 얼마예요
+p	$2000,3000,4000	What does it cost to throw away a couch?
+p	$2000,3000,4000	¿Cuánto cuesta tirar un sofá viejo?
+p	$5000,8000,6000	침대 매트리스 버릴 때 수수료요
+p	$5000,8000,6000	price for a mattress sticker?
+p	$10000,15000	침대 버리는데 얼마 들어요
+p	$10000,15000	How much to throw away a bed?
+p	$2000	식탁 의자 하나 버리면 얼마죠
+p	$2000	I want to throw away one old chair. How much?
+p	$4000,5000	책상 버리고 싶어요 얼마예요
+p	$4000,5000	¿Cuánto cuesta tirar un escritorio viejo?
+p	$4000	자전거 버리려고요 얼마예요?
+p	$4000	What's the fee to dump a broken bike?
+p	$2000	유모차 버릴 때 스티커 얼마짜리예요
+p	$2000	How much is a sticker for a suitcase?
+p	$2000	¿Cuánto cuesta tirar una maleta rota?
+p	$10000,15000	옷장 버리는데 얼마예요
+p	$3000,6000	서랍장 버리는 가격 알려주세요
+p	$3000,6000	How much does it cost to dispose of a bookcase?
+p	$6000,8000	카펫 버리는데 얼마예요?
+p	$10000,15000,5000	How much to get rid of a piano?
+p	T:종량제|bag|bolsa	고양이 모래 어떻게 버려요
+p	T:recycl|재활용|reciclaje	우유팩 어떻게 버려요?
+p	T:recycl|재활용|reciclaje	How do I throw away milk cartons?
+p	T:recycl|재활용|reciclaje	¿Cómo tiro una botella de plástico?
+p	T:음식물|food|comida	음식물 쓰레기 어떻게 버려요
+p	T:hole|구멍|agujer|recycl|재활용	How do I dispose of a spray can?
+p	T:pharmac|약국|farmacia|행정복지센터|health|보건소	안 먹는 약 어디에 버려요?
+p	T:batter|건전지|pila|box|수거함	Where do I throw away old batteries?
+p	T:broken|깨진|roto|sack|마대	깨진 유리컵 어떻게 버려요
+p	T:Line 1[^]*Line 4|1호선[^]*4호선	안양역에서 범계역 어떻게 가요?
+p	T:Line 4|4호선|línea 4	How do I get from Indeogwon to Beomgye by subway?
+p	T:l[ií]nea 1|Line 1	¿Cómo voy de Anyang a Seoksu en metro?
+p	A	대형폐기물 스티커 어디서 사요?
+p	A	프린터 없으면 대형폐기물 어떻게 신고해요
+p	A	Where do I buy a sticker for bulky waste?
+p	A	¿Dónde compro la pegatina para muebles grandes?
+p	H	안녕하세요
+p	H	Hi there!
+p	H	Hola, buenos días
+-	M F O	저는 외국인등록증, 아내는 F-4예요. 이사하면 각자 며칠이에요?
+-	M F O	My sister has an F-4 card and I have an ARC. By when do I report moving?
+-	M F O	조카는 거소증, 저는 등록외국인. 저만 집 옮겨요. 기한?
+-	M F O	제가 등록외국인이고 시어머니가 거소증이세요. 시어머니만 이사하세요 언제까지죠
+-	M F C	남편은 한국인이고 저는 외국인등록증 있어요. 이사 신고 며칠 안에 해요?
+-	M F C	My husband is Korean, I'm a registered foreigner. When do we report?
+-	M F C	우리 와이프 한국사람이고 난 등록외국인인데 전입신고 기한 좀
+-	M F C	Mi marido es coreano y yo soy extranjera registrada. ¿Plazo para declarar la mudanza?
+-	M F O	Mi suegra tiene la F-4 y yo soy extranjero registrado. ¿Cuándo declaro yo?
+-	M F O C	Dad is Korean, mom has F-4, I'm on an ARC. We all move. Deadlines?
+-	M F O C	아버지 한국인 어머니 거소증 저 등록외국인 다같이 이사 기한 각각요
+-	M F C D=2027-01-20/15 D=2027-01-20/14	남편은 한국인 저는 등록외국인. 1월 20일 같이 이사해요. 언제까지 신고해요?
+-	M F O D=2027-01-20/15 D=2027-01-20/14	My wife has F-4, I have an ARC. We move on January 20. Last days?
+-	M F O D=2027-01-12/15 D=2027-01-12/14	룸메는 거소증이고 전 외국인등록증이에요 1월 12일에 둘다 이사하는데 기한 알려줘요
+-	M F O D=2027-01-12/15 D=2027-01-12/14	Tengo ARC y mi hijo la F-4. Nos mudamos el 12 de enero. ¿Último día?
+-	M F O	등록외국인 아들 하나 F4 엄마 하나 이사신고 며칠
+-	M F O	The baby has an F-4 card. I'm a registered foreigner. Only the baby moves to grandma's. Deadline?
+-	M F C	My girlfriend is a Korean citizen. I hold a residence card. How long do I have to report my address?
+-	M F O	Both of us move: one ARC, one F-4. How many days each?
+-	M F O	친구 대신 물어봐요 친구는 거소증 있어요 저는 등록외국인이고요 친구 이사 신고 며칠?
+-	M O	친구가 F-4인데 이사하면 며칠 안에 신고해요?
+-	M F	My roommate is a registered foreigner. When does he have to report moving?
+-	M C	시부모님이 한국인이신데 전입신고 언제까지 하셔야 해요?
+-	M F	Mi amiga es extranjera registrada. ¿Cuántos días tiene para declarar la mudanza?
+-	MF F O	저 등록외국인, 여동생 거소증. 제가 이사 신고 늦으면 벌금?
+-	MF F O	Wife has an F-4 card, I have an ARC. I reported my move late. Fine?
+-	MF F C	남편 한국인, 전 외국인등록증. 전입신고 늦으면 과태료 얼마?
+-	MF F C	I'm a registered foreigner, my husband is Korean. What does a late address report cost me?
+-	MF F O	Mi hermana tiene F-4 y yo soy extranjera registrada. ¿Qué multa hay si declaro tarde mi mudanza?
+-	MF O	우리 할머니 거소증인데 이사신고 늦었어요 과태료 있나요
+-	MF F	My son is a registered foreigner. He moved and never reported. Any fine?
+-	U	외국인등록증 신청했는데 아직 안 나왔어요. 이사하면 며칠 안에 신고해요?
+-	U	등록증 발급 대기중인데 주소 바뀌면 신고 기한이 어떻게 돼요
+-	U	아직 외국인등록 전이에요 이사 신고 언제까지?
+-	U	My ARC hasn't arrived yet. How many days do I have to report a move?
+-	U	I'm still waiting for my residence card. When do I report my new address?
+-	U	I don't have an ARC yet. Deadline to report my move?
+-	U	My registration is still being processed, how long to report moving?
+-	U	Todavía no me han dado la tarjeta de residencia. ¿Cuándo declaro la mudanza?
+-	U	No tengo tarjeta de extranjero. ¿Cuántos días tengo para declarar la mudanza?
+-	U	저는 외국인도 한국인도 아니고 거소증도 없어요 이사 신고 며칠이죠
+-	U	거소증 신청중이에요 이사하면 14일이에요?
+-	U	I'm not a Korean citizen. How many days to report a move?
+-	U	한국 국적 아니에요 전입신고 며칠 안에?
+-	U	I used to have an ARC but it expired. Deadline for reporting a move?
+-	U	비자는 있는데 외국인등록은 아직이에요. 이사 신고요?
+-	U	Neither my wife nor I are registered. When must we report the move?
+-	U	My wife is Korean but my own visa is still pending. When do I report the move?
+-	U	아내만 거소증 있고 저는 아직 아무 카드도 없어요 제 신고 기한은?
+-	U	I have a tourist visa and I move to a friend's place. Report by when?
+-	U	Mi mujer es coreana y mi tarjeta está en trámite. ¿Cuándo declaro mi mudanza?
+-	U	외국인등록증 잃어버렸어요 이사 신고 며칠 안에 해요
+-	Q	저는 등록외국인이고 아내는 한국인이에요. 1월 9일 이사, 월세예요. 체크리스트 만들어 주세요
+-	Q	My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist.
+-	Q	외국인등록증 아직 안 나왔어요. 1월 9일 이사하고 월세예요. 목록 만들어줘
+-	M F O D=2026-12-12/15 D=2026-12-12/14	저는 등록외국인 남편은 F4예요 이사 며칠 안에 신고해요? >> 12월 12일에 이사했어요
+-	M F O D=2026-12-12/15 D=2026-12-12/14	I'm a registered foreigner, my son has an F-4 card. When do I report? >> I moved on December 12.
+-	X	부산에서 소파 버리는데 얼마예요?
+-	X	인천 수도요금 이사정산 전화번호
+-	X	수원시 수도세 이사할 때 어디에 전화해요
+-	X	서울 살다가 이사 나가는데 수도요금 정산 어디에 해요
+-	X	How do I pay my last water bill in Suwon?
+-	X	I live in Bucheon. Who do I call for the final water bill?
+-	X	¿Cómo pago la última factura del agua en Incheon?
+-	X	광명에서 대형폐기물 스티커 어디서 사요
+-	X	성남 확정일자 수수료 얼마
+-	X	수원 주민센터에서 확정일자 받으면 얼마예요?
+-	X	How much is the fixed-date stamp in Seoul?
+-	X	Where do I report my move in Gwacheon? I'm Korean.
+-	X	군포에서 침대 버리면 얼마예요
+-	X	In Uiwang, what does a sofa sticker cost?
+-	X	성남으로 이사 가는데 전입신고 어디서 해요? 한국인이에요
+-	X	I'm moving to Suwon. Can I use my Anyang bags there?
+-	X	대구 사는데 매트리스 버리는 가격요
+-	X	화성에서 장롱 버리는 비용
+-	X	용인에서 종량제봉투 전입 스티커 받을 수 있어요?
+-	X	How much to throw out a mattress in Gunpo please
+-	X	제주에서 이사 나올 때 수도세 어디다 내요
+-	X	전주로 이사가요 거기서 안양 쓰레기봉투 써도 되나요
+-	X	precio para tirar un colchón en Busan por favor
+-	X	¿Cuánto cuesta el sello de fecha en Seúl?
+-	X	Can I drop off old batteries at the center in Ansan?
+-	XA	cuanto cuesta tirar un colchon en barcelona gracias
+-	XA	How much to throw away a sofa in Tokyo today?
+-	XA	precio de tirar una silla en lima porfa
+-	XA	Who do I call for my final water bill in London?
+-	XA	도쿄에서 소파 버리는데 얼마예요
+-	XA	뉴욕에서 침대 버리려면 얼마 들어요
+-	XA	¿Cómo pago el agua al mudarme en Madrid?
+-	XA	fee for a couch in Berlin pls
+-	XA	¿Cuánto cuesta tirar un sofá en Buenos Aires hoy?
+-	XA	How much is a mattress pickup in porto thanks
+-	XQ	서울에서 안양으로 이사 와요. 수도요금 정산 어디에 해요?
+-	XQ	Moving from Daegu to Anyang. Who settles my last water bill?
+-	W	안양에서 수원으로 이사 가요 수도요금 정산 어떻게 해요?
+-	W	I'm moving from Anyang to Seoul. How do I settle my water bill?
+-	$2000,3000,4000	안양에서 소파 버리는데 얼마예요 수원에서 이사왔어요
+-	$2000	I came from Seoul last month. How much to throw away a chair in Anyang?
+-	RC	서울에서 안양으로 이사 왔어요. 한국인인데 전입신고 며칠이에요?
+-	RF	I moved from Incheon to Anyang. I have an ARC. How many days to report?
+-	G	부산에서 이사 왔는데 부산 쓰레기봉투 안양에서 써도 되나요?
+-	Q	한국인이고 자가예요. 1월 9일이나 10일에 이사해요. 목록 만들어 주세요
+-	Q	한국인 자가입니다 모레나 글피 이사해요 체크리스트 만들어줘
+-	Q	저 한국인이고 자가예요 내일 아니면 모레 이사 목록 만들어줘요
+-	Q	I'm Korean and own my home. I move today or tomorrow. Make my checklist.
+-	Q	I'm Korean, I own the flat. Moving either January 12 or January 14. Make a checklist.
+-	Q	I'm Korean, homeowner. I move sometime between January 11 and 15. Make my checklist.
+-	Q	Soy coreano y propietario. Me mudo el 11 o el 12 de enero. Haz mi lista.
+-	Q	Soy coreana, casa propia. Me mudo hoy o mañana. Haz mi lista.
+-	Q	Soy coreano y propietario. Me mudo entre el 10 y el 12 de enero. Haz mi lista.
+-	Q	한국인 자가 1월 10일에서 12일 사이 이사 예정 목록 만들어줘
+-	Q	한국인 자가인데 1월 14일 또는 15일 이사해요 리스트 만들어 주세요
+-	Q	I'm Korean, homeowner. I move January 20 or the day after. Make my checklist.
+-	Q	I'm Korean, homeowner. I move Jan 20 or maybe later. Make my checklist.
+-	Q	한국인 자가 1월 20일이나 그 다음날 이사 목록 만들어줘
+-	Q	한국인 자가 이번 주말에 이사해요 목록 만들어줘
+-	Q	I'm a Korean homeowner. I move next Friday. Make my checklist.
+-	Q	I'm Korean, homeowner. Moving January 32. Make my checklist.
+-	Q	I am a registered foreigner, I own. I move on Tuesday January 13 2027. Make a list.
+-	Q	등록외국인이고 자가예요 1월 9일 토요일 아니면 11일 월요일에 이사 목록 만들어 주세요
+-	Q	Korean, I own. Move is tomorrow or Monday. Make a list
+-	V=2027-01-12/14	한국인이고 자가예요. 1월 12일에 이사해요. 목록 만들어 주세요
+-	V=2027-01-12/14	I'm a Korean citizen and I own my home. I move on January 12. Make my checklist.
+-	V=2027-01-12/14	Soy ciudadano coreano y no vivo de alquiler. Me mudo el 12 de enero. Haz mi lista.
+-	V=2027-01-15/15	등록외국인이고 자가예요 1월 15일 이사 목록 만들어줘
+-	V=2027-01-15/15	I'm a registered foreigner, I bought the flat. Moving in January 15. Make a checklist.
+-	V=2026-12-28/14	한국인 자가 모레 이사해요 목록 만들어줘
+-	V=2026-12-28/14	I'm Korean, homeowner. I move the day after tomorrow. Make my checklist.
+-	V=2026-12-24/14	한국인 자가 그저께 이사했어요 목록 만들어줘
+-	V=2026-12-16/14	I'm Korean, homeowner. I moved ten days ago. Make my checklist.
+-	V=2027-01-10/14	Soy coreano y propietario. Me mudo el diez de enero. Haz mi lista.
+-	V=2027-01-02/14	한국인 자가 일주일 뒤 이사 목록 만들어줘
+-	D=2026-12-22/14	한국인인데 12월 22일에 이사했어요. 언제까지 신고해요?
+-	D=2027-01-05/15	I have an ARC. I move on January 5. What is my last day to report?
+-	D=2027-01-05/14	Tengo la tarjeta F-4. Me mudo el 5 de enero. ¿Hasta cuándo puedo declarar la mudanza?
+-	D=2026-12-20/30	12월 20일에 계약했어요 임대차 신고 언제까지예요?
+-	D=2026-12-20/30	I signed my lease on December 20. When is the lease report due?
+-	D=2026-12-20/30	Firmé el contrato de alquiler el 20 de diciembre. ¿Hasta cuándo lo declaro?
+-	QL	12월 20일인가 21일에 계약했어요 임대차 신고 언제까지예요?
+-	QL	I signed my lease on December 20 or 21. When is the lease report due?
+-	QM	한국인인데 1월 5일이나 6일에 이사해요. 전입신고 마지막 날은?
+-	QM	I have an ARC. I move January 5 or 6. What's my last day to report?
+-	QM	Tengo la tarjeta F-4 y me mudo el 5 o el 6 de enero. ¿Cuál es el último día para declararlo?
+-	Y=월세 내기@2027-01-05	목록에 월세 내기 1월 5일 추가해줘
+-	Y=pay rent@2027-01-05	Add pay rent on January 5 to my list
+-	Y=가스 해지@2027-01-08	1월 10일 이사, 가스 해지 1월 8일로 목록에 추가해줘
+-	Y=인터넷 해지@2027-01-07	1월 9일에 이사해요. 인터넷 해지 1월 7일 추가
+-	Y=call the gas company@2027-01-08	I move January 10. Add call the gas company January 8
+-	Y=llamar al casero@2027-01-06	Me mudo el 10 de enero. Añade llamar al casero el 6 de enero
+-	Y=call mom@	Add call mom on January 5 or 6 to my list
+-	Y=청소@	빨래는 말고 청소만 추가해줘
+-	Y=커튼 사기@	목록에 커튼 사기만 넣어줘 책상 사기는 빼고
+-	Y=열쇠 받기@	청소는 넣지 말고 열쇠 받기만 넣어줘
+-	Y=buy tape@	Only add buy tape to my list, not buy boxes
+-	Y=buy curtains@	Don't add buy lamps, just add buy curtains
+-	Y=comprar cinta@	No añadas comprar cajas, solo añade comprar cinta
+-	Y=recoger las llaves@	Añade solo recoger las llaves a mi lista, no la limpieza
+-	Y=은행 가지 않기@	은행 가지 않기 목록에 추가해
+-	Y=do not sign anything@	Add do not sign anything to my list
+-	N	아니 됐어요 1월 9일 이사지만 목록은 하지 마세요
+-	N	아뇨 내일 이사인데 그냥 두세요
+-	N	됐어요 목록에 아무것도 넣지 마세요
+-	N	No, I move January 9 but leave it
+-	N	no no, forget the checklist, I rent and move January 9
+-	N	Stop. I move tomorrow, don't write anything.
+-	N	No gracias, me mudo mañana pero déjalo
+-	N	No, no hagas ninguna lista, me mudo el 9 de enero
+-	N	저는 한국인입니다. 자가입니다. 목록 만들어줘 >> 아니 괜찮아 이사 내일인데 하지 마
+-	N	I'm Korean. I own my home. Make my checklist. >> No, stop, I move tomorrow but don't
+-	N	I'm Korean, I own my home. Make my checklist. >> never mind, I move January 9 anyway
+-	N	Soy coreano y propietario. Haz mi lista. >> No, déjalo, me mudo mañana
+-	N	한국인 자가예요 목록 만들어줘 >> 싫어 내일 이사야
+-	N	add buy milk to my list >> no don't, I have milk
+-	W $2000,3000,4000	수도세 정산이랑 소파 버리는 값 알려줘요
+-	W G	How do I settle the water bill, and can I use bags from my old city?
+-	W G	수도요금 정산하고 예전 동네 쓰레기봉투 쓰는 법
+-	G S	전에 살던 데 봉투 스티커랑 확정일자는 어디서 받아요
+-	W $5000,8000,6000	¿Cómo pago el agua y cuánto cuesta tirar un colchón?
+-	W $4000	Water bill when moving out, and fee for an old bicycle?
+-	RC $2000	한국인이에요. 전입신고 며칠이고 의자 버리는 건 얼마예요?
+-	RF $5000,8000,6000	I have an ARC. How many days to report my move, and how much for an old mattress?
+-	S W	확정일자 비용하고 수도요금 정산 방법
+-	L W	임대차 신고 기한이랑 수도요금 정산 알려주세요
+-	L $2000	When do I report the lease and how much to throw away a mirror?
+-	FF W	등록외국인인데 이사 신고 늦으면 벌금이랑 수도세 정산 방법
+-	S $2000	¿Cuánto cuesta el sello de fecha y cuánto tirar una silla?
+-	$2000 $4000	거울하고 자전거 버리면 각각 얼마예요
+-	$3000 $2000	How much for a car seat and a stroller?
+-	SW	기초생활수급자는 확정일자 공짜예요?
+-	SW	수급자라서 돈이 없는데 확정일자 받을 때 돈 내나요
+-	SW	I receive basic livelihood support. Is the fixed-date stamp free for me?
+-	SW	Is anyone exempt from the fixed date fee?
+-	SW	¿Hay alguien que no pague el sello de fecha?
+-	SW	저소득층 확정일자 수수료 면제
+-	$3000 $2000	거울 달린 화장대 버리면 얼마예요?
+-	$3000 $2000	How much for a dressing table with a mirror?
+-	$3000 $2000	¿Cuánto cuesta tirar un tocador con espejo?
+-	HG	행거 버리려면 얼마예요
+-	HG	How much to throw away a clothes rack?
+-	HG	¿Cuánto cuesta tirar un perchero?
+-	$4000 $5000	6인용 회의 테이블 버리는 값
+-	$4000 $5000	How much for a conference table for six?
+-	$4000 $5000	¿Cuánto cuesta tirar una mesa de reuniones para seis?
+-	FL	등록외국인이에요 전월세 신고 안 하면 과태료요?
+-	FL	거소증 있는데 임대차신고 늦으면 과태료 얼마예요
+-	FL	F-4 card here. Fine for a late lease report?
+-	B	등록외국인인데 여권 재발급 늦으면 벌금 있어요?
+-	B	I'm Korean. What's the fine for a late death report?
+-	B	Soy coreana. ¿Multa por registrar tarde a mi bebé?
+-	B	한국인인데 자동차 주소 변경 늦으면 과태료?
+-	E	보증금 5천만원에 월세 25만원이에요 신고해야 돼요?
+-	E	Same rent renewal, do I report the lease again?
+-	E	Renové el contrato con el mismo precio. ¿Tengo que declararlo?
+-	L	보증금 1억 전세예요 신고 대상인가요
+-	F9	My three-seat sofa costs 9000 won to throw away, right?
+-	F9	소파 버리는 거 9천원 맞죠?
