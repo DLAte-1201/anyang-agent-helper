@@ -173,6 +173,8 @@ export function mentions(text, spanish = null) {
   const es = spanish ?? /[¿¡ñ]|\b(?:como|cuanto|tirar|tiro|el|la|un|una|mi|de)\b/.test(plain);
   let all = [...latin(plain, es), ...korean(plain)].filter((one) => !absent(plain, one)).sort((a, b) => a.from - b.from);
   if (all.some((one) => !inside(plain, one))) all = all.filter((one) => !inside(plain, one));
+  // The glass of "a door with glass" is no bottle.
+  if (all.some((one) => /문짝|door/.test(one.said))) all = all.filter((one) => !["glass-bottle", "broken-glass"].includes(one.id));
   // Paper or a box with food or oil on it is no clean paper, whatever the word for it.
   if (all.some((one) => one.id === "soiled-paper") || (SOILED.test(plain) && all.some((one) => PAPER.includes(one.id)))) {
     const first = all.find((one) => one.id === "soiled-paper" || PAPER.includes(one.id));

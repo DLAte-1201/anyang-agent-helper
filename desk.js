@@ -336,6 +336,9 @@ export class Desk {
 
   /** The entries for the things a text names, each once. */
   answered(named) {
+    // "Three fans and two blenders" are five small appliances, which the pickup counts together.
+    const small = named.filter((one) => one.id === "small-appliance"), five = small.length > 1 && small.every((one) => one.count) ? small.reduce((sum, one) => sum + one.count, 0) : 0;
+    if (five) named = named.map((one) => (one.id === "small-appliance" ? { ...one, count: five } : one));
     const seen = new Set();
     return named.filter((one) => { const key = `${one.id} ${one.fee ? one.fee.lines[0].en : ""}`; return !seen.has(key) && seen.add(key); }).map((one) => this.item(one.id, one.count, one.fee));
   }
