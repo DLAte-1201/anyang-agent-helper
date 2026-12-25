@@ -1,0 +1,60 @@
+p	D=2026-12-24/14	한국인이고 그저께 이사했어요 전입신고 언제까지 하면 되나요
+p	D=2026-12-14/14	저 한국인인데 열이틀 전에 이사 왔어요 신고 마감이 언제예요
+p	RC	한국인 전입신고 어디서 하고 준비물 뭐예요
+p	RF	외국인등록증 있는 사람인데 집 옮기면 어디에 신고해요
+p	L	빌라 월세 60만원 계약서 썼어요 신고해야 하죠
+p	S	확정일자 받으러 가는데 돈 얼마 들고 가요
+p	W	이사 가는 날 수도세 계산은 누구한테 말해요
+p	GAS	이삿날 가스 끊으러 오라고 하려면 어디로 전화하죠
+p	T:한전|한국전력|123	이사하는데 전기세 정산은 어디서 하나요
+p	T:^(?=[^]*2445)(?=[^]*1544-3002)	이사 나가요 공과금 뭐뭐 정리해야 돼요
+p	T:^(?=[^]*2445)(?=[^]*1544-3002)	Moving out next week. Which utility bills do I have to settle?
+p	T:^(?=[^]*2445)(?=[^]*1544-3002)	Me mudo la semana que viene, ¿qué facturas de la casa tengo que cerrar?
+p	T:^(?![^]*신문지)[^]*종량제	치즈 묻은 피자 박스는 어디에 버려요
+p	T:^(?![^]*(?:newspaper|Press it flat))[^]*city bag	Can I recycle a pizza box full of grease?
+p	$2000,5000	안방 문짝 하나 떼었는데 버리는 값 얼마예요
+p	T:1599-0903	선풍기 세 대랑 믹서기 두 대 버릴래요 가져가 주나요
+p	T:행정복지센터|1599-0903	고장난 믹서기 하나 어디에 버려요
+p	T:^(?![^]*(?:가구|대형폐기물))[^]*음식물	바나나 껍질 어디에 버려요
+p	T:^(?![^]*(?:가구|대형폐기물))[^]*(?:종량제|음식물|7000)	커피 찌꺼기는 어디에 넣어요
+p	T:^(?![^]*(?:[Ff]urniture|[Bb]ulky))[^]*(?:food waste|city bag|7000)	Where do orange peels go?
+p	$3000	2인용 소파 버리려면 얼마 내요
+p	$5000	싱글 매트리스 하나 버리는 비용 알려 주세요
+p	$4000	자전거 버리는 데 얼마 들어요
+p	PU	냉장고 큰 거 무료로 가져가는 번호 알려주세요
+p	T:20 L 550	종량제 봉투 20리터 한 장 얼마예요
+p	T:종량제	닭 뼈다귀 어디에 버려요
+p	T:헹|눌러|재활용	우유갑 씻어서 어디에 내놔요
+p	FC	한국인 전입신고 까먹고 두 달 지났는데 과태료 얼마나 나와요
+p	A	안 쓰는 장롱 버리려는데 신청 어떻게 해요
+p	S W	확정일자 수수료랑 이사 수도요금 정산 번호 알려 주세요
+-	D=2026-12-15/14	한국인 이사한 날이 어제가 아니고 열하루 전이에요 전입신고 마감은
+-	D=2026-12-13/14	한국인 그제 말고 열사흘 전에 이사했어요 언제까지 신고해요
+-	QM	한국인 어제 이사한 게 아니고 지난 장날에 이사했어요 전입신고 마감일은
+-	QM	I'm Korean. I didn't move yesterday, it was some days before Christmas. Last day to report?
+-	D=2026-12-14/14	I'm Korean. It wasn't yesterday that I moved but twelve days ago. Last day to report?
+-	D=2026-12-15/14	Soy coreano. No me mudé ayer, me mudé hace once días. ¿Último día para declararlo?
+-	T:2027년 1월 4일	신고했던 전세 계약이 12월 5일에 해제 확정됐어요 해제 신고 언제까지예요
+-	T:^(?![^]*(?:15일 안에 신고|1월 \d))[^]*1345	외국인등록 신청하고 카드 기다리는 중인데 12월 20일에 이사했어요 언제까지 신고하죠
+-	T:^(?![^]*(?:15일 안에 신고|1월 \d))[^]*1345	등록증 신청했는데 아직 못 받았어요 이사 신고 15일 맞죠
+-	T:^(?![^]*(?:have 15 days|within 15 days|Jan \d))[^]*1345	I applied for my residence card but it hasn't come. I moved on December 20. When is the last day to report?
+-	T:^(?![^]*(?:de enero|tienen 15 días))[^]*1345	Solicité la tarjeta de registro y aún no la tengo. Me mudé el 20 de diciembre. ¿Hasta cuándo aviso?
+-	T:^(?=[^]*1544-3002)(?=[^]*(?:한전|한국전력))[^]*123	이사 갈 때 가스하고 전기 정산하는 전화번호 둘 다 주세요
+-	T:^(?=[^]*1544-3002)(?=[^]*KEPCO)[^]*123	Who do I call to close gas and electricity when I leave Anyang?
+-	T:^(?![^]*(?:제6조의3|해제가 확정))[^]*(?:체크리스트|목록|지우기)	체크리스트에 있는 임대차신고 일정 취소할래요
+-	T:^(?![^]*(?:Article 6-3|cancelled\.))[^]*[Cc]hecklist	Cancel the lease report appointment on my list
+-	W	안양 살다가 의왕으로 이사 가는데 마지막 수도요금은 어디에 내요
+-	T:^(?=[^]*2445)(?=[^]*110)	안양에서 의왕으로 이사했어요 전입신고는 어디서 하고 안양집 수도요금은 어떻게 정산해요
+-	T:^(?=[^]*2445)(?=[^]*1544-3002)[^]*110	I moved from Anyang to Uiwang. Where do I report the move, and who settles the last gas and water bills of my Anyang flat?
+-	T:^(?=[^]*1599-0903)(?![^]*고철)	멀쩡한 선풍기 다섯 대 한꺼번에 가져가 줘요
+-	T:^(?![^]*(?:신문지|상자\*\*))[^]*종량제	기름에 젖은 치킨 상자 종이로 내놔도 되나요
+-	T:2,000[^]*5,000	유리 달린 방문 버리려는데 수수료 얼마
+-	T:^(?![^]*(?:대형폐기물|가구))[^]*(?:음식물|종량제|7000)	양파 껍질이랑 복숭아씨 어디에 버려요
+-	T:^(?![^]*(?:in Anyang\?|\d,000|key=))[^]*110	How much is a sofa to throw away in Hawthorn? >> No, not in Anyang.
+-	T:^(?![^]*(?:곳인가요|안양에 있나요|\d,000|key=))[^]*110	미조리에서 의자 버리는 값 >> 아니요, 안양이 아니에요.
+-	T:^(?![^]*(?:está en Anyang\?|\d,000|key=))[^]*110	Vivo en Tandil. ¿Cuánto cuesta tirar una silla? >> No, no en Anyang.
+-	T:^(?![^]*(?:in Anyang\?|\d,000|key=))[^]*110	Is there a sticker fee for a chair in Ballarat? >> No, not in Anyang. >> No, not in Anyang.
+-	X	경북 봉화 살아요 책상 버리는 값
+-	T:Report your move[^]*14 days|14 days[^]*Report your move	전입신고 방법 영어로 설명해 주세요 한국인이에요
+-	T:[Bb]ulky waste[^]*2,000	의자 버리는 법 영어로 알려줘
+-	T:^\*\*[^\n]*(?:Anyang|안양)[^]*\n[^]*2,000	소파 버리는 값 >> 의자는 얼마예요
