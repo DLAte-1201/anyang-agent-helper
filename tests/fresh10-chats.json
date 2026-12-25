@@ -1,0 +1,520 @@
+[
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "*",
+    "q": "한국인이에요 전입신고 마감 알고 싶어요"
+   },
+   {
+    "want": "D=2026-12-10/14",
+    "q": "12월 10일에 이사했어요"
+   },
+   {
+    "want": "D=2026-12-12/14",
+    "q": "아 아니다 12일이에요"
+   },
+   {
+    "want": "D=2026-12-12/14 S",
+    "q": "확정일자 비용도요"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "*",
+    "q": "이사 12월 1일 아니고 그 사흘 뒤예요 전입신고 마감은"
+   },
+   {
+    "want": "D=2026-12-04/14",
+    "q": "저는 대한민국 국민이에요."
+   },
+   {
+    "want": "W",
+    "q": "수도요금 정산 번호도 알려줘요"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "D=2026-12-15/14",
+    "q": "I am Korean. I moved on December 15. Last day to report?"
+   },
+   {
+    "want": "D=2026-12-17/14",
+    "q": "Sorry, it was two days after that."
+   },
+   {
+    "want": "S",
+    "q": "And what does the fixed-date stamp cost?"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "QM",
+    "q": "한국인 12월 초에 이사했어요 전입신고 마감일은"
+   },
+   {
+    "want": "QM",
+    "q": "정확히는 모르겠고 5일쯤이요"
+   },
+   {
+    "want": "D=2026-12-05/14",
+    "q": "확인했어요 12월 5일이에요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "D=2026-12-09/14",
+    "q": "한국인 12월 9일 이사 전입신고 마감일"
+   },
+   {
+    "want": "D=2026-12-08/14",
+    "q": "하루 먼저 들어왔어요 12월 8일"
+   },
+   {
+    "want": "D=2026-12-08/14",
+    "q": "마감일 다시 알려줘요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "*",
+    "q": "Soy coreano. Firmé el 2 de diciembre y me mudé después. ¿Hasta cuándo declaro?"
+   },
+   {
+    "want": "D=2026-12-11/14",
+    "q": "Me mudé el 11 de diciembre."
+   },
+   {
+    "want": "D=2026-12-14/14",
+    "q": "Perdón, fue tres días después."
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "D=2027-01-10/14",
+    "q": "한국인 1월 10일에 이사해요 자가예요 목록 만들어줘"
+   },
+   {
+    "want": "*",
+    "q": "이사 날짜가 이틀 밀렸어요"
+   },
+   {
+    "want": "*",
+    "q": "목록 다시 만들어줘"
+   },
+   {
+    "want": "W",
+    "q": "수도 정산은 어디로 전화해요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "D=2026-12-14/15",
+    "q": "I have an ARC. I moved December 14. Deadline?"
+   },
+   {
+    "want": "D=2026-12-13/15",
+    "q": "No, the day before that."
+   },
+   {
+    "want": "$2000",
+    "q": "How much is one chair to throw away?"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "U",
+    "q": "이사했는데 신고 며칠 안에 해요 저는 유학생이에요"
+   },
+   {
+    "want": "RF",
+    "q": "외국인등록증 있어요"
+   },
+   {
+    "want": "D=2026-12-17/15",
+    "q": "12월 17일에 이사했어요"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "U",
+    "q": "I moved and I am a foreigner. How many days?"
+   },
+   {
+    "want": "U",
+    "q": "I only have the appointment for the card."
+   },
+   {
+    "want": "U",
+    "q": "I moved on December 11. So what is my last day?"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "U",
+    "q": "외국인인데 어제 이사했어요 신고 언제까지"
+   },
+   {
+    "want": "U",
+    "q": "등록증은 아직 안 나왔어요"
+   },
+   {
+    "want": "GAS",
+    "q": "가스 이사는 어디로 전화해요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "RF",
+    "q": "I have an ARC. How many days to report a move?"
+   },
+   {
+    "want": "U",
+    "q": "Wait, my registration was cancelled in November."
+   },
+   {
+    "want": "U",
+    "q": "I moved on December 10. Last day?"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "RO",
+    "q": "거소증 있어요 이사 신고 며칠 안에 해요"
+   },
+   {
+    "want": "D=2026-12-18/14",
+    "q": "12월 18일에 이사했어요"
+   },
+   {
+    "want": "L",
+    "q": "월세 60만원인데 임대차신고도 해요?"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "U",
+    "q": "Estoy esperando la tarjeta de extranjero. Me mudé ayer. ¿Plazo?"
+   },
+   {
+    "want": "U",
+    "q": "¿Entonces son 15 días?"
+   },
+   {
+    "want": "$3000",
+    "q": "¿Cuánto cuesta tirar un sofá de dos plazas?"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "$2000,3000,4000",
+    "q": "소파 버리는 값 얼마예요"
+   },
+   {
+    "want": "$2000 ~4,000",
+    "q": "소파 말고 의자요"
+   },
+   {
+    "want": "A",
+    "q": "신청은 어떻게 해요"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "$5000",
+    "q": "싱글 매트리스 버리는 값"
+   },
+   {
+    "want": "NT",
+    "q": "매트리스는 안 버리기로 했어요"
+   },
+   {
+    "want": "$4000 ~5,000",
+    "q": "자전거 버리는 값은요"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "PU",
+    "q": "냉장고 버리려고요 무료수거 되나요"
+   },
+   {
+    "want": "DF",
+    "q": "문짝은 떼서 벌써 버렸어요 몸통만 있어요"
+   },
+   {
+    "want": "$2000 ~1599",
+    "q": "의자 버리는 값도 알려줘"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "$3000",
+    "q": "How much is a two-seat sofa to throw away?"
+   },
+   {
+    "want": "NT",
+    "q": "Only the cushions, I keep the sofa"
+   },
+   {
+    "want": "$2000 ~3,000",
+    "q": "Forget the sofa. One chair, how much?"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "NT",
+    "q": "책상 서랍만 버리면 얼마예요"
+   },
+   {
+    "want": "*",
+    "q": "그럼 책상 통째로 버릴게요"
+   },
+   {
+    "want": "A",
+    "q": "신청 방법은요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "$2000",
+    "q": "거울 버리는 값"
+   },
+   {
+    "want": "NT",
+    "q": "거울은 깨져서 이미 버렸어요"
+   },
+   {
+    "want": "T20",
+    "q": "종량제 20리터는 얼마예요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "$2000,3000,4000",
+    "q": "¿Cuánto cuesta tirar un sofá?"
+   },
+   {
+    "want": "$2000 ~4,000",
+    "q": "No el sofá, una silla."
+   },
+   {
+    "want": "A",
+    "q": "¿Cómo lo solicito?"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "K=plan-report",
+    "q": "한국인 자가 1월 9일 이사 체크리스트 만들어줘"
+   },
+   {
+    "want": "K=은행",
+    "q": "은행에 전화하기 추가해 줘"
+   },
+   {
+    "want": "S",
+    "q": "확정일자 비용은 얼마예요"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "K=plan-lease-report",
+    "q": "I am Korean, I rent, and I move on January 9. Make my checklist."
+   },
+   {
+    "want": "K~plan-lease P~lease",
+    "q": "I own the home, no lease. Make the checklist again."
+   },
+   {
+    "want": "W",
+    "q": "Who settles the water bill?"
+   }
+  ]
+ },
+ {
+  "p": 1,
+  "turns": [
+   {
+    "want": "K=plan-report",
+    "q": "한국인 월세 1월 12일 이사 목록 만들어줘"
+   },
+   {
+    "want": "K~plan-lease P~임대차",
+    "q": "임대차 신고는 필요 없어요 자가예요 목록 다시 만들어줘"
+   },
+   {
+    "want": "GAS",
+    "q": "가스는 어디로 전화해요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "K0",
+    "q": "한국인 자가인데 이사 목록 만들어줘"
+   },
+   {
+    "want": "K0",
+    "q": "아니 됐어요 만들지 마세요"
+   },
+   {
+    "want": "K0 $2000",
+    "q": "의자 버리는 값만 알려줘요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "K=buy",
+    "q": "Add buy boxes to my checklist"
+   },
+   {
+    "want": "K~tape P~tape",
+    "q": "Add buy tape, no wait, do not add it"
+   },
+   {
+    "want": "K~tape GAS",
+    "q": "Who do I call for gas when I move?"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "K=우체국",
+    "q": "우체국 가기 추가해 줘"
+   },
+   {
+    "want": "K~도서관 P~도서관",
+    "q": "도서관 가기 추가하지 마"
+   },
+   {
+    "want": "W",
+    "q": "수도 정산 번호 알려줘"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "W GAS",
+    "q": "수도랑 가스 정산 번호 알려줘요"
+   },
+   {
+    "want": "GAS ~2445",
+    "q": "수도는 됐고 가스만 다시요"
+   },
+   {
+    "want": "T:한국전력",
+    "q": "전기는요"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "$3000 $2000",
+    "q": "2인용 소파랑 의자 하나 버리는 값"
+   },
+   {
+    "want": "$2000 ~3,000",
+    "q": "소파는 안 버려요 의자만요"
+   },
+   {
+    "want": "K~소파",
+    "q": "의자 버리기 목록에 추가해 줘"
+   }
+  ]
+ },
+ {
+  "p": 0,
+  "turns": [
+   {
+    "want": "A",
+    "q": "장롱 버리는 신청 어떻게 해요"
+   },
+   {
+    "want": "NB",
+    "q": "벌써 신청했는데 취소하고 싶어요"
+   },
+   {
+    "want": "L",
+    "q": "임대차신고는 며칠 안에 해요"
+   }
+  ]
+ }
+]

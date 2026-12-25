@@ -1,0 +1,200 @@
+-	D=2026-12-06/14	한국인 12월 3일 말고 그 사흘 뒤에 이사했어요 전입신고 마감일은
+-	D=2026-12-08/14	한국인이에요 12월 10일이 아니라 이틀 먼저 이사했어요 언제까지 신고해요
+-	D=2026-12-14/14	한국인 7일에 이사하려다 일주일 미뤄서 이사했어요 12월이요 전입 마감 언제
+-	D=2026-12-14/14	한국인 이사 예정일은 12월 7일이었는데 실제로는 일주일 늦게 들어왔어요 전입신고 언제까지
+-	D=2026-12-17/14	한국인 12월 15일에 계약금 내고 그 이틀 뒤에 이사 전입신고 기한
+-	D=2026-12-17/14	한국인 잔금 치른 게 12월 15일이고 이사는 그 다다음 날이에요 전입신고 마감은
+-	D=2026-12-21/14	한국인 크리스마스 나흘 전에 이사했어요 전입신고 언제까지
+-	D=2026-12-21/14	I am Korean. I moved four days before Christmas. Last day to report?
+-	D=2026-12-21/14	Soy coreano. Me mudé cuatro días antes de Navidad. ¿Último día para declararlo?
+-	D=2026-12-13/14	I'm Korean. I was going to move on December 10 but it slipped by three days. Last day to report the move?
+-	D=2026-12-13/14	I'm Korean. Not December 11, two days after that is when I moved. Deadline?
+-	D=2026-12-11/14	I'm a Korean citizen. The van was booked for December 9 and we moved two days later. Last day to report?
+-	D=2026-12-11/14	Soy coreana. Firmé el 9 de diciembre y me mudé dos días después. ¿Hasta cuándo declaro la mudanza?
+-	D=2026-12-19/14	한국인 지난주 토요일 말고 그 전날도 아니고 딱 토요일 19일에 이사 전입 마감
+-	D=2026-12-20/14	한국인 12월 18일 금요일이 아니라 그 주 일요일에 이사했어요 전입신고 마감일
+p	D=2026-11-30/14	한국인 지난달 마지막 날 이사했어요 전입신고 언제까지였나요
+p	D=2026-12-01/14	한국인 이번 달 첫날 이사했어요 전입신고 기한 지났나요
+p	D=2026-12-24/14	한국인 크리스마스 이브에 이사했어요 전입신고 언제까지예요
+p	D=2026-12-24/14	I am Korean and moved in on Christmas Eve. When is the last day to report?
+p	D=2026-12-25/14	한국인 성탄절에 이사했어요 전입신고 며칠까지
+p	D=2027-01-01/14	한국인 새해 첫날 이사해요 전입신고 언제까지 하면 되나요
+p	D=2027-01-01/14	I am Korean and move on New Year's Day. When must I report by?
+p	QM	한국인 12월 5일인가 6일인가 이사했는데 전입 마감 언제
+p	QM	한국인 12월 중순에 이사했어요 전입신고 마감 날짜 알려줘
+p	QM	한국인 지난주에 이사했어요 전입신고 정확히 며칠까지예요
+p	QM	한국인 이사한 지 열흘쯤 됐어요 전입신고 마지막 날은
+p	QM	I am Korean, moved around December 12 or so. Exact last day to report?
+-	QM	한국인 12월 8일 이후에 이사했어요 전입신고 마감일
+-	QM	한국인 12월 10일 전에 이사했어요 전입신고 마감일 계산해줘
+-	QM	한국인 계약은 12월 4일이고 이사는 그 다음 주에 했어요 전입 마감은
+-	QM	한국인 12월 2일부터 5일 사이에 짐을 옮겼어요 전입신고 마감일은
+-	QM	한국인 12월 9일에 짐 절반 옮기고 나머지는 며칠 뒤에 옮겼어요 전입 마감
+-	QM	한국인 집주인이 나간 12월 6일 다음 주말에 이사했어요 마감일은
+-	QM	I'm Korean. I moved some time after December 7. What is my last day to report?
+-	QM	I'm Korean. I signed December 3 and moved the week after that. Last day to report the move?
+-	QM	I'm Korean, moved between December 4 and December 9. Deadline to report?
+-	QM	Soy coreano. Me mudé después del 5 de diciembre. ¿Cuál es el último día?
+-	QM	Soy coreana. Me mudé a principios de diciembre. ¿Último día para declararlo?
+-	D=2026-12-05/30	전세 계약서는 12월 5일에 썼고 이사는 1월 20일이에요 임대차 신고 마감일은
+-	D=2026-12-05/30	월세 계약 12월 3일 아니고 그 이틀 뒤에 서명했어요 임대차신고 언제까지
+-	D=2026-12-15/15	등록외국인이고 외국인등록증 있어요 12월 13일 아니고 이틀 뒤에 이사했어요 신고 마감
+-	D=2026-12-15/15	I have an ARC in hand. I moved not on December 14 but the day after. Last day to report?
+-	D=2026-12-10/14	한국인 12월 10일 이사인데 13일에 아이 학교 등록했어요 전입신고 마감은
+-	D=2026-12-10/14	한국인 12월 10일 이사 12월 20일에 인터넷 설치 전입신고는 언제까지
+-	D=2026-12-18/14	한국인 다음 주 금요일이 아니라 지난 18일에 이사했어요 전입신고 마감은
+-	QM	한국인 12월 11일 아니면 그 다음 날 이사했어요 전입신고 마감은
+-	QM	한국인 이사한 날이 12월 며칠인지 헷갈려요 마감일 알려줘
+-	D=2026-12-16/14	한국인 오늘부터 거꾸로 열흘 되는 날 이사했어요 전입 마감
+-	D=2026-12-16/14	한국인 12월 6일에서 열흘 지나고 이사했어요 전입신고 마감일
+-	D=2026-12-12/14	I'm Korean. Two weeks before today I moved. Last day to report?
+p	U	유학생이에요 이사했는데 며칠 안에 신고해요
+p	U	어학당 다니는 학생인데 집 옮겼어요 신고 기한이 며칠이죠
+p	U	워킹홀리데이로 왔어요 이사하면 며칠 안에 신고하나요
+p	U	외국인 근로자인데 기숙사에서 원룸으로 옮겼어요 언제까지 신고해요
+p	U	결혼비자로 살아요 이사했어요 주소 신고 며칠 안에 해요
+p	U	교환학생이고 방을 옮겼어요 어디에 며칠 안에 신고해요
+p	U	E-9 비자예요 이사하면 신고 언제까지죠
+p	U	I am an exchange student and changed rooms. How many days to report my address?
+p	U	I work here on an E-7 visa and just moved. How long do I have to report it?
+p	U	Estudio en Corea y me cambié de piso. ¿Cuántos días tengo para avisar?
+-	U	외국인등록 신청서만 냈어요 이사했는데 며칠 안에 신고해요
+-	U	등록증 다음 주에 나온대요 어제 이사했어요 신고 기한은
+-	U	출입국에 등록하러 갈 날짜만 잡아놨어요 이사 신고 15일 맞나요
+-	U	외국인등록이 취소됐는데 이사했어요 며칠 안에 신고하죠
+-	U	외국인등록증을 반납했는데 12월 10일에 이사했어요 신고 마감은
+-	U	등록이 말소됐다고 들었어요 이사 신고 기한 알려주세요
+-	U	외국인등록 연장 심사 중에 이사했어요 며칠까지 신고해요
+-	U	등록번호는 받았는데 등록증은 아직이에요 이사 신고 언제까지
+-	U	지문 찍고 왔고 카드는 우편으로 온대요 이사하면 신고 며칠
+-	U	체류기간이 끝나서 등록이 없어졌어요 12월 12일 이사 신고는요
+-	U	My registration was cancelled last month and I moved on December 10. Last day to report?
+-	U	I have an immigration appointment next Tuesday for my card. I moved on December 12. Deadline?
+-	U	They took my fingerprints, the card comes by mail. I moved. Is it 15 days?
+-	U	My ARC application was rejected and I moved. How many days do I have?
+-	U	I gave my alien registration card back at the airport last year. Now I am here again and moved. How many days?
+-	U	I only have a D-2 visa sticker in my passport and moved yesterday. When do I report?
+-	U	Tengo cita en inmigración para registrarme. Me mudé el 10 de diciembre. ¿Hasta cuándo?
+-	U	Me cancelaron el registro de extranjero y me mudé. ¿Cuántos días tengo?
+-	U	Solo tengo el visado D-4 en el pasaporte. ¿Son 15 días para declarar la mudanza?
+-	U	Entregué mi tarjeta de extranjero y volví a Corea. Me mudé ayer. ¿Plazo?
+-	U	F-4 비자만 있고 거소신고는 아직이에요 이사 신고 며칠
+-	U	F-4 비자 받았어요 이사하면 14일인가요
+-	U	재외동포인데 거소신고 예약해 놨어요 이사했어요 언제까지 신고해요
+-	U	I got an F-4 visa but made no residence report yet. I moved on December 14. Last day?
+p	RF	외국인등록증 있는 유학생이에요 이사하면 며칠 안에 어디에 신고해요
+p	RF	등록증 받았어요 외국인이에요 이사하면 신고 며칠 안에 해요
+p	RF	I am a student and I have my alien registration card. Where do I report a move, and in how many days?
+p	RF	I hold an ARC. How many days do I have to report my new address?
+p	RF	Soy estudiante y tengo mi tarjeta de residencia (ARC). ¿Dónde declaro la mudanza y en cuántos días?
+p	D=2026-12-14/15	외국인등록증 가지고 있어요 12월 14일에 이사했어요 신고 마감 언제
+p	D=2026-12-14/15	I have my residence card (ARC). I moved on December 14. Last day to report?
+p	RO	국내거소신고증 있어요 이사하면 며칠 안에 어디로 신고해요
+p	RO	거소증 받은 동포예요 집 옮기면 신고 기한이 며칠이에요
+p	RO	I have a domestic residence card as an overseas Korean. Where do I report a move and by when?
+-	D=2026-12-16/14	국내거소신고증 갖고 있어요 12월 16일에 이사했어요 신고 마지막 날은
+-	U	남편이 등록외국인이고 저는 비자만 있어요 저는 이사 신고 며칠 안에 해요
+-	U	친구는 등록증 있는데 저는 아직 없어요 이사했는데 신고 며칠
+-	U	My roommate has an ARC, I do not. I moved. How many days do I have?
+-	U	예전에는 등록증이 있었어요 지금은 관광비자예요 이사하면 신고하나요
+-	U	등록증 잃어버린 게 아니라 처음부터 안 만들었어요 이사 신고 며칠
+p	NT	소파 다리만 버리려는데 얼마예요
+p	NT	의자 바퀴 하나만 버리고 싶어요 얼마
+p	NT	책상 서랍만 따로 버리면 얼마예요
+p	NT	침대 헤드만 버려요 스티커 얼마
+p	NT	선풍기 날개만 버리는 법
+p	NT	세탁기 호스만 버리면 어디에 버려요
+p	NT	냉장고 선반 유리 하나 버리려고요
+p	NT	변기 뚜껑만 버리는 값
+p	NT	자전거 안장만 버려요 얼마
+p	NT	식탁 유리 말고 식탁 다리만 버리는데 얼마
+p	NT	How much to throw away just the legs of a sofa?
+p	NT	Only the drawer of a desk, how much is the sticker?
+p	NT	Solo quiero tirar las patas del sofá, ¿cuánto cuesta?
+p	NT	석고보드 남은 거 버리는 법
+p	NT	벽돌 몇 장 어디에 버려요
+p	NT	시멘트 굳은 거 버리려는데요
+p	NT	화분 흙 어떻게 버려요
+p	NT	욕실 타일 뜯은 거 버리는 방법
+p	NT	아크릴판 버리는 값 얼마
+p	NT	대리석 조각 어디에 버리나요
+p	NT	How do I throw away leftover plasterboard?
+p	NT	Where do I put old bricks?
+p	NT	¿Cómo tiro unos ladrillos?
+-	NT	소파는 어제 버렸어요
+-	NT	냉장고 문짝은 벌써 버렸고 이제 남은 건 없어요
+-	NT	매트리스 이미 버렸는데 스티커를 안 붙였어요
+-	NT	I already threw the sofa away yesterday without a sticker
+-	NT	책상 버리려다 그냥 쓰기로 했어요
+-	NT	소파 버리려고 했는데 친구가 가져갔어요
+-	$5000 ~3,000 ~4,000	소파는 친구 주기로 했고 싱글 매트리스만 버려요 얼마
+-	$5000 ~3,000 ~4,000	소파 빼고 싱글 매트리스 하나 얼마예요
+-	$4000 ~5,000 ~8,000	매트리스는 이미 버렸고 자전거 버리는 값만 알려줘요
+-	$4000 ~5,000 ~8,000	The mattress is already gone, how much is it for a bicycle?
+-	$2000 ~3,000	2인용 소파 말고 의자 하나요 얼마
+-	$2000 ~3,000	Not the two-seat sofa, just one chair. How much?
+-	$2000 ~3,000	No el sofá de dos plazas, solo una silla. ¿Cuánto?
+p	T:종량제	치킨 뼈만 남았는데 어디에 버려요
+p	T:음식물	뼈 바른 닭고기 남은 거 어디 버려요
+p	T:음식물	먹다 남은 생선살 버리는 곳
+-	HD ~7,000원 ~123에	전기장판 버리는 법
+-	HD ~7,000원 ~123에	전기담요 버리려면 어떻게 해요
+-	NT	전기매트 코드만 버려요
+-	NT	라디오 안테나 어디에 버려요
+p	PU	냉장고 통째로 버려요 문짝도 붙어 있어요 무료로 가져가죠
+p	PU	세탁기 멀쩡해요 분해 안 했어요 무료수거 되나요
+-	DF	에어컨 실외기만 남았어요 무료로 가져가나요
+-	DF	세탁기 통만 남았는데 무상수거 돼요
+p	T:1599-0903	선풍기 두 대랑 밥솥 한 대예요 와서 가져가나요
+p	T:1599-0903	노트북 세 대랑 프린터 두 대 가져가 주세요 어디로 전화해요
+p	NT	옷장 문 한쪽만 버리는 값
+p	W GAS	수도랑 가스 이사 정산 번호 둘 다요
+p	W GAS	Water and gas numbers for my move out please
+p	W GAS	Números para cerrar el agua y el gas al mudarme
+p	T:^(?=[^]*2445)[^]*한국전력	수도하고 전기 이사 정산 어디다 전화해요
+p	T:^(?=[^]*2445)[^]*한국전력	전기요금이랑 수도요금 이사 정산이요
+p	$5000 $2000	싱글 매트리스랑 의자 하나 각각 얼마
+p	$5000 $2000	싱글 매트리스 하나, 거울 하나 버리는 값
+p	$4000 $3000	자전거하고 2인용 소파 버리면 각각 얼마예요
+p	$4000 $3000	Bicycle and a two-seat sofa, how much each?
+p	$4000 T20	자전거 버리는 값이랑 종량제 20리터 값 알려줘요
+p	$4000 T20	자전거 폐기 얼마고 일반 봉투 20리터는 얼마예요
+p	A L	장롱 버리는 신청하고 월세 신고는 어떻게 해요
+p	A L	대형폐기물 신청 방법이랑 임대차신고 기한 알려줘
+p	S L	확정일자 비용이랑 임대차신고 며칠 안에 하는지요
+p	S L	전월세 신고 기한하고 확정일자 수수료
+p	S RC	한국인인데 전입신고 기한하고 확정일자 비용 알려주세요
+p	S RC	I am Korean: how many days to report my move, and what does the fixed-date stamp cost?
+-	RC $3000	한국인이에요 전입신고 며칠 안이고 2인용 소파 버리는 값은요
+-	RC $3000	한국인 전입신고 기한 그리고 2인 소파 스티커 값
+-	RF GAS	외국인등록증 있어요 이사 신고 며칠이고 가스는 어디 전화해요
+-	RF GAS	I have an ARC. How many days to report the move, and who do I call for gas?
+-	W PU	이사하면서 냉장고 무료수거 부르고 수도도 정산해야 해요
+-	W PU	냉장고 무상수거 번호랑 수도 이사정산 번호
+-	FC S	한국인 전입신고 늦으면 과태료 얼마고 확정일자는 얼마예요
+-	FC FL	한국인인데 전입신고 과태료랑 전월세신고 과태료 각각 얼마예요
+-	FC FL	Korean citizen: fine for a late moving report and fine for a late lease report?
+-	GAS T20	가스 이사 전화번호랑 종량제봉투 20리터 가격
+-	GAS T20	삼천리 번호하고 쓰레기봉투 20리터 얼마인지
+-	W GAS S	수도 가스 정산이랑 확정일자 비용 세 가지 다 알려줘
+-	W ~1544-3002	가스는 했고 수도만 남았어요 어디로 전화해요
+-	W ~1544-3002	Gas is done, only the water bill is left. Who do I call?
+-	GAS ~2445	수도는 어제 끝냈어요 가스 전화번호만요
+-	S ~14일	전입신고는 했어요 확정일자 비용만 궁금해요
+-	L ~14일	전입신고 말고 임대차신고 기한만요
+-	W O4	수도 정산이랑 여권 재발급 같이 하려는데 어디서 해요
+-	W O4	수도요금 정산하고 자동차 주소 변경도 해야 해요
+-	W O4	Water bill settlement and my child's school transfer, how?
+-	$3000 O4	2인용 소파 버리는 값이랑 강아지 등록 방법
+-	$3000 O4	How much for a two-seat sofa, and how do I renew my passport?
+-	T20 O4	종량제 20리터 값이랑 주민세 어디에 내는지
+-	NB	대형폐기물 신청한 거 취소하고 싶어요
+-	NB	수거 예약 취소하려면 어떻게 해요
+-	NB	I want to cancel my bulky waste booking
+-	NB	출입국 방문 예약 취소하는 방법
+-	NB	I need to cancel my immigration appointment
+-	NB	Quiero cancelar mi cita de recogida de muebles
+-	NB ~해제	폐가전 방문수거 예약 날짜 바꾸고 싶어요
+p	A W	장롱 버리는 신청이랑 이사 수도 정산 번호 둘 다 알려줘
+-	$2000 GAS	의자 버리는 값하고 가스 이사 번호요
+-	L W	임대차신고 며칠 안에 하고 수도 정산은 어디로 전화해요

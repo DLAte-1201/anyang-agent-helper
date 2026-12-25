@@ -1,0 +1,100 @@
+p	RC	한국인 전입신고 며칠 안에 해야 해요
+p	RC	전입신고 어디서 해요 한국인입니다
+p	RC	I am a Korean citizen. Where do I report my move and by when?
+p	RC	Soy coreano, ¿dónde declaro mi mudanza y en cuántos días?
+p	D=2026-12-25/14	한국인 어제 이사했어요 전입신고 언제까지
+p	D=2026-12-25/14	I am Korean and moved yesterday. Last day to report?
+p	D=2026-12-26/14	한국인 오늘 이사했어요 전입신고 마감일
+p	D=2026-12-26/14	Korean citizen, moved today, what is the deadline?
+p	D=2026-12-20/14	한국인 12월 20일에 이사했어요 전입신고 언제까지예요
+p	D=2026-12-20/14	I am Korean. I moved on December 20. When is the last day to report?
+p	D=2026-12-20/14	Soy coreana. Me mudé el 20 de diciembre. ¿Hasta cuándo declaro?
+p	D=2026-12-16/14	한국인 열흘 전에 이사했어요 전입신고 기한
+p	D=2026-12-19/14	한국인 일주일 전에 이사했어요 전입신고 마감
+p	D=2027-01-05/14	한국인 1월 5일에 이사해요 전입신고 언제까지 해야 하나요
+p	D=2027-01-05/14	I am Korean and will move on January 5. Report by when?
+p	D=2026-12-18/15	외국인등록증 있어요 12월 18일에 이사했어요 신고 언제까지
+p	D=2026-12-18/15	I have an ARC and moved on December 18. Last day to report?
+p	RF	외국인등록증 있어요 이사하면 어디에 신고해요
+p	RF	등록외국인이에요 이사 신고 준비물 알려주세요
+p	RF	I am a registered foreign resident. What do I bring to report my move?
+p	RO	국내거소신고증 가지고 있어요 이사 신고 어디서 해요
+p	RO	거소증 있어요 이사 신고 준비물은요
+p	D=2026-12-21/14	거소증 있고 12월 21일에 이사했어요 신고 마감일은
+p	FC	한국인 전입신고 늦으면 과태료가 얼마예요
+p	FF	외국인등록증 있는데 이사 신고 늦으면 벌금 얼마예요
+p	L	전월세 신고는 언제까지 해야 해요
+p	L	임대차신고 어디서 해요
+p	L	월세 50만원 계약했어요 신고해야 하나요
+p	L	How do I report my lease and by when?
+p	L	¿Cómo declaro el contrato de alquiler que firmé?
+p	FL	임대차신고 안 하면 과태료 얼마예요
+p	S	확정일자 수수료 얼마예요
+p	S	확정일자 받으러 어디로 가요
+p	S	How much is the fixed-date stamp on a lease?
+p	SO	확정일자 온라인으로 받는 방법
+p	W	이사 수도요금 정산 전화번호
+p	W	이사 나가는데 수도요금 어떻게 정산해요
+p	W	수도요금 이사정산 인터넷으로 되나요
+p	W	Who do I call for the last water bill in Anyang?
+p	W	¿A quién llamo por la última factura del agua en Anyang?
+p	GAS	도시가스 이사 신청 전화번호
+p	GAS	이사하는 날 가스 끊는 거 어디에 전화해요
+p	GAS	Phone number for city gas when I move out?
+p	T:한국전력 123	이사할 때 전기요금 정산 어디로 전화해요
+p	W GAS	이사 공과금 정산 방법 알려주세요
+p	$2000	1인용 소파 버리는 값
+p	$2000	의자 하나 버리면 얼마예요
+p	$2000	거울 버리는 비용
+p	$2000	유모차 버리는 데 얼마예요
+p	$2000	여행가방 버리는 값 얼마
+p	$2000	How much to throw away one chair?
+p	$3000	2인용 소파 버리는 값 얼마예요
+p	$3000	How much is a two-seat sofa to throw away?
+p	$3000	¿Cuánto cuesta tirar un sofá de dos plazas?
+p	$4000	3인용 소파 버리는 비용
+p	$4000	어른 자전거 버리는 값
+p	$4000	4인용 식탁 버리는 값 얼마예요
+p	$4000	How much for a bicycle?
+p	$5000	싱글 매트리스 버리는 값
+p	$5000	변기 버리는 비용 얼마예요
+p	$5000	How much for a single mattress?
+p	$8000	더블 매트리스 버리는 값 얼마예요
+p	$8000	Double mattress fee?
+p	$2000,5000	방문짝 버리는 값 얼마예요
+p	A	대형폐기물 신청 방법 알려주세요
+p	A	소파 버리려면 어떻게 신청해요
+p	A	프린터 없는데 대형폐기물 스티커 어떻게 해요
+p	A	How do I put out an old sofa?
+p	A	¿Cómo tiro un colchón viejo?
+p	PU	냉장고 무료수거 전화번호
+p	PU	고장난 세탁기 무료로 가져가나요
+p	PU	에어컨 버리는 방법
+p	PU	Free pickup for an old fridge?
+p	T:행정복지센터	선풍기 한 대 버리는 방법
+p	T:행정복지센터	청소기 하나 어디에 버려요
+p	T:20 L 550	종량제봉투 20리터 가격
+p	T:20 L 550	How much is a 20 L city trash bag?
+p	T:10 L 300	일반 종량제 10리터 얼마예요
+p	T:5 L 150	음식물 봉투 5리터 값
+p	T:종량제	계란껍데기는 어디에 버려요
+p	T:종량제	닭뼈 어디에 버려요
+p	T:종량제	기름 묻은 피자박스 어떻게 버려요
+p	T:음식물	바나나껍질 어디에 버려요
+p	T:음식물	김치 버리는 법
+p	T:헹|씻	페트병 버리는 법
+p	T:헹|씻	우유팩 어떻게 버려요
+p	T:테이프	택배 상자 버리는 방법
+p	T:불연성	깨진 유리컵 버리는 법
+p	T:수거함|5755	다 쓴 AA 건전지 버리는 곳
+p	T:[Rr]ecycl	How do I throw away a plastic bottle?
+p	T:[Rr]ecycl	Where do glass bottles go?
+p	T:세탁|묶	헌옷 버리는 방법
+p	T:5448	전에 살던 동네 종량제봉투 안양에서 써도 돼요
+p	$3000	카시트 버리는 값 얼마
+p	$4000	휠체어 버리는 비용 얼마예요
+p	$2000	다리미판 버리는 값
+p	W	안양 이사 수도세 정산은 며칠에 전화해요
+p	HD	장난감 플라스틱 버리는 법
+p	HD	이불 버리는 방법
+p	T:75 L 2,100	제일 큰 종량제봉투 몇 리터고 얼마예요
