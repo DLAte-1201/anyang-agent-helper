@@ -23,7 +23,7 @@ const DOUBT = /I cannot tell for certain which line|어느 줄에 해당하는�
 // ---- The blocks.
 const PEOPLE = {
   citizen: { days: 14, fine: 50000, en: "I am a Korean citizen.", ko: "저는 한국인이에요.", es: "Soy ciudadana coreana." }, foreigner: { days: 15, fine: 1000000, en: "I am a registered foreign resident.", ko: "저는 등록외국인이에요.", es: "Soy extranjero registrado." },
-  overseas: { days: 14, fine: 0, en: "I have an F-4 card.", ko: "저는 F-4 카드가 있어요.", es: "Tengo la tarjeta F-4." }, visitor: { days: 0, en: "I have a C-3 visa and I am not registered.", ko: "저는 C-3 비자이고 외국인등록을 안 했어요.", es: "Soy turista y no estoy registrado." },
+  overseas: { days: 14, fine: 2000000, fines: [100000], en: "I have an F-4 card.", ko: "저는 F-4 카드가 있어요.", es: "Tengo la tarjeta F-4." }, visitor: { days: 0, en: "I have a C-3 visa and I am not registered.", ko: "저는 C-3 비자이고 외국인등록을 안 했어요.", es: "Soy turista y no estoy registrado." },
   denied: { days: null, en: "I am not a foreigner.", ko: "저는 외국인이 아니에요.", es: "No soy extranjero." }, nobody: { days: null, en: "", ko: "", es: "" },
   withSon: { days: 15, other: 14, fine: 1000000, en: "I am a registered foreign resident and my son has an F-4 card.", ko: "저는 등록외국인이고 아들은 F-4예요.", es: "Soy residente extranjero registrado y mi hijo tiene la tarjeta F-4." },
   withWife: { days: 14, other: 15, fine: 50000, otherFine: 1000000, en: "I am a Korean citizen and my wife is a registered foreigner.", ko: "저는 한국인이고 아내는 등록외국인이에요.", es: "Soy coreano y mi esposa es extranjera registrada." },
@@ -85,7 +85,7 @@ for (const lang of LANGS) {
   }
   for (const row of ROWS) for (const x of row[lang]) for (const town of TOWNS) for (const i of [0, 1, 2]) add("thing", thing(x, town, lang, i), town.here ? (row.doubt ? { doubt: true, some: row.sums } : { exact: row.sums }) : { exact: [], refers: true, notSteps: true });
   for (const [who, person] of Object.entries(PEOPLE)) for (const [event, words] of Object.entries(LATE)) {
-    const sums = { move: person.days ? [person.fine, person.otherFine].filter(Boolean) : person.days === 0 ? [] : [50000, 1000000], lease: [20000, 300000] }[event];
+    const sums = { move: person.days ? [person.fine, person.otherFine, ...(person.fines || [])].filter(Boolean) : person.days === 0 ? [] : [50000, 1000000], lease: [20000, 300000] }[event];
     add("fine", `${person[lang]} ${words[lang]}`, sums ? { mixed: MIXED.includes(who) || who === "nobody", must: [], may: [], sums: [...sums, ...(event === "lease" ? [1000000, 60000000, 300000] : [])], need: sums, refers: person.days === 0 && event === "move" } : { must: [], may: [], sums: [], ...(event === "birth" || event === "marriage" ? { refers: true } : { asks: true }) });
   }
   for (const [day, past] of SIGNED) for (const who of ["citizen", "foreigner", "nobody"]) for (const year of [false, true]) add("lease", `${PEOPLE[who][lang]} ${SIGN[lang](on(spell(day, lang, year), lang), past)} ${LEASE[lang]}`, { must: [last(day, 30)], may: [day, plus(day, 30)], sums: LEASE_SUMS });

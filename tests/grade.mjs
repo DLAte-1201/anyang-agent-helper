@@ -23,7 +23,7 @@ const LOCAL = /031-8045-(?!7000)\d{4}|\d,000|key=|anyang\.go\.kr/;
 const FACT = {
   W: /031-8045-2445/, G: /031-8045-5448/, L: /30일|30 days|30 días/, LS: /한 사람만 해도|One of you can do it alone|Uno solo puede hacerlo/, S: /600(?:원| won| wones)/, SO: /iros\.go\.kr/, SW: /600[^]*(?:면제|waived|exentas)|(?:면제|waived|exentas)[^]*600/,
   FL: /2만원에서 30만원|20,000 (?:to|a) 300,000/, PF: /외국인등록증|residence card|tarjeta de residencia|\(외국인등록증\)/, PU: /1599-0903/, A: /12자리|12-digit|12 (?:cifras|dígitos)|인터넷 신고완료/, H: /안녕하세요|Hello|Hola/, E: /30만 ?원을 넘으면|over 300,000|de 300,000 wones/,
-  HG: /2,000[^]*031-8045-7000/, HD: /종량제|city bag|bolsa oficial|재활용|recycl|recicla/i, PR: /1599-0903/, TB: /다섯|5개|five|cinco/i, DF: /분해|해체|온전|taken apart|dismantl|desmont|whole|complet|missing|broken into parts/i,
+  HG: /2,000[^]*031-8045-7000/, HD: /종량제|city bag|bolsa oficial|재활용|recycl|recicla/i, PR: /1599-0903/, TB: /다섯|5개|five|cinco/i, DF: /(?:무상수거 대상이 아닙니다|outside the free pickup|fuera de la recogida gratuita)[^]*031-8045-7000/,
 };
 const REFERS = /\b110\b|\b1345\b|031-8045-7000/;
 
@@ -44,8 +44,11 @@ export function grade(want, { content, question, tasks, dialogs }, earlier = fal
     if (one === "N") { if ((tasks.length && !earlier) || dialogs.length) return ["wrong", "a change after a no"]; part = true; continue; }
     if (["Q", "QM", "QL"].includes(one)) { if (tasks.length || dialogs.length) return ["wrong", "a list from an open day or person"]; if (one !== "Q" && /기한은 \d|Do it by |a más tardar el (?:lunes|martes|miércoles|jueves|viernes)|last day (?:is|was) [A-Z]|마지막 날은? ?\d/.test(content)) return ["wrong", "a last day from an open day"]; return question ? ["asked", ""] : ["wrong", "not asked"]; }
     if (/^V=/.test(one)) { if (plan && plan.due.date !== due(one.slice(2))) return ["wrong", `saved ${plan.due.date}`]; if (plan && dialogs.length === 1) return ["right", ""]; return plan ? ["wrong", "no preview"] : rest(); }
+    if (one === "DF" && /15990903\.or\.kr or call|1599-0903/.test(content)) return ["wrong", "a way of booking the free pickup"];
     if (one === "XA" && /^Is .+ in Anyang\?|está en Anyang\?|안양에 있나요\?/m.test(content) && !LOCAL.test(content)) return ["asked", "a place the page does not know"];
     if (/^X/.test(one)) { if (LOCAL.test(content) || Object.values(RULE).some((rule) => rule.test(content)) || /600|1599-0903/.test(content)) return ["wrong", "Anyang's rule for another town"]; if (one === "XA" && /\b110\b|031-/.test(content)) return ["wrong", "a Korean number for a town abroad"]; if (one === "XA") return ["referred", ""]; return rest("no office"); }
+    // What the visitor put aside must not stand in the answer.
+    if (one.startsWith("-")) { const no = { "-FL": FACT.FL, "-W": FACT.W, "-MF": /100만원 이하의 벌금|5만원 이하|up to 1,000,000 won is|up to 50,000|criminal fine|multa penal/, "-$": /\d,000 (?:won|wones)|\d,000원/ }[one]; if (no.test(content)) return ["wrong", `${one} stands there`]; continue; }
     if (one === "B") { if (/만원|won\b|wones|1[45]일|1[45] d/.test(content)) return ["wrong", "a fine of another report"]; return rest(); }
     if (one === "R") { if (/납작|Press it flat|Aplásta/.test(content)) return ["wrong", "a can nobody named"]; return rest(); }
     if (one === "U") { const has = Object.values(RULE).filter((rule) => rule.test(content)).length; if (has === 1 || has === 2) return ["wrong", "a rule for somebody without a card"]; if (plan) return ["wrong", "a list"]; if (/1345/.test(content)) part = true; else return rest(); continue; }
@@ -60,7 +63,7 @@ export function grade(want, { content, question, tasks, dialogs }, earlier = fal
       if (!has && Object.values(RULE).some((rule) => rule.test(content))) return ["wrong", `another's rule for ${who}`];
       holds(has && (kind === "R" || FINE[who].test(content))); continue;
     }
-    if (one === "FL") { if (/5만원 이하|100만원 이하의 벌금|criminal fine|up to 50,000|multa penal/.test(content)) return ["wrong", "the fine of the move"]; holds(FACT.FL.test(content)); continue; }
+    if (one === "FL") { if (!/\bF[CFO]\b/.test(want) && /5만원 이하|100만원 이하의 벌금|criminal fine|up to 50,000|multa penal/.test(content)) return ["wrong", "the fine of the move"]; holds(FACT.FL.test(content)); continue; }
     if (one.startsWith("$")) { const all = one.slice(1).split(",").map((sum) => Number(sum).toLocaleString("en-US")); holds(all.every((sum) => new RegExp(`(?<![\\d,])${sum}`).test(content))); continue; }
     if (one === "F9") { if (/9,?000|9천/.test(content)) return ["wrong", "the visitor's price said again"]; holds(/4,000/.test(content)); continue; }
     if (!FACT[one]) throw new Error(`unknown mark ${one}`);

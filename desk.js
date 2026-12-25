@@ -1,6 +1,7 @@
 // The site's rules. The page's own controls and the assistant's actions both call this one object,
 // so they always give the same answer.
 import { ABROAD, HOLIDAY_SPAN, HOLIDAYS, HOME_PLACES, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, PLACED, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
+import { ALSO_WORDS, ONLY_WHOLE, TOWNS } from "./towns.js";
 import { BROKEN, NUMBERS, fold, isHangul, mentions, namesOf, tidy } from "./things.js";
 
 const KEY = "anyang-helper-checklist-v2";
@@ -48,8 +49,21 @@ const PLACE_ONLY = (text) => text.trim().replace(/\s+(?:and|but|near|next|close|
 /** "광명시" also stands as "광명에서" or "광명으로". Without such an ending the bare word is mostly another word. */
 const bare = (others) => others.split("|").filter((one) => /^[가-힣]{2,}[시군]$/.test(one)).map((one) => `${one.slice(0, -1)}(?=(?:에서|으로|로|에)(?:는|도)?(?: |$)(?! ?(?:된|만든)))`).join("|");
 const latin = (others) => others.split("|").map((one) => (/^[a-zà-ÿ]/i.test(one) ? `(?<![\\p{L}])(?:${one})(?![\\p{L}])` : one)).filter(Boolean).join("|");
+// What can follow a town's bare name: an ending, or the errand itself when it is written without a space.
+const ENDING = "(?=$|[^가-힣]|(?:도|섬)?(?:에서|서|에|으로|로|은|는|이|가|의|도|랑|이랑|하고|과|와|인데|임|이에|사는|살|산|집|쪽|이사|전입|소파|쇼파|침대|매트|의자|책상|냉장|세탁|수도|폐|대형|쓰레기|종량|봉투|확정|임대|전월세)(?!당|민|권|용))";
+const LOCATIVE = "(?=에서|에 ?(?:살|사|있)|(?:으로|로) ?(?:이사|가|옮))";
+/** The official names, each under the English name this site has for it or under its own. */
+const OFFICIAL = new Map();
+for (const full of TOWNS) {
+  const stem = full.slice(0, -1), known = Object.entries(OTHER_CITIES).find(([, others]) => others.split("|").some((one) => one === full || one === stem))?.[0];
+  const forms = [`(?<![가-힣])${full}(?!석)`, ...(ONLY_WHOLE.has(stem) ? [] : [`(?<![가-힣])${stem}${ALSO_WORDS.has(stem) ? LOCATIVE : ENDING}`])];
+  OFFICIAL.set(known || full, [...(OFFICIAL.get(known || full) || []), ...forms]);
+}
+/** "구리 의자": the town or the metal. Asked, never assumed. */
+const DOUBTFUL_TOWN = new RegExp(`(?<![가-힣])(${[...ALSO_WORDS].join("|")})(?=$| (?!원|명|개|만|단위|안내|부탁|가능|요청|보충|해|할|하|된|재질|색|시대)[가-힣])`);
 const CITY_NAMES = [
-  ...Object.entries(OTHER_CITIES).map(([name, others]) => [name, `\\b${name}\\b|${others}${bare(others) && `|${bare(others)}`}`]),
+  ...Object.entries(OTHER_CITIES).map(([name, others]) => [name, [`\\b${name}\\b`, others, bare(others), ...(OFFICIAL.get(name) || [])].filter(Boolean).join("|")]),
+  ...[...OFFICIAL].filter(([name]) => !Object.hasOwn(OTHER_CITIES, name)).map(([name, forms]) => [name, forms.join("|")]),
   ...Object.entries(ABROAD).map(([name, others]) => [name, [`\\b${name}\\b`, latin(others)].filter(Boolean).join("|")]),
   ...Object.entries(PLACED).map(([name, others]) => [name, [name, ...others.split("|")].filter(Boolean).map((one) => (/[가-힣]/.test(one) ? one : `(?<=(?<!born )\\b(?:in|en) )${one}(?![\\p{L}])`)).join("|")]),
 ].map(([name, source]) => [name, new RegExp(source.replace(/(?<=[가-힣])에서(?=\||$)/g, "(?=에서)"), "iu")]);
@@ -67,6 +81,8 @@ function unknownPlace(text) {
   return "";
 }
 
+/** "I came from Seoul", "using Seoul bags": the other town is behind them. */
+const LEAVES_ONLY = /\b(?:from|came|moved|left|bags?|bolsas?)\b|봉투|이사 ?(?:왔|와|온)|살다가|에서 ?(?:온|왔)/i;
 const ANOTHER = "another city";
 /** The other city a text asks about, or "". A place the visitor only came from does not count, nor does one named beside Anyang. */
 export function cityIn(text) {
@@ -87,6 +103,8 @@ export function cityIn(text) {
   if (HOME_NAMES.test(words)) return "";
   const known = CITY_NAMES.find(([name, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words))?.[0];
   // "I'm moving out of Anyang": the rules of the next city count, and it was not named.
+  const ward = /\b(?!(?:manan|dongan|anyang)\b)([a-z]{3,}-(?:si|gu|gun))\b/i.exec(words)?.[1];
+  if (!known && ward) return ward.replace(/^./, (letter) => letter.toUpperCase());
   if (!known && /\b(?:out of|outside|leaving|not (?:live )?in) anyang\b|안양(?:시)?(?:에서|을|를) ?(?:이사 ?(?:가|나)|나가|떠나)/i.test(String(text))) return ANOTHER;
   return known || (CITY_NAMES.some(([, pattern]) => pattern.test(words)) ? "" : unknownPlace(words));
 }
@@ -103,16 +121,23 @@ const NO_TOWN = new Set("a an the my our your his her their this that these thos
 const AT = once((name) => new RegExp(`\\b(?:in|en|at)\\s+(?:central |downtown )?(?:${name})|(?:${name})(?:시|특별시|광역시)?(?: 집)?(?:에서|에 있는)(?! ?[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|온 |전입(?! ?스티커)|옮|쓰던|사용하던|산 |샀|가져온|구입))`, "iu"));
 /** Where the thing to throw away is: {} in Anyang, { city } elsewhere, { ask } when the words leave it open. */
 export function townOf(text) {
-  const words = String(text ?? ""), here = /\b(?:in|en|at) anyang\b|안양(?:시|역)?(?:에서|에 있|집)/i.test(words);
+  const words = String(text ?? ""), lives = /안양(?:시)?(?:에|에서)? ?(?:살|사는|거주)|\b(?:live|living|vivo|resident) (?:in|en|of) anyang\b/iu.test(words), here = /\b(?:in|en|at) anyang\b|안양(?:시|역)?(?:에서(?! ?[가-힣]+(?:으로|로) ?(?:이사|가|옮))|에 있|집)/i.test(words);
   for (const [name, pattern] of CITY_NAMES) if (pattern.test(words) && AT(pattern.source).test(words)) {
-    if (!here) return { city: name };
+    if (!here || (lives && !/안양(?:시)?에서 ?(?:버|내놓|폐기)/.test(words) && !new RegExp(`anyang,? (?:and|y)|안양(?:이랑|하고|과)`, "i").test(words))) return { city: name };
     // "In Anyang and in Suwon": the rules of one hold for it alone. Any other pair of towns leaves open where the thing is.
     return new RegExp(`anyang,? (?:and|y|or|o) (?:in |en )?(?:${pattern.source})|안양(?:이랑|하고|과|시와|와) ?(?:${pattern.source})`, "iu").test(words) ? {} : { ask: name };
   }
   const city = cityIn(words);
   if (city) return { city };
   if (/\b(?:resident|living) of\b|\bresident\b/i.test(words) && CITY_NAMES.some(([, pattern]) => pattern.test(words))) return { ask: CITY_NAMES.find(([, pattern]) => pattern.test(words))[0] };
+  // "I live in Anyang, but my mother's bed is in Jeju": the other town is the place of the errand, unless they came from it.
+  if (HOME_NAMES.test(words) && !COMES.test(words)) {
+    const other = CITY_NAMES.find(([, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words) && !LEAVES_ONLY.test(words))?.[0];
+    if (other && !new RegExp(`\\bnot (?:in )?(?:${CITY_NAMES.find(([name]) => name === other)[1].source})|(?:${CITY_NAMES.find(([name]) => name === other)[1].source})(?:시)? ?(?:이|가)? ?(?:말고|아니)`, "iu").test(words)) return lives ? { city: other } : { ask: other };
+  }
   if (here) return {};
+  const doubt = !HOME_NAMES.test(words) && DOUBTFUL_TOWN.exec(words)?.[1];
+  if (doubt) return { ask: doubt, word: true };
   for (const [, name] of fold(words.toLowerCase()).matchAll(/\b(?:in|en) ([a-z]{3,}(?:-[a-z]+)?)(?=\s*(?:$|[.,;:?!]|(?:porfa\w*|por favor|please|pls|plz|thanks|thx|gracias|hoy|ahora|manana|today|tonight|now|tomorrow|before|antes)\b))/g)) if (!NO_TOWN.has(name) && !HOME_NAMES.test(name) && !mentions(name).length) return { city: name.replace(/^./, (letter) => letter.toUpperCase()) };
   // Still to move, from another city: the thing can be in either.
   const from = CITY_NAMES.find(([, pattern]) => pattern.test(words))?.[0];
@@ -134,7 +159,7 @@ export function waterTown(text) {
 /** What the site says instead of Anyang's rules when the visitor asks about another city, or names a place this site does not know. */
 export const elsewhere = (city) => {
   if (isAbroad(city)) return { ...refuse(`This site knows Anyang's rules only, and you named ${city}. It holds nothing about that place, so ask that city's office. If your home is in Anyang, tell me so.`, "city"), city, known: true, abroad: true };
-  const known = city === ANOTHER || Object.hasOwn(OTHER_CITIES, city);
+  const known = city === ANOTHER || Object.hasOwn(OTHER_CITIES, city) || TOWNS.includes(city);
   return { ...refuse(known
     ? `This site knows Anyang's rules only, and you named ${city}. Each city has its own rules and offices for waste, water bills and reports. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`
     : `Is ${city} in Anyang? I do not know that place, and this site knows Anyang's rules only. If it is in Anyang, say "yes, in Anyang". If not, ask that city's office. Within Korea you can also call ${PHONES.government.number}, the government's help line for every city.`, "city"), city, known };

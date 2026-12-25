@@ -22,7 +22,7 @@ const K_TAIL = /^(?:들|을|를|이|가|은|는|도|의|와|과|랑|이랑|하�
 const KIND = /^(?:queen|king|super|folding|electric|gaming|퀸|킹|슈퍼싱글|접이식|전동|전기)/;
 /** What can follow a thing's name in English or Korean without making it another thing: a "toilet seat" is no toilet. */
 const AFTER = set("picked removal price costs disposal pickup collection sticker label stickers labels today tomorrow asap thanks pls plz total each only thrown trash garbage waste bulky tall inch inches one ones broke broken shattered is was then now gone free w wide big go goes going gets that thats which who near until while because its has cost costs");
-const K_AFTER = /^(?:버|처리|폐기|배출|내놓|내다|내버|수거|얼마|가격|값|비용|수수료|요금|스티커|어떻|어디|언제|하나|둘|셋|\d|한|두|세|네|다섯|큰|작은|좀|지금|오늘|내일|같은|등|및|그리고|무료|공짜|안양|이거|이걸|어케|싱글|더블|[일이삼사오]인|돈|은|는|요$|그냥|혹시|신청|있|없|고장|깨|망가|부서|무상|신고|때문|사이즈|총|전부|모두|다 |다$|총|대형|짜리|방문|필요|때)/;
+const K_AFTER = /^(?:딱지|폐가전|포함|버|처리|폐기|배출|내놓|내다|내버|수거|얼마|가격|값|비용|수수료|요금|스티커|어떻|어디|언제|하나|둘|셋|\d|한|두|세|네|다섯|큰|작은|좀|지금|오늘|내일|같은|등|및|그리고|무료|공짜|안양|이거|이걸|어케|싱글|더블|[일이삼사오]인|돈|은|는|요$|그냥|혹시|신청|있|없|고장|깨|망가|부서|무상|신고|때문|사이즈|총|전부|모두|다 |다$|총|대형|짜리|방문|필요|때)/;
 const BRANDLESS = set("milk juice soymilk metal steel few several many just only inch other desk table floor standing portable cordless pizza delivery moving parcel shipping soda beer wine soju juice soy orange coca cola pepsi samsung lg hp dell apple android gaming office aa aaa lithium alkaline rechargeable chicken pork beef fish egg clam oyster banana apple winter summer kids child children men women school sports christmas butane camping insecticide mosquito hair bug spray wall leftover instant drip stand ceiling usb smart dishwasher robot stick upright handheld mobile cell home laser inkjet color colour photo");
 const DETERMINER = set("a an the my this that these those one some any empty old used dead broken beer drink drinks beverage food tin soda cola soup tuna metal aluminium aluminum mi un una");
 /** English words that are mostly no thing: "What can I", "book a pickup". */
@@ -138,6 +138,8 @@ function korean(text) {
     for (let k = i; joined(k) && i - k < 3; k--) {
       const { word } = words[k - 1];
       if (/(?:하고|이랑|랑|와|과)$/.test(word)) break;
+      // "1인용 소파 2인용 매트리스": the name before the size is a thing of its own.
+      if (k < i && K_NAMES.includes(word)) break;
       if (CHILD.test(word) || /^(?:돌|석재|대리석|전동|전기)/.test(word)) rest.push(word);
       else if (!K_PLAIN.test(word)) { if (!/(?:[은는이가을를에서로도의과와고요랑]|한|된|든|던|린|진|난|인|온|산|짜리|때|거나|면)$/.test(word)) rest.push(word); else if (joined(k - 1) && (CHILD.test(words[k - 2].word) || /^(?:돌|석재|대리석)/.test(words[k - 2].word))) rest.push(words[k - 2].word); break; }
       from = k - 1;
@@ -165,7 +167,7 @@ const inside = (text, one) => /\b(?:in|inside|under|behind|on) (?:an?|the|my|our
 
 /** The things a text names, in its order. Each: id, fee (with sure or the rows to choose from), either (two kinds under one word), count. */
 export function mentions(text, spanish = null) {
-  const plain = fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파");
+  const plain = fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
   const es = spanish ?? /[¿¡ñ]|\b(?:como|cuanto|tirar|tiro|el|la|un|una|mi|de)\b/.test(plain);
   let all = [...latin(plain, es), ...korean(plain)].filter((one) => !absent(plain, one)).sort((a, b) => a.from - b.from);
   if (all.some((one) => !inside(plain, one))) all = all.filter((one) => !inside(plain, one));
