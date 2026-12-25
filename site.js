@@ -2,11 +2,10 @@
 import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
-import { cleanAnswer, plainAnswer } from "./plain.js";
 import { DESTINATION } from "./site-actions.js";
-import { keepsList, noteNo, saidNo, visitor } from "./visitor.js";
+import { SAY, keepsList, languageOf, noteNo, saidNo, visitor } from "./visitor.js";
 
-export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I try to translate, and the checked facts always follow in English.";
+export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I look things up and answer with the checked facts in English.";
 
 /** What the dialog says before an action that cannot be undone, or why the site refuses it. */
 export function question(item) {
@@ -55,18 +54,40 @@ export async function review(items, fallback, show = ask) {
   return yes;
 }
 
+/** Sends a sentence as if the visitor had typed it. */
+function send(text) {
+  const input = document.querySelector("#ns-input");
+  input.value = text;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.focus();
+  document.querySelector("#ns-send")?.click();
+}
+
+const PICK_DAY = { en: ["Another day", "Send"], ko: ["다른 날", "보내기"], es: ["Otro día", "Enviar"] };
+/** The buttons under the last answer when it ends with a question. For a day there is a date box too. */
+function showQuestion(box) {
+  const messages = [...box.querySelectorAll(".ns-msg")], last = messages.at(-1), { question } = visitor, old = box.querySelector(".choices");
+  const wanted = question && last?.classList.contains("bot") && !/^(?:true)$/.test(document.querySelector(".ns-inputbar")?.dataset.turnActive || "") ? question : null;
+  if (old && old.question === wanted && old.previousElementSibling === last) return;
+  old?.remove();
+  if (!wanted || (!wanted.options.length && !SAY[wanted.slot]?.call)) return;
+  const row = Object.assign(document.createElement("div"), { className: "choices starters", question: wanted }), lang = ["ko", "es"].includes(languageOf(last.textContent)) ? languageOf(last.textContent) : "en";
+  const answer = (text) => { visitor.question = null; row.remove(); send(text); };
+  for (const text of wanted.options) { const button = Object.assign(document.createElement("button"), { type: "button", textContent: text }); button.addEventListener("click", () => answer(text)); row.append(button); }
+  if (typeof SAY[wanted.slot] === "function") {
+    const [name, go] = PICK_DAY[lang], label = Object.assign(document.createElement("label"), { textContent: `${name} ` }), day = Object.assign(document.createElement("input"), { type: "date" });
+    const button = Object.assign(document.createElement("button"), { type: "button", textContent: go });
+    button.addEventListener("click", () => { if (day.value) answer(SAY[wanted.slot](day.value, lang)); else day.focus(); });
+    label.append(day); row.append(label, button);
+  }
+  last.after(row);
+}
+
 function addStarters(queries) {
   const box = document.querySelector("#starters");
   for (const text of queries) {
     const button = Object.assign(document.createElement("button"), { type: "button", textContent: text });
-    button.addEventListener("click", () => {
-      const input = document.querySelector("#ns-input");
-      input.value = text;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.focus();
-      document.querySelector("#ns-send")?.click();
-      box.hidden = true;
-    });
+    button.addEventListener("click", () => { send(text); box.hidden = true; });
     box.append(button);
   }
   box.hidden = false;
@@ -91,10 +112,14 @@ async function start() {
       originUrl: base,
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
     });
-    groundAnswers(engine.top.llm, { write: plainAnswer, clean: cleanAnswer, today: () => desk.today(), things: (text) => desk.thingsIn(text) });
+    groundAnswers(engine.top.llm);
     visitor.confirm = ask;
     showKeyDoor(engine);
-    tidyAnswers(document.querySelector("#ns-msgs"));
+    const chat = document.querySelector("#ns-msgs");
+    tidyAnswers(chat);
+    const redraw = new MutationObserver(() => showQuestion(chat));
+    redraw.observe(chat, { childList: true });
+    redraw.observe(document.querySelector(".ns-inputbar"), { attributes: true, attributeFilter: ["data-turn-active"] });
     const fallback = engine.onActionConfirm;
     engine.onActionConfirm = (items) => review(items, fallback);
     const first = document.querySelector("#ns-msgs .ns-msg.bot");

@@ -1,11 +1,11 @@
-// Writes the tools' facts as a finished answer, with no model. The page uses it when the model's own reply is empty or cut off.
+// Writes the site's facts as text, in English, Korean or Spanish. No model has a word in it.
 
 import { ITEMS, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
 import { ITEMS_ES, TASKS_ES, WAYS_ES } from "./spanish.js";
 
 /** "en", "ko" or "es". Any other language gets the English facts. */
 const codeOf = (lang) => (lang === true ? "ko" : ["ko", "es"].includes(lang) ? lang : "en");
-const pick = (lang, en, ko, es) => ({ en, ko, es })[lang];
+export const pick = (lang, en, ko, es) => ({ en, ko, es })[lang];
 
 const list = (lines) => lines.map((line, i) => `${i + 1}. ${line}`).join("\n");
 const stop = (text) => (/[.!?…]["”)]?$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
@@ -13,7 +13,7 @@ const koreanDate = ({ date }) => { const [year, month, day] = date.split("-").ma
 
 const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], DAYS_ES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const spanishDate = ({ date }) => { const [year, month, day] = date.split("-").map(Number); return `${DAYS_ES[new Date(`${date}T00:00:00Z`).getUTCDay()]}, ${day} de ${MONTHS_ES[month - 1]} de ${year}`; };
-const dateIn = (day, lang) => (lang === "ko" ? koreanDate(day) : lang === "es" ? spanishDate(day) : day.label);
+export const dateIn = (day, lang) => (lang === "ko" ? koreanDate(day) : lang === "es" ? spanishDate(day) : day.label);
 
 const PROOF = "그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)";
 const LATE_KO = "기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다.";
@@ -46,15 +46,13 @@ export function askFor(missing, language) {
 const MISSING = { statusAndHome: ["status", "home"], status: ["status"], home: ["home"], moveDay: ["moveDay"] };
 
 const won = (price, lang) => `${price.toLocaleString("en-US")}${pick(lang, " won", "원", " wones")}`;
-/** The city's own price for the thing, or "". */
+/** The rows of the city's price list for the thing: its own row, or the rows with a like name to choose from. */
 export function feeText(fee, language) {
   if (!fee) return "";
-  // The thing is named, so that two of them in one message do not melt into one.
-  const named = fee.unclear && fee.asked && !/\d{3}|won\b|원/.test(fee.asked) ? pick(codeOf(language), `“${fee.asked}”: `, `“${fee.asked}”: `, `«${fee.asked}»: `) : "";
-  if (fee.unclear) return named + pick(codeOf(language), `The city's price list has no line that surely fits this thing, so I give no price. Look at the list below or ask ${PHONES.city.number}.`, `안양시 수수료표에서 이 물건에 꼭 맞는 줄을 고를 수 없어 금액을 말씀드리지 않습니다. 아래 수수료표를 보거나 ${PHONES.city.number}에 물어보세요.`, `En la lista de precios de la ciudad no hay una línea que corresponda con seguridad a este objeto, así que no doy ningún precio. Mira la lista de abajo o pregunta al ${PHONES.city.number}.`);
   const lang = codeOf(language), size = { en: 0, ko: 1, es: 2 }[lang];
-  const rows = fee.rows.map((row) => [row[size], won(row[3], lang)].filter(Boolean).join(lang === "ko" ? " " : ": "));
-  return `${pick(lang, "Price on the city's list", "안양시 수수료표", "Precio en la lista de la ciudad")} (${pick(lang, "read December 25, 2026", "2026년 12월 25일 확인", "leída el 25 de diciembre de 2026")}), ${fee[lang]}: ${rows.join("; ")}.`;
+  const lines = fee.lines.map((line) => `${line[lang]}: ${line.rows.map((row) => [row[size], won(row[3], lang)].filter(Boolean).join(lang === "ko" ? " " : ": ")).join("; ")}`);
+  if (fee.sure) return `${pick(lang, "Price on the city's list", "안양시 수수료표", "Precio en la lista de la ciudad")} (${pick(lang, "read December 25, 2026", "2026년 12월 25일 확인", "leída el 25 de diciembre de 2026")}), ${lines[0]}.`;
+  return `${pick(lang, `I cannot tell for certain which line of the city's price list is yours, so choose the one that fits. If none does, ask ${PHONES.city.number}.`, `안양시 수수료표에서 어느 줄에 해당하는지 확실하지 않습니다. 맞는 줄을 골라 주세요. 맞는 줄이 없으면 ${PHONES.city.number}에 물어보세요.`, `No puedo saber con seguridad qué línea de la lista de precios de la ciudad es la tuya, así que elige la que corresponda. Si no hay ninguna, pregunta al ${PHONES.city.number}.`)}\n${lines.map((line) => `- ${line}`).join("\n")}`;
 }
 
 /** The entry as data.js has it. A tool result leaves the Korean steps out to keep the model's reading short. */
@@ -68,12 +66,10 @@ export function wasteText(item, language) {
   return { name: item.en, way: item.way.en, steps: item.steps, extra: [feeText(item.fee, "en"), item.not, item.tip].filter(Boolean) };
 }
 
-const pagesOf = (item) => [item.source, item.fee?.page, ...(item.more || [])];
-
-function waste(item, lang) {
-  const { name, way, steps, extra } = wasteText(item, lang);
-  const head = lang === "ko" ? `**${name}**의 배출 방법은 ${way}입니다.` : name === way ? `**${name}**` : `**${name}**: ${stop(way)}`;
-  return [head, list(steps.map(stop)), ...extra, sourcesOf(pagesOf(item), lang)].filter(Boolean).join("\n\n");
+export function waste(item, lang) {
+  const { name, way, steps, extra } = wasteText(item, lang), thing = item.fee?.sure ? item.fee.lines[0][lang] : "";
+  const head = lang === "ko" ? `**${thing || name}**의 배출 방법은 ${way}입니다.` : name === way ? `**${name}**` : `**${thing ? thing.replace(/^./, (letter) => letter.toUpperCase()) : name}**: ${stop(way)}`;
+  return [head, list(steps.map(stop)), ...extra, sourcesOf([item.source, ...(item.fee?.lines || []).map((line) => line.page), ...(item.more || [])], lang)].filter(Boolean).join("\n\n");
 }
 
 const DIRECTIONS_ES = { "toward Seoul": "dirección Seúl", "toward Suwon": "dirección Suwon", "toward Sadang and Seoul": "dirección Sadang y Seúl", "toward Oido": "dirección Oido" };
@@ -89,12 +85,12 @@ export function rideText({ rides, change, note }, language) {
     note: pick(lang, note, "이 사이트에는 열차 시간이 없습니다. 출발 전에 지도 앱을 확인하세요.", "Este sitio no tiene horarios de trenes. Mira una aplicación de mapas antes de salir."),
   };
 }
-function route(result, lang) {
+export function route(result, lang) {
   const text = rideText(result, lang);
   return [list(text.rides), text.change, text.note].filter(Boolean).join("\n\n");
 }
 
-function sourcesOf(sources, lang) {
+export function sourcesOf(sources, lang) {
   const urls = [...new Set(sources.filter(Boolean).map((source) => source.url))];
   return urls.length ? `${pick(lang, urls.length > 1 ? "Sources" : "Source", "출처", urls.length > 1 ? "Fuentes" : "Fuente")}:${urls.length > 1 ? "\n" : " "}${urls.join("\n")}` : "";
 }
@@ -108,7 +104,7 @@ export function taskText(task, status, language) {
   if (!planned || lang === "en") return null;
   const due = task.due && dateIn(task.due, lang), ko = lang === "ko";
   const lines = [];
-  if (task.due && task.late) lines.push(ko ? `기한은 ${due}까지였습니다.` : `El último día fue el ${due}.`);
+  if (task.due && task.late) lines.push(ko ? `기한은 ${due}까지였습니다. 되도록 빨리 신고하세요.` : `El último día fue el ${due}. Decláralo cuanto antes.`);
   else if (task.due) lines.push(ko ? `기한은 ${due}까지입니다.` : `Hazlo a más tardar el ${due}.`);
   if (task.signed) lines.push(ko ? `계약한 날인 ${dateIn(task.signed, lang)}부터 셌고, 이사하는 날과는 상관없습니다.` : `Se cuenta desde el día de la firma, ${dateIn(task.signed, lang)}, no desde la mudanza.`);
   if (task.movedDate) lines.push(ko ? `${task.days}일째인 ${dateIn({ date: task.movedDate }, lang)}이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다.` : `El día ${task.days} es ${dateIn({ date: task.movedDate }, lang)}, que no es laborable, así que la ley pasa el último día al siguiente día laborable.`);
@@ -116,13 +112,13 @@ export function taskText(task, status, language) {
 }
 
 const IF_RENT = { en: "If you rent: ", ko: "세를 들어 산다면: ", es: "Si vives de alquiler: " };
-function checklist(result, lang, only = false) {
+export function checklist(result, lang, only = false) {
   if (!result.checklist.length) return pick(lang, "Your checklist is empty.", "체크리스트가 비어 있습니다.", "Tu lista está vacía.");
   const lines = result.checklist.map((task) => {
     const local = taskText(task, result.move?.status, lang), maybe = result.ifRent && TASK[task.id] ? IF_RENT[lang] : "";
     if (local) return maybe + [local.text, local.due].filter(Boolean).join(" ");
     const own = task.id.startsWith("own-") ? pick(lang, "Your own note: ", "직접 적은 항목: ", "Tu propia nota: ") : "";
-    const due = task.due && task.late ? `The last day was ${task.due.label}.` : task.due ? pick(lang, `Do it by ${task.due.label}.`, `기한은 ${dateIn(task.due, lang)}까지입니다.`, `Hazlo a más tardar el ${dateIn(task.due, lang)}.`) : task.when ? stop(task.when) : "";
+    const due = task.due && task.late ? pick(lang, `The last day was ${task.due.label}.${/as soon as/.test(task.text) ? "" : " Do it as soon as you can."}`, `기한은 ${dateIn(task.due, lang)}까지였습니다.`, `El último día fue el ${dateIn(task.due, lang)}.`) : task.due ? pick(lang, `Do it by ${task.due.label}.`, `기한은 ${dateIn(task.due, lang)}까지입니다.`, `Hazlo a más tardar el ${dateIn(task.due, lang)}.`) : task.when ? stop(task.when) : "";
     return maybe + own + [stop(task.text), due, task.note ? stop(task.note) : ""].filter(Boolean).join(" ");
   });
   const day = result.move?.date?.date && result.checklist.some((task) => task.id === "plan-report") ? pick(lang, `Counted from your moving day, ${dateIn(result.move.date, lang)}.`, `이사하는 날인 ${dateIn(result.move.date, lang)}부터 셌습니다.`, `Contado desde el día de la mudanza, ${dateIn(result.move.date, lang)}.`) : "";
@@ -131,31 +127,27 @@ function checklist(result, lang, only = false) {
   return [head, list(lines), day, late, sourcesOf(result.checklist.flatMap(sourcesFor), lang)].filter(Boolean).join("\n\n");
 }
 
-const LEASE_WORDS = /\blease\b|\bstamp\b|\bcontract\b|임대차|계약|확정일자|\bcontrato\b|\bsello\b/i;
-const MOVE_WORDS = /\bmov(?:e|ed|ing)\b|\baddress\b|이사|전입|주소|\bmud|\bdirección\b/iu;
-
 /** The rules for the visitor's own case, or for every case when they have not said which it is. */
-function rules({ rules: { citizen, foreigner, overseas, leaseReport, lease }, leaseCase }, lang, words) {
-  const status = words?.status, rents = words?.home !== "owns", last = words?.last || "";
+export function rules({ rules: { citizen, foreigner, overseas, leaseReport, lease }, leaseCase }, lang, words) {
+  const status = words?.status, rents = words?.home !== "owns" || !!words?.leaseOnly;
   // Asked about the lease alone, the visitor gets the lease alone.
-  const leaseOnly = rents && LEASE_WORDS.test(last) && !MOVE_WORDS.test(last);
+  const leaseOnly = !!words?.leaseOnly;
   const use = [!leaseOnly && (!status || status === "citizen") && citizen, !leaseOnly && (!status || status === "foreigner") && foreigner, !leaseOnly && (!status || status === "overseas") && overseas, rents && leaseReport, rents && lease];
   const chosen = (lines) => list(lines.filter((_, i) => use[i]));
   const sources = sourcesOf(use.filter(Boolean).flatMap(sourcesFor), lang);
   const moved = leaseOnly ? "" : pick(lang, "A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day.", "전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다.", "Si el último día para declarar la mudanza cae en sábado, domingo o festivo, pasa al siguiente día laborable.");
-  const asked = words && !words.wantsPlan ? leaseOnly ? (words.signed ? "" : askFor(["signed"], lang)) : words.dates?.length === 1 && !status ? askFor(["status"], lang) : "" : "";
   if (lang !== "en") {
     const TASKS = lang === "ko" ? KOREAN_TASKS : TASKS_ES, rent = words?.home === "rents" ? "" : IF_RENT[lang];
     const say = (ko, es, rule, text) => (lang === "ko" ? `${ko} ${rule.days}일 안에 신고합니다. ${text}` : `${es} ${rule.days} días desde la mudanza. ${text}`);
-    const signed = leaseCase ? ` ${taskText(leaseCase, "", lang).due}` : "";
-    return [chosen([say("대한민국 국민은 전입한 날부터", "Con nacionalidad coreana tienes", citizen, TASKS.citizen), say("등록외국인은 전입한 날부터", "Como residente extranjero registrado tienes", foreigner, TASKS.foreigner), say("국내거소신고를 한 외국국적동포는 거소를 옮긴 날부터", "Como coreano con nacionalidad extranjera y tarjeta F-4 tienes", overseas, TASKS.overseas), `${rent}${TASKS.leaseReport}${signed}`, `${rent}${TASKS.lease}`]), moved, asked, sources].filter(Boolean).join("\n\n");
+    const signed = leaseCase?.due ? ` ${taskText(leaseCase, "", lang).due}` : "";
+    return [chosen([say("대한민국 국민은 전입한 날부터", "Con nacionalidad coreana tienes", citizen, TASKS.citizen), say("등록외국인은 전입한 날부터", "Como residente extranjero registrado tienes", foreigner, TASKS.foreigner), say("국내거소신고를 한 외국국적동포는 거소를 옮긴 날부터", "Como coreano con nacionalidad extranjera y tarjeta F-4 tienes", overseas, TASKS.overseas), `${rent}${TASKS.leaseReport}${signed}`, `${rent}${TASKS.lease}`]), moved, sources].filter(Boolean).join("\n\n");
   }
   const say = (who, rule) => `${who} have ${rule.days} days from the move. ${stop(rule.task)} ${stop(rule.bring)}`;
-  const rent = (rule, task) => `${words?.home === "rents" ? "" : IF_RENT.en}${stop(rule.task)} ${task ? `Do it by ${task.due.label}. ${stop(task.note)}` : `${stop(rule.when)} ${stop(rule.bring)}`}`;
-  return [chosen([say("Korean citizens", citizen), say("Registered foreign residents", foreigner), say("Koreans with a foreign nationality and a domestic residence card", overseas), rent(leaseReport, leaseCase), rent(lease)]), moved, asked, sources].filter(Boolean).join("\n\n");
+  const rent = (rule, task) => `${words?.home === "rents" ? "" : IF_RENT.en}${stop(rule.task)} ${task?.due ? `${task.late ? `The last day was ${task.due.label}. Do it as soon as you can.` : `Do it by ${task.due.label}.`} ${stop(task.note)}` : `${stop(rule.when)} ${stop(rule.bring)}`}`;
+  return [chosen([say("Korean citizens", citizen), say("Registered foreign residents", foreigner), say("Koreans with a foreign nationality and a domestic residence card", overseas), rent(leaseReport, leaseCase), rent(lease)]), moved, sources].filter(Boolean).join("\n\n");
 }
 
-function about(result, lang) {
+export function about(result, lang) {
   const city = result.phones[0];
   return pick(lang,
     `I can help with ${result.helpsWith.join("; ")}.\n\nI cannot ${result.cannot.join("; ")}. ${result.note} For anything else, call the ${city.name}: ${city.number}.`,
@@ -165,7 +157,7 @@ function about(result, lang) {
 
 /** What the page says when it has nothing for a thing. A price or a claim in the visitor's words is not said again. */
 const nameOnly = (asked) => (/\d{3}|[₩$€]|won\b|원/i.test(asked) ? "" : asked);
-function noEntry(asked, lang) {
+export function noEntry(asked, lang) {
   const name = nameOnly(asked);
   if (lang === "ko") return `${name ? `“${name}”: ` : ""}이 사이트에는 그 품목의 정보가 없습니다. 안양시 콜센터 031-8045-7000에 물어보세요.`;
   if (lang === "es") return `${name ? `**${name}**: ` : ""}Este sitio no tiene información sobre eso. Pregunta al centro de llamadas de la ciudad de Anyang: 031-8045-7000.`;
@@ -193,12 +185,7 @@ function one({ status, result }, lang, words) {
   if (result.matches) return (result.every ? result.matches : result.matches.slice(0, 1)).map((item) => waste(item, lang)).join("\n\n");
   if (result.rides) return route(result, lang);
   if (result.removed) return pick(lang, "Your checklist was deleted.", "체크리스트를 모두 지웠습니다.", "Tu lista se ha borrado.");
-  if (result.rules) {
-    const last = words?.last || "", wantsList = /\blist\b|check ?list|목록|리스트|\blista\b/i.test(last), law = !wantsList || /report|rule|deadline|how (?:long|many)|stamp|lease|registr|until when|by when|신고|확정|기한|plazo|declar|contrato/i.test(last);
-    // "Leave my checklist as it is" is no question about the list.
-    const show = wantsList && !words?.keepList && !(words?.wantsPlan && !result.checklist.length && law);
-    return [show || (result.checklist.length && !words) ? checklist(result, lang) : "", law && result.yourCase ? checklist(result.yourCase, lang, true) : law ? rules(result, lang, words) : ""].filter(Boolean).join("\n\n");
-  }
+  if (result.rules) return result.yourCase ? checklist(result.yourCase, lang, true) : result.checklist.length && !words ? checklist(result, lang) : rules(result, lang, words);
   if (result.checklist) return checklist(result, lang);
   return result.helpsWith ? about(result, lang) : "";
 }
@@ -217,132 +204,11 @@ export function plainAnswer(facts, language = "en", words = null) {
   return [...new Set(useful.map((fact) => one(fact, lang, words)).filter(Boolean))].join("\n\n");
 }
 
-// ---- What the model may say in its own words. Prices, dates, deadlines, offices and numbers come from the data files only.
-
-/** The fixed answers to things no tool covers, for what the message asks. A late report's fine depends on who is late. */
-export function topicsIn(text, status = "") {
-  const found = [], has = (pattern) => pattern.test(text);
-  if (has(/\bwater\b[^.?!]{0,20}\b(?:bills?|fees?|charges?|costs?|meter)\b|\b(?:bills?|pay|settle)\b[^.?!]{0,30}\bwater\b(?! bottle)|(?:상하)?수도 ?(?:요금|세|계량)|\b(?:factura|recibo|cuenta)s?\b[^.?!]{0,20}\bagua\b/i)) found.push("water");
-  const bags = /\bbags?\b|봉투|\bbolsas?\b/i, elsewhereBought = /\b(?:old|other|another|previous|former|last|different) (?:city|town|district|place|address|home|neighbou?rhood)|\b(?:bought|buy|got|used) (?:them )?(?:in|from)\b|\bbags? from\b|\bus(?:e|ing)\b[^.?!]{0,20}\b(?:old|leftover|remaining|previous)\b[^.?!]{0,15}\bbags?\b|(?:쓰던|남은|남았) ?(?:종량제 ?)?봉투|다른 ?(?:시|지역|도시|동네|구|곳)|(?:전|이전|예전)에 ?살던|이사 ?(?:오기 )?전|[가-힣]+에서 ?(?:쓰던|사용하던|산|샀던|가져온|구입한)|\b(?:otra|anterior|antigua) ciudad\b|\bciudad anterior\b|\bbolsas? de (?!basura|pl)\p{Lu}/iu;
-  if (has(bags) && has(elsewhereBought)) found.push("oldbags");
-  if (has(/\bfined?s?\b|\blate (?:fees?|charges?|penalt)|\bpenalt|과태료|벌금|범칙금|\bmultas?\b/i) && has(/\breport|\bregist|\blate\b|\bdeadline|\baddress\b|\bmov|신고|전입|체류지|늦|\bdeclar|\btarde\b|\bmudanza\b|\bplazo\b/i) && !has(/\blease report|임대차 ?신고|\bam fine\b|\bfine with\b/i)) found.push(...(status ? [`fine${status}`] : ["finecitizen", "fineforeigner", "fineoverseas"]));
-  if (has(/확정 ?일자|\bfixed[- ]date|\bstamp\b|\bsello\b/i) && has(/\bonline\b|\binternet\b|\bwebsite\b|\bgov\.?kr\b|정부24|온라인|인터넷|\ben línea\b|\bpor internet\b/iu)) found.push("stamponline");
-  return found;
-}
 export function topicsText(ids, language) {
   const lang = codeOf(language);
   return ids.length ? [...ids.map((id) => TOPICS[id][lang]), sourcesOf(ids.flatMap((id) => TOPICS[id].sources).map((name) => SOURCES[name]), lang)].join("\n\n") : "";
 }
 
-// Errands people bring to a city office that this site holds nothing about.
-const OUTSIDE = /\b(?:birth|newborn|regist\w* (?:my|our|a|the) (?:\w+ )?(?:baby|son|daughter|child)|marriage|marry|wedding|divorce|death|funeral|passport|visa (?:extension|renewal)|extend my visa|driv(?:er'?s|ing) licen[cs]e|health insurance|pension|tax(?:es)?|school|kindergarten|day ?care|parking|electric(?:ity)? bill|gas bill|internet (?:line|contract|provider)|bank account|seal certificate|dog|cat (?:regist|licen)|pet registration|job|library)\b|출생|출산|혼인|결혼 ?신고|이혼|사망|장례|여권|비자 ?연장|운전면허|건강보험|국민연금|세금|재산세|주민세|학교|유치원|어린이집|주차|전기 ?요금|가스 ?요금|인감|반려동물 ?등록|도서관|통장 ?개설|\b(?:nacimiento|recién nacid[oa]|matrimonio|divorcio|defunción|pasaporte|renovar (?:mi |el )?visado|carné de conducir|seguro (?:médico|de salud)|impuestos?|escuela|colegio|guardería|aparcamiento|biblioteca)\b/iu;
-export const asksOutside = (text) => OUTSIDE.test(text);
 const PART = { en: "**The other part of your question.** ", ko: "**질문의 다른 부분.** ", es: "**La otra parte de tu pregunta.** " };
 /** The fixed referral. `beside`: other parts of the same message were answered. */
 export const noFacts = (language, beside = false) => { const lang = codeOf(language); return (beside ? PART[lang] : "") + NO_FACTS[lang]; };
-
-/** What is still missing when the visitor asked for a moving plan and none was made, or "". */
-export function stillNeeded(words, language) {
-  if (!words?.wantsPlan || words.city || !/\bmov(?:e|ing)\b|\blease\b|이사|전입|계약|\bmud|\bcontrato\b/i.test(words.recent)) return "";
-  const missing = [!words.dates.length && !words.weekdays.length && "moveDay", !words.status && "status", !words.home && "home"].filter(Boolean);
-  const lang = codeOf(language), names = missing.map((one) => DETAILS[lang][one]);
-  return missing.length ? pick(lang, `To put this on your checklist, please tell me ${names.join(", and ")}.`, `체크리스트를 만들려면 알려 주세요: ${names.join(", ")}.`, `Para ponerlo en tu lista, dime ${names.join(", y ")}.`) : "";
-}
-
-const sentencesOf = (text) => text.replace(/[*_`#]/g, "").split(/(?<=[.!?。！？])(?=\s)|\n+/).map((one) => one.replace(/^\s*(?:\d+[.)]|[-•])\s+/, "").trim()).filter(Boolean);
-
-// Words that state a rule, a price, a day or an office. A sentence with one of them needs the site's own facts behind it.
-const CLAIM = new RegExp([
-  "\\d|[₩$€]|https?:", "\\b(?:won|krw|free|fees?|prices?|costs?|charges?|cash|pay|paid|hundred|thousand|million|billion)\\b",
-  "\\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\\b|\\b(?:january|february|march|april|june|july|august|september|october|november|december|tomorrow|deadline|within)\\b",
-  "\\b(?:offices?|cent(?:er|re)s?|hall|embassy|police|immigration|ministry|curb|bins?|bags?|bulky|recycl\\w*|labels?|stickers?|pickups?)\\b", "\\b(?:must|have to|has to|need to|should|allowed|illegal|required|yes|correct|right)\\b",
-  "\\byou(?:['’]re| are) (?:a |an )?(?:korean|citizen|foreign\\w*|f-4)\\b",
-  "원(?![가-힣]{2})|무료|수수료|요금|요일|기한|이내|까지|시청|구청|센터|사무소|봉투|스티커|재활용|해야|하세요|맞습니다|네[,.]",
-  "\\b(?:wones|gratis|precio|tarifa|cuesta|oficina|centro|ayuntamiento|bolsa|etiqueta|debes?|tienes que|hay que|plazo|lunes|martes|miércoles|jueves|viernes|sábado|domingo|mil)\\b",
-].join("|"), "i");
-const TALK = /^(?:hello|hi|hey|welcome|thanks?|thank you|you['’]re welcome|sorry|glad|good (?:morning|afternoon|evening)|i can|i am|i['’]m|안녕|감사|고맙|천만|죄송|저는|.*도와드|hola|buen[oa]s|gracias|de nada|puedo|soy|lo siento)/iu;
-/** The model's sentences that claim nothing: a greeting, what it can help with, or a question back. "Sofas go in the river" is none of these. */
-export const withoutClaims = (text, anyLanguage = false) => sentencesOf(text).filter((one) => !CLAIM.test(one) && (anyLanguage || TALK.test(one) || /[?？]$/.test(one))).join(" ");
-
-const WORD_NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }, MONTH_NAMES = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const figuresOf = (text) => (text.match(/\d[\d.,:-]*\d|\d/g) || []).map((one) => one.replace(/\D/g, ""));
-/** The figures a line holds, with its number words and months, since "January 8" is "8.1." elsewhere. */
-function heldBy(line) {
-  const low = line.toLowerCase(), phones = /\b\d{2,4}-\d{3,4}(?:-\d{4})?\b/g;
-  const held = new Set([...figuresOf(line), ...(line.replace(phones, " ").match(/\d+/g) || [])]);
-  for (const word of low.match(/[a-z]+/g) || []) { if (WORD_NUMBERS[word]) held.add(String(WORD_NUMBERS[word])); const month = MONTH_NAMES.indexOf(word.slice(0, 3)); if (month >= 0) held.add(String(month + 1)); }
-  return held;
-}
-/**
- * A translation by the model, without each sentence that brings a figure of its own. All figures of a sentence must stand
- * together in one line of the checked text. A price never stays: it stands in the checked part only, beside its own thing.
- */
-export function onlyChecked(text, checked) {
-  const lines = checked.split("\n").map(heldBy);
-  const fits = (sentence) => {
-    const figures = figuresOf(sentence.replace(/https?:\S+/g, ""));
-    return !/[₩$€]|\bwons?\b|вон|ウォン|韩元|韓元/i.test(sentence) && (!figures.length || lines.some((held) => figures.every((one) => held.has(one)))) && (sentence.match(/https?:\/\/[^\s<>)"']+/g) || []).every((url) => checked.includes(url.replace(/[.,;:]+$/, "")));
-  };
-  return text.split("\n").map((line) => {
-    const mark = /^\s*(?:\d+[.)]|[-•*])\s+/.exec(line)?.[0] || "";
-    const kept = line.slice(mark.length).split(/(?<=[.!?。！？])(?=\s|\p{L})/u).filter(fits).join("").trim();
-    return kept ? mark + kept : "";
-  }).filter((line, i, all) => line || all[i - 1]).join("\n").trim();
-}
-
-const ASKS_US = /\b(?:can|could|will|would) you\b[^.?!]*\b(?:book|pay|file|submit|apply|order|arrange|call|report|register)\b|\b(?:book|pay|file|submit|arrange|order)\b[^.?!]*\bfor me\b|(?:예약|신청|신고|납부|결제|접수)\s?(?:좀 |대신 )?(?:해\s?(?:줘|주|줄)|대신)|\b(?:puedes|podrías|podéis) [^.?!]*(?:reservar|pagar|pedir|solicitar|declarar)/i;
-/** Said first when the visitor asks the helper to act outside this page. */
-export const cannotAct = (question, language) => (!ASKS_US.test(question) ? "" : pick(codeOf(language), "This site cannot book, pay or file anything for you. Here is how to do it yourself.", "이 사이트는 예약, 수수료 납부, 신고를 대신할 수 없습니다. 직접 하는 방법은 다음과 같습니다.", "Este sitio no puede reservar, pagar ni declarar nada por ti. Así puedes hacerlo tú."));
-
-// ---- Small repairs to an answer the model did write.
-
-const HOSTS = new Set(Object.values(SOURCES).map((source) => new URL(source.url).host));
-const isOfficial = (url) => { try { return HOSTS.has(new URL(url).host); } catch { return false; } };
-
-/** Where the JSON that starts at `from` ends, or -1 when it never closes. */
-function jsonEnd(text, from) {
-  let depth = 0, quoted = false;
-  for (let i = from; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) { if (c === "\\") i++; else if (c === '"') quoted = false; }
-    else if (c === '"') quoted = true;
-    else if (c === "{" || c === "[") depth++;
-    else if ((c === "}" || c === "]") && --depth === 0) return i + 1;
-  }
-  return -1;
-}
-
-/** Raw data becomes the official links it holds, or nothing. */
-function dropJson(text) {
-  const start = /\{\s*(?:"|\})|\[\s*[{"]/g;
-  let out = "", at = 0, found = false;
-  for (let match; (match = start.exec(text)); ) {
-    const end = jsonEnd(text, match.index);
-    // Data that was cut off runs to the end of the text.
-    const stop = end < 0 ? text.length : end;
-    const links = [...new Set(text.slice(match.index, stop).match(/https:\/\/[^\s"\\<>]+/g) || [])].filter(isOfficial);
-    out += text.slice(at, match.index) + links.join(" ");
-    at = start.lastIndex = stop;
-    found = true;
-  }
-  if (!found) return text;
-  // A label or a code fence with nothing left in it goes too.
-  return (out + text.slice(at)).replace(/```\w*\s*```/g, "").split("\n")
-    .filter((line, i, all) => !/^[\s>*_-]*(?:\d+\.\s*)?[*_]*(?:sources?|links?|official links?|출처|링크)[*_]*\s*[:：][\s*_`]*$/i.test(line) || /^\s*(?:[-*]\s*)?\S*https:/.test(all.slice(i + 1).find((next) => next.trim()) || ""))
-    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
-}
-
-const MONTH = "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
-const WEEKDAY = "(?:Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:rs(?:day)?)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)";
-const BAG = "(?:도시\\s?가방|시티\\s?백|종량제\\s?봉투)";
-const PARTICLE = { 은: "는", 이: "가", 을: "를", 과: "와", 으로: "로" };
-
-/** An answer as the visitor should see it: no raw data, ordinary spaces, dates as on the page, and the bag's real Korean name. */
-export function cleanAnswer(text) {
-  return dropJson(text)
-    .replace(/[\u00a0\u2000-\u200a\u202f\u205f]/g, " ")
-    .replace(new RegExp(`\\b(${MONTH}) (\\d{1,2}),? (20\\d\\d)\\b`, "g"), "$1 $2, $3")
-    .replace(new RegExp(`\\b(${WEEKDAY}) (?=${MONTH} \\d)`, "g"), "$1, ")
-    // "봉투" ends in a vowel and "가방" does not, so the particle after it changes too.
-    .replace(new RegExp(`${BAG}(?:\\s?\\(${BAG}\\))?(으로|[은이을과](?![가-힣]))?`, "g"), (all, particle) => (/가방|백/.test(all) ? `종량제봉투${PARTICLE[particle] || ""}` : all));
-}

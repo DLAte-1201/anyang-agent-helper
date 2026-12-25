@@ -9,7 +9,7 @@ const WORDS = {
 };
 const NAMES = {
   "plan-report": { en: "report your move", ko: "전입·체류지 변경 신고", es: "declarar la mudanza" },
-  "plan-lease-report": { en: "report the lease (주택임대차신고)", ko: "주택임대차신고", es: "declarar el contrato de alquiler (주택임대차신고)" },
+  "plan-lease-report": { en: "report the lease (주택임대차신고), if the deposit is over 60 million won or the monthly rent over 300,000 won", ko: "주택임대차신고(보증금 6천만원 또는 월세 30만원을 넘을 때만)", es: "declarar el contrato de alquiler (주택임대차신고), si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones" },
 };
 
 /** The tasks that belong in a calendar: set by a rule, with a day, not ticked off. */

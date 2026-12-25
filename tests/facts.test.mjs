@@ -4,11 +4,11 @@ import { test } from "node:test";
 import { HOLIDAYS, ITEMS, MOVE, SOURCES } from "../data.js";
 import { Desk, cityIn, countIn } from "../desk.js";
 import { groundAnswers } from "../answers.js";
-import { cleanAnswer, plainAnswer } from "../plain.js";
+import { plainAnswer } from "../plain.js";
 import { question } from "../site.js";
 import { ACTIONS } from "../site-actions.js";
 import { desk as shared } from "../desk.js";
-import { keepsList, visitor, withCount } from "../visitor.js";
+import { keepsList, visitor } from "../visitor.js";
 
 const NOW = Date.parse("2026-12-24T03:00:00Z");
 const fresh = () => new Desk({ now: () => NOW });
@@ -32,8 +32,6 @@ test("broken glass never goes with bottles", () => {
   for (const thing of ["broken glass", "broken wine bottle", "shattered glass jar", "깨진 유리컵", "깨진 소주병"]) assert.equal(fresh().findDisposal(thing).matches[0].id, "broken-glass", thing);
   assert.match(say("broken glass"), /Never put it with glass bottles[^]*Wrap the pieces in newspaper[^]*불연성마대[^]*031-389-5291/);
   assert.equal(fresh().findDisposal("wine bottle").matches[0].id, "glass-bottle");
-  assert.equal(withCount("wine bottle", ["I dropped it, now I have a broken green wine bottle"]), "broken wine bottle");
-  assert.equal(withCount("fan", ["I have a broken fan"]), "fan");
 });
 test("metal does not go in the city bag", () => {
   for (const thing of ["metal chopsticks", "stainless steel chopsticks", "쇠젓가락"]) assert.equal(fresh().findDisposal(thing).matches[0].id, "scrap-metal", thing);
@@ -45,7 +43,7 @@ test("free pickup: screens by inches, other electronics by size and weight, very
   assert.match(say("fridge"), /One item is enough/);
   assert.match(say("5 phones"), /under 50 cm[^]*under 1 kg[^]*do not count toward the five/); assert.doesNotMatch(say("5 phones"), /collected free at your home/);
   assert.match(say("6 printers"), /at least 50 cm[^]*at least 1 kg/);
-  assert.equal(countIn("42 inch tv"), null); assert.equal(withCount("tv", ["I have a 42 inch tv"]), "tv");
+  assert.equal(countIn("42 inch tv"), null);
 });
 test("free pickup: closed on public holidays and on May 1, and collection days differ", () => {
   for (const thing of ["fridge", "tv", "microwave", "fan", "5 fans"]) { assert.match(say(thing), /on public holidays and on May 1/, thing); assert.match(say(thing, true), /공휴일, 대체공휴일, 5월 1일/, thing); }
@@ -179,11 +177,12 @@ test("a name in a third language is asked for again in English, and only the sec
   assert.equal(first.result.retry, true); assert.match(first.result.reason, /again now with the English name/); assert.equal(second.result.matches[0].id, "large-appliance");
   assert.doesNotMatch(plainAnswer([ok(first.result)]), /Call this again/);
   assert.equal((await turn(["How do I throw away wall paint?"], "find_disposal", { item: "wall paint" })).result.retry, undefined);
-  const call = { role: "assistant", content: "", tool_calls: [{ id: "c", type: "function", function: { name: "x", arguments: "{}" } }] }, tool = (value) => ({ role: "tool", content: JSON.stringify(value) });
-  const llm = { chat: async () => ({ content: "Kühlschrank = large-appliance", toolCalls: [], finishReason: "stop" }) };
-  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer });
-  const { content } = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "Kühlschrank" }, call, tool(ok(first.result)), call, tool(ok(second.result))], tools: [{ type: "function", function: { name: "website_find_disposal" } }] });
-  assert.match(content, /One item is enough/); assert.doesNotMatch(content, /no entry/);
+  const call = { role: "assistant", content: "", tool_calls: [{ id: "c", type: "function", function: { name: "waste_desk", arguments: "{}" } }] }, tool = (value) => ({ role: "tool", content: JSON.stringify(value) });
+  const llm = { chat: async () => ({ content: "Der Kühlschrank kostet 9000 Won.", toolCalls: [], finishReason: "stop" }) };
+  groundAnswers(llm, {});
+  const { content } = await llm.chat({ messages: [{ role: "system" }, { role: "user", content: "Wie entsorge ich einen alten Kühlschrank?" }, call, tool(ok(first.result)), call, tool(ok(second.result))], tools: [{ type: "function", function: { name: "waste_desk" } }] });
+  visitor.messages = null;
+  assert.match(content, /One item is enough/); assert.doesNotMatch(content, /no entry|9000|kostet/);
 });
 test("one no is enough: a second try for the same message opens no second dialog", async () => {
   const messages = [`I'm a Korean citizen, I rent and I move on ${later(20)}. When do I report it?`]; let asked = 0;

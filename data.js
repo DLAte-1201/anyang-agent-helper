@@ -1,4 +1,4 @@
-// What this site knows. Every entry comes from a page named in SOURCES, read on 22, 24 and 25 December 2026.
+// What this site knows. Every entry comes from a page named in SOURCES, read on 22, 24, 25 and 26 December 2026.
 // `city` is the source's own Korean wording. `steps` is our English version of it.
 // `also` names further pages an entry rests on. Where two official pages differ, the entry says so and gives a number to call.
 // `koSteps` keeps close to the source's wording where one quoted line does not hold every step.
@@ -33,6 +33,8 @@ export const SOURCES = {
   latefine: { title: "Easy Law: address report of foreign workers and its fine", url: "https://www.easylaw.go.kr/CSA/template/hwp/csm/2042/4-1-1-1/parsed/content.view.html" },
   registeract: { title: "Resident Registration Act, Article 40", url: "https://www.law.go.kr/법령/주민등록법/제40조" },
   water: { title: "Anyang waterworks: questions and answers", url: "https://waterpay.anyang.go.kr/ncoe/board/boardFAQ.do" },
+  leasefine: { title: "Ministry of Land: lease report, amounts and fines", url: "https://rtms.molit.go.kr/main/serviceInfo.do" },
+  stampwaiver: { title: "Decree to the Housing Lease Protection Act, Article 7: the stamp's fee can be waived", url: "https://www.law.go.kr/법령/주택임대차보호법시행령/제7조" },
   oldbags: { title: "Anyang City: city bags, sticker for new residents", url: "https://www.anyang.go.kr/main/contents.do?key=4993" },
 };
 
@@ -44,6 +46,7 @@ export const PHONES = {
   bags: { name: "Anyang Urban Corporation, city bags and sacks", number: "031-389-5291" },
   government: { name: "Government help line for every city", number: "110" },
   water: { name: "Anyang water bill team", number: "031-8045-2445" },
+  immigration: { name: "Immigration Contact Center", number: "1345" },
   emergency: { name: "Fire and ambulance", number: "119" },
 };
 
@@ -107,12 +110,12 @@ export const ITEMS = [
     koSteps: ["구멍을 뚫지 마세요. 가스가 남은 캔은 폭발할 수 있습니다. 안양시 안내에는 아직 구멍을 뚫으라고 되어 있지만 소방청은 위험을 경고합니다.", "불씨가 없는 바깥에서 노즐을 눌러 아무것도 나오지 않을 때까지 비우세요.", "다 비운 캔은 캔류로 내놓으세요.", "내용물이 남아 비워지지 않으면 캔류로 내놓지 말고 안양시 재활용 담당 031-8045-5753에 먼저 물어보세요."],
     city: "가스용기는 가급적 통풍이 잘되는 장소에서 노즐을 누르는 등 내용물을 완전히 제거한 후 배출" },
   { id: "scrap-metal", en: "Scrap metal", ko: "고철", way: "recycle", source: "sorting",
-    words: ["metal", "nail", "wire", "tool", "pan", "pot", "steel", "metal chopsticks", "metal spoon", "spoon", "fork", "cutlery", "쇠젓가락", "숟가락", "포크", "고철", "철사", "못", "냄비", "프라이팬", "전선"],
+    words: ["metal", "nail", "wire", "tool", "pan", "pot", "steel", "metal chopsticks", "steel chopsticks", "metal spoon", "spoon", "fork", "cutlery", "쇠젓가락", "숟가락", "포크", "고철", "철사", "못", "냄비", "프라이팬", "전선"],
     steps: ["Keep other materials out.", "Put it in a bag or tie it with string."],
     koSteps: ["다른 재질이 섞이지 않게 하세요.", "봉투에 넣거나 끈으로 묶어 내놓으세요."],
     city: "이물질이 섞이지 않도록 한 후 봉투에 넣거나 끈으로 묶어서 배출" },
   { id: "glass-bottle", en: "Glass bottle", ko: "유리병", way: "recycle", source: "sorting", also: ["recycling"],
-    words: ["glass", "glass bottle", "jar", "soju", "beer bottle", "wine", "병", "유리병", "소주병", "맥주병", "유리"],
+    words: ["glass", "glass bottle", "jar", "soju", "beer bottle", "wine", "wine bottle", "soju bottle", "glass jar", "병", "유리병", "소주병", "맥주병", "유리"],
     steps: ["Take the cap off.", "Empty it and rinse it. Keep cigarette ends out."],
     not: "Broken glass, drinking glasses, heat-proof glass, window glass and ceramics do not go in with bottles.",
     tip: "Beer and soju bottles that carry a deposit mark can be taken back to a shop for the deposit.",
@@ -203,13 +206,13 @@ export const ITEMS = [
     koSteps: ["종량제봉투에 넣어 내놓으세요.", "봉투에 들어가지 않는 이불은 대형폐기물로 신청할 수 있습니다. 안양시 수수료표에 이불류가 있습니다."],
     city: "이불, 쿠션, 방석, 스펀지, 1회용 옷걸이 등은 ⇒ 종량제봉투에 배출" },
   { id: "furniture", en: "Furniture", ko: "가구", way: "bulky", source: "bulky", also: ["fees"],
-    words: ["furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "bed frame", "bed with mattress", "crib", "crib with mattress", "baby bed", "crib mattress", "baby mattress", "stone bed", "stone sofa", "computer desk", "conference table", "아기침대", "아기침대매트리스", "돌침대", "돌소파", "침대틀", "침대프레임", "컴퓨터책상", "회의용책상", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
+    words: ["furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "bed frame", "bed with mattress", "crib", "crib with mattress", "baby bed", "crib mattress", "baby mattress", "stone bed", "stone sofa", "computer desk", "conference table", "아기침대", "아기침대매트리스", "돌침대", "돌소파", "침대틀", "침대프레임", "컴퓨터책상", "회의용책상", "child desk set", "kids desk set", "유아용책상세트", "유아용책상셋트", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, not: "The free pickup line, 1599-0903, takes appliances only. It does not take furniture.", city: BULKY_CITY },
   { id: "mirror", en: "Mirror, frame, carpet or wood", ko: "거울·액자·카펫·목재", way: "bulky", source: "bulky", also: ["sorting", "fees3"],
     words: ["mirror", "frame", "carpet", "rug", "wood", "glass table top", "baby walker", "거울", "액자", "카펫", "목재", "나무", "식탁유리", "판유리", "보행기"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, city: "거울, 식탁유리, 액자, 카펫, 목재, 보행기 등은 ⇒ 대형폐기물 스티커를 구입하여 부착 배출" },
   { id: "other-bulky", en: "Piano, bicycle, tire, suitcase or other large thing", ko: "피아노·자전거·타이어·여행가방", way: "bulky", source: "bulky", also: ["fees3"],
-    words: ["piano", "bicycle", "bike", "tire", "tyre", "suitcase", "stroller", "car seat", "tricycle", "potty", "standing coat rack", "clothes rack", "toilet", "bathtub", "cat tower", "drying rack", "coat rack", "wheelchair", "ironing board", "fish tank", "피아노", "자전거", "타이어", "여행가방", "캐리어", "유모차", "카시트", "세발자전거", "유아용변기", "행거", "스탠드옷걸이", "변기", "욕조", "캣타워", "빨래건조대", "휠체어", "다리미판", "수족관"],
+    words: ["piano", "bicycle", "bike", "tire", "tyre", "suitcase", "stroller", "car seat", "tricycle", "potty", "child potty", "standing coat rack", "clothes rack", "toilet", "bathtub", "cat tower", "drying rack", "coat rack", "wheelchair", "ironing board", "fish tank", "피아노", "자전거", "타이어", "여행가방", "여행용가방", "캐리어", "유모차", "카시트", "세발자전거", "유아용변기", "행거", "스탠드옷걸이", "변기", "욕조", "캣타워", "빨래건조대", "휠체어", "다리미판", "수족관"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, not: "The free pickup line, 1599-0903, takes electric appliances only.", city: BULKY_CITY },
   { id: "gas-appliance", en: "Gas stove, gas oven, gas heater or boiler", ko: "가스레인지·보일러", way: "bulky", source: "bulky", also: ["fees2", "fees3", "pickup"],
     words: ["gas stove", "gas range", "gas oven", "gas cooker", "gas burner", "gas boiler", "boiler", "gas heater", "stove", "cooker", "가스레인지", "가스렌지", "가스오븐", "보일러", "가스보일러", "가스난로"],
@@ -303,6 +306,7 @@ export const FEES = [
   { words: ["chair", "의자", "silla"], page: "fees", en: "chair", ko: "의자", es: "silla", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["table", "식탁", "mesa"], page: "fees", en: "dining table", ko: "식탁", es: "mesa de comedor", rows: [["under 7 seats", "7인용 미만", "menos de 7 personas", 4000], ["7 seats or more", "7인용 이상", "7 personas o más", 5000], ["marble", "대리석", "de mármol", 15000]] },
   { words: ["desk", "책상", "escritorio"], page: "fees", en: "desk", ko: "책상", es: "escritorio", rows: [["drawers on one side", "편수", "cajones a un lado", 4000], ["drawers on both sides", "양수", "cajones a ambos lados", 5000]] },
+  { words: ["child desk set", "kids desk set", "유아용책상세트", "유아용책상셋트", "escritorio infantil con silla"], page: "fees", en: "child's desk set", ko: "유아용 책상 세트", es: "escritorio infantil con silla", rows: [[ANY, ANY, ANY, 5000]] },
   { words: ["wardrobe", "옷장", "장롱", "armario", "ropero"], page: "fees", en: "wardrobe, each section", ko: "장롱 1쪽", es: "armario, cada cuerpo", rows: [["under 110 cm wide", "가로 110cm 미만", "menos de 110 cm de ancho", 10000], ["110 cm or wider", "가로 110cm 이상", "110 cm o más de ancho", 15000]] },
   { words: ["drawer", "서랍장", "comoda"], page: "fees", en: "chest of drawers", ko: "서랍장", es: "cómoda", rows: [["under 5 tiers", "5단 미만", "menos de 5 niveles", 3000], ["5 tiers or more", "5단 이상", "5 niveles o más", 6000]] },
   { words: ["bookcase", "shelf", "책장", "estanteria", "librero"], page: "fees", en: "bookcase", ko: "책장", es: "estantería", rows: [["under 5 tiers", "5단 미만", "menos de 5 niveles", 3000], ["5 tiers or more", "5단 이상", "5 niveles o más", 6000]] },
@@ -316,9 +320,9 @@ export const FEES = [
   { words: ["piano", "피아노"], page: "fees3", en: "piano", ko: "피아노", es: "piano", rows: [["upright", "업라이트", "vertical", 10000], ["grand", "그랜드", "de cola", 15000], ["electronic", "전자", "electrónico", 5000]] },
   { words: ["bicycle", "bike", "자전거", "bicicleta"], page: "fees3", en: "bicycle", ko: "자전거", es: "bicicleta", rows: [[ANY, ANY, ANY, 4000]] },
   { words: ["tricycle", "세발자전거", "triciclo"], page: "fees3", en: "tricycle", ko: "세발자전거", es: "triciclo", rows: [[ANY, ANY, ANY, 2000]] },
-  { words: ["potty", "유아용변기", "orinal"], page: "fees3", en: "child's potty", ko: "유아용 변기", es: "orinal infantil", rows: [[ANY, ANY, ANY, 2000]] },
+  { words: ["potty", "child potty", "유아용변기", "orinal", "orinal infantil"], page: "fees3", en: "child's potty", ko: "유아용 변기", es: "orinal infantil", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["tire", "tyre", "타이어", "neumatico", "llanta"], page: "fees3", en: "tire", ko: "타이어", es: "neumático", rows: [[ANY, ANY, ANY, 3000]] },
-  { words: ["suitcase", "여행가방", "캐리어", "maleta"], page: "fees3", en: "suitcase", ko: "여행가방", es: "maleta", rows: [[ANY, ANY, ANY, 2000]] },
+  { words: ["suitcase", "여행가방", "여행용가방", "캐리어", "maleta"], page: "fees3", en: "suitcase", ko: "여행가방", es: "maleta", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["stroller", "유모차", "cochecito"], page: "fees3", en: "stroller", ko: "유모차", es: "cochecito", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["car seat", "카시트", "silla de coche", "silla para coche", "silla de auto"], page: "fees3", en: "car seat", ko: "카시트", es: "silla de coche", rows: [[ANY, ANY, ANY, 3000]] },
   { words: ["toilet", "변기", "inodoro"], page: "fees3", en: "toilet", ko: "양변기", es: "inodoro", rows: [[ANY, ANY, ANY, 5000]] },
@@ -379,13 +383,19 @@ export const MOVE = {
   lease: { source: "movein", also: ["leaseact", "stampfee"],
     task: "Get the fixed-date stamp (확정일자) on your lease",
     when: "Get it no later than the day you report your move, unless the lease report already gave it",
-    bring: "Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back.",
+    bring: "Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back.",
     city: "전세금을 변제받기 위해서는 전입신고 시 확정일자를 받으셔야 합니다" },
 };
 
-/** Public holidays with their substitute days, from the holiday decree as amended on 30 April 2026. Sundays are not listed. */
+/**
+ * Public holidays with their substitute days. Sundays are not listed. The decree as amended on 30 April 2026 counts
+ * May 1 and July 17 from 2026 on. A day outside HOLIDAY_SPAN is never worked out.
+ */
+export const HOLIDAY_SPAN = ["2025-10-01", "2028-12-31"];
 export const HOLIDAYS = new Set(`
-2026-10-03 2026-10-05 2026-10-09 2026-12-25
+2025-10-03 2025-10-06 2025-10-07 2025-10-08 2025-10-09 2025-12-25
+2026-01-01 2026-02-16 2026-02-17 2026-02-18 2026-03-02 2026-05-01 2026-05-05 2026-05-25 2026-06-03 2026-06-06 2026-07-17 2026-08-15 2026-08-17
+2026-09-24 2026-09-25 2026-09-26 2026-10-03 2026-10-05 2026-10-09 2026-12-25
 2027-01-01 2027-02-06 2027-02-08 2027-02-09 2027-03-01 2027-05-01 2027-05-03 2027-05-05 2027-05-13 2027-07-17 2027-07-19 2027-08-16
 2027-09-14 2027-09-15 2027-09-16 2027-10-04 2027-10-09 2027-10-11 2027-12-25 2027-12-27
 2028-01-01 2028-01-26 2028-01-27 2028-01-28 2028-03-01 2028-04-12 2028-05-01 2028-05-02 2028-05-05 2028-06-06 2028-07-17 2028-08-15
@@ -410,7 +420,7 @@ export const OTHER_CITIES = {
 };
 
 /**
- * Four things people ask about that have no tool: the answer is fixed. Each line rests on the page named in its sources,
+ * What people ask about that has no tool: the answer is fixed. Each line rests on the page named in its sources,
  * read on 25 December 2026.
  */
 export const TOPICS = {
@@ -423,21 +433,37 @@ export const TOPICS = {
     ko: "**전에 살던 곳의 종량제봉투.** 안양으로 전입했다면 동 행정복지센터에서 전입자용 종량제봉투 인증스티커를 받아 계속 쓸 수 있습니다. 전입신고를 할 때 신청하세요. 전입일로부터 1개월 이내에, 남은 봉투 수만큼만 줍니다. 문의는 031-8045-5448입니다.",
     es: "**Bolsas oficiales de tu ciudad anterior.** Si te has mudado a Anyang, puedes seguir usándolas con una pegatina para nuevos residentes (전입자용 종량제봉투 인증스티커) del centro comunitario de tu barrio (행정복지센터). Pídela al declarar la mudanza. La dan en el plazo de 1 mes desde el día de la mudanza y para no más bolsas de las que te quedan. Preguntas: 031-8045-5448." },
   finecitizen: { sources: ["registeract"],
-    en: "**A late report, Korean citizens.** Without a good reason, a late moving-in report can cost up to 50,000 won (과태료). For the sum in your case, ask the city: 031-8045-7000.",
-    ko: "**전입신고가 늦었을 때, 대한민국 국민.** 정당한 사유 없이 기간 안에 신고하지 않으면 5만원 이하의 과태료가 나올 수 있습니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요.",
-    es: "**Declaración tardía, ciudadanos coreanos.** Sin una causa justificada, declarar tarde la mudanza puede costar hasta 50,000 wones (과태료). Para saber la cantidad en tu caso, pregunta a la ciudad: 031-8045-7000." },
+    en: "**A late moving report, Korean citizens.** You have 14 days from the day you moved in. Without a good reason, a late report can cost up to 50,000 won (과태료). For the sum in your case, ask the city: 031-8045-7000.",
+    ko: "**전입신고가 늦었을 때, 대한민국 국민.** 전입한 날부터 14일 안에 신고해야 합니다. 정당한 사유 없이 기간 안에 신고하지 않으면 5만원 이하의 과태료가 나올 수 있습니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요.",
+    es: "**Declaración tardía de la mudanza, ciudadanos coreanos.** Tienes 14 días desde el día de la mudanza. Sin una causa justificada, declarar tarde la mudanza puede costar hasta 50,000 wones (과태료). Para saber la cantidad en tu caso, pregunta a la ciudad: 031-8045-7000." },
   fineforeigner: { sources: ["latefine", "late"],
-    en: "**A late report, registered foreign residents.** You have 15 days from the day you moved in. Not reporting can bring a criminal fine (벌금) of up to 1,000,000 won. Once the 15 days have passed, go to the immigration office of your area (출입국·외국인관서), which also tells you the sum in your case. The community center no longer takes the report.",
-    ko: "**체류지 변경신고가 늦었을 때, 등록외국인.** 전입한 날부터 15일 안에 신고해야 합니다. 신고하지 않으면 100만원 이하의 벌금에 처해질 수 있습니다. 15일이 지났으면 행정복지센터가 아니라 관할 출입국·외국인관서로 가세요. 내 경우의 금액도 그곳에 물어보세요.",
-    es: "**Declaración tardía, residentes extranjeros registrados.** Tienes 15 días desde el día de la mudanza. No declararla puede traer una multa penal (벌금) de hasta 1,000,000 wones. Pasados los 15 días, ve a la oficina de inmigración de tu zona (출입국·외국인관서), que también te dice la cantidad en tu caso. El centro comunitario ya no acepta la declaración." },
+    en: "**A late moving report, registered foreign residents.** You have 15 days from the day you moved in. Not reporting can bring a criminal fine (벌금) of up to 1,000,000 won. Once the last day has passed, go to the immigration office of your area (출입국·외국인관서), which also tells you the sum in your case. The community center no longer takes the report.",
+    ko: "**체류지 변경신고가 늦었을 때, 등록외국인.** 전입한 날부터 15일 안에 신고해야 합니다. 신고하지 않으면 100만원 이하의 벌금에 처해질 수 있습니다. 마지막 날이 지났으면 행정복지센터가 아니라 관할 출입국·외국인관서로 가세요. 내 경우의 금액도 그곳에 물어보세요.",
+    es: "**Declaración tardía de la mudanza, residentes extranjeros registrados.** Tienes 15 días desde el día de la mudanza. No declararla puede traer una multa penal (벌금) de hasta 1,000,000 wones. Pasado el último día, ve a la oficina de inmigración de tu zona (출입국·외국인관서), que también te dice la cantidad en tu caso. El centro comunitario ya no acepta la declaración." },
   fineoverseas: { sources: ["late"],
-    en: "**A late report, F-4 card.** You have 14 days from the day you moved. After that, go to the immigration office of your area (출입국·외국인관서). A late report can bring a fine (과태료). This site does not have the sum: ask that office.",
+    en: "**A late moving report, F-4 card.** You have 14 days from the day you moved. After that, go to the immigration office of your area (출입국·외국인관서). A late report can bring a fine (과태료). This site does not have the sum: ask that office.",
     ko: "**거소이전 신고가 늦었을 때, F-4.** 거소를 옮긴 날부터 14일 안에 신고해야 합니다. 지났으면 관할 출입국·외국인관서로 가세요. 과태료 대상이며, 금액은 이 사이트에 없으니 그곳에 물어보세요.",
-    es: "**Declaración tardía, tarjeta F-4.** Tienes 14 días desde la mudanza. Después, ve a la oficina de inmigración de tu zona (출입국·외국인관서). Declarar tarde puede traer una multa (과태료). Este sitio no tiene la cantidad: pregunta en esa oficina." },
+    es: "**Declaración tardía de la mudanza, tarjeta F-4.** Tienes 14 días desde la mudanza. Después, ve a la oficina de inmigración de tu zona (출입국·외국인관서). Declarar tarde puede traer una multa (과태료). Este sitio no tiene la cantidad: pregunta en esa oficina." },
+  finelease: { sources: ["leasefine"],
+    en: "**A late lease report.** Not reporting a lease that has to be reported can cost 20,000 to 300,000 won (과태료), by the amount of the lease and the length of the delay. A false report costs up to 1,000,000 won. A lease has to be reported within 30 days of signing when the deposit is over 60 million won or the monthly rent over 300,000 won. For your case, ask the city: 031-8045-7000.",
+    ko: "**임대차신고가 늦었을 때.** 신고 대상인 임대차계약을 신고하지 않으면 계약 금액과 지연 기간에 따라 2만원에서 30만원까지 과태료가 나올 수 있습니다. 거짓 신고는 100만원 이하입니다. 보증금이 6천만원을 넘거나 월세가 30만원을 넘으면 계약한 날부터 30일 안에 신고해야 합니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요.",
+    es: "**Declaración tardía del contrato de alquiler.** No declarar un contrato que hay que declarar puede costar de 20,000 a 300,000 wones (과태료), según el importe del contrato y el retraso. Una declaración falsa cuesta hasta 1,000,000 wones. Hay que declararlo en los 30 días siguientes a la firma si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Para tu caso, pregunta a la ciudad: 031-8045-7000." },
+  stampfee: { sources: ["movein", "stampfee", "stampwaiver"],
+    en: "**Fee of the fixed-date stamp (확정일자).** At a community center in Anyang it is 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support (기초생활보장 수급자). If that may be you, ask the center before you pay. Online, at the Internet Registry (www.iros.go.kr), it is 500 won.",
+    ko: "**확정일자 수수료.** 안양시 행정복지센터에서는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있습니다. 해당될 것 같으면 내기 전에 행정복지센터에 물어보세요. 인터넷등기소(www.iros.go.kr)에서 온라인으로 받으면 500원입니다.",
+    es: "**Tarifa del sello de fecha (확정일자).** En un centro comunitario de Anyang son 600 wones, más 100 wones por cada 4 hojas a partir de las primeras 4. Algunas personas pueden quedar exentas, como quienes reciben la ayuda básica de subsistencia (기초생활보장 수급자). Si puede ser tu caso, pregunta en el centro antes de pagar. En línea, en el Registro por Internet (www.iros.go.kr), son 500 wones." },
+  papers: { sources: ["foreigners", "gov24foreign"],
+    en: "**Passport or residence card.** The Immigration Act says a foreign resident hands in the residence card (외국인등록증) with this report, and the office writes the new address on it (Article 36). Government24 lists the passport or the residence card, and a paper that shows you live there. So bring the residence card and that paper. Take your passport too. If you do not have the card, call 1345 first.",
+    ko: "**여권과 외국인등록증.** 출입국관리법 제36조는 신고할 때 외국인등록증을 제출하여야 하고, 기관이 거기에 체류지 변경사항을 적어 돌려준다고 정합니다. 정부24에는 여권 또는 외국인등록증과 체류지 입증 서류로 나와 있습니다. 그러니 외국인등록증과 체류지 입증 서류를 가져가고, 여권도 챙기세요. 등록증이 없으면 먼저 1345에 물어보세요.",
+    es: "**Pasaporte o tarjeta de residencia.** La Ley de Inmigración dice que el residente extranjero entrega su tarjeta de residencia (외국인등록증) con esta declaración, y la oficina anota en ella la nueva dirección (artículo 36). Government24 nombra el pasaporte o la tarjeta, y un documento que muestre que vives allí. Así que lleva la tarjeta y ese documento, y también el pasaporte. Si no tienes la tarjeta, llama antes al 1345." },
+  unregistered: { sources: ["foreigners"],
+    en: "**Not registered in Korea.** The address report in Article 36 of the Immigration Act is for registered foreign residents. This site has no rule, no last day and no fine for someone who is not registered. Ask the Immigration Contact Center: 1345.",
+    ko: "**외국인등록을 하지 않은 경우.** 출입국관리법 제36조의 체류지 변경신고는 등록을 한 외국인이 합니다. 등록하지 않은 분에 대한 규정, 기한, 벌금은 이 사이트에 없습니다. 외국인종합안내센터 1345에 물어보세요.",
+    es: "**Sin registro en Corea.** La declaración de dirección del artículo 36 de la Ley de Inmigración es para residentes extranjeros registrados. Este sitio no tiene ninguna norma, plazo ni multa para quien no está registrado. Pregunta al centro de atención de inmigración: 1345." },
   stamponline: { sources: ["stampfee"],
-    en: "**Fixed-date stamp online.** For a housing lease you can ask for the stamp (확정일자) at the Supreme Court's Internet Registry (인터넷등기소), www.iros.go.kr. The fee there is 500 won. A request made after 18:00 on a weekday, or on a Saturday or a public holiday, gets its date on the next working day.",
-    ko: "**온라인 확정일자.** 주택 임대차계약서는 대법원 인터넷등기소(www.iros.go.kr)에서 확정일자를 신청할 수 있습니다. 수수료는 500원입니다. 평일 18시 이후나 토요일, 공휴일에 접수되면 다음 근무일에 확정일자를 받습니다.",
-    es: "**Sello de fecha en línea.** Para un contrato de vivienda puedes pedir el sello (확정일자) en el Registro por Internet del Tribunal Supremo (인터넷등기소), www.iros.go.kr. Allí cuesta 500 wones. Una solicitud hecha después de las 18:00 en un día laborable, o en sábado o festivo, recibe la fecha del siguiente día laborable." },
+    en: "**Fixed-date stamp online.** For a housing lease you can ask for the stamp (확정일자) at the Supreme Court's Internet Registry (인터넷등기소), www.iros.go.kr. The fee there is 500 won. A request made after 16:00 on a weekday can wait until the next working day, and one made after 18:00, or on a Saturday or a public holiday, gets its date on the next working day.",
+    ko: "**온라인 확정일자.** 주택 임대차계약서는 대법원 인터넷등기소(www.iros.go.kr)에서 확정일자를 신청할 수 있습니다. 수수료는 500원입니다. 평일 16시 이후에 접수되면 다음 근무일로 넘어갈 수 있고, 18시 이후나 토요일, 공휴일에 접수되면 다음 근무일에 확정일자를 받습니다.",
+    es: "**Sello de fecha en línea.** Para un contrato de vivienda puedes pedir el sello (확정일자) en el Registro por Internet del Tribunal Supremo (인터넷등기소), www.iros.go.kr. Allí cuesta 500 wones. Una solicitud hecha después de las 16:00 en un día laborable puede pasar al siguiente día laborable, y una hecha después de las 18:00, o en sábado o festivo, recibe la fecha del siguiente día laborable." },
 };
 /** For everything this site holds no facts about. No model writes a word here. */
 export const NO_FACTS = {

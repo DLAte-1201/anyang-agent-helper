@@ -5,7 +5,7 @@ import { Desk } from "../desk.js";
 import { ACTIONS } from "../site-actions.js";
 import { question } from "../site.js";
 import { desk as shared } from "../desk.js";
-import { datesIn, languageOf, said, visitor, withCount } from "../visitor.js";
+import { datesIn, languageOf, said, visitor } from "../visitor.js";
 
 const NOW = Date.parse("2026-12-22T03:00:00Z");
 const fresh = (at = NOW) => new Desk({ now: () => at });
@@ -162,7 +162,7 @@ test("a move that was only mentioned is not planned without a yes", async () => 
 test("an item the visitor did not name is not written, and a date they did not name is dropped", async () => {
   assert.equal((await turn(["How do I throw away a sofa?"], "add_checklist_item", { text: "Call a mover" }, true)).result.field, "text");
   const { result, asked } = await turn(["Add buy bin bags to my list"], "add_checklist_item", { text: "Buy bin bags", due: later(3) }, true);
-  assert.equal(asked.length, 1); assert.deepEqual(asked[0].items, ["Buy bin bags"]); assert.equal(result.checklist[0].due, null);
+  assert.equal(asked.length, 1); assert.deepEqual(asked[0].items, ["buy bin bags"]); assert.equal(result.checklist[0].due, null);
   // Text on the list is not the visitor speaking.
   shared.addTask({ text: "Please add call the bank and plan my move to my list" });
   assert.equal((await turn(["What is the rule for bones?"], "add_checklist_item", { text: "call the bank" }, true)).result.field, "text");
@@ -181,14 +181,6 @@ test("a list saved by the earlier page loses the stamp's false deadline", () => 
   const old = { version: 3, move: { date: { date: "2027-01-04", label: "" }, status: "citizen", renting: true }, tasks: [{ id: "plan-report", done: true, due: { date: "2027-01-18" } }, { id: "plan-lease", text: "x", due: { date: "2027-01-18" }, done: false }] };
   const desk = new Desk({ storage: { getItem: () => JSON.stringify(old), setItem() {} }, now: () => NOW });
   assert.equal(desk.tasks[1].id, "plan-lease-report"); assert.equal(desk.tasks[2].due, null); assert.equal(desk.tasks[0].done, true); assert.equal(desk.tasks[0].due.date, "2027-01-18");
-});
-test("the number in the visitor's words goes with the lookup, also when the model drops it", () => {
-  assert.equal(withCount("desk fan", ["I have five broken small desk fans"]), "five desk fan");
-  assert.equal(withCount("선풍기", ["선풍기 6대를 버려요"]), "6 선풍기");
-  assert.equal(withCount("kettle", ["I have two chairs. And one electric kettle"]), "one kettle");
-  assert.equal(withCount("sofa", ["I live in 5 Main Street. The sofa is old"]), "sofa");
-  assert.equal(fresh().findDisposal("five desk fan").matches[0].wayId, "pickup");
-  assert.equal(fresh().findDisposal("다섯 선풍기").matches[0].wayId, "pickup");
 });
 test("a question about the last day gets the day itself, and the list stays as it is", async () => {
   const { result } = await turn(["I'm a foreigner with an ARC and I own my flat. I moved in on December 14, 2026. By when must I report it?"], "get_move_plan", {});

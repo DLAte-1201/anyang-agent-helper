@@ -16,7 +16,7 @@
     },
     {
       "name": "find_disposal",
-      "description": "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns up to 3 matches, best first, each with its id, the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
+      "description": "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns the entries, each with its id, the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
       "effect": "read",
       "inputSchema": {
         "type": "object",
@@ -143,7 +143,7 @@
     },
     {
       "name": "add_checklist_item",
-      "description": "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. Every word has to be the visitor's. The page shows the item and its day first, and they say yes or no.",
+      "description": "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. The page takes the visitor's own words for it. It shows the item and its day first, and they say yes or no. Call it once for each note.",
       "effect": "write",
       "inputSchema": {
         "type": "object",

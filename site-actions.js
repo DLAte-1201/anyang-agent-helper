@@ -1,7 +1,8 @@
 // The actions the agents can call. Each one runs the same function as the page's own controls.
 import { STATIONS } from "./data.js";
-import { desk, elsewhere } from "./desk.js";
-import { isTheirs, keepsList, noteNo, said, saidNo, visitor, withCount } from "./visitor.js";
+import { dateFacts, desk, elsewhere } from "./desk.js";
+import { mentions } from "./things.js";
+import { keepsList, noteNo, said, saidNo, visitor } from "./visitor.js";
 
 const nothing = { type: "object", properties: {}, additionalProperties: false };
 const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
@@ -11,20 +12,25 @@ export function nameBags(facts) {
   return JSON.parse(JSON.stringify(facts).replace(/\bcity bags?\b(?! \(종량제봉투\))/gi, "$& (종량제봉투)"));
 }
 
-const day = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
+const day = (date) => dateFacts(Date.parse(date)).label;
 
-/** What the model needs to choose with. The page writes the Korean and Spanish steps itself. */
+/** What the model needs. The page writes the Korean and Spanish steps itself. */
 const brief = (found) => (found.matches ? { ...found, matches: found.matches.map(({ koSteps, ...item }) => item) } : (({ known, ...rest }) => rest)(found));
 
-/** Looks a thing up. A name in a third language comes back with the request to try its English name. */
+/**
+ * Looks a thing up. In a chat the visitor's own words decide, with every word that stands beside the thing. A name that
+ * only the model gave is a guess: the page asks about it. A name in a third language is tried again in English.
+ */
 function findItem({ item }) {
   const words = said(desk.today());
-  if (words?.city) return elsewhere(words.city);
-  const found = brief(desk.findDisposal(withCount(item)));
+  if (words?.town.city) return elsewhere(words.town.city);
+  const own = words && words.language !== "other" ? mentions(words.request, words.language === "es") : [];
+  if (own.length) return nameBags(brief({ ok: true, asked: words.request, exact: true, every: true, matches: desk.answered(own) }));
+  const found = brief(desk.findDisposal(item));
   if (!found.ok && found.field === "item" && ["other", "es"].includes(words?.language) && !/\p{Script=Hangul}/u.test(item) && (/[^\x00-\x7f]/.test(item) || words.last.toLowerCase().includes(item.toLowerCase()))) {
     return { ...found, retry: true, reason: `${found.reason} Call this again now with the English name of the thing.` };
   }
-  return nameBags(found);
+  return nameBags(words && found.ok ? { ...found, guess: true } : found);
 }
 
 const DECLINED = { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed. Do not try again." };
@@ -55,59 +61,54 @@ const replaceQuestion = (items, replaces) => ({ title: "Replace the moving tasks
 const kept = (more = {}) => ({ ok: false, field: "kept", reason: "The visitor said not to change the checklist. Nothing was changed. Do not try again.", ...more });
 
 const WHO = { citizen: "a Korean citizen", foreigner: "a registered foreign resident", overseas: "a Korean with a foreign nationality and an F-4 card" };
-const ASK = { moveDay: "which day they move in", status: "whether they are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether they are renting" };
+const ASK = { moveDay: "which day they move in", signed: "which day they signed the lease", status: "whether they are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether they are renting" };
+/** What a plan still needs from the visitor. */
+export const missingFor = (words) => [!words.dates.length && "moveDay", words.home !== "owns" && words.askSigned?.length && "signed", !words.status && "status", !words.home && "home"].filter(Boolean);
 
-/** Takes date, status and home from the visitor's own words, asks for what is missing, and never lets a guess through. */
+/** In a chat, day, status and home are the visitor's own words and never the model's. What is missing or can be read in two ways is asked. */
 async function planMove({ moveDate, weekday, status, home }) {
   const words = said(desk.today());
   if (words?.city) return elsewhere(words.city);
-  let dayKnown = true;
-  if (words) {
-    const read = words.language !== "other";
-    // One moving day in the visitor's words is the moving day, whatever the model made of it. The day of signing is another day.
-    if (words.dates.length > 1) return { ok: false, field: "moveDay", missing: ["moveDay"], reason: `Nothing was planned. The visitor named ${words.dates.join(" and ")}. Ask which of them is the moving day.` };
-    if (words.dates.length === 1 && weekday === "not_said") moveDate = words.dates[0];
-    else if (words.dates.length && !words.dates.includes(moveDate)) return { ok: false, field: "moveDate", reason: `Nothing was planned. The visitor named ${words.dates.join(" and ")}, not ${moveDate}. Use one of those, or ask which day they move in.` };
-    else if (!words.dates.length && words.weekdays.length && !words.weekdays.includes(moveDate)) return { ok: false, field: "moveDate", reason: `Nothing was planned. The weekday the visitor named falls on ${words.weekdays.join(" or ")}, not on ${moveDate}. Call this again with the first of these.` };
-    else if (!words.dates.length && !words.weekdays.length) dayKnown = !read && (words.all.match(/\d+/g) || []).map(Number).includes(Number(String(moveDate).slice(8)));
-    status = words.status || (read ? "not_said" : status);
-    home = words.home || (read ? "not_said" : home);
-  }
-  const missing = [!dayKnown && "moveDay", status === "not_said" && "status", home === "not_said" && "home"].filter(Boolean);
+  if (words?.language === "other") return { ok: false, field: "language", reason: "Nothing was planned. The page reads days and status in English, Korean and Spanish only. The visitor can use the form \"Moving in?\"." };
+  if (words?.status === "visitor") return { ok: false, field: "unregistered", reason: "Nothing was planned. The report is for registered foreign residents." };
+  const missing = words ? missingFor(words) : [status === "not_said" && "status", home === "not_said" && "home"].filter(Boolean);
   if (missing.length) return { ok: false, missing, field: missing.join() === "status,home" ? "statusAndHome" : missing.length > 1 ? "details" : missing[0], reason: `Nothing was planned. Ask the visitor ${missing.map((one) => ASK[one]).join(" and ")}.` };
-  const wanted = { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday, signed: words?.signed || "", past: !!words?.past };
+  const wanted = words ? { moveDate: words.dates[0], status: words.status, renting: words.home === "rents", signed: words.signed, past: words.past } : { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday };
   const preview = desk.previewMove(wanted);
-  // "March 3" said in December means next year. The model often picks this year, so name the right date.
-  const nextYear = words?.dates.length ? null : desk.nextYearIfPast(moveDate);
+  const nextYear = words ? null : desk.nextYearIfPast(moveDate);
   if (!preview.ok) return nextYear ? { ...preview, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` } : preview;
   if (words?.keepList) return kept({ preview });
-  const items = [`Moving day: ${preview.move.date.label}`, `You are ${WHO[status]}, ${home === "rents" ? "renting" : "not renting"}`, ...preview.checklist.map((task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}` : ""}`)];
-  if (!preview.same && !await agreed(words?.wantsPlan, items, preview.replaces)) return { ...DECLINED, preview };
+  if (!preview.same && !await agreed(words?.wantsPlan, planLines(preview), preview.replaces)) return { ...DECLINED, preview };
   return desk.planMove(wanted);
 }
+/** Everything a plan is made from and everything it writes. The page's form shows the same lines. */
+export const planLines = ({ move, checklist }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Lease signed on: ${move.signed ? day(move.signed) : "not given, so the lease report gets no last day"}`] : []), ...checklist.map((task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}` : ""}`)];
 
 /** The rules and the list, and the last days worked out from the days the visitor named. It changes nothing. */
-function readPlan() {
+export function readPlan() {
   const words = said(desk.today()), plan = desk.getPlan();
   if (words?.city && !/\blist\b|check ?list|목록|리스트|\blista\b/i.test(words.last)) return elsewhere(words.city);
   if (!words) return plan;
   const more = words.signed ? { leaseCase: desk.leaseTask(words.signed) } : {};
-  if (words.dates.length !== 1 || !words.status) return { ...plan, ...more };
+  if (words.language === "other") return plan;
+  if (words.dates.length !== 1 || !words.status || words.status === "visitor") return { ...plan, ...more };
   // When they did not say whether they rent, the lease tasks stay in, each marked "if you rent".
   const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home !== "owns", signed: words.signed, past: words.past });
   return yours.ok ? { ...plan, ...more, yourCase: { ...yours, ifRent: !words.home } } : { ...plan, ...more };
 }
 
-/** Adds only what the visitor named. A date they did not name is left out. */
+/** Adds the note as the visitor wrote it, whole, whatever the model made of it. Each note is added once. */
 async function addItem({ text, due }) {
   const words = said(desk.today());
-  if (words?.keepList) return kept();
-  // A note holds the visitor's words and the visitor's day, never the model's.
-  if (words && !isTheirs(text, words.recent)) return { ok: false, field: "text", reason: "Nothing was added. A note holds only words of the visitor's current request. Call this again with their own words." };
-  if (words && due && !words.noteDays.includes(due)) due = words.noteDays.length === 1 ? words.noteDays[0] : undefined;
-  if (!await agreed(words?.wantsAdd, [due ? `${text}, by ${day(due)}` : text])) return { ...DECLINED };
-  return desk.addTask({ text, due });
+  if (!words) return desk.addTask({ text, due });
+  if (words.keepList) return kept();
+  const [note] = openNotes(words);
+  if (!note || words.language === "other") return { ok: false, field: "text", reason: "Nothing was added. The visitor's message names no note that is not on the list yet." };
+  if (!await agreed(true, [note.due ? `${note.text}, by ${day(note.due)}` : note.text])) return { ...DECLINED };
+  return desk.addTask(note);
 }
+/** The notes of this message that are not on the list yet. */
+export const openNotes = (words) => words.notes.filter((note) => !desk.tasks.some((task) => task.id.startsWith("own-") && task.text === note.text && (task.due?.date || "") === note.due));
 
 export const ACTIONS = [
   {
@@ -119,7 +120,7 @@ export const ACTIONS = [
   },
   {
     name: "find_disposal",
-    description: "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns up to 3 matches, best first, each with its id, the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
+    description: "Look up how to throw away ONE thing in Anyang. Call it once per thing before you answer about waste. Returns the entries, each with its id, the way (recycle, bag, bulky, free pickup), steps, exceptions, the city's Korean wording and the source link. ok false means the site has no entry.",
     effect: "read",
     inputSchema: {
       type: "object",
@@ -167,7 +168,7 @@ export const ACTIONS = [
   },
   {
     name: "add_checklist_item",
-    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. Every word has to be the visitor's. The page shows the item and its day first, and they say yes or no.",
+    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. The page takes the visitor's own words for it. It shows the item and its day first, and they say yes or no. Call it once for each note.",
     effect: "write",
     inputSchema: {
       type: "object",

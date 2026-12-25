@@ -1,14 +1,16 @@
-// What the visitor said, read by code. The model picks tools and fills in their arguments. These checks make sure that
-// dates, status and changes to the checklist come from the visitor's own words and not from a guess.
+// What the visitor said, read by code. Each detail comes out as certain, or as a question with the answers that are possible.
+// Nothing is chosen for the visitor: what can be read in two ways is asked back.
 
-import { cityIn, namesHome } from "./desk.js";
+import { STATIONS } from "./data.js";
+import { cityIn, namesHome, townOf } from "./desk.js";
+import { mentions } from "./things.js";
 
 const DAY = 86_400_000;
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const WEEKDAYS = [["sunday", "일요일", "domingo"], ["monday", "월요일", "lunes"], ["tuesday", "화요일", "martes"], ["wednesday", "수요일", "miércoles"], ["thursday", "목요일", "jueves"], ["friday", "금요일", "viernes"], ["saturday", "토요일", "sábado"]];
 const MONTH = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
-const ENGLISH = new Set("a an the i my me we you your it is are am do does did how what where when which who can could to of in on for and with please have has put this that thanks hello hi moving throw away get go".split(" "));
+const ENGLISH = new Set("a an the i my me we you your it is are am do does did how what where when which who can could to of in on for and with please have has put this that thanks hello hi moving throw away get go disposal fee fees price cost report lease deadline address fine move moved add not be there any".split(" "));
 
 export const visitor = {
   /** The visitor's messages in this chat, oldest first. null outside a chat turn: the page's own buttons need no check. */
@@ -19,6 +21,8 @@ export const visitor = {
   declined: "",
   /** How many messages there were at the last no. What was asked for up to there is over. */
   vetoed: 0,
+  /** The question the last answer ends with: { slot, options }. Each option is the whole sentence its button sends. */
+  question: null,
 };
 
 /** Names the running turn: the same words sent again later are another turn. */
@@ -63,7 +67,9 @@ function daysAt(text, today) {
   const add = (match, y, m, d) => {
     const time = Date.parse(iso(year, m, d)), tense = y ? 0 : tenseAt(match.at(-2));
     const more = y ? 0 : tense < 0 ? (time > today ? -1 : 0) : tense > 0 ? (time < today ? 1 : 0) : time < today - 60 * DAY ? 1 : 0;
-    put(iso(Number(y) || year + more, m, d), match);
+    const date = iso(Number(y) || year + more, m, d); put(date, match);
+    // Without a year, a day more than half a year away can as well be the one of the year next to it.
+    if (date && !y && Math.abs(Date.parse(date) - today) > 183 * DAY) found.at(-1).twin = iso(year + more + (Date.parse(date) > today ? -1 : 1), m, d);
   };
   // What was read is blanked out at the same length, so that every place in the text stays right.
   const all = (pattern, use) => { text = text.replace(new RegExp(pattern, "giu"), (...match) => { use(match); return "\u0001".repeat(match[0].length); }); };
@@ -79,6 +85,10 @@ function daysAt(text, today) {
   const count = "(\\d{1,2}|a|one|two|three|four|five|six)", number = (word) => Number(word) || { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[word.toLowerCase()];
   all(`\\b${count} (day|week)s? ago\\b`, (m) => day(m, -number(m[1]) * (/week/i.test(m[2]) ? 7 : 1)));
   all(`\\bin ${count} (day|week)s?\\b`, (m) => day(m, number(m[1]) * (/week/i.test(m[2]) ? 7 : 1)));
+  all("\\bhace (\\d{1,2}|un|una|dos|tres|cuatro|cinco|seis) (d[ií]as?|semanas?)(?!\\p{L})", (m) => day(m, -(Number(m[1]) || { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 }[m[1].toLowerCase()]) * (/sem/i.test(m[2]) ? 7 : 1)));
+  all(`\\b(?:been|is) ${count} (day|week)s? since\\b`, (m) => day(m, -number(m[1]) * (/week/i.test(m[2]) ? 7 : 1)));
+  all("(\\d{1,2}) ?(일|주)(?:이|가)? ?(?:됐|되었|된|지났|지난)", (m) => day(m, -m[1] * (m[2] === "주" ? 7 : 1)));
+  all("일주일 ?(뒤|후|전)(?!입)", (m) => day(m, m[1] === "전" ? -7 : 7));
   all("(\\d{1,2}) ?(일|주) ?(뒤|후|전)(?!입)", (m) => day(m, m[1] * (m[2] === "주" ? 7 : 1) * (m[3] === "전" ? -1 : 1)));
   all("\\bday after tomorrow\\b|모레|\\bpasado mañana", (m) => day(m, 2));
   all("\\btomorrow\\b|내일|(?<!\\bla |\\bpor la )\\bmañana(?![\\p{L}])", (m) => day(m, 1));
@@ -104,7 +114,7 @@ function clausesOf(text) {
 const ROLE = new RegExp([
   "(?<sign>\\bsign(?:ed|ing|s)?\\b|\\bcontract(?:ed)?\\b|계약|서명|\\bfirm(?:é|e|ó|ado|amos|ar|o)(?!\\p{L})|\\bcontrato\\b)",
   "(?<move>\\bmov(?:e|ed|ing|es)\\b|이사|입주|전입|\\bm[eu]?\\s?mud(?:o|é|a|ar|amos)(?!\\p{L})|\\bmud(?:o|é|a|ar|arme|amos|anza)(?!\\p{L}))",
-  "(?<other>\\breport(?:ed|ing|s)? (?:my |the |this )?mov\\w*|\\breport\\w*|신고|\\bdeclar\\p{L}*|\\bexpir\\w*|\\bvalid\\b|\\bborn\\b|\\bbirthday\\b|\\bvisit\\w*|\\btrip\\b|\\bstart(?:s|ed)?\\b|\\bbegins?\\b|\\bends?\\b|\\bremind\\b|\\bcall\\b|\\bdeliver\\w*|\\bthrow\\w*|\\bdispos\\w*|\\brecycl\\w*|버리|버려|버릴|내놓|배출|\\btir(?:o|ar)\\b|만료|생일|시작|끝나|\\bvence\\b|\\bempieza\\b)",
+  "(?<other>\\breport(?:ed|ing|s)? (?:my |the |this )?mov\\w*|\\breport\\w*|신고|\\bdeclar\\p{L}*|\\bexpir\\w*|\\bvalid\\b|\\bborn\\b|\\bbirthday\\b|\\bvisit\\w*|\\btrip\\b|\\bstart(?:s|ed)?\\b|\\bbegins?\\b|\\bends?\\b|\\bremind\\b|\\bcall\\b|\\bdeliver\\w*|\\bmarr(?:y|ied|iage)\\b|\\bwedding\\b|\\bbirth\\b|\\bnaci(?:ó|miento)|\\bcasa(?:mos|rme|ron)\\b|결혼|출생|태어|출산|\\bthrow\\w*|\\bdispos\\w*|\\brecycl\\w*|버리|버려|버릴|내놓|배출|\\btir(?:o|ar)\\b|만료|생일|시작|끝나|\\bvence\\b|\\bempieza\\b)",
 ].join("|"), "giu");
 const rolesIn = (text) => [...text.matchAll(ROLE)].map((match) => ({ at: match.index, role: Object.entries(match.groups).find(([, hit]) => hit)[0] }));
 
@@ -146,9 +156,11 @@ function weekdaysIn(text, today) {
 // ---- Who the visitor is. Only what they say of themselves counts, and "not a foreigner" is no foreigner.
 
 const STATUS = {
+  // On a short visit, or not registered: Article 36 of the Immigration Act speaks of registered foreigners only.
+  visitor: /\b[ABC]-?[1-9]\b(?! ?(?:paper|size|sheet))|\b(?:tourist|short[- ]term) visa\b|\btourists?\b|\bvisa[- ]?(?:free|waiver)\b|\bK-?ETA\b|\b(?:not|never|un)[- ]?(?:yet )?registered(?: (?:as a foreign\w*(?: resident)?|foreign\w*(?: resident)?|in korea|with immigration|yet|resident))?(?=\s*(?:$|[.,;!?]|\b(?:and|but|so)\b))|미등록|(?:외국인 ?)?등록(?:을|이|은)? ?(?:안 ?(?:했|한|돼|되)|하지 않|되지 않|못 ?했)|관광 ?비자|단기 ?비자|관광객|\bturistas?\b|\bvisado de turista\b|\bno (?:estoy|estamos) registrad[oa]s?\b/giu,
   overseas: /\bF-?4\b|domestic residence (?:card|report)|(?:overseas|ethnic) koreans?|foreign[- ]national(?:ity)? koreans?|korean (?:with|of|who has) (?:a |an )?(?:foreign|other|another|us|american) (?:nationality|passport|citizenship)|거소|재외동포|외국국적|외국 국적 동포|corean[oa] (?:con|de) (?:nacionalidad|pasaporte) (?:extranjer[oa]|estadounidense)/giu,
-  foreigner: /\bforeign(?:ers?| residents?| nationals?)?\b(?! (?:citizen|currency|language))|\bexpats?\b|\bresidence card|alien registration|\bARC\b|\b(?:[A-EGH]-?\d{1,2}|F-?[1-356])(?= ?(?:visa|card|비자))|외국인|\bextranjer[oa]s?\b|tarjeta de residencia/giu,
-  citizen: /\bkorean (?:citizens?|nationals?)\b(?! of)|\bcitizens? of (?:south )?korea\b|\b(?:i['’]?m|i am|we are|we['’]re) (?:not )?(?:a |both )?(?:south )?korean\b(?![- ](?:american|canadian|australian|chinese|russian|with (?:an? )?\w+ (?:nationality|passport|citizenship)|by|descent|adoptee|language|speaker))|내국인|한국인|대한민국 국민|한국 ?국적|한국 사람|\bciudadan[oa]s? (?:sur)?corean[oa]s?|\bsoy (?:sur)?corean[oa]\b(?! (?:con|de|estadounidense))/giu,
+  foreigner: /\bforeign(?:ers?| residents?| nationals?)?\b(?! (?:citizen|currency|language))|\bexpats?\b|\bresidence card|alien registration|\bARC\b|\b(?:[DEGH]-?\d{1,2}|F-?[1-356])(?= ?(?:visa|card|비자))|외국인|\bextranjer[oa]s?\b|tarjeta de residencia/giu,
+  citizen: /\bkorean (?:citizens?|nationals?|citizenship)\b(?! of)|\bnacionalidad (?:sur)?coreana\b|\bcitizens? of (?:south )?korea\b|\b(?:i['’]?m|i am|we are|we['’]re) (?:not )?(?:a |both )?(?:south )?korean\b(?![- ](?:american|canadian|australian|chinese|russian|with (?:an? )?\w+ (?:nationality|passport|citizenship)|by|descent|adoptee|language|speaker))|내국인|한국인|대한민국 국민|한국 ?국적|한국 사람|\bciudadan[oa]s? (?:sur)?corean[oa]s?|\bsoy (?:sur)?corean[oa]\b(?! (?:con|de|estadounidense))/giu,
 };
 const HOME = {
   owns: /\b(?:i|we) (?:now |already )?(?:do not |don['’]?t )?own\b|\bown(?:ed)? (?:it|the|my|our)\b|\bmy own (?:home|house|flat|apartment|place)\b|homeowner|\b(?:bought|buying|purchased) (?:(?:it|this|a|the|my|our|new|own) ?)*(?:home|house|flat|apartment|place|condo)\b|자가|매매|집을 ?(?:샀|사서)|\b(?:casa|piso|apartamento) propi[oa]\b|\b(?:soy|es) (?:el |la )?(?:dueñ[oa]|propietari[oa])\b|\bcompr(?:é|amos|ado) (?:la|una|mi|el|un) (?:casa|piso|apartamento)/giu,
@@ -161,11 +173,11 @@ const BOTH_AFTER = /^\s*(?:도|이나|이거나)\s[^.!?]*(?:아니|아닌|아닙
 const NOT_AFTER = /^\s*(?:카드|비자|동포|자격|신분|국적|계약)?(?:이|가|은|는|도|로)?\s*(?:아니|아닌|아닙|아녜|아녀|없|안 )/;
 const PAST = /\b(?:was|were|used to be|formerly|former|ex|era)\b(?:\s+[\p{L}'’-]+){0,3}\s*$/iu;
 const IF = /\bif\b|\bwhether\b|\bfor\b(?! me)|만약|라면|이면|\bsi\b/i;
-const PERSON = /(?<!\bwith )\b(?:my|his|her|their|our|the|a) (?:[a-z]+ ){0,2}?(?:wife|husband|spouse|partner|girlfriend|boyfriend|friend|landlord|landlady|roommate|flatmate|boss|mother|father|mom|dad|parents|son|daughter|brother|sister|cousin|colleague|neighbou?r|child|kids?|children|owner|agent)\b|\b(?:he|she|they)\b|(?:아내|남편|친구|집주인|임대인|부모님|어머니|아버지|와이프|배우자|룸메이트|아이|동생|언니|오빠|누나|형)(?:는|은|가|이|도)(?=\s)|(?<!con )\bmi (?:esposa|esposo|marido|mujer|pareja|amig[oa]|caser[oa]|madre|padre|hij[oa]|herman[oa])\b/giu;
+const PERSON = /(?<!\bwith )\b(?:my|his|her|their|our|the|a) (?:[a-z]+ ){0,2}?(?:wife|husband|spouse|partner|girlfriend|boyfriend|friend|landlord|landlady|roommate|flatmate|boss|mother|father|mom|dad|parents|son|daughter|brother|sister|cousin|colleague|neighbou?r|child|kids?|children|owner|agent)\b|\b(?:he|she|they)\b|(?:아내|남편|친구|집주인|임대인|부모님|어머니|아버지|와이프|배우자|룸메이트|아이|아들|딸|자녀|동생|언니|오빠|누나|형)(?:는|은|가|이|도)(?=\s)|(?<!con )\bmi (?:esposa|esposo|marido|mujer|pareja|amig[oa]|caser[oa]|madre|padre|hij[oa]|herman[oa])\b/giu;
 // Whom somebody lives with or is married to says nothing of themselves: "with my foreign wife", "외국인 아내와", "mi esposa extranjera".
 const KIN = "(?:wife|husband|spouse|partner|girlfriend|boyfriend|fianc[eé]e?|friend|landlord|landlady|roommate|flatmate|housemate|boss|mother|father|mom|dad|parents|son|daughter|brother|sister|cousin|colleague|neighbou?r|child|kids?|children|family|owner|agent)s?";
 const KIN_ES = "(?:esposa|esposo|marido|mujer|pareja|novi[oa]|amig[oa]|caser[oa]|madre|padre|hij[oa]|herman[oa])s?";
-const KIN_KO = "(?:아내|부인|와이프|남편|배우자|여자친구|남자친구|친구|룸메이트|집주인|임대인|부모님?|어머니|아버지|가족|아이|동생|언니|오빠|누나|형)";
+const KIN_KO = "(?:아내|부인|와이프|남편|배우자|여자친구|남자친구|친구|룸메이트|집주인|임대인|부모님?|어머니|아버지|가족|아이|아들|딸|자녀|동생|언니|오빠|누나|형)";
 const NEAR_ONES = new RegExp([
   `(?<=\\b(?:my|our|his|her|their|a|an|the) )(?:(?!(?:and|or|but|my|is|the|with|card|visa|i)\\b)[\\w-]+ ){1,4}?(?=${KIN}\\b)`, `(?<=\\b${KIN}\\b,? )(?:who|whose|that)\\b[^.;?!]*?(?=,|$|[.;?!]| and I\\b)`, `(?<=\\bwith (?:my|our|a|the) ${KIN}['’]?s? )[^.;,?!]*?(?=$|[.;,?!]| and\\b)`,
   "\\b(?:married|engaged) to [^.;,?!]*?(?=$|[.;,?!]| and\\b| but\\b)", "\\bcasad[oa] con [^.;,?!]*?(?=$|[.;,?!]| y\\b| pero\\b)",
@@ -174,29 +186,40 @@ const NEAR_ONES = new RegExp([
 ].join("|"), "giu");
 const SELF = /\bI\b|\bi['’]?m\b|\bwe\b|\bme\b(?! mud)|(?:^|\s)(?:저|나|제가|내가|저희|우리)(?:는|도|가)?(?=\s)|\byo\b|\bsoy\b/giu;
 
-/** Which kinds a text says of the visitor, and which it denies. */
+/** A subject this page has no word for: "my nephew is", "조카는". What follows is said of that person. */
+const SOMEONE = /\b(?:my|our|his|her|their|the) (?:\w+ )?\w+ (?=(?:is|has|holds|was)\b)|(?<![가-힣])(?!(?:저|나|제|내|우리|저희|비자|카드|국적|신분|자격)[은는이가도])[가-힣]{1,6}(?:은|는)(?= (?:등록|외국|한국|F|재외|대한|내국))/giu;
+
+/** Which kinds a text says of the visitor, which it denies, and what it says of others. */
 function claims(text, kinds) {
-  const yes = new Set(), no = new Set();
-  let other = false;
-  text = text.replace(NEAR_ONES, (hit) => "\u0002".repeat(hit.length));
+  const yes = new Set(), no = new Set(), others = [];
+  const tell = (who, kind) => { if (!others.some((one) => one.who === who && one.kind === kind)) others.push({ who, kind }); };
+  let other = "";
+  text = text.replace(NEAR_ONES, (hit, ...rest) => {
+    const at = rest.findLast((one) => typeof one === "number"), kin = new RegExp(`^\\s?(?:${KIN}|${KIN_KO})`, "iu").exec(text.slice(at + hit.length))?.[0] || new RegExp(`(?:${KIN}|${KIN_ES})(?=[ ,]*$)`, "iu").exec(text.slice(0, at))?.[0];
+    if (kin) for (const [kind, pattern] of Object.entries(kinds)) if (hit.search(pattern) >= 0 && !/\bnot\b|아니/.test(hit)) { tell(kin.trim(), kind); break; }
+    return "\u0002".repeat(hit.length);
+  });
   for (const [a, b] of clausesOf(text)) {
     let clause = text.slice(a, b);
-    const people = [...[...clause.matchAll(PERSON)].map((match) => [match.index, true]), ...[...clause.matchAll(SELF)].map((match) => [match.index, false])].sort((x, y) => x[0] - y[0]);
+    // Who rents is told anew in each sentence: "My wife is a foreigner. We rent."
+    if (kinds === HOME && /[.!?\n]\s*$/.test(text.slice(0, a))) other = "";
+    const people = [...[...clause.matchAll(PERSON), ...clause.matchAll(SOMEONE)].map((match) => [match.index, match[0].trim()]), ...[...clause.matchAll(SELF)].map((match) => [match.index, ""])].sort((x, y) => x[0] - y[0]);
     const before = other;
     for (const [kind, pattern] of Object.entries(kinds)) {
       for (const match of [...clause.matchAll(pattern)]) {
         // The match may hold the "I" itself.
-        const about = people.filter(([at]) => at <= match.index).at(-1);
-        const lead = clause.slice(0, match.index), end = match.index + match[0].length;
-        if ((about ? about[1] : before) || IF.test(lead) || /^(?:이|인)?(?:라면|면(?=\s|$))/.test(clause.slice(end)) || PAST.test(lead) || /^이?었|^였/.test(clause.slice(end))) continue;
-        (NOT_BEFORE.test(lead) || NOT_OR.test(lead) || BOTH_AFTER.test(clause.slice(end)) || /\bnot\b|n['’]t\b|\bdont\b/i.test(match[0]) || NOT_AFTER.test(clause.slice(end)) ? no : yes).add(kind);
+        const about = people.filter(([at]) => at <= match.index).at(-1), who = about ? about[1] : before;
+        const lead = clause.slice(0, match.index), tail = clause.slice(match.index + match[0].length);
+        if (IF.test(lead) || /^(?:이|인)?(?:라면|면(?=\s|$))/.test(tail) || PAST.test(lead) || /^이?었|^였/.test(tail)) continue;
+        const denied = NOT_BEFORE.test(lead) || NOT_OR.test(lead) || BOTH_AFTER.test(tail) || (kind !== "visitor" && /\bnot\b|n['’]t\b|\bdont\b/i.test(match[0])) || NOT_AFTER.test(tail);
+        if (who) { if (!denied) tell(who.replace(/^(?:my|our|his|her|their|the|an?|mi) |(?<=[가-힣])(?:은|는|이|가|도)$/giu, ""), kind); } else (denied ? no : yes).add(kind);
       }
       // "Domestic residence card" is not also a "residence card".
       clause = clause.replace(pattern, (hit) => "\u0001".repeat(hit.length));
     }
     if (people.length) other = people.at(-1)[1];
   }
-  return { yes, no };
+  return { yes, no, others };
 }
 
 /** The newest thing the visitor said of themselves, or null when they said nothing, denied it or said two things at once. */
@@ -213,9 +236,12 @@ function newestClaim(texts, kinds, settle) {
 }
 /** An F-4 card holder is a foreigner too, so both together mean the card. Any other two contradict each other. */
 export const statusOf = (texts) => newestClaim(texts, STATUS, (yes) => {
-  if (yes.has("overseas") && !yes.has("citizen")) return "overseas";
+  if (yes.has("visitor") && !yes.has("citizen") && !yes.has("overseas")) return "visitor";
+  if (yes.has("overseas") && !yes.has("citizen") && !yes.has("visitor")) return "overseas";
   return yes.size > 1 ? null : [...yes][0];
 });
+/** The family and housemates a text names with a status of their own. A landlord or a boss moves nowhere. */
+const peopleIn = (text) => claims(text, STATUS).others.filter(({ who }) => !/landlord|landlady|boss|agent|owner|colleague|neighbou?r|tenant|\b(?:he|she|they)\b|\bother\b|\bone\b|caser[oa]|집주인|임대인|신고|전입/iu.test(who)).filter((one, i, all) => all.findIndex((other) => other.who === one.who) === i || one.kind === "overseas");
 /** "Not renting" is enough to leave the lease out. "I do not own it" does not say that they rent. */
 export const homeOf = (texts) => newestClaim(texts, HOME, (yes, no) => (yes.size > 1 ? null : yes.size ? [...yes][0] : no.has("rents") ? "owns" : undefined));
 
@@ -236,65 +262,156 @@ const CLEARS = /\b(?:delete|clear|empty|erase|remove|wipe)\b|지워|삭제|비�
 /** Whether the visitor's latest word on it is to leave the checklist alone. It holds until they ask for a change themselves. */
 export function keepsList(texts = visitor.messages) {
   for (const text of (texts || []).toReversed()) {
-    if (KEEP.test(text)) return true;
-    if (PLAN.test(text) || CLEARS.test(text) || /\badd\b|추가|넣어/i.test(text)) return false;
+    const { notes, denied } = notesIn(text, 0);
+    if (notes.length) return false;
+    if (denied || KEEP.test(text)) return true;
+    if (PLAN.test(text) || CLEARS.test(text)) return false;
   }
   return false;
 }
 
+// ---- A note for the list. It is the visitor's own clause, whole, with every "not", "and" and day in it.
+
+const LIST = "(?:check ?list|list|to-?dos?|plan)", ADDS = /\b(?:please |also |just |can you |could you )*(add|remind me to|remind me|write down|note down|put(?! (?:it|this|that|them) )(?=[^.!?\n]*\b(?:check ?list|list|to-?dos?)\b))\s+|(?<!\p{L})(añade|añádeme|agrega|agrégame|apunta|anota|recuérdame|pon(?=[^.!?\n]*\blista\b))\s+/giu;
+const NOT_ADD = /(?:\b(?:do not|don['’]?t|dont|never|not|no need to|without|no)\s+(?:\w+\s+){0,2})$/i;
+const PLANNISH = /^(?:(?:please|my|our|the|all|both|these|those|a|new|moving|move|mudanza|mis?|las?|los?|이사|이사하는|제|내|관련|신고|모든) ?)*(?:plan|tasks?|deadlines?|dates?|checklist|list|it|this|that|them|these|those|everything|things|tareas|plazos|fechas|todo|esto|eso|계획|할 ?일|기한|일정|날짜|이것|이거|그거|전부|모두|다|좀)?$/iu;
+const trimNote = (text) => text.replace(/^[\s,;:]+/, "").replace(/(?:[\s,;:]+(?:and|but|then|y|pero|please|instead|por favor))*[\s,;:.!?]*$/iu, "").trim();
+
+/** The notes a message asks for, and whether it denies one. `unsure`: it asks for a note this page cannot cut out for certain. */
+export function notesIn(text, today) {
+  const notes = [], spans = [];
+  let denied = false, unsure = false;
+  const put = (raw, from, to) => {
+    const note = trimNote(raw);
+    if (!note || PLANNISH.test(note)) return;
+    spans.push([from, to]);
+    const { found, text: left } = daysAt(note, today), days = new Set(found.map((one) => one.date));
+    notes.push({ text: note, due: days.size === 1 && !LOOSE.test(left) && !weekdaysIn(left, today).length ? [...days][0] : "" });
+  };
+  for (const match of text.matchAll(/[^.!?\n]+(?:[.](?=\d)[^.!?\n]*)*[.!?]*/g)) {
+    const sentence = match[0], hits = [...sentence.matchAll(ADDS)].filter((hit) => !/\p{L}$/u.test(sentence.slice(0, hit.index)));
+    hits.forEach((hit, i) => {
+      if (NOT_ADD.test(sentence.slice(0, hit.index))) { denied = true; return; }
+      const from = hit.index + hit[0].length, rest = sentence.slice(from, hits[i + 1]?.index ?? sentence.length);
+      const list = new RegExp(`[, ]*(?:\\b(?:and )?(?:please )?put (?:it|this|that) )?\\b(?:to|on|onto|in|into|a|en) (?:my|the|our|mi|la) (?:\\w+ )?(?:${LIST}|lista)\\b`, "i").exec(rest);
+      const front = /^(?:to|on|a|en) (?:my|the|mi|la) (?:check ?list|list|lista)[:,]? /i.exec(rest);
+      const wish = front ? rest.slice(front[0].length) : list ? rest.slice(0, list.index) : rest;
+      // Without "to my list" nobody can say where the note ends and the next question begins.
+      if (!list && !front && /\b(?:how|when|what|where|which|tell me|can i|do i|cómo|cuándo|cuánto|dónde|dime)\b/iu.test(wish)) { unsure = true; return; }
+      put(wish, match.index + hit.index, match.index + from + (list ? list.index + list[0].length : rest.length));
+    });
+    const ko = /^(?<lead>.*?)(?:추가|넣어|적어|메모해|기록해|올려)(?<tail>.*)$/su.exec(sentence);
+    if (ko && /목록|리스트|추가|메모|기록/.test(sentence)) {
+      if (/^[^,]*(?:안 |않|말|못|마세요|마요|지 ?마|필요 ?없)/.test(ko.groups.tail) || /(?:안|못) $/.test(ko.groups.lead)) { denied = true; spans.push([match.index, match.index + sentence.length]); continue; }
+      const raw = ko.groups.lead.replace(/(?:^|\s)(?:(?:제|내|저의|나의|이사) ?)?(?:체크 ?리스트|목록|리스트)(?:에다가?|에|으로|로)?(?=\s|$)/u, " ").replace(/\s+/g, " ").trim().replace(/(?<=[가-힣])(?:을|를|도|좀)$/u, "");
+      if (/(?:고|며|는데|은데|니까|어요|아요|에요|예요|니다),? /.test(raw)) { if (!PLAN.test(sentence) || !/이사|계획/.test(raw)) unsure = true; continue; }
+      put(raw, match.index, match.index + sentence.length);
+    }
+  }
+  let left = text;
+  for (const [from, to] of spans.toReversed()) left = left.slice(0, from) + " " + left.slice(to);
+  return { notes, denied, unsure, left };
+}
+
+// ---- One day, or a question.
+
+/** Day words that were not read as a date: "the 9th", "9일", "next month", "around". With one of them the day is not certain. */
+const LOOSE = new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)\\b|(?<!\\d)\\d{1,2}일(?! ?(?:안|이내|내|동안|간|까지|만|째))|\\bel (?:d[ií]a )?\\d{1,2}\\b|\\b(?:or|o)\\s+\\d{1,2}\\b(?! ?(?:seat|person|people|plaza))|\\b(?:around|early|late in|mid|maybe|perhaps|probably|not sure|or so|sometime)\\b|쯤|경에|초에|말에|중순|아마|\\b(?:quizás?|tal vez|alrededor|principios|finales|mediados)\\b|\\b(?:last|next|this) (?:week|weekend|month)\\b|\\b(?:a|\\d+|two|three) months? ago\\b|\\d+ ?(?:개월|달) ?전|(?:지난|다음|이번) ?(?:주|달)(?! ?[월화수목금토일]요일)|\\b(?:semana|mes) (?:pasad[oa]|que viene|próxim[oa])|\\bpróxim[oa] (?:semana|mes)|\\b\\d{1,2}[/.]\\d{1,2}\\b|\\b(?:in|en) ${MONTH}|\\b(?:en|de) (?:${MESES.join("|")})\\b|\\d{1,2}월`, "iu");
+const sentencesOf = (text) => { const parts = []; let from = 0; for (const match of text.matchAll(/[.!?\n](?=\s|$)/g)) { parts.push([from, match.index]); from = match.index + 1; } parts.push([from, text.length]); return parts; };
+const sameMonth = (date, day) => { const [y, m] = date.split("-").map(Number); return iso(y, m, day); };
+
+/** The days of one message by role. A role holds `sure` (one day) or `ask` (the days it can be, maybe none). null: the message names no day for it. */
+function readDays(text, today) {
+  // "On Sunday, February 14" is one phrase.
+  text = text.replace(/(?<=\b(?:sun|mon|tues|wednes|thurs|fri|satur)day|\b(?:domingo|lunes|martes|miércoles|jueves|viernes|sábado)),/giu, " ");
+  const days = daysOf(text, today), { text: left, found } = daysAt(text, today), out = { move: null, sign: null };
+  const roles = (part) => new Set(rolesIn(part).map((one) => one.role)), whole = roles(left);
+  const doubt = { move: new Set(), sign: new Set() }, doubted = { move: false, sign: false };
+  const raise = (part, more) => { const has = roles(part); for (const role of ["move", "sign"]) if (has.has(role) || (!has.size && (!whole.size || whole.has(role)))) { doubted[role] = true; for (const day of more) if (day) doubt[role].add(day); } };
+  for (const [a, b] of sentencesOf(left)) {
+    const part = left.slice(a, b), here = found.filter((one) => one.from >= a && one.from < b && !one.today);
+    const twins = here.filter((one) => one.twin);
+    if (twins.length) raise(part, twins.flatMap((one) => [one.date, one.twin]));
+    if (LOOSE.test(part)) {
+      const numbers = [...part.matchAll(/(?<!\d)(\d{1,2})(?=일|st|nd|rd|th)|\bel (?:d[ií]a )?(\d{1,2})\b|\b(?:or|o) (\d{1,2})\b/giu)].map((one) => Number(one[1] || one[2] || one[3]));
+      raise(part, [...here.map((one) => one.date), ...(here.length ? numbers.map((day) => sameMonth(here[0].date, day)) : [])]);
+    } else {
+      const wanted = weekdaysIn(part, today), names = weekdayNumbers(part);
+      if (names.length && here.length && !here.every((one) => names.includes(new Date(Date.parse(one.date)).getUTCDay()))) raise(part, here.map((one) => one.date));
+      if (names.length && !here.length) raise(part, wanted.filter((day) => (BEHIND.test(part) && !AHEAD.test(part) ? Date.parse(day) <= today : Date.parse(day) >= today)));
+    }
+  }
+  if (!days.move.length && days.open.length && whole.has("move")) { doubted.move = true; for (const day of days.open) doubt.move.add(day); }
+  const named = { move: days.move.length ? days.move : days.signs ? [] : days.open, sign: days.sign };
+  for (const role of ["move", "sign"]) {
+    if (doubted[role] || named[role].length > 1) out[role] = { ask: [...new Set([...named[role], ...doubt[role]])].sort().slice(0, 4) };
+    else if (named[role].length) out[role] = { sure: named[role][0] };
+  }
+  return out;
+}
+const weekdayNumbers = (text) => WEEKDAYS.flatMap((names, i) => (new RegExp(`\\b${names[0]}\\b|${names[1]}|\\b${names[2]}(?!\\p{L})`, "iu").test(text) ? [i] : []));
+
+// ---- The sentences the buttons send. Each says one thing, so the answer to a question is never read in two ways.
+
+/** The day with its weekday, so that a wrong weekday is seen at once. */
+const longDay = (date, lang) => { const [y, m, d] = date.split("-").map(Number), week = WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()][{ en: 0, ko: 1, es: 2 }[lang]]; return lang === "ko" ? `${y}년 ${m}월 ${d}일 ${week}` : lang === "es" ? `${week}, ${d} de ${MESES[m - 1]} de ${y}` : new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", year: "numeric", month: "long", day: "numeric" }); };
+export const SAY = {
+  moveDay: (date, lang) => ({ en: `I move on ${longDay(date, lang)}.`, ko: `이사하는 날은 ${longDay(date, lang)}이에요.`, es: `Me mudo el ${longDay(date, lang)}.` })[lang],
+  signed: (date, lang) => ({ en: `I signed the lease on ${longDay(date, lang)}.`, ko: `계약한 날은 ${longDay(date, lang)}이에요.`, es: `Firmé el contrato el ${longDay(date, lang)}.` })[lang],
+  status: { en: ["I am a Korean citizen.", "I am a registered foreign resident.", "I have an F-4 card.", "I am not registered in Korea."], ko: ["저는 대한민국 국민이에요.", "저는 등록외국인이에요.", "저는 F-4 카드가 있어요.", "저는 외국인등록을 안 했어요."], es: ["Soy ciudadano coreano.", "Soy residente extranjero registrado.", "Tengo la tarjeta F-4.", "No estoy registrado en Corea."] },
+  home: { en: ["I rent.", "I do not rent."], ko: ["세를 들어 살아요.", "세를 들어 살지 않아요."], es: ["Vivo de alquiler.", "No vivo de alquiler."] },
+  town: { en: ["Yes, in Anyang.", "No, not in Anyang."], ko: ["네, 안양이에요.", "아니요, 안양이 아니에요."], es: ["Sí, en Anyang.", "No, no en Anyang."] },
+  fine: { en: ["I mean a late report of the move.", "I mean a late report of the lease.", "I mean another report."], ko: ["늦은 전입신고를 말해요.", "늦은 임대차신고를 말해요.", "다른 신고를 말해요."], es: ["Hablo de la declaración de la mudanza.", "Hablo de la declaración del contrato de alquiler.", "Hablo de otra declaración."] },
+};
+const FIXED = new Set(Object.values(SAY).flatMap((one) => (typeof one === "function" ? [] : Object.values(one).flat())));
+/** A message that only answers a question of ours: a button's sentence, or a few words with a detail and no wish of their own. */
+export const isAnswer = (text) => FIXED.has(text.trim()) || ["en", "ko", "es"].some((lang) => [SAY.moveDay, SAY.signed].some((say) => new RegExp(`^${say("2027-01-01", lang).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/2027|January|enero|Friday|금요일|viernes|(?<!\d)1(?!\d)/g, "[\\p{L}\\d]+")}$`, "u").test(text.trim())))
+  || (text.split(/\s+/).length <= 12 && !/[?？]|\b(?:how|what|when|where|make|add|delete)\b|어떻게|언제|얼마|어디|추가|만들|\b(?:cómo|cuándo|cuánto|dónde|haz|añade)\b/iu.test(text) && !mentions(text).length);
+
+let read = { key: "", words: null };
 /** Everything the checks need, read from the visitor's words. null when there is no chat turn. */
 export function said(today) {
-  const every = visitor.messages, texts = every?.slice(-4);
-  if (!texts?.length) return null;
-  const keepList = keepsList(every);
-  const last = texts.at(-1);
-  // A short reply such as "I rent" answers a question, so the request is in the message before it.
-  // After a no, an older wish is over: only the words since then ask for anything.
+  if (!visitor.messages?.length) return null;
+  const key = JSON.stringify([today, visitor.vetoed, visitor.messages]);
+  if (read.key !== key) read = { key, words: readAll(today) };
+  return read.words;
+}
+function readAll(today) {
+  const every = visitor.messages, texts = every.slice(-6);
   if (visitor.vetoed > every.length) visitor.vetoed = 0;
-  const recent = texts.length > 1 && every.length - 1 > visitor.vetoed && last.split(/\s+/).length <= 12 ? `${texts.at(-2)}\n${last}` : last;
-  const newest = (read) => { for (const text of texts.toReversed()) { const value = read(text); if (value) return value; } return null; };
-  // Each message is read for its own days. The newest one that names a moving day or a signing day counts.
-  const days = texts.map((text) => daysOf(text, today)).toReversed();
-  const moves = days.map((one) => (one.move.length ? one.move : one.signs ? [] : one.open)).find((one) => one.length) || [];
-  const signed = days.map((one) => one.sign).find((one) => one.length) || [];
-  const city = every.reduce((city, text, i) => cityIn(text) || (namesHome(text) || (i && /^\s*(?:yes|yeah|yep|yup|sí|si|네|넵|예|맞아요|맞습니다)(?!\p{L})/iu.test(text)) ? "" : city), "");
+  const last = texts.at(-1);
+  // Answers to our questions belong to the message they answer. After a no, an older wish is over.
+  let start = texts.length - 1;
+  while (start > 0 && isAnswer(texts[start]) && every.length - texts.length + start > visitor.vetoed) start--;
+  const request = texts[start], answers = texts.slice(start + 1);
+  // What stands in a note says nothing of the visitor: "add pay rent on January 5" is no moving day and no tenant.
+  const spoken = every.map((text) => notesIn(text, today).left), recent = spoken.slice(-6);
+  const newest = (read) => { for (const text of recent.toReversed()) { const value = read(text); if (value) return value; } return null; };
+  const day = (role) => newest((text) => readDays(text, today)[role]) || {};
+  const move = day("move"), sign = day("sign"), { notes, unsure, left } = notesIn(request, today), keepList = keepsList(every);
+  const city = spoken.reduce((city, text, i) => (SAY.town.en[1] === text || SAY.town.ko[1] === text || SAY.town.es[1] === text ? city || "another city" : cityIn(text) || (namesHome(text) || (i && /^\s*(?:yes|yeah|yep|yup|sí|si|네|넵|예|맞아요|맞습니다)(?!\p{L})/iu.test(text)) ? "" : city)), "");
+  const languages = texts.slice(start).map(languageOf);
   return {
-    language: languageOf(last), last, recent, all: texts.join("\n"),
-    /** The moving day or days, the day of signing when there is just one, and every day named. */
-    dates: moves, signed: signed.length === 1 ? signed[0] : "", named: [...new Set(texts.flatMap((text) => datesIn(text, today)))],
-    weekdays: newest((text) => { const found = weekdaysIn(text, today); return found.length ? found : null; }) || [],
-    // The city the chat is about when it is not Anyang, or "".
-    city,
-    keepList,
-    /** The days the current request names, weekday names included. Only one of these may stand beside a note. */
-    noteDays: [...datesIn(recent, today), ...weekdaysIn(recent, today)],
-    /** The moving day lies behind them, in their own words. */
-    past: moves.length === 1 && Date.parse(moves[0]) < today,
-    status: statusOf(every), home: homeOf(every),
-    wantsPlan: !keepList && PLAN.test(recent),
-    wantsAdd: !keepList && /\b(?:add|put|remind|note|write down)\b|추가|넣어|적어|메모|기억해|\b(?:añade|agrega|apunta|pon)(?!\p{L})/iu.test(recent),
+    language: languages[0] === "other" ? "other" : languages.at(-1), last, request: left, whole: request, answers, all: texts.join("\n"),
+    /** The one certain moving day, or the days to ask about. The same for the day of signing. */
+    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, signed: sign.sure || "", askSigned: sign.ask || null,
+    city, town: answers.some((text) => SAY.town.en[0] === text || SAY.town.ko[0] === text || SAY.town.es[0] === text) ? {} : city && !cityIn(left) ? { city } : townOf(left),
+    keepList, past: !!move.sure && Date.parse(move.sure) < today,
+    status: statusOf(spoken), home: homeOf(spoken),
+    /** Others in the message with a status of their own: each has a rule of their own. */
+    people: peopleIn(left),
+    notes: keepList ? [] : notes, noteUnsure: !keepList && unsure,
+    wantsPlan: !keepList && !!PLAN.test(left) && !/^\s*$/.test(left),
+    clears: !keepList && CLEARS.test(left) && /\b(?:check ?list|list|everything|plan)\b|목록|리스트|\blista\b/i.test(left),
   };
 }
 
-/** "5 desk fans" for "desk fan" when the visitor wrote "five broken small desk fans", and "broken wine glass" for "wine glass". The model tends to drop such words. */
-export function withCount(item, texts = visitor.messages) {
-  if (!texts?.length) return item;
-  const thing = item.toLowerCase().match(/[\p{L}]+/gu)?.at(-1)?.replace(/(?:es|s)$/, "");
-  if (!thing || thing.length < 2) return item;
-  const text = texts.at(-1).toLowerCase(), between = "(?: (?!(?:and|or|a|an|the|my) )[a-z-]+){0,4}?";
-  const kind = new RegExp(`\\b(broken|shattered|smashed|kerosene|oil|metal|steel|pesticide|gas|colou?red)${between} ${thing}`).exec(text)?.[1] || (/깨진|깨졌/.test(text) && /병|컵|유리/.test(item) ? "깨진" : "");
-  // "Broken" matters for glass only. A broken fan is still a fan.
-  if (kind && !item.toLowerCase().includes(kind) && (!/broken|shattered|smashed/.test(kind) || /glass|bottle|jar|cup|mug/.test(item.toLowerCase()))) item = `${kind} ${item}`;
-  if (/\d/.test(item)) return item;
-  const number = "(\\d{1,3}(?![ -]?(?:inch|cm|kg|year))|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)";
-  const found = new RegExp(`\\b${number}${between} ${thing}`).exec(text) || new RegExp(`${thing}[가-힣]{0,2} ?(\\d{1,3}|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네) ?(?:대|개)`).exec(text);
-  return found ? `${found[1]} ${item}` : item;
-}
-
-/** Whether every word and number of `text` is the visitor's own. */
-export function isTheirs(text, words) {
-  const pieces = String(text).toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [];
-  const theirs = words.toLowerCase(), own = new Set(theirs.match(/[\p{L}\p{N}]+/gu) || []);
-  const digits = String(text).match(/\d+/g) || [], said = new Set(theirs.match(/\d+/g) || []);
-  return pieces.length > 0 && digits.every((one) => said.has(one)) && pieces.every((piece) => own.has(piece) || (/[가-힣]/.test(piece) && [...own].some((word) => word.startsWith(piece) || (piece.length > 2 && word.startsWith(piece.slice(0, -1))))) || (!/[가-힣\d]/.test(piece) && theirs.includes(piece) && piece.length > 3));
+/** The stations a text names, in the order of the ride, or fewer than two. */
+export function stationsIn(text) {
+  const found = Object.entries(STATIONS).flatMap(([id, one]) => { const hit = new RegExp(`\\b${one.en}\\b|${one.ko}`, "iu").exec(text); return hit ? [{ id, at: hit.index, from: /(?:\bfrom|\bde|\bdesde)\s+(?:the )?$/i.test(text.slice(0, hit.index)) || /^(?:역)?(?:에서|부터)/.test(text.slice(hit.index + hit[0].length)), to: /(?:\bto|\ba|\bhasta)\s+(?:the )?$/i.test(text.slice(0, hit.index)) || /^(?:역)?(?:까지|으로|로|에 ?(?:가|어떻))/.test(text.slice(hit.index + hit[0].length)) }] : []; });
+  // "In Anyang" is the city. It is a station when it stands with "from", "to", "station" or as one of just two names.
+  const named = found.length > 2 ? found.filter((one) => one.from || one.to) : found;
+  if (named.length !== 2) return [];
+  const [a, b] = named.sort((x, y) => x.at - y.at), turned = (b.from && !a.from) || (a.to && !b.to);
+  return turned ? [b.id, a.id] : [a.id, b.id];
 }

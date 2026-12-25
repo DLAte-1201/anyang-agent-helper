@@ -5,7 +5,7 @@ import { groundAnswers } from "../answers.js";
 import { calendarFile } from "../calendar.js";
 import { FEES, ITEMS } from "../data.js";
 import { Desk, cityIn, desk as shared } from "../desk.js";
-import { cleanAnswer, plainAnswer } from "../plain.js";
+import { plainAnswer } from "../plain.js";
 import { question } from "../site.js";
 import { ACTIONS } from "../site-actions.js";
 import { said, visitor } from "../visitor.js";
@@ -29,7 +29,7 @@ const called = (name) => ({ role: "assistant", content: "", tool_calls: [{ id: n
 async function front(ask, claim, facts = [], rounds = facts.length) {
   let models = 0;
   const llm = { chat: async (call) => { models++; if (claim instanceof Error) throw claim; return typeof claim === "function" ? claim(call) : { content: claim, toolCalls: [], finishReason: "stop" }; } };
-  groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: () => TODAY, things: (text) => shared.thingsIn(text) });
+  groundAnswers(llm, { today: () => TODAY });
   const work = Array.from({ length: rounds }, (_, i) => [called(["waste_desk", "moving_desk"][i % 2]), { role: "tool", content: JSON.stringify(facts[i] || { error: "again" }) }]).flat();
   try { const reply = await llm.chat({ messages: [{ role: "system", content: "s" }, { role: "user", content: ask }, ...work], tools: tools("waste_desk", "moving_desk") }); return { ...reply, models }; } finally { visitor.messages = null; }
 }
@@ -46,10 +46,9 @@ test("a known half and an unknown half: facts for one, the referral for the othe
   const { content } = await front("How is a birth registered in Anyang? And how do you throw away an old desk?", "Within five days.", [ok(shared.findDisposal("desk"))]);
   assert.match(content, /drawers on one side: 4,000 won/); assert.match(content, /The other part of your question[^]*031-8045-7000/); assert.doesNotMatch(content, /five days/);
 });
-test("a translation is made from the checked text only, not from the question", async () => {
-  const seen = [];
-  await front("Wie entsorge ich ein altes Sofa und wo melde ich eine Geburt an?", (call) => { seen.push(call); return { content: "Das ist Sperrmüll für die Stadt.", toolCalls: [], finishReason: "stop" }; }, [ok(shared.findDisposal("sofa"))]);
-  assert.match(seen.at(-1).messages.at(-1).content, /Do not answer the message/); assert.equal(seen.at(-1).messages.length, 2);
+test("a message in another language gets the checked English text, and the model is asked once", async () => {
+  const { content, models } = await front("Wie entsorge ich ein altes Sofa und wo melde ich eine Geburt an?", "Das ist Sperrmüll für die Stadt.", [ok({ ...shared.findDisposal("sofa"), guess: true })]);
+  assert.equal(models, 1); assert.match(content, /choose the one that fits/); assert.doesNotMatch(content, /Sperrmüll für die Stadt/);
 });
 test("the last step is kept for the results, and a failed call does not lose them", async () => {
   const desk = [ok(shared.findDisposal("desk"))], ask = "How do I throw away an old desk?";
@@ -88,11 +87,10 @@ const PRICED = {
 };
 const UNPRICED = ["sofa bed", "bunk bed", "massage chair", "coffee table", "electric bicycle", "electric wheelchair", "이층침대", "안마의자", "소파베드", "전동휠체어", "king size bed", "퀸 매트리스", "5인용 소파", "four-seat sofa", "boiler 90 cm", "보일러 80cm", "sofá cama", "shoe shelf"];
 test("the city's price for the very thing, and no price where nothing surely fits", () => {
-  const prices = (thing) => { const { fee } = fresh().findDisposal(thing).matches[0]; return fee?.rows ? fee.rows.map((row) => row[3]) : null; };
+  const prices = (thing) => { const { fee } = fresh().findDisposal(thing).matches[0]; return fee?.sure ? fee.lines[0].rows.map((row) => row[3]) : null; };
   for (const [thing, wanted] of Object.entries(PRICED)) assert.deepEqual(prices(thing), wanted, thing);
-  for (const thing of UNPRICED) { assert.equal(prices(thing), null, thing); const { ok: known, matches } = fresh().findDisposal(thing); if (known && matches[0].fee) assert.match(say(thing), /so I give no price[^]*031-8045-7000/, thing); }
-  for (const fee of FEES) assert.ok(fee.words.every((word) => ITEMS.some((item) => fresh().findDisposal(word).matches?.[0].id === item.id && fresh().findDisposal(word).matches[0].fee?.en === fee.en)), fee.en);
-  const pair = plainAnswer([ok(fresh().findDisposal("queen mattress")), ok(fresh().findDisposal("four-seat sofa"))]); assert.match(pair, /“queen mattress”[^]*“four seat sofa”/);
+  for (const thing of UNPRICED) { assert.equal(prices(thing), null, thing); const { ok: known, matches } = fresh().findDisposal(thing); if (known && matches[0].fee) assert.match(say(thing), /I cannot tell for certain which line[^]*031-8045-7000/, thing); }
+  for (const fee of FEES) assert.ok(fee.words.every((word) => ITEMS.some((item) => fresh().findDisposal(word).matches?.[0].id === item.id && fresh().findDisposal(word).matches[0].fee?.lines[0].en === fee.en)), fee.en);
   assert.equal(fresh().findDisposal("massage chair").matches[0].wayId, "pickup"); assert.match(say("안마의자", "ko"), /집 밖에 내놓아야/);
   assert.match(say("boiler"), /100 cm or higher, but under 150 cm: 8,000 won; 150 cm or higher: 10,000 won/); assert.match(say("caldera", "es"), /pero menos de 150 cm: 8,000/);
 });
@@ -105,7 +103,8 @@ const PEOPLE = [
 test("one person per statement", () => { for (const [text, status] of PEOPLE) assert.equal(read(text).status, status, text); });
 test("past and present are read from the tense", () => {
   const dates = (text) => read(text).dates;
-  for (const [text, date] of [["I moved on September 1.", "2026-09-01"], ["9월 1일에 이사했어요.", "2026-09-01"], ["Me mudé el 1 de septiembre.", "2026-09-01"], ["I move on September 1.", "2027-09-01"], ["I'm moving on December 20.", "2027-12-20"], ["I moved in on December 20.", "2026-12-20"], ["1월 20일에 이사해요.", "2027-01-20"], ["Me mudo el 3 de enero.", "2027-01-03"]]) assert.deepEqual(dates(text), [date], text);
+  for (const [text, date] of [["I moved on September 1.", "2026-09-01"], ["9월 1일에 이사했어요.", "2026-09-01"], ["Me mudé el 1 de septiembre.", "2026-09-01"], ["I moved in on December 20.", "2026-12-20"], ["1월 20일에 이사해요.", "2027-01-20"], ["Me mudo el 3 de enero.", "2027-01-03"]]) assert.deepEqual(dates(text), [date], text);
+  for (const [text, days] of [["I move on September 1.", ["2026-09-01", "2027-09-01"]], ["I'm moving on December 20.", ["2026-12-20", "2027-12-20"]]]) assert.deepEqual([dates(text), read(text).askDay], [[], days], text);
   const today = read("I signed the lease today and move January 20."); assert.deepEqual([today.signed, today.dates], ["2026-12-25", ["2027-01-20"]]);
   const heute = read("오늘 계약했고 1월 20일에 이사해요."); assert.deepEqual([heute.signed, heute.dates], ["2026-12-25", ["2027-01-20"]]);
   assert.deepEqual(dates("I move Jan 20 and throw out the sofa Jan 9."), ["2027-01-20"]); assert.deepEqual(dates("What can I do today? I move on January 20."), ["2027-01-20"]); assert.deepEqual(dates("I'm moving today."), ["2026-12-25"]);
@@ -124,12 +123,11 @@ test("no Anyang rule or price for a place that is not Anyang", () => {
 test("a note holds the visitor's words and day only", async () => {
   empty();
   const add = (messages, args, answer = true) => during(messages, answer, () => act("add_checklist_item", args));
-  for (const [ask, text] of [["Add pay rent to my list", "pay rent 9000"], ["Add call movers", "call movers at Hanjin"], ["내 목록에 월세 내기 추가해 줘", "월세 9000원 내기"]]) { const { result, asked } = await add([ask], { text }); assert.equal(result.ok, false, text); assert.equal(asked.length, 0); }
+  for (const [ask, text, note] of [["Add pay rent to my list", "pay rent 9000", "pay rent"], ["Add call movers", "call movers at Hanjin", "call movers"], ["내 목록에 월세 내기 추가해 줘", "월세 9000원 내기", "월세 내기"]]) { const { result, asked } = await add([ask], { text }); assert.equal(result.checklist[0].text, note); assert.deepEqual(asked[0].items, [note]); empty(); }
   assert.equal(shared.tasks.length, 0);
-  const soon = read("Add call movers on Monday").weekdays[0];
   const { result, asked } = await add(["Add call movers on Monday"], { text: "call movers", due: "2028-06-12" });
-  assert.equal(result.ok, true); assert.notEqual(result.checklist[0].due?.date, "2028-06-12"); assert.equal(asked.length, 1); assert.ok(soon); empty();
-  const dated = await add([`Add call the bank on ${later(4)}`], { text: "call the bank", due: later(9) }); assert.equal(dated.result.checklist[0].due.date, later(4)); assert.match(dated.asked[0].items[0], /^call the bank, by /); empty();
+  assert.equal(result.ok, true); assert.notEqual(result.checklist[0].due?.date, "2028-06-12"); assert.equal(asked.length, 1); empty();
+  const dated = await add([`Add call the bank on ${later(4)}`], { text: "call the bank", due: later(9) }); assert.equal(dated.result.checklist[0].due.date, later(4)); assert.match(dated.asked[0].items[0], /^call the bank on [\d-]+, by /); empty();
 });
 test("before every write the page shows where it goes and what it writes", async () => {
   empty();
@@ -161,13 +159,13 @@ test("each thing asked for is answered or named, also when the message is about 
   const first = await front("I am a Korean citizen. I move on January 20. What paperwork is due and how much for a desk?", "Done.", [plan]);
   // The moving desk was the first in the list, so the page asks the waste desk.
   assert.ok(first.toolCalls.length === 1 || /desk|throwing/.test(first.content));
-  const { content } = await front("How do I throw away a sofa and a microwave?", "Done.", [ok(shared.findDisposal("sofa"))]); assert.match(content, /I did not look up: Microwave/);
+  const { content } = await front("How do I throw away a sofa and a microwave?", "Done.", [ok(shared.findDisposal("sofa"))]); assert.match(content, /Sofa[^]*Microwave, dishwasher/);
   assert.doesNotMatch((await front("I have an old sofa and no printer. How do I dispose of it?", "Done.", [ok(shared.findDisposal("sofa"))])).content, /did not look up/);
   for (const [ask, thing] of [["I have five broken small desk fans. How do I throw them away?", "5 desk fans"], ["I have three old phones in a drawer. Can they be collected?", "3 phones"], ["I'm throwing out steel chopsticks.", "steel chopsticks"]]) assert.doesNotMatch((await front(ask, "Done.", [ok(shared.findDisposal(thing))])).content, /did not look up/, ask);
   const lease = { chat: async () => ({ content: "Done.", toolCalls: [], finishReason: "stop" }) };
-  groundAnswers(lease, { write: plainAnswer, clean: cleanAnswer, today: () => TODAY, things: (text) => shared.thingsIn(text) });
+  groundAnswers(lease, { today: () => TODAY });
   const reply = await lease.chat({ messages: [{ role: "system" }, { role: "user", content: "By when do I report my lease?" }], tools: tools("waste_desk", "moving_desk") }); visitor.messages = null;
-  assert.equal(reply.toolCalls[0]?.function.name, "moving_desk");
+  assert.match(reply.content, /within 30 days of signing[^]*the day you signed the lease\.$/);
 });
 test("the modal can is no can, and two joined things are two answers", () => {
   assert.equal(fresh().findDisposal("What can I recycle?").ok, false); assert.equal(fresh().findDisposal("drink can").matches[0].id, "can");
@@ -191,7 +189,7 @@ test("the exceptions stand in Korean too, and the hand-written label is stuck on
 test("four facts in fixed words: water bill, old bags, late fine, stamp online", async () => {
   const ask = async (text) => { const { content, models } = await front(text, "Call 031-8045-5610 within five days."); assert.equal(models, 0, text); assert.doesNotMatch(content, /5610|five days/); return content; };
   assert.match(await ask("Who settles my last water bill when I move out?"), /031-8045-2445 or 031-8045-2446/); assert.match(await ask("이사할 때 수도요금은 어떻게 정산해요?"), /수도요금팀 031-8045-2445/); assert.match(await ask("¿Cómo liquido la factura del agua al mudarme?"), /031-8045-2445/);
-  assert.match(await ask("Can I use my city bags from Seoul?"), /sticker for new residents[^]*within 1 month/); assert.match(await ask("I moved from Suwon to Anyang yesterday. Can I still use my old bags, and who do I call about the water bill?"), /2445[^]*sticker for new residents/); assert.match(await ask("Is it true that the late fee for foreigners is 300,000 won?"), /1,000,000 won/); assert.match(await ask("서울에서 쓰던 종량제봉투 써도 돼요?"), /인증스티커[^]*1개월/);
+  assert.match(await ask("Can I use my city bags from Seoul?"), /sticker for new residents[^]*within 1 month/); assert.match(await ask("I moved from Suwon to Anyang yesterday. Can I still use my old bags, and who do I call about the water bill?"), /2445[^]*sticker for new residents/); assert.match(await ask("Is it true that the late fee for foreigners is 300,000 won?"), /^Which report is late\?/); assert.match(await ask("서울에서 쓰던 종량제봉투 써도 돼요?"), /인증스티커[^]*1개월/);
   const fine = await ask("I'm a registered foreign resident. What is the fine if I report my address late?"); assert.match(fine, /15 days[^]*벌금\) of up to 1,000,000 won[^]*immigration office/); assert.doesNotMatch(fine, /50,000|과태료|100,000 to/);
   assert.match(await ask("I'm a Korean citizen. Is there a fine for a late moving report?"), /up to 50,000 won \(과태료\)/); const all = await ask("전입신고가 늦으면 과태료가 있어요?"); assert.match(all, /5만원 이하[^]*100만원 이하의 벌금/);
   assert.match(await ask("Can I get the fixed-date stamp online?"), /www\.iros\.go\.kr/);
