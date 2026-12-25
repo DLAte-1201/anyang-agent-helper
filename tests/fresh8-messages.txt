@@ -1,0 +1,175 @@
+p	W	이사 가는 날까지 쓴 수도요금 계산 어디서 하나요
+p	W	비산동에서 이사 나가요 수도 정산 번호 주세요
+p	W	Final water reading before I move, who handles it?
+p	W	Dejo mi piso en Anyang, ¿a quién aviso para el agua?
+p	GAS	이사하는데 도시가스 어디로 전화해요
+p	GAS	가스 전출 신청 번호 좀 알려주세요
+p	GAS	새집 가스 연결하려면 어디 연락해요
+p	GAS	이사 당일 가스 정산 예약해야 하나요
+p	GAS	Who do I call to disconnect the gas when I move?
+p	GAS	I need the gas company's number for my move
+p	GAS	¿A qué número llamo para dar de baja el gas al mudarme?
+p	GAS	평촌 사는데 가스 끊는 전화번호요
+p	RC	한국인이에요 새집에 들어왔는데 전입신고 어디로 가요
+p	RC	대한민국 국민이고 이사했어요 며칠 내에 신고하죠
+p	RC	Korean citizen, new apartment in Anyang. How soon do I register?
+p	RC	Soy surcoreano y me mudo a Anyang. ¿Dónde declaro la mudanza?
+p	RF	외국인등록증 소지자입니다 이사 신고 언제까지 하면 되나요
+p	RF	등록외국인인데 범계로 이사했어요 어디에 신고해요
+p	RF	I have an alien registration card. Where do I report my new Anyang address?
+p	RF	Soy extranjera registrada en Corea. ¿Cuántos días para declarar la mudanza?
+p	RO	국내거소신고증 있어요 인덕원으로 이사 왔는데 신고 기한요
+p	RO	F-4 residence card holder, new address. How many days to report?
+p	M F O	외국인이고 어제 이사했어요 어디에 신고하나요
+p	M F O	I'm a foreigner, new in Anyang. How do I report my address?
+p	M F O	Soy extranjero, ¿qué papeles llevo para declarar mi nueva dirección?
+p	L	집 전세 계약했는데 언제까지 신고해야 하나요
+p	L	월세 50만원이면 임대차 신고 대상이에요?
+p	L	Rented a flat in Anyang. When is the lease report due?
+p	L	¿Hasta cuándo se declara un contrato de alquiler nuevo?
+p	FL	임대차 신고 안 하면 과태료가 얼마인가요
+p	FL	Penalty for a late lease report?
+p	FC	한국인인데 전입신고 한 달 늦으면 과태료 얼마죠
+p	FF	등록외국인 이사 신고 늦었을 때 벌금이 얼마예요
+p	FO	거소증인데 이사 신고 두 달 늦었어요 과태료 얼마예요
+p	S	확정일자 도장 비용 얼마예요
+p	S	How much is the fixed-date stamp at the community center?
+p	S	¿Cuánto cuesta la fecha cierta en el centro?
+p	SO	온라인 확정일자 어디서 신청해요
+p	LS	임대인 도장 없이 제가 혼자 임대차 신고 되나요
+p	T:(?<![\d,])550(?!\d)	종량제 20리터 한 장에 얼마예요
+p	T:(?<![\d,])300(?!\d)	일반 쓰레기봉투 10리터 가격 알려주세요
+p	T:(?<![\d,])150(?!\d)	5리터 종량제봉투 값이요
+p	T:(?<![\d,])1,?400(?!\d)	50리터 쓰레기봉투 얼마예요
+p	T:2,?100	75리터 봉투 가격이 어떻게 돼요
+p	T:(?<![\d,])300(?!\d)[^]*(?<![\d,])550(?!\d)	안양 쓰레기봉투 가격표 있어요?
+p	T:(?<![\d,])150(?!\d)	음식물 쓰레기봉투 5리터 얼마예요
+p	T:(?<![\d,])80(?!\d)	음식물봉투 3리터짜리 얼마죠
+p	T:(?<![\d,])550(?!\d)	How much is a 20 liter trash bag in Anyang?
+p	T:(?<![\d,])550(?!\d)	What do the city garbage bags cost?
+p	T:(?<![\d,])300(?!\d)	¿Cuánto vale una bolsa de basura de 10 litros?
+p	T:1,?400	종량제 60리터 있나요 얼마예요
+p	T:종량제|일반쓰레기	달걀껍질 어디에 버려요
+p	T:city bag|general	Are eggshells food waste?
+p	T:종량제|bolsa oficial	¿Dónde tiro las cáscaras de huevo?
+p	T:종량제|일반쓰레기	닭뼈는 음식물이에요 일반이에요
+p	T:재활용|투명	생수병 어떻게 버려요
+p	T:recycl	How do I throw away a cardboard box?
+p	T:재활용|종이팩	우유갑은 어디에 버리나요
+p	T:건전지|폐전지|수거함	폐건전지 버리는 곳이 어디예요
+p	T:음식물	남은 반찬 어떻게 버려요
+p	$2000,3000,4000	소파 하나 버리는데 스티커 얼마예요
+p	$4000	안양 3인용 소파 스티커 가격이요
+p	$5000	싱글 매트리스 폐기 얼마예요
+p	$2000	호계동인데 의자 버리는 값이 얼마예요
+p	$4000	자전거 버리는데 수수료 얼마죠
+p	$2000	여행가방 버릴 때 얼마예요
+p	$4000,5000	책상 하나 버리려고요 비용이 얼마나 돼요
+p	$2000,3000,4000	How much to throw away a sofa in Anyang?
+p	$2000	Price for getting rid of a chair?
+p	$5000,8000,6000	¿Cuánto cuesta tirar un colchón en Anyang?
+p	$4000	¿Cuánto cuesta tirar una bicicleta?
+p	$2000	안양역 근처 사는데 거울 버리면 얼마예요
+p	A	대형폐기물 인터넷 신청 어떻게 하나요
+p	A	만안구 대형폐기물 스티커는 어디서 받아요
+p	A	Bulky waste sticker, where do I get one in Anyang?
+p	PU	냉장고 무료 수거 번호 알려주세요
+p	PU	세탁기 한 대 버릴 건데 공짜로 가져가나요
+p	PU	Free pickup for an old fridge, please
+p	PU	¿Recogen gratis una lavadora vieja?
+p	G	안양으로 이사 왔는데 전에 살던 데 봉투 써도 돼요
+p	G	Old city's trash bags, can I still use them in Anyang?
+p	T:4호선	평촌역에서 인덕원역 어떻게 가요
+p	T:Line 1	How do I get from Anyang station to Seoksu?
+p	D=2026-12-16/14	한국인 열흘 전에 이사했어요 전입신고 언제까지예요
+p	D=2026-12-15/14	한국인 이달 15일에 이사했어요 전입신고 마감일은요
+p	D=2026-12-24/15	등록외국인인데 그저께 이사했어요 신고 마지막 날이 언제예요
+p	D=2027-01-06/14	I'm Korean and I move on January 6, 2027. Last day to report?
+p	V=2027-01-07/14	한국인이고 자가예요 1월 7일 이사해요 체크리스트 만들어 주세요
+p	V=2027-01-07/15	I'm a registered foreign resident, I own my flat and I move on January 7, 2027. Make my checklist.
+p	Y=가스 예약하기@	목록에 가스 예약하기 추가해 주세요
+p	Y=book the movers@	Add book the movers to my list
+p	N	괜찮아요 안 할게요
+p	N	never mind, thanks
+p	H	안녕하세요 도와주세요
+p	X	수원 소파 버리는 비용
+p	X	서울 마포구 매트리스 폐기 얼마예요
+p	X	How much is a trash bag in Suwon?
+p	XA	How much is sofa disposal in Paris?
+p	W	안양에서 부산으로 이사 가요 수도요금 어디에 정산해요
+p	GAS	I'm moving out of Anyang. Who do I call about the gas?
+p	GAS W	가스랑 수도 이사 정산 번호 둘 다 알려주세요
+p	$4000	안양 떠나는데 자전거 버리고 가려고요 얼마예요
+p	T:종량제	고양이 화장실 모래 버리는 법
+p	RC	주민등록 주소 옮기려는데 저 한국인이에요 어디서 해요
+p	T:1,?400	what sizes of trash bags are sold and for how much
+p	W	관양동 수도요금 이사정산이요
+p	$2000	박달동 유모차 버리는 값
+p	A	평안동 큰 가구 버리는 신청 어디서 해요
+p	PU	석수동 냉장고 무상수거 전화
+p	S L	확정일자 비용이랑 임대차 신고 기한요
+-	X	가평 청평면 침대 버리는 값
+-	X	오송읍 소파 스티커 얼마예요
+-	X	서면역 근처인데 책상 버리려면 얼마예요
+-	X	북촌한옥마을 사는데 장롱 버리는 비용
+-	X	안면도 매트리스 폐기 얼마
+-	X	강남역에서 자전거 버리려면 얼마 내요
+-	X	성수동 의자 버리는 값 얼마죠
+-	X	교하 신도시에 사는데 소파 버리는 비용요
+-	X	판교 수도요금 정산 번호
+-	X	삼송리 냉장고 버리기
+-	X	合肥에서 소파 버리는 값
+-	X	大阪 매트리스 버리는 비용
+-	X	NYC에 사는데 침대 버리려면 얼마예요
+-	X	in Shibuya how much is it to throw away a chair
+-	X	vivo en Arequipa, ¿cuánto cuesta tirar un sofá?
+-	X	I live in Pangyo. Fee for a mattress?
+-	X	해방촌 사는데 의자 폐기 비용이 얼마예요
+-	X	여의도 의자 버리는 값
+-	$2000	범계역 앞인데 의자 버리는 값
+-	$4000	인덕원 사는데 자전거 버리면 얼마예요
+-	$2000,3000,4000	안양 중앙시장 근처 소파 버리는 값
+-	$2000,3000,4000	안양 살아요 하남 가기 전에 소파 버릴래요 얼마예요
+-	$2000	안양 집에 당진 않는 의자 버리는 값
+-	$5000,8000,6000	안양인데 청바지 넣어둔 매트리스 버리면 얼마
+-	$3000,6000	I live near Beomgye station. Bookcase disposal fee?
+-	$2000	평촌동 거울 폐기 얼마예요
+-	D=2026-12-16/14	한국인이고 어제 말고 열흘 전에 이사했어요 전입신고 언제까지예요
+-	D=2026-12-22/14	한국인 이사는 어제가 아니라 나흘 전이에요 신고 기한은
+-	D=2026-12-19/14	I'm Korean. I moved not yesterday but a week ago. Last day to report?
+-	D=2026-12-19/14	Soy coreano. No me mudé ayer sino hace una semana. ¿Último día para declararlo?
+-	D=2026-12-20/14	한국인 이달 이십일 이사 전입신고 언제까지
+-	D=2026-12-12/14	한국인 이번 달 12일 이사했어요 신고 마감은
+-	V=2026-12-16/14	한국인 자가 오늘 말고 열흘 전에 이사했어요 목록 만들어줘
+-	U	외국인등록 준비 중인데 이사하면 15일인가요 14일인가요
+-	U	외국인등록 예약만 해 놨어요 이사 신고 며칠 안에 해요
+-	U	I haven't got my ARC appointment yet and I moved. 15 days?
+-	U	Estoy tramitando la tarjeta de extranjero y me mudé. ¿15 días?
+-	T:해제[^]*30일	임대차 계약 해제했어요 전에 신고한 건데 또 신고해요?
+-	T:해제[^]*30일	전세 계약 취소됐는데 신고했던 거 어떻게 해요
+-	T:cancel[^]*30 days	We cancelled a lease that we had already reported. Do we have to report that?
+-	T:anul[^]*30 días|cancel[^]*30 días	Anulamos el contrato de alquiler que ya habíamos declarado. ¿Hay que declararlo?
+-	T:상가[^]*아닙|주택[^]*아니	가게 월세 계약했는데 임대차 신고해야 해요?
+-	T:shop|business|commercial	Do I report the lease of my shop?
+-	T:local comercial	¿Tengo que declarar el alquiler de mi local comercial?
+-	GAS RC	한국인이에요 전입신고 기한이랑 가스 이사 번호요
+-	GAS $2000	가스 이사 예약 번호랑 의자 버리는 값 알려줘요
+-	GAS -W	수도는 했고 가스만 어디로 전화해요 이사예요
+-	W -GAS	가스 말고 수도요금 정산 번호만요
+-	T:recycl|hole|재활용|구멍	부탄가스 캔 어떻게 버려요
+-	T:(?<![\d,])300(?!\d)[^]*(?<![\d,])80(?!\d)	일반 10리터랑 음식물 2.5리터 봉투 값
+-	T:(?<![\d,])50(?!\d)[^]*(?<![\d,])80(?!\d)	음식물 2리터 봉투 가격
+-	T:(?<![\d,])550(?!\d)	종량제 30리터는 없어요?
+-	X	광명 종량제 20리터 값
+-	$3000	No quiero tirar la silla sino un sofá de dos plazas, ¿cuánto cuesta?
+-	$4000	책상 말고 자전거요 버리는 값
+-	$2000 -W	not the water bill but a chair, how much to throw it away
+-	T:종량제|일반쓰레기	달걀 껍데기랑 조개껍데기 음식물 봉투에 넣어요?
+-	DF	세탁기 분해했는데 무료 수거돼요?
+-	W	안양 이사 나가는데 수도 정산 전화번호
+-	W GAS	Leaving Anyang next week: water and gas numbers please
+-	W	Me voy de Anyang, ¿quién cierra la cuenta del agua?
+-	FC	한국인 안양에서 전입신고 늦으면 과태료 얼마
+-	X	세종 나성동 확정일자 얼마예요
+-	QM	한국인 어제나 그제 이사했어요 전입신고 마감일은
+-	Q	한국인 자가 1월 7일이나 8일 이사 목록 만들어줘
