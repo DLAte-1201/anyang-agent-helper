@@ -1,6 +1,7 @@
 // Draws the page and connects its controls to the desk.
 import { ITEMS, LINES, SOURCES, STATIONS } from "./data.js";
 import { desk, fold } from "./desk.js";
+import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
 import { refusalText, rideText, taskText, wasteText } from "./plain.js";
@@ -102,7 +103,13 @@ function drawChecklist() {
   clear.addEventListener("click", () => {
     if (window.confirm(word("sureClear", checklist.length))) desk.clearTasks(version);
   });
-  box.replaceChildren(el("ul", {}, ...rows), clear);
+  const save = el("button", { type: "button", className: "quiet", id: "save-calendar" }, word("calendar"));
+  save.addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([calendarFile(checklist, move?.status, lang)], { type: "text/calendar;charset=utf-8" }));
+    el("a", { href: url, download: "anyang-deadlines.ics" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  });
+  box.replaceChildren(el("ul", {}, ...rows), ...(dated(checklist).length ? [save, el("p", { className: "fine" }, word("calendarNote"))] : []), clear);
 }
 
 /** Tasks shown beside the list, without touching it. */
