@@ -32,6 +32,23 @@ const factsOf = (results) => latest(results.filter((one) => one?.result || one?.
 
 const refusedByVisitor = (fact) => ["declined", "kept"].includes(fact.result?.field);
 
+// One message can hold two errands. The model is asked to call a desk for each, and when it forgot one, the page calls it.
+const THROWS = /\bthrow|\bdispos|\bget rid\b|\bput\b[^.?!]{0,40}\bout\b|\brecycl|\btrash\b|\bwaste\b|\bcollect|\btake\b[^.?!]{0,30}\baway\b|버리|버려|버릴|배출|내놓|내놔|내다|수거|\btir(?:o|ar|e)|\bdesech|\bdeshac|\brecicl|\bbotar/i;
+const MOVES = /\bmov(?:e|ed|ing)\b|이사|전입|\bmud/i, FILES = /\breport|\bregist(?:er|ration)\b|\bdeadline|\bby when\b|\buntil when\b|\bcheck ?list|\bpaperwork|\bplan\b|\bstamp\b|신고|기한|언제까지|체크리스트|확정일자|계획|\bdeclar|\bplazo|\blista\b/i;
+/** The desks a message needs and that have not been asked in this turn. */
+export function forgotten(text, facts, asked, things) {
+  const waste = facts.some(({ result }) => result?.matches || ["item", "city"].includes(result?.field));
+  const move = facts.some(({ status, result }) => status === "cancelled" || result?.rules || result?.move || result?.checklist || (result?.ok === false && result.field !== "item"));
+  return [!waste && THROWS.test(text) && things(text).length && "waste_desk", !move && MOVES.test(text) && FILES.test(text) && "moving_desk"].filter((name) => name && !asked.includes(name));
+}
+
+const SICK = /\bfever\b|\bpharmac|\bdoctor\b|\bhospital\b|\bclinic\b|\bambulance\b|\bemergency\b|열이 (?:나|있)|소아과|약국|응급|병원|\bfarmacia|\bmédico\b|\bfiebre\b|\burgencias?\b/i;
+const HEALTH = {
+  en: "This site cannot help with illness. In an emergency call 119. Pharmacies open at night and on holidays, in Korean: http://www.pharm114.or.kr",
+  ko: "이 사이트는 진료 안내를 하지 않습니다. 응급이면 119에 전화하세요. 밤이나 휴일에 문을 여는 약국은 http://www.pharm114.or.kr 에서 찾을 수 있습니다.",
+  es: "Este sitio no puede ayudar con enfermedades. En una emergencia llama al 119. Farmacias abiertas de noche y en festivos, en coreano: http://www.pharm114.or.kr",
+};
+
 /** The messages of the turn that is running. A finished answer has text and no tool call. */
 export function turnOf(messages) {
   const from = messages.findLastIndex((message) => message.role === "assistant" && !message.tool_calls?.length) + 1;
@@ -104,10 +121,15 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     // Another city's rules are not here, so no model is asked for them. A ride has its own list of stations.
     const city = cityIn(words?.last), ride = /subway|train|metro|\bride\b|station|\bline [1-9]|지하철|전철|역에서|역까지|호선/i.test(words?.last || "");
     if (city && !ride && !facts.length) return done(write([{ status: "succeeded", result: elsewhere(city) }], lang, words));
+    const last = words?.last || "";
+    if (SICK.test(last) && !THROWS.test(last) && !MOVES.test(last) && !ride && !facts.length) return done(HEALTH[lang]);
     // Once the allowance is used up, another call would only be refused again.
     const reply = turn.usedUp ? null : await chat(call);
     const again = reply?.toolCalls.length && facts.some(refusedByVisitor) && reply.toolCalls.every((one) => (one.function?.name || one.name) === "moving_desk");
     if (reply?.toolCalls.length && !again) return reply;
+    const asked = messages.flatMap((message) => message.tool_calls || []).map((one) => one.function?.name);
+    const missed = reply && reply.model !== USED_UP && !again ? forgotten(last, facts, asked, things) : [];
+    if (missed.length) return { ...reply, content: "", finishReason: "tool_calls", toolCalls: missed.map((name) => ({ id: `page-${name}`, type: "function", function: { name, arguments: JSON.stringify({ request: last }) } })) };
     if (again) reply.content = "";
     if (reply?.model === USED_UP) turn.usedUp = reply.content;
     if (turn.usedUp) return done([write(facts, lang, words), turn.usedUp].filter(Boolean).join("\n\n"), reply);

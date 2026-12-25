@@ -198,7 +198,7 @@ export class Desk {
 
   /** The kinds of waste a request seems to name. A hint only: "no printer" names one too. */
   thingsIn(text) {
-    const query = fold(tidy(text)), words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]);
+    const query = fold(tidy(text)).replace(/\bcan (?=(?:i|you|we|they|it|he|she|someone|somebody|the|my)\b)/g, ""), words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]);
     return ITEMS.filter((item) => namesOf(item).some((word) => (isHangul(word) ? word.length > 1 && query.includes(word) : !word.includes(" ") && word.length > 2 && words.includes(word)))).map((item) => item.id);
   }
 

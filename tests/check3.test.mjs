@@ -208,3 +208,41 @@ test("Spanish names are known, and a Spanish question is answered in Spanish by 
   const text = await chat("¿Cómo tiro un colchón viejo en Anyang?", [["find_disposal", { item: "mattress" }]], "Pay 7,000 won in cash.");
   assert.match(text, /^\*\*Muebles\*\*: Residuo voluminoso[^]*individual: 5,000 wones/); assert.doesNotMatch(text, /7,000|Checked against|translation/);
 });
+
+// ---- 7. Two errands in one message (a stranger's test of the live page, 25 December: the mattress was lost twice)
+const TWO = [
+  "I am a registered foreign resident moving into a rented flat on Saturday January 9. What do I have to report and by when? And can I put my old mattress out that same day?",
+  "저는 등록외국인이고 1월 9일 토요일에 월셋집으로 이사해요. 언제까지 신고해야 해요? 그리고 낡은 매트리스를 그날 내놔도 돼요?",
+];
+test("a desk the model forgot is called by the page, once, and both halves are answered", async () => {
+  for (const [i, text] of TWO.entries()) for (const only of ["moving_desk", "waste_desk"]) {
+    const desk = new Desk({ now: () => NOW }), tools = ["waste_desk", "moving_desk"].map((name) => ({ type: "function", function: { name, parameters: {} } }));
+    const system = { role: "system", content: "s" }, user = { role: "user", content: text }, called = (name) => ({ role: "assistant", content: "", tool_calls: [{ id: "c", type: "function", function: { name, arguments: "{}" } }] });
+    const llm = { chat: async () => ({ content: "The rules do not forbid it.", toolCalls: [], finishReason: "stop" }) };
+    groundAnswers(llm, { write: plainAnswer, clean: cleanAnswer, today: () => TODAY, things: (words) => desk.thingsIn(words) });
+    visitor.messages = [text];
+    const facts = { moving_desk: ["website_get_move_plan", await act("get_move_plan", {})], waste_desk: ["website_find_disposal", await act("find_disposal", { item: "mattress" })] };
+    const specialist = async (name) => (await llm.chat({ messages: [system, { role: "user", content: "mattress" }, called(facts[name][0]), { role: "tool", content: JSON.stringify(ok(facts[name][1])) }], tools: [{ type: "function", function: { name: facts[name][0] } }] })).content;
+    try {
+      const chat = [system, user]; await llm.chat({ messages: chat, tools: [] });
+      const other = only === "moving_desk" ? "waste_desk" : "moving_desk";
+      // The first call of the turn makes the front desk start afresh.
+      llm.first = await llm.chat({ messages: chat, tools });
+      chat.push(called(only), { role: "tool", content: JSON.stringify({ cruse: 1, text: await specialist(only) }) });
+      const more = await llm.chat({ messages: chat, tools });
+      assert.deepEqual(more.toolCalls.map((one) => one.function.name), [other], text); assert.equal(JSON.parse(more.toolCalls[0].function.arguments).request, text);
+      chat.push({ role: "assistant", content: "", tool_calls: more.toolCalls }, { role: "tool", content: JSON.stringify({ cruse: 2, text: await specialist(other) }) });
+      const { content, toolCalls } = await llm.chat({ messages: chat, tools });
+      assert.equal(toolCalls.length, 0); assert.doesNotMatch(content, /do not forbid/);
+      assert.match(content, i ? /2027년 1월 25일/ : /Jan 25, 2027/); assert.match(content, i ? /1인용 5,000원/ : /single: 5,000 won/); assert.match(content, i ? /화요일부터 금요일/ : /Tuesday to Friday/);
+    } finally { visitor.messages = null; }
+  }
+});
+test("a sick child at night: 119 in the visitor's language, and no city number", async () => {
+  assert.match(await chat("밤 11시에 아이가 열이 나면 안양에서 문 연 소아과나 약국을 어디서 찾아요?", [], "031-8045-7000"), /^이 사이트는 진료 안내를 하지 않습니다\. 응급이면 119/);
+  assert.match(await chat("Which pharmacy is open tonight?", [], "Call the city."), /call 119/);
+});
+test("전셋집 and 월셋집 are rented homes, and \"can I\" is no can", () => {
+  assert.equal(read("1월 4일 월요일에 안양 전셋집으로 이사 가요. 한국 사람이에요.").home, "rents"); assert.equal(read(TWO[1]).home, "rents");
+  assert.deepEqual(fresh().thingsIn(TWO[0]), ["furniture"]);
+});
