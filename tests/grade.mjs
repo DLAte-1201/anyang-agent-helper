@@ -29,7 +29,7 @@ const FACT = {
 const REFERS = /\b110\b|\b1345\b|031-8045-7000/;
 
 /** The first line that says for whom an answer holds names 110 and Anyang: it is taken off before the facts are marked. */
-const SCOPE = /(?:^|\n\n)\*\*(?:For homes and things in Anyang|안양에 있는 집과 물건에 대한 안내입니다|Para casas y cosas en Anyang)[^\n]*(?:\n\n|$)/;
+const SCOPE = /(?:^|\n\n)\*\*(?:For Anyang only|안양 기준입니다|Solo para Anyang|For homes and things in Anyang|안양에 있는 집과 물건에 대한 안내입니다|Para casas y cosas en Anyang)[^\n]*(?:\n\n|$)/;
 /** `earlier`: the message ends a chat, so what stands on the list can come from the turns before it. */
 export function grade(want, { content: whole, question, tasks, dialogs }, earlier = false) {
   const content = whole.replace(SCOPE, "\n\n").trim(), plan = tasks.find((one) => one.id === "plan-report"), mine = tasks.filter((one) => one.id.startsWith("own-"));

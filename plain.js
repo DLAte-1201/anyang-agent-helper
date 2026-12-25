@@ -245,6 +245,9 @@ const SCOPE = {
   ko: "**안양에 있는 집과 물건에 대한 안내입니다.** 다른 곳이면 그곳 시·군·구청이나 110에 물어보세요.",
   es: "**Para casas y cosas en Anyang.** En otro lugar de Corea, pregunta en la oficina de esa ciudad o al 110.",
 };
+const SCOPE_SHORT = { en: "**For Anyang only.**", ko: "**안양 기준입니다.**", es: "**Solo para Anyang.**" };
+/** Once the whole line has stood in a visit, a short one does. */
+export const shortScope = (language) => SCOPE_SHORT[codeOf(language)];
 /** The first line of every answer that names an office, a number, a price or a booking of Anyang. */
 export const scopeOf = (language) => SCOPE[codeOf(language)];
 

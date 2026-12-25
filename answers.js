@@ -1,5 +1,6 @@
 // Around the unchanged runtime: the agents choose desks and carry out changes, the page writes the answer, and links and lists work.
 import { desk } from "./desk.js";
+import { scopeOf } from "./plain.js";
 import { compose, openWrites } from "./reply.js";
 import { noteNo, said, saidNo, visitor } from "./visitor.js";
 
@@ -59,6 +60,7 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     if (begins) turn = { facts: [], usedUp: "" };
     visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
     if (begins) {
+      if (visitor.messages.length === 1) visitor.scoped = null;
       const at = visitor.messages.length - 1;
       visitor.replies = new Set([...(visitor.replies || [])].filter((one) => one < at));
       if (visitor.question || visitor.sent) visitor.replies.add(at);
@@ -66,11 +68,14 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       // A no typed in words ends the wishes before it, as the button does.
       if (saidNo()) noteNo();
     }
-    const words = read(), lang = ["ko", "es"].includes(words?.language) ? words.language : "en";
+    const words = read(), lang = words?.answerIn || (["ko", "es"].includes(words?.language) ? words.language : "en");
+    // The whole line that says for whom an answer holds stands once in a visit and language, then a short one.
+    if (words) words.scoped = !!visitor.scoped?.has(lang);
     const facts = () => [...turn.facts, ...results];
     const finish = (reply) => {
       const answer = compose(words, facts(), lang);
       visitor.question = answer.question && { ...answer.question, lang };
+      if (answer.text.startsWith(scopeOf(lang))) (visitor.scoped ??= new Set()).add(lang);
       return done([answer.empty && turn.usedUp ? "" : answer.text, turn.usedUp].filter(Boolean).join("\n\n"), reply);
     };
     // A question that only fixed words answer needs no agent.

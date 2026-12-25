@@ -2,13 +2,13 @@
 // and carry out the changes. A fee, a day, a fine or an office stands here only when everything it depends on is certain.
 // If something is missing or can be read in two ways, the answer ends with one question and its buttons.
 import { ITEMS, PHONES, STATIONS } from "./data.js";
-import { bagPrices, desk, elsewhere, koreanTown, otherNamed, otherTown, strangePlace, townOf, waterTown } from "./desk.js";
-import { about, askFor, bagText, byStatus, checklist, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, topicsText, waste } from "./plain.js";
+import { bagPrices, cancelDue, desk, elsewhere, koreanTown, otherNamed, otherTown, strangePlace, townOf, waterTown } from "./desk.js";
+import { about, askFor, bagText, byStatus, checklist, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, shortScope, topicsText, waste } from "./plain.js";
 import { missingFor, openNotes, readPlan } from "./site-actions.js";
 import { ITEMS_ES } from "./spanish.js";
 import { TOWNS } from "./towns.js";
 import { doubtful, mentions } from "./things.js";
-import { SAY, stationsIn, statusIn } from "./visitor.js";
+import { SAY, daysNamed, stationsIn, statusIn } from "./visitor.js";
 
 // ---- What a message asks for.
 const THROWS = /폐기|\bthrow|\bdispos|\bdiscard|\bget rid\b|\bput\b[^.?!]{0,40}\bout\b|\brecycl|\btrash\b|\bwaste\b|\bcollect|\bpick(?:ed)? ?up\b|\btake\b[^.?!]{0,30}\baway\b|\bwhich (?:bin|bag)|\bsort\b|버리|버려|버릴|배출|내놓|내놔|내다|수거|분리|\btoss|\bdump|\btir(?:o|ar|e)|\bdesech|\bdeshac|\brecicl|\bbotar/i;
@@ -16,24 +16,27 @@ const PRICES = /비용|(?<![가-힣])값|버리는 ?값|가격|딱지|스티커 
 const LEASES = /\bleases?\b|전월세|(?:전세|월세) ?(?:계약|신고|미신고)|(?:전세|월세|보증금)[^.?!]{0,30}(?:재계약|갱신|신규|계약했|신고 ?대상)|\b(?:rental|rent|jeonse|wolse) (?:contract|agreement|report)|\brent(?:al)? reporting|\breport (?:my |the |our )?rent\b|(?<!\p{L})(?:declar|registr|firm)(?:ar|o|é|e|as|amos|arlo)?(?!\p{L})[^.?!]{0,25}\balquiler\b|\bcontrato de alquiler|\bdeposit\b|보증금|임대차|전월세 ?신고|계약 ?신고|계약서|확정 ?일[자짜]|\bfixed[- ]date|\bcontrato\b/iu;
 const MOVES = /방 ?(?:옮|바꿨|바꾸|바꿔)|집 ?바(?:꿈|뀜)|\bmov(?:e|es|ed|ing)\b|\b(?:change of|changed?) residence\b|\bresidence change\b|\bdomicilio\b|집 ?(?:옮|바꾸|바꿔|바꼈)|\baddress\b|이사|전입|입주|체류지|거소|주소|\bmud(?:o|é|e|a|ar|amos|anza)|\bdirección\b/iu;
 const FILES = /\breport|\bhow many days\b|\bcuántos días\b|(?<!\p{L})avis(?:o|ar|e)(?!\p{L})|\bwhere do i go\b|몇 ?일|\bregist(?:er|ration)\b|\bfiled?\b|\bdeadline|\bby when\b|\bwhen\b|\bhow long\b|\bcheck ?list|\bpaperwork|\bplan\b|\bdocuments?\b|신고|기한|언제|며칠|체크리스트|계획|서류|\bdeclar|\bplazo|\bcuándo\b|\blista\b|\btrámites?\b/iu;
-const BY_WHEN = /\bdeadline|\bhow long (?:do|have|can)\b|\bby when\b|\buntil when\b|\bwhen (?:must|do|should|is)\b|\bplan\b|check ?list|언제까지|기한|체크리스트|계획|\bplazo|\bcuándo\b|\blista\b/iu;
+const BY_WHEN = /\blast day\b|마감|마지막 ?날|최종일|(?<!\p{L})último día|\bhasta cuándo\b|\bdeadline|\bhow long (?:do|have|can)\b|\bby when\b|\buntil when\b|\bwhen (?:must|do|should|is)\b|\bplan\b|check ?list|언제까지|기한|체크리스트|계획|\bplazo|\bcuándo\b|\blista\b/iu;
 const FINES = /처벌|(?:거짓|허위)[^.?!]{0,12}(?:얼마|금액)|\bmultan\b|\bsanci[oó]n|\bfined?s?\b(?! (?:with|by) )|\blate (?:fees?|charges?|penalt)|\bpenalt|과태료|벌금|범칙금|\bmultas?\b/i, NO_FINE = /\b(?:am|is|are|was|be|it['’]s|that['’]s|i['’]m) fine\b|\bfine[.,!]? (?:thanks|thank)/i;
 const ONLINE = /컴퓨터|집에서|\bonline\b|\binternet\b|\bwebsite\b|\bgov\.?kr\b|정부24|온라인|인터넷|\ben línea\b/iu, STAMP = /확정 ?일[자짜]|\bfecha cierta\b|\bfixed[- ]date|(?:\b(?:lease|contract|rental)\b[^.?!]*\bstamp\b|\bstamp\b[^.?!]*\b(?:lease|contract|rental)\b|\bsello\b[^.?!]*\b(?:contrato|alquiler|fecha)\b|\bcontrato\b[^.?!]*\bsello\b)/i;
 /** Words of the report itself. A fine for "a late lease payment" or "my car's address" is no fine of ours. */
 const REPORTS = /\bnotice\b|\bcambio de domicilio|(?:address|residence) (?:change|update)|(?:거소|주소|체류지) ?(?:이전|변경)|(?<!\p{L})avis(?:o|ar|e|é)(?!\p{L})|\breport|\bregist|\bfil(?:e|ed|ing)\b|\bnotif|신고|\bdeclar|\bregistr/iu, OTHER_THING = /\b(?:car|driver|business|company|bank|phone|motorcycle|furniture|elevator|payment|coche|conducir|moto|empresa)\b|자동차|차량|오토바이|강아지|사업자|법인|우편|은행|면허/i;
 const CARDS = /\bpassport|\bresidence card|\bARC\b|\balien registration|여권|외국인 ?등록증|\bpasaporte|\btarjeta de residencia/i, BRING = /\bneed|\bbring|\bwithout\b|\bshow\b|\benough\b|필요|가져|있어야|없이|내야|제출|\bnecesit|\bllev|\bsin\b|\bbasta/i;
-const WATER = /(?:수도|수돗|물) ?(?:요금|요굼|세|값|료)|수도[^.?!가-힣]{0,2}(?:이사 ?)?(?:정산|검침|끊|이체|자동)|검침|이사수도|\bwater (?:meter )?reading\b|(?:\bpiso\b|\bcasa\b|\bmud|\bdejo\b|\bme voy\b)[^.?!]{0,40}\b(?:el|del) agua\b|\bwater\b[^.?!]{0,30}\b(?:settle\w*|bills?|account)\b|\bwater (?:account|service|phone|number|company)\b|\b(?:gas and water|water and gas)\b|(?:수도|물) ?(?:값|세)|수도 ?(?:정산|비)|(?:pag|liquid)\p{L}*[^.?!]{0,20}\bagua\b|\bagua\b[^.?!]{0,20}\b(?:mudarme|liquid|pag)|\bwater (?:and sewage )?(?:bills?|fees?|charges?|costs?|meter)\b|\b(?:bills?|pay|settle)\b[^.?!]{0,30}\bwater\b(?! bottle)|(?:상하)?수도 ?(?:요금|세|계량)|\b(?:factura|recibo|cuenta)s?\b[^.?!]{0,20}\bagua\b/iu;
+const WATER = /집 ?수도(?=랑|하고|와|는|도|요|를|\s|$)|수도(?=(?:랑|하고|와|,)? ?(?:가스|전기))|(?:가스|전기)(?:랑|하고|와|,)? ?수도|(?:수도|수돗|물) ?(?:요금|요굼|세|값|료)|수도[^.?!가-힣]{0,2}(?:이사 ?)?(?:정산|검침|끊|이체|자동)|검침|이사수도|\bwater (?:meter )?reading\b|(?:\bpiso\b|\bcasa\b|\bmud|\bdejo\b|\bme voy\b)[^.?!]{0,40}\b(?:el|del) agua\b|\bwater\b[^.?!]{0,30}\b(?:settle\w*|bills?|account)\b|\bwater (?:account|service|phone|number|company)\b|\b(?:gas and water|water and gas)\b|(?:수도|물) ?(?:값|세)|수도 ?(?:정산|비)|(?:pag|liquid)\p{L}*[^.?!]{0,20}\bagua\b|\bagua\b[^.?!]{0,20}\b(?:mudarme|liquid|pag)|\bwater (?:and sewage )?(?:bills?|fees?|charges?|costs?|meter)\b|\b(?:bills?|pay|settle)\b[^.?!]{0,30}\bwater\b(?! bottle)|(?:상하)?수도 ?(?:요금|세|계량)|\b(?:factura|recibo|cuenta)s?\b[^.?!]{0,20}\bagua\b/iu;
 const BAGS = /\bbags?\b|봉투|\bbolsas?\b/i, OLD_BAGS = /타 ?(?:시|지역)|(?:예전|이전|옛|전) ?(?:동네|도시|집|에 ?(?:쓰던|살던))|(?:다른|딴) ?(?:시|지역|도시|동네|구|곳|데)|전에 ?(?:살던|쓰던)|\bold (?:bags?|bag stickers?)\b|전입 ?스티커|\b(?:old|other|another|previous|former|last|different) (?:city|town|district|place|address|home|neighbou?rhood)|\b(?:bought|buy|got|used) (?:them )?(?:in|from)\b|\bbags? from\b|\bus(?:e|ing)\b[^.?!]{0,20}\b(?:old|leftover|remaining|previous)\b[^.?!]{0,15}\bbags?\b|(?:쓰던|남은|남았) ?(?:종량제 ?)?봉투|다른 ?(?:시|지역|도시|동네|구|곳)|(?:전|이전|예전)에 ?살던|이사 ?(?:오기 )?전|[가-힣]+에서 ?(?:쓰던|사용하던|산|샀던|가져온|구입한)|\b(?:otra|anterior|antigua) ciudad\b|\bciudad anterior\b|\bbolsas? de (?!basura|pl)\p{Lu}/iu;
 const RIDES = /subway|\btrain\b|metro|\bride\b|station|\bline [1-9]|지하철|전철|역에서|역까지|호선|\btren\b|\bestaci[oó]n/i;
 const SICK = /\bfever\b|\bpharmac|\bdoctor\b|\bhospital\b|\bclinic\b|\bambulance\b|\bemergency\b|열이 (?:나|있)|소아과|약국|응급|병원|\bfarmacia|\bmédico\b|\bfiebre\b|\burgencias?\b/i;
 const HELLO = /^\s*(?:hello|hi|hey|good (?:morning|afternoon|evening)|thanks?|thank you|안녕|감사|고마|고맙|hola|buen[oa]s|gracias)(?!\p{L}{4})/iu;
 const LISTS = /\b(?:check ?list|list)\b|목록|리스트|\blista\b/i;
 // Errands people bring to a city office that this site holds nothing about.
-const OUTSIDE = /\b(?:birth|newborn|born|baby|married|cars?|vehicles?|driver licen[cs]e|regist\w* (?:my|our|a|the) (?:\w+ )?(?:baby|son|daughter|child)|marriage|marry|wedding|divorce|death|dead|funeral|passport|visa (?:extension|renewal)|extend my visa|driv(?:er'?s|ing) licen[cs]e|health insurance|pension|tax(?:es)?|school|kindergarten|day ?care|parking|electric(?:ity)? bill|gas bill|internet (?:line|contract|provider)|bank account|seal certificate|dog|cat (?:regist|licen)|pet registration|job|library)\b|출생|출산|태어|혼인|자동차 ?등록|차량 ?등록|결혼 ?신고|이혼|사망|장례|여권|비자 ?연장|운전면허|건강보험|국민연금|세금|재산세|주민세|학교|유치원|어린이집|주차|누수|체납|전기(?=랑|와|하고| ?(?:요금|해지|끊|신청))|전기 ?요금|가스 ?요금|인감|반려동물 ?등록|도서관|통장 ?개설|\b(?:nacimiento|recién nacid[oa]|beb[eé](?!\p{L})|matrimonio|divorcio|defunción|pasaporte|renovar (?:mi |el )?visado|carné de conducir|seguro (?:médico|de salud)|impuestos?|escuela|colegio|guardería|aparcamiento|biblioteca)\b/iu;
+const OUTSIDE = /\b(?:birth|newborn|born|baby|married|cars?|vehicles?|driver licen[cs]e|regist\w* (?:my|our|a|the) (?:\w+ )?(?:baby|son|daughter|child)|marriage|marry|wedding|divorce|death|dead|funeral|passport|visa (?:extension|renewal)|extend my visa|driv(?:er'?s|ing) licen[cs]e|health insurance|pension|tax(?:es)?|school|kindergarten|day ?care|parking|internet (?:line|contract|provider)|bank account|seal certificate|dog|cat (?:regist|licen)|pet registration|job|library)\b|출생|출산|태어|혼인|자동차 ?등록|차량 ?등록|결혼 ?신고|이혼|사망|장례|여권|비자 ?연장|운전면허|건강보험|국민연금|세금|재산세|주민세|학교|유치원|어린이집|주차|누수|체납|가스 ?요금|인감|반려동물 ?등록|도서관|통장 ?개설|\b(?:nacimiento|recién nacid[oa]|beb[eé](?!\p{L})|matrimonio|divorcio|defunción|pasaporte|renovar (?:mi |el )?visado|carné de conducir|seguro (?:médico|de salud)|impuestos?|escuela|colegio|guardería|aparcamiento|biblioteca)\b/iu;
 const ASKS_US = /\b(?:can|could|will|would) you\b[^.?!]*\b(?:book|pay|file|submit|apply|order|arrange|call|report|register)\b|\b(?:book|pay|file|submit|arrange|order)\b[^.?!]*\bfor me\b|(?:예약|신청|신고|납부|결제|접수)\s?(?:좀 |대신 )?(?:해\s?(?:줘|주|줄)|대신)|\b(?:puedes|podrías|podéis) [^.?!]*(?:reservar|pagar|pedir|solicitar|declarar)/i;
 
 /** The gas line of a home, not a stove, a heater or a can. */
 const GAS = /도시 ?(?:가스|까스)|삼천리|가스(?=[^.?!]{0,14}(?:이사|전출|전입|연결|철거|끊|정산|예약|번호|전화|막|해지|신청|요금|연락|기사))(?!레인지[^.?!]{0,6}버|렌지[^.?!]{0,6}버|오븐|보일러|난로|통|캔|버너)|(?:이사|전출|짐)[^.?!]{0,20}가스(?!오븐|보일러|난로|통|캔|버너)|\bgas (?:company|bill|supplier|line|service|number|phone|meter|account|and water)\b|\b(?:disconnect|connect|settle|call|about|water and|cancel)\b[^.?!]{0,30}\bgas\b(?! (?:stove|can|range|oven|cooker|burner|boiler|heater))|\b(?:llam|cambi|baja|mud|número|compañía|cuenta|factura)\p{L}*[^.?!]{0,40}\bgas\b(?! butano)/iu;
+/** The electricity bill of a home, and the bills of a home taken together. */
+const POWER = /한전|한국전력|전기(?: ?(?:요금|세|료)|(?=랑|와|하고|,| ?(?:이사|정산|연락|해지|끊|명의|어디|번호)))|\belectric(?:ity)? (?:bill|account|company|meter|and)\b|\b(?:gas|water|close|settle|cancel)\b[^.?!]{0,30}\belectricity\b|\belectricity\b[^.?!]{0,30}\b(?:gas|water|settle|bill|leave|move)\b|\b(?:factura|cuenta|recibo)s? de (?:la )?(?:luz|electricidad)\b|\b(?:luz|electricidad)\b[^.?!]{0,20}\b(?:gas|agua|mud\p{L}*)|\b(?:gas|agua)\b[^.?!]{0,20}\b(?:luz|electricidad)\b/iu;
+const UTILITIES = /공과금|(?:관리비|각종 ?요금)[^.?!]{0,8}정산|\butilit(?:y|ies)\b|\bfacturas? de (?:la|mi) casa\b|\bservicios de (?:la|mi) casa\b|\bbills\b[^.?!]{0,30}\b(?:mov(?:e|ing) out|leav\w+)\b/i;
 /** A price or a size of a city bag. */
 const BAG_PRICE = /(?:봉투|봉지|종량[제재]|마대)/, BAG_WORDS = /\b(?:trash|garbage|city|waste|rubbish) bags?\b|\bbolsas? (?:de basura|oficial(?:es)?)\b/i, SIZES = /(\d{1,3}(?:\.\d)?) ?(?:리터|리타|ℓ|l\b|liters?|litres?|litros?)/giu;
 const BAG_ASK = /얼마|가격|값|비용|(?:몇|제일|가장)[^.?!]{0,8}(?:리터|큰|작은)|크기|종류|있나|없어|있어요|장\b|\bhow much|\bcosts?\b|\bprices?\b|\bsizes?\b|\bcu[aá]nto|\bprecio|\btamaños?/i;
@@ -62,6 +65,7 @@ const T = {
   cannot: ["This site cannot book, pay or file anything for you. Here is how to do it yourself.", "이 사이트는 예약, 수수료 납부, 신고를 대신할 수 없습니다. 직접 하는 방법은 다음과 같습니다.", "Este sitio no puede reservar, pagar ni declarar nada por ti. Así puedes hacerlo tú."],
   thing: ["Which thing do you want to throw away? Name it, such as a sofa or a milk carton.", "무엇을 버리시나요? 소파, 우유팩처럼 물건 이름을 적어 주세요.", "¿Qué quieres tirar? Escribe el nombre, por ejemplo sofá o cartón de leche."],
   guess: ["Which of these do you mean? If it is something else, write its name.", "어느 것을 말씀하시나요? 다른 것이면 이름을 적어 주세요.", "¿A cuál te refieres? Si es otra cosa, escribe su nombre."],
+  unknown: ["I cannot tell which entry that is. Write the thing in another word, or ask the city: 031-8045-7000.", "어느 품목인지 알 수 없습니다. 다른 말로 적어 주거나 안양시 031-8045-7000에 물어보세요.", "No sé qué cosa es. Escríbela con otra palabra o pregunta a la ciudad: 031-8045-7000."],
   fine: ["Which report is late? Each has its own fine.", "어느 신고가 늦었나요? 신고마다 과태료가 다릅니다.", "¿Qué declaración llega tarde? Cada una tiene su propia multa."],
   stations: ["Name the station you start from and the one you go to. I know these eight: ", "출발역과 도착역을 적어 주세요. 이 사이트가 아는 역은 여덟 곳입니다: ", "Escribe la estación de salida y la de llegada. Conozco estas ocho: "],
   note: ["I added nothing. Write the note alone, such as: Add call the bank to my list.", "아무것도 추가하지 않았습니다. 넣을 말만 적어 주세요. 예: 은행에 전화하기 추가해 줘.", "No he añadido nada. Escribe solo la nota, por ejemplo: Añade llamar al banco a mi lista."],
@@ -108,7 +112,7 @@ const errandsIn = (text, spanish, aside = false) => {
   const plain = text.replace(CARD_NAMES, " "), all = new Set();
   if (/전입|이사 ?(?:신고|벌금|과태료)|체류지|거소|주소|\baddress\b|\bmov(?:e|ing) report|\breport[^.?!]{0,20}\bmov|\bthe move\b|\bmudanza\b|\bdirección\b/iu.test(plain)) all.add("move");
   if (LEASES.test(plain)) all.add("lease");
-  if (GAS.test(text) || (aside && BARE_GAS.test(text))) all.add("gas"); if (bagsAsked(text)) all.add("bagprice");
+  if (GAS.test(text) || (aside && BARE_GAS.test(text))) all.add("gas"); if (POWER.test(text)) all.add("power"); if (UTILITIES.test(text)) all.add("bills"); if (bagsAsked(text)) all.add("bagprice");
   if (WATER.test(text) || /수도|\bwater\b|\bagua\b/i.test(text)) all.add("water");
   if (STAMP.test(text)) all.add("stamp"); if (BAGS.test(text) && OLD_BAGS.test(text)) all.add("bags");
   for (const { id } of mentions(text, spanish)) { all.add("thing"); all.add(`thing ${id}`); } if (OUTSIDE.test(text) || OTHER_THING.test(plain)) all.add("other");
@@ -128,25 +132,27 @@ export function wantedIn(text, spanish = false) {
 const APART = /분해(?! ?(?:안|하지|없이|금지))|해체|뜯어|(?:부품|모터|기판|냉각기|컴프레서|콤프레샤|문짝|드럼|열교환기)[^.?!]{0,8}(?:빠|없|(?<!안 ?)(?:뺀|빼|뺐|떼|뗐|뗀|팔))|껍데기만|몸통만|\bdismantl|\bdisassembl|\b(?:took|taken|take)\b[^.?!]{0,20}\bapart\b|\bin (?:pieces|parts)\b|\bmissing parts\b|\bdesmont|\bdesarm|\bdespiez|\ben piezas\b/i;
 const APPLIANCES = ["large-appliance", "other-appliance", "small-appliance", "tiny-appliance", "tv"];
 /** Things people ask for that neither the city's pages nor this site's list settle. */
-const UNLISTED = /형광등|전구|\b(?:fluorescent (?:lamp|tube)|light ?bulb)s?\b|\btubos? fluorescentes?\b|\bbombillas?\b/i;
+const UNLISTED = /커피 ?(?:찌꺼기|가루|박)|\bcoffee grounds?\b|\bposos de café\b|형광등|전구|\b(?:fluorescent (?:lamp|tube)|light ?bulb)s?\b|\btubos? fluorescentes?\b|\bbombillas?\b/i;
 /** The day and the hour the bins are emptied, which this site does not hold. */
 const COLLECTION_DAY = /(?:시간|요일|몇 ?시|저녁|아침|밤에|새벽)[^.?!]{0,14}(?:배출|내놓|내놔|버려|버리|돼|되)|(?:배출|내놓|내놔|버리)[^.?!]{0,8}(?:시간|요일|몇 ?시)|\bwhat (?:day|time)\b|\bqué (?:día|hora)\b/i;
 /** The free pickup asked for as such. */
 const PICKUP = /폐가전|가전 ?(?:제품 ?)?(?:무상|방문|무료)? ?수거|\bappliance pick ?up/i;
-const LEFT_OUT = { gas: ["the gas when moving", "이사할 때 도시가스", "el gas al mudarse"], bagprice: ["the price of the bags", "봉투 값", "el precio de las bolsas"], water: ["the water bill", "수도요금 정산", "la factura del agua"], bags: ["the bags of the old town", "전에 살던 곳의 종량제봉투", "las bolsas de la ciudad anterior"], lease: ["the lease report", "임대차신고", "la declaración del contrato"], stamp: ["the fixed-date stamp", "확정일자", "el sello de fecha"], move: ["the report of the move", "이사 신고", "la declaración de la mudanza"], thing: ["the thing to throw away", "버릴 물건", "la cosa para tirar"] };
+const LEFT_OUT = { power: ["the electricity bill", "전기요금 정산", "la factura de la luz"], bills: ["the last bills of the home", "공과금 정산", "las últimas facturas de la casa"], gas: ["the gas when moving", "이사할 때 도시가스", "el gas al mudarse"], bagprice: ["the price of the bags", "봉투 값", "el precio de las bolsas"], water: ["the water bill", "수도요금 정산", "la factura del agua"], bags: ["the bags of the old town", "전에 살던 곳의 종량제봉투", "las bolsas de la ciudad anterior"], lease: ["the lease report", "임대차신고", "la declaración del contrato"], stamp: ["the fixed-date stamp", "확정일자", "el sello de fecha"], move: ["the report of the move", "이사 신고", "la declaración de la mudanza"], thing: ["the thing to throw away", "버릴 물건", "la cosa para tirar"] };
 /** What in an answer shows that an errand was dealt with. */
-const DEALT = { gas: /1544-3002/, bagprice: /2,100|50(?:원| won| wones)/, water: /2445/, bags: /5448/, lease: /30일|30 days|30 días|상가나 사무실|shop or an office|local comercial/, leaseshop: /./, stamp: /600(?:원| won| wones)|iros\.go\.kr/, move: /제36조|Article 36|artículo 36|1[45] ?(?:일|days|días)|기한은|by [A-Z][a-z]{2}, |[Ll]ast day|último día|a más tardar/, thing: /key=80|key=2\d{3}|15990903|key=5440|contentsNo|visualNews|flSeq=158|policyNews/ };
+const DEALT = { power: /KEPCO|한국전력/, bills: /2445[^]*1544-3002|1544-3002[^]*2445/, gas: /1544-3002/, bagprice: /2,100|50(?:원| won| wones)/, water: /2445/, bags: /5448/, lease: /30일|30 days|30 días|상가나 사무실|shop or an office|local comercial/, leaseshop: /./, stamp: /600(?:원| won| wones)|iros\.go\.kr/, move: /제36조|Article 36|artículo 36|1[45] ?(?:일|days|días)|기한은|by [A-Z][a-z]{2}, |[Ll]ast day|último día|a más tardar/, thing: /key=80|key=2\d{3}|15990903|key=5440|contentsNo|visualNews|flSeq=158|policyNews/ };
 
 /** An office, a number, a price or a booking of Anyang. */
 const ANYANG_FACT = /031-\d{3,4}-\d{4}|1544-3002|1599-0903|15990903|anyang\.go\.kr|auc\.or\.kr|\d (?:won|wones)\b|\d원/;
 
 /** The finished answer: { text, question, fixed, empty }. `fixed`: it needed no lookup and no change, so no agent has to be asked. */
-export function compose(words, facts, lang) {
+export function compose(given, facts, lang) {
+  // An entry of a list that somebody wants gone is dealt with first: what is left of the message is read without it.
+  const words = given.unplan ? { ...given, request: given.request.replace(given.unplan, " ").trim(), whole: given.whole.replace(given.unplan, " ").trim(), takesOff: true } : given;
   const parts = [], request = wantedIn(words.request, words.language === "es"), aside = request !== words.request;
   let question = null, looked = false;
   const ask = (slot, text, options = []) => { question ??= { slot, text, options }; };
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
-  const scoped = (text) => (ANYANG_FACT.test(text) ? `${scopeOf(lang)}\n\n${text}` : text);
+  const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
   const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options }, fixed });
 
   const writes = facts.filter(({ status, result }) => ["cancelled", "unknown"].includes(status) || result?.removed || ["declined", "kept"].includes(result?.field) || (result?.checklist && !result.rules));
@@ -157,33 +163,34 @@ export function compose(words, facts, lang) {
   const bareRequest = request.replace(CARD_NAMES, " ");
   // The town comes before every local fact: what holds in Anyang is not said of a home, a thing or a bill elsewhere.
   const homeAway = words.homeTown ? "" : words.city || words.town.city || "";
-  const refuseTown = (city) => { const away = elsewhere(city), text = refusalText(away, lang); if (!away.known) ask("town", text, SAY.town[lang]); else if (!parts.includes(text)) parts.push(text); };
+  const refuseTown = (city) => { const away = elsewhere(words.away && !elsewhere(city).known ? "another city" : city), text = refusalText(away, lang); if (!away.known) ask("town", text, SAY.town[lang]); else if (!parts.includes(text)) parts.push(text); };
 
   // "구리" is a town and copper, "고양" a town and half a cat: which one, before anything of Anyang is said.
   if (words.town.word && !words.homeTown && !RIDES.test(request) && (errandsIn(request, words.language === "es").size || THROWS.test(request) || PRICES.test(request))) { ask("town", pick(lang, `Is this about Anyang, or about the town ${words.town.ask}? This site knows Anyang's rules only.`, `안양에서 하는 일인가요, ${TOWNS.find((one) => one.slice(0, -1) === words.town.ask)}에서 하는 일인가요? 이 사이트는 안양시 규정만 압니다.`, `¿Es en Anyang o en la ciudad de ${words.town.ask}? Este sitio solo conoce las normas de Anyang.`), SAY.town[lang]); return done(); }
 
   // Something that looks like a place no list here holds: asked once, before a price, a number or an office of Anyang is named.
-  const strange = words.settled || words.homeTown || words.city || words.town.city || words.town.ask ? "" : strangePlace(words.whole);
+  const strange = words.away || words.settled || words.homeTown || words.city || words.town.city || words.town.ask ? "" : strangePlace(words.whole);
   if (strange && !(RIDES.test(request) && !errandsIn(request, words.language === "es").size) && (errandsIn(request, words.language === "es").size || THROWS.test(request) || BULKY.test(request) || PICKUP.test(request) || (MOVES.test(request) && (FILES.test(request) || words.wantsPlan)))) { ask("town", pick(lang, `Is ${strange} in Anyang, or is this about a home or thing in Anyang? This site knows Anyang's rules only. Anywhere else in Korea, ask that town's office or 110.`, `“${strange}”, 안양에 있는 곳인가요? 이 사이트는 안양시 규정만 압니다. 안양이 아니면 그곳 시·군·구청이나 110에 물어보세요.`, `¿${strange} está en Anyang? Este sitio solo conoce las normas de Anyang. En otro lugar de Corea, pregunta en la oficina de esa ciudad o al 110.`), SAY.town[lang]); return done(); }
 
-  const gas = GAS.test(request) && !/가스[^.?!,랑]{0,8}(?:버리|버려|폐기)/.test(request), bagAsk = bagsAsked(request);
+  const bills = UTILITIES.test(request), power = bills || POWER.test(request);
+  const gas = bills || GAS.test(request) && !/가스[^.?!,랑]{0,8}(?:버리|버려|폐기)/.test(request), bagAsk = bagsAsked(request);
   const cancelled = CANCELLED.test(request) && LEASES.test(request.replace(CARD_NAMES, " ")) && !/수도|이체|\bwater\b|\bagua\b/i.test(request), shop = SHOP.test(request) && (LEASES.test(request.replace(CARD_NAMES, " ")) || /임대차|월세|alquiler/.test(request)) && !/주거|살고|\blive\b|\bvivo\b/i.test(request);
   const fine = FINES.test(request) && !NO_FINE.test(request), cards = CARDS.test(request) && BRING.test(request) && (MOVES.test(request) || /신고/.test(request)) && !OUTSIDE.test(request.replace(new RegExp(CARDS, "gi"), " "));
   const stamp = STAMP.test(request);
-  const water = WATER.test(request), bags = BAGS.test(request) && !(bagAsk && !OLD_BAGS.test(request)) && (OLD_BAGS.test(request) || (/쓰|쓸|써|사용|\bus[ae]|\busar|\bsirve|\bvale/i.test(request) && !!otherTown(request))), ride = (RIDES.test(request) && !(THROWS.test(request) && stationsIn(request).length < 2 && mentions(request, words.language === "es").length)) || (stationsIn(request).length === 2 && /\bhow\b|\bget\b|\bgo\b|어떻게|가요|가려|\bir\b|\bvoy\b/i.test(request));
+  const water = bills || WATER.test(request), bags = BAGS.test(request) && !(bagAsk && !OLD_BAGS.test(request)) && (OLD_BAGS.test(request) || (/쓰|쓸|써|사용|\bus[ae]|\busar|\bsirve|\bvale/i.test(request) && !!otherTown(request))), ride = (RIDES.test(request) && !(THROWS.test(request) && stationsIn(request).length < 2 && mentions(request, words.language === "es").length)) || (stationsIn(request).length === 2 && /\bhow\b|\bget\b|\bgo\b|어떻게|가요|가려|\bir\b|\bvoy\b/i.test(request));
   // "Bed?" and then "frame only", or "how much?": the thing is the one before, and a word added to it leaves the row open.
   const named = mentions(request, words.language === "es"), short = request.trim().split(/\s+/).length <= 7 && !/^\s*(?:and|y|what about|how about|그리고|그럼|또)\b|도\s*(?:요)?[?.!]*$/iu.test(request) && !THROWS.test(request) && !LEASES.test(request) && !MOVES.test(request);
   const earlier = short && words.before ? mentions(words.before, words.language === "es") : [], same = PRICES.test(request) && !named.length;
   const list0 = !earlier.length || (named.length && named.every((one) => earlier.some((other) => other.said === one.said))) ? named : same ? earlier : earlier.map((one) => ({ ...one, either: null, vague: !one.fee, fee: one.fee && doubtful(one.fee.lines[0]) }));
   const list = list0.filter((one) => !(gas && ["gas-appliance", "gas-can"].includes(one.id)) && !(bagAsk && ["food", "plastic-bag", "book"].includes(one.id)));
   const bulky = BULKY.test(request) && !list.length, whole = PICKUP.test(request) && !list.length, things = whole ? [{ id: "large-appliance", bulky: true, fee: null }] : bulky ? [{ id: "furniture", bulky: true, fee: null }] : list.filter((one) => !((water || bags) && ["pet-bottle", "plastic-bag"].includes(one.id)) && !(bags && one.id === "book"));
-  const throws = !(gas && !things.length) && !(bagAsk && !things.length) && !ride && (!fine || (things.length > 0 && /폐기|버리|버릴|수수료|\bthrow|\bdispos|\btirar/i.test(request) && errandsIn(request).size > 1)) && !words.takesOff && (!bags || things.length > 0) && !(stamp && !things.length) && (bulky || whole || THROWS.test(request) || (PRICES.test(request) && things.length > 0)) || (things.length > 0 && !words.takesOff && !MOVES.test(request) && !LEASES.test(request) && !ride && !fine && !words.wantsPlan && !bags);
+  const throws = !((gas || power) && !things.length) && !(bagAsk && !things.length) && !ride && (!fine || (things.length > 0 && /폐기|버리|버릴|수수료|\bthrow|\bdispos|\btirar/i.test(request) && errandsIn(request).size > 1)) && !words.takesOff && (!bags || things.length > 0) && !(stamp && !things.length) && (bulky || whole || THROWS.test(request) || (PRICES.test(request) && things.length > 0)) || (things.length > 0 && !words.takesOff && !MOVES.test(request) && !LEASES.test(request) && !ride && !fine && !words.wantsPlan && !bags);
   const online = stamp && ONLINE.test(request);
-  const lease = LEASES.test(bareRequest), move = MOVES.test(bareRequest) || (words.request === words.last && !lease && (words.status || words.mixed) && FILES.test(bareRequest) && !OUTSIDE.test(request) && !OTHER_THING.test(request) && Object.keys(statusIn(request)).length > 0), bare = !gas && !bagAsk && !cancelled && !shop && !throws && !fine && !ride && !water && !bags && !cards;
+  const lease = LEASES.test(bareRequest), move = MOVES.test(bareRequest) || (words.request === words.last && !lease && (words.status || words.mixed) && FILES.test(bareRequest) && !OUTSIDE.test(request) && !OTHER_THING.test(request) && Object.keys(statusIn(request)).length > 0), bare = !gas && !power && !bagAsk && !cancelled && !shop && !throws && !fine && !ride && !water && !bags && !cards;
   // "How much for a sofa and the stamp?": without a thing the money word belongs to the stamp.
   const stampFee = stamp && MONEY.test(request);
   // Water bills, old bags and things to throw away name a move only in passing.
-  const asksMove = move && !ride && (fine || cards ? BY_WHEN.test(request) && !/^[^.?!]*$/.test(request.trim()) || words.wantsPlan : FILES.test(bareRequest) && (!throws && !water && !gas && !bagAsk && !bags || BY_WHEN.test(request) || /\breport|신고|\bdeclar|paperwork|서류/i.test(bareRequest) && !lease && !(bulky)) || (bare && !OUTSIDE.test(request) && !stampFee && !online));
+  const asksMove = move && !ride && (fine || cards ? BY_WHEN.test(request) && !/^[^.?!]*$/.test(request.trim()) || words.wantsPlan : FILES.test(bareRequest) && (!throws && !water && !gas && !power && !bagAsk && !bags || BY_WHEN.test(request) || /\breport|신고|\bdeclar|paperwork|서류/i.test(bareRequest) && !lease && !(bulky)) || (bare && !OUTSIDE.test(request) && !stampFee && !online));
   const asksLease = lease && !cancelled && !shop && !fine && !(stampFee && !FILES.test(bareRequest)) && !(online && !stampFee && !/\breport|\bfiled?\b|\bregister|신고|\bdeclar|\bregistrar|landlord|집주인|임대인|casero/i.test(bareRequest)) && !(words.wantsPlan && move);
   const reading = LISTS.test(request) && !words.wantsPlan && !words.notes.length && !words.clears && !words.keepList && /\bwhat|\bshow|\bread|\bsee\b|\bempty\b|비었|뭐|무엇|보여|있어|\bqué\b|\bmuestra/iu.test(request);
 
@@ -207,11 +214,12 @@ export function compose(words, facts, lang) {
       parts.push(...desk.answered(sure.filter((one) => !apart.includes(one))).map((item) => waste(item, lang)));
       if (open) ask("thing", say("guess", lang), open.vague ? [askThing(open.id, lang, open.fee?.lines[0])] : open.either.map((id) => askThing(id, lang)));
       if (!things.length) {
-        const found = UNLISTED.test(request) || COLLECTION_DAY.test(request) ? [] : facts.filter(({ result }) => result?.matches).flatMap(({ result }) => result.matches.slice(0, 2).map((one) => one.id)), missing = facts.find(({ result }) => result?.field === "item");
+        const found = UNLISTED.test(request) || COLLECTION_DAY.test(request) ? [] : facts.filter(({ result }) => result?.matches).flatMap(({ result }) => result.matches.slice(0, 2).map((one) => one.id)).filter((id) => id !== "furniture"), missing = facts.find(({ result }) => result?.field === "item");
         if (found.length) ask("thing", say("guess", lang), [...new Set(found)].slice(0, 4).map((id) => askThing(id, lang)));
         else if (UNLISTED.test(request)) parts.push(noEntry(UNLISTED.exec(request)[0], lang));
         else if (COLLECTION_DAY.test(request)) parts.push(noFacts(lang));
         else if (missing) parts.push(noEntry(request.toLowerCase().includes(String(missing.result.asked).toLowerCase()) ? missing.result.asked : "", lang));
+        else if (facts.some(({ result }) => result?.matches)) ask("thing", say("unknown", lang));
         else ask("thing", say("thing", lang));
       }
       const beside = otherNamed(request);
@@ -252,11 +260,19 @@ export function compose(words, facts, lang) {
     const at = words.homeTown ? {} : waterTown(request), city = at.city || (!at.ask && !words.going && Object.keys(at).length === 0 && words.city && !/anyang|안양/i.test(request) ? words.city : "");
     if (city) refuseTown(city); else if (at.ask) ask("town", say("water", lang), SAY.town[lang]); else topics.push("water");
   }
+  if (power) topics.push("power");
+  // "The old flat's water and the new one's": the bill of the new home belongs to the town one moves to.
+  if ((water || gas) && words.going && /새 ?집|각각|\bnew (?:home|flat|house|place|apartment)\b|\bcasa nueva\b/i.test(request)) { const next = words.city || otherNamed(request); if (next) refuseTown(next); }
   if (bags) {
     const used = /([가-힣]+?)(?:시)?에서(?:도)?\s*(?:계속 )?(?:쓸|써|쓰(?!던)|사용(?!하던))/.exec(request)?.[1], now = (used && !/안양/.test(used) && otherTown(used)) || (/안양(?:시)? ?(?:종량제 ?|쓰레기 ?)*봉투|\banyang (?:\w+ )?bags?\b|\bbolsas? de (?:basura de )?anyang\b/i.test(request) && otherTown(request)) || townOf(request.replace(/[가-힣]+에서 ?(?:쓰던|사용하던|산|샀던|샀|가져온|구입한)|\b(?:bought|got|used) (?:them )?(?:in|from) \w+|\b\p{Lu}\w+ (?:city )?bags?\b|\bbolsas? de \p{Lu}\w+|\bcompr\w+ en \w+/giu, " ")).city || (words.city && !townOf(request).city ? words.city : "");
     if (now) refuseTown(now); else topics.push("oldbags");
   }
   if (topics.length) parts.push(topicsText([...new Set(topics)], lang));
+  // The 30 days of a cancelled lease run from the day the cancellation is final. One day beside that word is worked out, any other is asked for.
+  if (cancelled && topics.includes("leasecancel") && /언제|기한|마감|마지막|계산|며칠|\bwhen\b|\bdeadline\b|\blast day\b|\bcuándo\b|\bplazo\b|último día/iu.test(request)) {
+    const near = daysNamed(request, desk.today()).filter(({ tail, lead }) => /^\s*(?:에|날)?\s*(?:합의 ?)?(?:해제|취소|파기)/.test(tail) || /(?:cancel\w*|final|anul\p{L}*|definitiv\p{L}*)[^.?!]{0,25}$/iu.test(lead)), due = near.length === 1 ? cancelDue(near[0].date) : null;
+    parts.push(due ? pick(lang, `If the cancellation was final on ${SAY.day(near[0].date, lang)}, the last day is ${SAY.day(due.date, lang)}.`, `해제가 ${SAY.day(near[0].date, lang)}에 확정됐다면 마지막 날은 ${SAY.day(due.date, lang)}입니다.`, `Si la anulación fue definitiva el ${SAY.day(near[0].date, lang)}, el último día es el ${SAY.day(due.date, lang)}.`) : pick(lang, "On which day was the cancellation final? Write the date and I work out the last day.", "해제가 확정된 날이 언제인가요? 날짜를 적어 주면 마지막 날을 계산해 드립니다.", "¿Qué día fue definitiva la anulación? Escribe la fecha y calculo el último día."));
+  }
 
   // ---- Moving and the lease. Who the rules are for is settled at this one place.
   const wrote = writes.some(({ result }) => result?.move && result.checklist) || writes.some(({ result }) => result?.preview);
@@ -321,6 +337,6 @@ function foreign(words, facts, writes) {
     if (facts.some(({ result }) => result?.field === "text")) parts.push(say("note", "en"));
   }
   const text = parts.filter(Boolean);
-  const about = text.join("\n\n"), scope = !city && ANYANG_FACT.test(about) ? [scopeOf("en")] : [];
-  return { text: text.length ? [say("english", "en"), ...scope, ...text].join("\n\n") : `${say("english", "en")}\n\n${say("help", "en")}`, question: null, fixed: !!city, empty: !text.length };
+  const about = text.join("\n\n"), scope = !city && ANYANG_FACT.test(about) ? [words.scoped ? shortScope("en") : scopeOf("en")] : [];
+  return { text: text.length ? [...scope, say("english", "en"), ...text].join("\n\n") : `${words.scoped ? shortScope("en") : scopeOf("en")}\n\n${say("english", "en")}\n\n${say("help", "en")}`, question: null, fixed: !!city, empty: !text.length };
 }

@@ -113,7 +113,7 @@ export const otherNamed = (text) => (HOME_NAMES.test(text) && CITY_NAMES.find(([
 /** Any other town a text names, or "". */
 export const otherTown = (text) => CITY_NAMES.find(([, pattern]) => pattern.test(text))?.[0] || "";
 /** They leave Anyang: water, gas and things are still Anyang's, the reports belong to the next town. */
-export const leavesAnyang = (text) => /\b(?:from|leav\w+|left|out of|de|desde|dejo|dejar|dejamos)\s+anyang\b(?! station)|안양(?:시|집)?(?: 집)?(?:에서|을|를)? ?(?:(?:[가-힣]+(?:으로|로)|[가-힣]{2,4}) ?(?:이사 ?(?:가|나|감|갑|할|하)|가(?=요|는|기|려|면|서|고)|갑니다|옮)|이사 ?(?:가|나)|나가|떠나)/iu.test(text) && !/(?:으로|로) ?(?:이사 ?)?(?:왔|오|와)/.test(text.replace(/안양(?:시)?(?:으로|로)/g, " "));
+export const leavesAnyang = (text) => /\b(?:from|leav\w+|left|out of|de|desde|dejo|dejar|dejamos)\s+anyang\b(?! station)|안양(?:시|집)?(?: 집)?(?:에서|을|를)? ?(?:(?:[가-힣]+(?:으로|로)|[가-힣]{2,4}) ?(?:이사 ?(?:가|나|감|갑|할|하|해|했)|가(?=요|는|기|려|면|서|고)|갑니다|옮)|이사 ?(?:가|나)|나가|떠나)|출발지[^.?!]{0,4}안양|안양[^.?!]{0,8}여기서|안양(?:시)?(?:에서?)? ?살(?:다가|다 |았는데)/iu.test(text) && !/(?:으로|로) ?(?:이사 ?)?(?:왔|오|와)/.test(text.replace(/안양(?:시)?(?:으로|로)/g, " "));
 
 // ---- A place that no list here holds. It is recognized by its shape, never assumed: the page asks once.
 const NO_VILLAGE = /(?:정리|처리|분리|관리|거리|자리|머리|다리|유리|빨리|멀리|미리|우리|걸이|[한두세네몇]마리|고리|꼬리|울타리|부스러기|테두리|항아리|사다리|보따리|도토리|삼천리|짜리|끼리)$|^(?:대리|파리|마리|허리|소리|요리|보리|오리|권리|격리|원리|심리|윤리|조리|진리|승리|물리|논리|누리|무리|서리|나리)$/, SHORT_REPAIR = /^(?:.{2,}|집|차|옷|폰)?수리$/;
@@ -152,7 +152,7 @@ export function strangePlace(text) {
     for (const [, name] of words.matchAll(/(?<![가-힣])([가-힣]{2,6}?)(?:시|군|구)?(?:에서(?:는|도)?(?![가-힣])(?! ?(?:산|샀|구입|구매|주문|받은|받았|가져온|배송))|(?:에)? ?(?:사는|살고|살아|삽니다|거주)(?!던|았))/gu)) if (!NO_SITE.test(name) && !mentions(name).length && !/(?:[은는을를도만의랑로게히째이]|하고|끼리|다시|항상|계속|매일|여태|평생|비자|부터|까지|년|명|같이|따로|잠시|편히|이미)$/.test(name) && !SHOPS.test(name)) return name;
     return "";
   }
-  const named = /\b(?:in|at|en|near) ((?:\p{Lu}[\p{L}'’-]+)(?: \p{Lu}[\p{L}'’-]+)?)/u.exec(words)?.[1];
+  const named = /\b(?:[Ii]n|[Aa]t|[Ee]n|[Nn]ear) ((?:\p{Lu}[\p{L}'’-]+)(?: \p{Lu}[\p{L}'’-]+)?)/u.exec(words)?.[1];
   if (named && !NO_PLACE.test(named) && !NO_PLACE.test(named.split(" ")[0]) && !/^(?:English|Spanish|ARC|Apartment|Room|Building|Government|Hikorea|Internet)/i.test(named)) return named;
   return "";
 }
@@ -205,7 +205,7 @@ const LEAVES = once((name) => new RegExp(`\\b(?:from|leav\\w+|left|out of|de|des
 /** Whose waterworks settles the last bill: the town somebody leaves, not the one they go to. {} in Anyang, { city } elsewhere, { ask } when only the new town is named. */
 export function waterTown(text) {
   const words = String(text ?? ""), named = CITY_NAMES.filter(([, pattern]) => pattern.test(words));
-  if (/\b(?:from|leav\w+|left|out of|in|en|at|de|desde|dejo|dejar) anyang\b(?! station)|안양(?:시)? ?(?:에서|서 |을|를|집|수도)/i.test(words)) return {};
+  if (/\b(?:from|leav\w+|left|out of|in|en|at|de|desde|dejo|dejar) anyang\b(?! station)|안양(?:시)? ?(?:에서|서 |을|를|집|수도|아파트|빌라|(?:에 ?)?살다)|\banyang (?:flat|home|house|apartment|place)\b/i.test(words)) return {};
   const left = named.find(([, pattern]) => LEAVES(pattern.source).test(words)) || named.find(([, pattern]) => !TOWARD(pattern.source).test(words));
   if (left) return { city: left[0] };
   if (named.length) return { ask: named[0][0] };
@@ -223,6 +223,8 @@ export const elsewhere = (city) => {
 };
 
 const LABEL = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
+/** The last day to report a cancelled lease: 30 days from the day the cancellation is final, moved past days off. */
+export const cancelDue = (date) => lastDay(Date.parse(date), 30);
 export function dateFacts(time) {
   return { date: new Date(time).toISOString().slice(0, 10), label: LABEL.format(time) };
 }

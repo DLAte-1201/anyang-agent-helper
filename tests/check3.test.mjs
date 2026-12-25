@@ -95,7 +95,7 @@ test("a claim is dropped in every language, also when nothing was looked up", as
 });
 test("in another language no sentence of the model is shown, and the checked English text stands instead", async () => {
   const text = await chat("Wie entsorge ich ein altes Sofa für zwei Personen?", [["find_disposal", { item: "sofa" }]], "Das ist Sperrmüll für die Stadt. Das Etikett kostet 1599 Won.");
-  assert.match(text, /^I read English, Korean and Spanish only[^]*pay for the item/); assert.doesNotMatch(text, /Sperrmüll|1599 Won/);
+  assert.match(text, /^\*\*For homes and things in Anyang[^\n]*\n\nI read English, Korean and Spanish only[^]*pay for the item/); assert.doesNotMatch(text, /Sperrmüll|1599 Won/);
 });
 test("a visitor's own note on the list is marked as theirs", async () => {
   const desk = fresh(); desk.addTask({ text: "sofa pickup costs 9000 won" });
