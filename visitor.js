@@ -145,8 +145,8 @@ function daysAt(text, today) {
   // "Not today but ten days ago", "어제 말고 열흘 전에": the day that is denied is no day of the message, once another one stands there.
   const kept = found.filter((one) => !DENIED_AFTER.test(spoken.slice(one.to)) && !(/\bnot (?:on )?(?:the )?$/i.test(spoken.slice(0, one.from))));
   if (kept.length && kept.length < found.length) {
-    for (const one of found) if (!kept.includes(one)) { const from = spoken.slice(0, one.from).search(/\bnot (?:on )?(?:the )?$/i), tail = DENIED_AFTER.exec(spoken.slice(one.to))?.[0].length || 0, start = from < 0 ? one.from : from; text = text.slice(0, start) + "\u0001".repeat(one.to + tail - start) + text.slice(one.to + tail); }
-    text = text.replace(/(?<!\p{L})no(?= (?:me|nos) mud)/giu, "\u0001\u0001");
+    for (const one of found) if (!kept.includes(one)) { const from = spoken.slice(0, one.from).search(/\bnot (?:on )?(?:the )?$/i), tail = DENIED_AFTER.exec(spoken.slice(one.to))?.[0].length || 0, start = from < 0 ? one.from : from; text = text.slice(0, start) + " ".repeat(one.to + tail - start) + text.slice(one.to + tail); }
+    text = text.replace(/(?<!\p{L})no(?= (?:me|nos) mud)/giu, "  ");
     found.splice(0, found.length, ...kept);
   }
   return { text, bad, found: found.sort((a, b) => a.from - b.from) };
