@@ -239,3 +239,21 @@ export function byStatus(plans, language) {
   const row = (kind) => { const plan = plans[kind], task = plan?.ok && plan.checklist[0]; return `- **${words[kind][0]}:** ${words.days(MOVE[kind].days)}.${task ? words.last(dateIn(plan.move.date, lang), dateIn(task.due, lang), task.late) : ""} ${words[kind][1]}`; };
   return [words.head, [row("foreigner"), row("overseas"), row("citizen"), `- ${words.none}`].join("\n"), words.rest, sourcesOf(["foreigners", "latefine", "gov24overseas", "late", "latef4", "movein", "registeract"].map((name) => SOURCES[name]), lang)].join("\n\n");
 }
+
+const SCOPE = {
+  en: "**For homes and things in Anyang.** Anywhere else in Korea, ask that town's office or 110.",
+  ko: "**안양에 있는 집과 물건에 대한 안내입니다.** 다른 곳이면 그곳 시·군·구청이나 110에 물어보세요.",
+  es: "**Para casas y cosas en Anyang.** En otro lugar de Corea, pregunta en la oficina de esa ciudad o al 110.",
+};
+/** The first line of every answer that names an office, a number, a price or a booking of Anyang. */
+export const scopeOf = (language) => SCOPE[codeOf(language)];
+
+const BAGS = {
+  en: { general: "Standard city bag (일반용 종량제봉투)", food: "Food waste bag (음식물용)", won: (price) => `${price.toLocaleString("en-US")} won`, no: (size, near) => `A ${size} L bag is not sold. The next sizes: ${near}.`, head: "**What one city bag costs.**", all: "All sizes" },
+  ko: { general: "일반용 종량제봉투", food: "음식물용 봉투", won: (price) => `${price.toLocaleString("en-US")}원`, no: (size, near) => `${size}L 봉투는 팔지 않습니다. 가까운 크기는 ${near}입니다.`, head: "**종량제봉투 한 장 값.**", all: "전체 크기" },
+  es: { general: "Bolsa oficial normal (일반용 종량제봉투)", food: "Bolsa para restos de comida (음식물용)", won: (price) => `${price.toLocaleString("en-US")} wones`, no: (size, near) => `No se vende ninguna bolsa de ${size} L. Los tamaños más cercanos: ${near}.`, head: "**Lo que cuesta una bolsa oficial.**", all: "Todos los tamaños" },
+};
+export function bagText(tables, language) {
+  const words = BAGS[codeOf(language)], one = ([size, price]) => `${size} L ${words.won(price)}`;
+  return [words.head, tables.map(({ kind, rows, asked }) => `- **${words[kind]}:** ${[...asked.map((item) => (item.price ? `${one([item.liters, item.price])}.` : words.no(item.liters, item.near.map(one).join(", ")))), `${words.all}: ${rows.map(one).join(", ")}.`].join(" ")}`).join("\n"), sourcesOf([SOURCES.oldbags], codeOf(language))].join("\n\n");
+}

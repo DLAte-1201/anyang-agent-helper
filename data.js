@@ -35,6 +35,10 @@ export const SOURCES = {
   registeract: { title: "Resident Registration Act, Article 40", url: "https://www.law.go.kr/법령/주민등록법/제40조" },
   water: { title: "Anyang waterworks: questions and answers", url: "https://waterpay.anyang.go.kr/ncoe/board/boardFAQ.do" },
   leasefine: { title: "Ministry of Land: lease report, amounts and fines", url: "https://rtms.molit.go.kr/main/serviceInfo.do" },
+  leasecancel: { title: "Act on Reporting Real Estate Transactions, Article 6-3: a lease that is changed or cancelled", url: "https://www.law.go.kr/법령/부동산거래신고등에관한법률/제6조의3" },
+  leasehousing: { title: "Housing Lease Protection Act, Article 2: what counts as a home", url: "https://www.law.go.kr/법령/주택임대차보호법/제2조" },
+  citygas: { title: "Anyang City: city gas, supplied by Samchully", url: "https://www.anyang.go.kr/main/contents.do?key=365" },
+  gascompany: { title: "Samchully: requests for moves, 1544-3002", url: "https://sabo.samchully.co.kr/201808/life05.php" },
   stampwaiver: { title: "Decree to the Housing Lease Protection Act, Article 7: the stamp's fee can be waived", url: "https://www.law.go.kr/법령/주택임대차보호법시행령/제7조" },
   oldbags: { title: "Anyang City: city bags, sticker for new residents", url: "https://www.anyang.go.kr/main/contents.do?key=4993" },
 };
@@ -123,7 +127,7 @@ export const ITEMS = [
     koSteps: ["병뚜껑을 떼세요.", "내용물을 비우고 물로 헹구세요. 담배꽁초는 넣지 마세요.", "보증금 표시가 있는 소주병과 맥주병은 가게에 돌려주면 보증금을 받습니다.", "깨진 유리는 유리병과 함께 내놓지 마세요."],
     city: "병뚜껑을 제거 후 내용물을 비우고 물로 헹구어 배출" },
   { id: "broken-glass", en: "Broken glass, drinking glass or ceramics", ko: "깨진 유리·도자기", way: "sack", source: "bags", also: ["recycling", "fees3"],
-    words: ["broken glass", "glass shards", "shattered glass", "broken bottle", "broken glass bottle", "broken cup", "drinking glass", "wine glass", "ceramic", "ceramics", "pottery", "mug", "ceramic plate", "깨진유리", "깨진병", "깨진컵", "유리컵", "유리조각", "유리", "도자기", "머그컵"],
+    words: ["broken glass", "glass shards", "shattered glass", "broken bottle", "broken glass bottle", "broken cup", "drinking glass", "wine glass", "ceramic", "ceramics", "pottery", "mug", "ceramic plate", "깨진유리", "깨진병", "깨진컵", "유리컵", "유리조각", "유리", "도자기", "머그컵", "사기그릇"],
     steps: ["Never put it with glass bottles.", "Wrap the pieces in newspaper so that nobody gets cut.", "Put them in the city's non-burnable waste sack (불연성마대), not in the standard city bag. It holds 20 L and costs 1,000 won at the shops that sell city bags.", "Table glass, or broken glass too big for the sack, is bulky waste with a paid label: 3,000 won on the city's price list."],
     tip: "The ministry's national guide names the standard bag. Anyang has this sack for glass and ceramics. To find a shop that has it, or to ask where to leave it, call the Anyang Urban Corporation: 031-389-5291.",
     koSteps: ["유리병과 함께 내놓지 마세요.", "다치지 않게 신문지 등에 싸세요.", "종량제봉투가 아니라 불연성마대에 넣으세요. 20L 한 장에 1,000원이고 종량제봉투 판매소에서 팝니다.", "식탁유리나 마대에 들어가지 않는 큰 깨진 유리는 대형폐기물입니다. 안양시 수수료는 3,000원이고 납부필증을 붙여야 합니다.", "환경부 전국 지침에는 종량제봉투로 되어 있지만 안양시에는 불연성마대가 따로 있습니다. 파는 곳이나 내놓는 곳은 안양도시공사 031-389-5291에 물어보세요."],
@@ -162,13 +166,13 @@ export const ITEMS = [
     koSteps: ["테이프, 철핀, 비닐 코팅된 부분을 떼세요.", "눌러서 접은 뒤 함께 묶으세요."],
     city: "상자에 붙어 있는 테이프, 철핀을 제거 후 압착하여 운반이 용이하도록 묶음" },
   { id: "styrofoam", en: "Styrofoam", ko: "스티로폼", way: "recycle", source: "sorting",
-    words: ["styrofoam", "foam", "polystyrene", "ice box", "스티로폼", "아이스박스"],
+    words: ["styrofoam", "foam", "polystyrene", "ice box", "스티로폼", "스티로폼박스", "스티로폼상자", "아이스박스"],
     steps: ["Remove labels and anything stuck to it.", "Put it in a bag or tie it."],
     not: "Building insulation and pressed foam such as instant noodle cups are not recyclable.",
     koSteps: ["부착표와 이물질을 떼세요.", "봉투에 담거나 묶어서 내놓으세요.", "건축용 단열재와 컵라면 용기처럼 압축된 스티로폼은 재활용되지 않습니다."],
     city: "이물질 및 부착표 등을 제거한 후 봉투에 담거나 묶어서 배출" },
   { id: "clothes", en: "Clothes", ko: "의류", way: "recycle", source: "sorting",
-    words: ["clothes", "clothing", "shirt", "coat", "jeans", "jacket", "옷", "의류", "겉옷", "외투"],
+    words: ["clothes", "clothing", "shirt", "coat", "jeans", "jacket", "옷", "헌옷", "의류", "겉옷", "외투"],
     steps: ["Wash them.", "Tie them together and bag them so they stay dry."],
     koSteps: ["깨끗이 세탁하세요.", "가지런히 묶어 물에 젖지 않게 봉투에 담아 내놓으세요."],
     city: "깨끗이 세탁한 후 가지런히 묶어 봉투 등에 담아서 물에 젖지 않도록 배출" },
@@ -185,7 +189,7 @@ export const ITEMS = [
     koSteps: ["물기를 최대한 빼세요. 김치처럼 짠 음식은 먼저 물에 헹구세요.", "공동주택은 RFID 종량기에 버리거나, 음식물 봉투에 넣어 전용수거 용기에 버리세요. 단독주택은 봉투에 넣어 전용수거 용기나 문 앞에 내놓으세요."],
     city: "음식물쓰레기는 최대한 수분을 제거한 후 분리배출" },
   { id: "bones", en: "Bones, shells, eggshells, tea bags", ko: "뼈·조개껍데기·계란껍질", way: "bag", source: "food",
-    words: ["bone", "bones", "chicken bones", "shell", "shells", "eggshell", "clam", "tea bag", "nutshell", "seed", "toothpick", "뼈", "조개", "껍데기", "계란껍질", "달걀껍질", "티백", "이쑤시개"],
+    words: ["bone", "bones", "chicken bones", "shell", "shells", "eggshell", "egg shell", "clam", "tea bag", "nutshell", "seed", "toothpick", "뼈", "닭뼈", "생선뼈", "조개", "조개껍데기", "조개껍질", "껍데기", "계란껍질", "달걀껍질", "계란껍데기", "달걀껍데기", "티백", "이쑤시개"],
     steps: ["Put it in the standard city bag (종량제봉투), not with food waste."],
     koSteps: ["음식물쓰레기가 아닙니다. 종량제봉투에 넣으세요."],
     city: "음식물쓰레기가 아닌 것 : 일반종량제봉투에 담아 분리 배출" },
@@ -237,7 +241,7 @@ export const ITEMS = [
     koSteps: [`화면 크기를 확인하세요. 31인치 이상은 한 대부터 무상 방문 수거가 됩니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "30인치 이하는 소형가전이 모두 5개 이상일 때만 방문 수거합니다. 5개 미만이면 동 행정복지센터에 무료로 내세요.", `벽걸이 TV는 미리 철거해 두세요. ${HOME_KO}`, WHOLE_KO],
     not: WHOLE, city: "31인치이상 TV, 모니터 등" },
   { id: "other-appliance", en: "Microwave, dishwasher or other electric appliance", ko: "전자레인지·식기세척기 등 전기 제품", way: "pickup", source: "pickup", also: ["sorting"],
-    words: ["appliance", "electric appliance", "electronics", "oven", "electric oven", "electric stove", "induction", "microwave", "dishwasher", "treadmill", "air purifier", "water purifier", "massage chair", "copier", "가전", "오븐", "인덕션", "전기레인지", "전자레인지", "식기세척기", "러닝머신", "공기청정기", "정수기", "안마의자", "복사기"],
+    words: ["appliance", "electric appliance", "electronics", "oven", "electric oven", "electric stove", "induction", "microwave", "dishwasher", "treadmill", "air purifier", "water purifier", "massage chair", "copier", "가전", "오븐", "인덕션", "전기레인지", "전자레인지", "전자렌지", "식기세척기", "러닝머신", "공기청정기", "정수기", "안마의자", "복사기"],
     steps: [`Measure it: width + height + depth, and weight. 150 cm or more, or 12 kg or more: one is enough for a free pickup. Book at 15990903.or.kr or call 1599-0903, ${HOURS}.`, "Smaller and lighter than that: the pickup takes it only when you have five or more. With fewer, take it to your neighborhood community center (행정복지센터), free.", `Anything fixed or built in has to be taken out before they come. ${HOME}`],
     koSteps: [`가로+세로+높이와 무게를 재세요. 합이 150cm 이상이거나 12kg 이상이면 한 개부터 무상 방문 수거가 됩니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "그보다 작고 가벼우면 5개 이상일 때만 방문 수거합니다. 5개 미만이면 동 행정복지센터에 무료로 내세요.", `고정되거나 빌트인인 제품은 미리 떼어 두세요. ${HOME_KO}`, WHOLE_KO, INK_KO, "안마의자는 수거차가 들어올 수 있는 집 밖에 내놓아야 가져갑니다."],
     not: `${WHOLE} A gas stove goes out as bulky waste.`, tip: `${INK} A massage chair is taken only when it stands outside the home, where the truck can reach it.`,
@@ -405,7 +409,8 @@ export const HOLIDAYS = new Set(`
 2028-10-02 2028-10-03 2028-10-04 2028-10-05 2028-10-09 2028-12-25`.trim().split(/\s+/));
 
 /** Anyang's own districts and neighborhoods. */
-export const HOME_PLACES = "manan|만안|dongan|동안구|bisan|비산|gwanyang|관양|hogye|호계|bakdal|박달|burim|부림동|buheung|부흥동|pyeongan|평안동|gwiin|귀인|daran|달안|galsan|갈산|sinchon-dong|신촌동|chunghun|충훈|byeongmogan|병목안|hohyeon|호현";
+/** Anyang's own names, from the city's pages https://www.anyang.go.kr/main/contents.do?key=281 (its 31 neighborhoods) and key=290 (old village names that are used nowhere else), read on December 26, 2026. */
+export const HOME_PLACES = "myeonghak|명학|seoksu|석수|beomgye|범계|pyeongchon|평촌|indeogwon|인덕원|병목안|담배촌|창박골|찬우물|덕천마을|상록마을|구룡마을|삼막골|연현마을|범고개|수푸루지|샘모루|구름울|동편마을|민배기|구군포|공작마을|꿈마을|샘마을|푸른마을|manan|만안|dongan|동안구|bisan|비산|gwanyang|관양|hogye|호계|bakdal|박달|burim|부림동|buheung|부흥동|pyeongan|평안동|gwiin|귀인|daran|달안|galsan|갈산|sinchon-dong|신촌동|chunghun|충훈|byeongmogan|병목안|hohyeon|호현";
 
 /** Other places people name, so that Anyang's rules are not given for them. The Korean names carry 시 where the bare word means something else. */
 export const OTHER_CITIES = {
@@ -434,6 +439,9 @@ export const ABROAD = {
 };
 /** Names abroad that are also other words: "lima" is a file, "granada" a fruit. */
 export const PLACED = { Lima: "리마에서", Rome: "Roma|로마에서", Porto: "Oporto|포르투", Nice: "니스에서", Valencia: "발렌시아", Granada: "그라나다", Cordoba: "Córdoba", Santiago: "산티아고", "La Paz": "라파스", Panama: "Panamá|파나마", Leon: "León", Bath: "", Turin: "Turín", Florence: "Florencia|피렌체", Venice: "Venecia|베네치아", Japan: "Japón|일본에서", China: "중국에서", Vietnam: "베트남에서", Thailand: "Tailandia|태국에서", Philippines: "the Philippines|Filipinas|필리핀에서", America: "미국에서", "the US": "the USA|the United States|Estados Unidos|EE\\.? ?UU", "the UK": "England|Inglaterra|영국에서", Canada: "Canadá|캐나다에서", Australia: "호주에서", Spain: "España|스페인에서", Mexico: "México|멕시코에서", Peru: "Perú|페루에서", Colombia: "콜롬비아에서", Argentina: "아르헨티나에서", Chile: "칠레에서", Germany: "Alemania|독일에서", France: "Francia|프랑스에서", Italy: "Italia|이탈리아에서", Portugal: "포르투갈에서", India: "인도에서", Indonesia: "인도네시아에서", Russia: "Rusia|러시아에서", Uzbekistan: "우즈베키스탄에서", Mongolia: "몽골에서", Nepal: "네팔에서" };
+
+/** What the city bags cost, one bag, in won, by liters. https://www.anyang.go.kr/main/contents.do?key=4993, read on December 26, 2026. */
+export const BAG_PRICES = { general: [[5, 150], [10, 300], [20, 550], [50, 1400], [75, 2100]], food: [[1.5, 50], [2.5, 80], [5, 150], [10, 300], [20, 550]] };
 
 /**
  * What people ask about that has no tool: the answer is fixed. Each line rests on the page named in its sources,
@@ -476,6 +484,22 @@ export const TOPICS = {
     en: "**Not registered in Korea.** The address report in Article 36 of the Immigration Act is for registered foreign residents. This site has no rule, no last day and no fine for someone who is not registered. Ask the Immigration Contact Center: 1345.",
     ko: "**외국인등록을 하지 않은 경우.** 출입국관리법 제36조의 체류지 변경신고는 등록을 한 외국인이 합니다. 등록하지 않은 분에 대한 규정, 기한, 벌금은 이 사이트에 없습니다. 외국인종합안내센터 1345에 물어보세요.",
     es: "**Sin registro en Corea.** La declaración de dirección del artículo 36 de la Ley de Inmigración es para residentes extranjeros registrados. Este sitio no tiene ninguna norma, plazo ni multa para quien no está registrado. Pregunta al centro de atención de inmigración: 1345." },
+  gas: { sources: ["citygas", "gascompany"],
+    en: "**City gas when you move.** In Anyang the gas comes from Samchully (삼천리), not from the city. Call 1544-3002 before the move and book the visit for the day you leave or move in. They take the request, settle the bill and tell you what you need.",
+    ko: "**이사할 때 도시가스.** 안양의 도시가스는 시청이 아니라 삼천리가 공급합니다. 이사하기 전에 1544-3002에 전화해 나가는 날이나 들어가는 날의 방문을 예약하세요. 요금 정산과 준비할 것도 그곳에서 알려 줍니다.",
+    es: "**El gas de ciudad al mudarte.** En Anyang el gas lo suministra Samchully (삼천리), no la ciudad. Llama al 1544-3002 antes de la mudanza y reserva la visita para el día en que te vas o entras. Allí liquidan la factura y te dicen qué necesitas." },
+  leasecancel: { sources: ["leasecancel"],
+    en: "**A lease that was cancelled.** If it had been reported, report the cancellation (해제) too, within 30 days of the day it is final. The same holds when the deposit or the rent changes. You and the landlord report together. If one refuses, the other can do it alone (Article 6-3). If the lease was never reported, ask the city: 031-8045-7000.",
+    ko: "**임대차 계약이 해제됐을 때.** 이미 신고한 계약이면 해제가 확정된 날부터 30일 안에 해제 신고도 해야 합니다. 보증금이나 차임이 바뀐 때도 같습니다. 임대인과 임차인이 함께 신고하고, 한쪽이 거부하면 혼자 할 수 있습니다(제6조의3). 신고한 적이 없는 계약이면 안양시 031-8045-7000에 물어보세요.",
+    es: "**Un contrato de alquiler anulado.** Si ya estaba declarado, declara también la anulación (해제) en los 30 días siguientes al día en que es definitiva. Lo mismo vale si cambia el depósito o el alquiler. Lo declaráis juntos tú y el propietario. Si uno se niega, puede hacerlo el otro solo (artículo 6-3). Si el contrato nunca se declaró, pregunta a la ciudad: 031-8045-7000." },
+  leaseshop: { sources: ["leasehousing", "leasereport"],
+    en: "**The lease of a shop or an office.** The lease report (주택임대차신고) is for homes. A pure shop or office is no housing lease (주택), so it is not reported this way. If somebody also lives there, ask the city: 031-8045-7000.",
+    ko: "**상가나 사무실 임대차.** 임대차신고는 주택 임대차에만 합니다. 순수한 상가나 사무실은 주택이 아니어서 신고 대상이 아닙니다. 그곳에서 살기도 한다면 안양시 031-8045-7000에 물어보세요.",
+    es: "**El alquiler de un local comercial o una oficina.** La declaración del contrato (주택임대차신고) es para viviendas. Un local comercial puro no es una vivienda, así que no se declara de esta forma. Si alguien vive también allí, pregunta a la ciudad: 031-8045-7000." },
+  pending: { sources: ["foreigners"],
+    en: "**Alien registration not finished yet.** Do not count on 15 days: that rule is for foreigners who are registered. This site has no rule and no last day for the time before. Call the Immigration Contact Center, 1345, now and ask what to do about the new address.",
+    ko: "**외국인등록이 아직 끝나지 않은 경우.** 15일이라는 기한은 등록을 마친 외국인의 것이니 그대로 믿지 마세요. 등록 전의 규정과 기한은 이 사이트에 없습니다. 새 주소를 어떻게 알려야 하는지 지금 외국인종합안내센터 1345에 물어보세요.",
+    es: "**Registro de extranjero aún sin terminar.** No cuentes con los 15 días: esa norma es para extranjeros ya registrados. Este sitio no tiene norma ni plazo para el tiempo anterior. Llama ahora al centro de atención de inmigración, 1345, y pregunta qué hacer con la nueva dirección." },
   apart: { sources: ["pickup"],
     en: "**An appliance that is taken apart or lacks parts.** It is outside the free pickup. The city says what kind of waste it is and what it costs: 031-8045-7000.",
     ko: "**분해했거나 부품이 빠진 가전제품.** 무상수거 대상이 아닙니다. 어떤 폐기물로 버리는지와 수수료는 안양시 031-8045-7000에 물어보세요.",

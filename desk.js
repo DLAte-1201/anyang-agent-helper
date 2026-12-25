@@ -1,6 +1,6 @@
 // The site's rules. The page's own controls and the assistant's actions both call this one object,
 // so they always give the same answer.
-import { ABROAD, HOLIDAY_SPAN, HOLIDAYS, HOME_PLACES, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, PLACED, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
+import { ABROAD, BAG_PRICES, HOLIDAY_SPAN, HOLIDAYS, HOME_PLACES, ITEMS, LINES, MOVE, OTHER_CITIES, PHONES, PLACED, SOURCES, STATIONS, TRANSFER, WAYS } from "./data.js";
 import { ALSO_WORDS, ONLY_WHOLE, TOWNS } from "./towns.js";
 import { BROKEN, NUMBERS, fold, isHangul, mentions, namesOf, tidy } from "./things.js";
 
@@ -112,6 +112,57 @@ export function cityIn(text) {
 export const otherNamed = (text) => (HOME_NAMES.test(text) && CITY_NAMES.find(([, pattern]) => pattern.test(text) && !LEFT(pattern.source).test(text))?.[0]) || "";
 /** Any other town a text names, or "". */
 export const otherTown = (text) => CITY_NAMES.find(([, pattern]) => pattern.test(text))?.[0] || "";
+/** They leave Anyang: water, gas and things are still Anyang's, the reports belong to the next town. */
+export const leavesAnyang = (text) => /\b(?:from|leav\w+|left|out of|de|desde|dejo|dejar|dejamos)\s+anyang\b(?! station)|안양(?:시|집)?(?: 집)?(?:에서|을|를)? ?(?:(?:[가-힣]+(?:으로|로)|[가-힣]{2,4}) ?(?:이사 ?(?:가|나|감|갑|할|하)|가(?=요|는|기|려|면|서|고)|갑니다|옮)|이사 ?(?:가|나)|나가|떠나)/iu.test(text) && !/(?:으로|로) ?(?:이사 ?)?(?:왔|오|와)/.test(text.replace(/안양(?:시)?(?:으로|로)/g, " "));
+
+// ---- A place that no list here holds. It is recognized by its shape, never assumed: the page asks once.
+const NO_VILLAGE = /(?:정리|처리|분리|관리|거리|자리|머리|다리|유리|소리|요리|대리|빨리|멀리|미리|우리|걸이|파리|마리|허리|고리|꼬리|보리|오리|울타리|부스러기|테두리|항아리|사다리|보따리|도토리|삼천리|권리|격리|원리|심리|윤리|조리|진리|승리|물리|논리|둘레|누리|무리|서리|나리|짜리)$/, SHORT_REPAIR = /^(?:.{2,}|집|차|옷|폰)?수리$/;
+/** Islands with a road or a daily ferry: the ending 도 alone is mostly the word "too". */
+const ISLANDS = /^(?:대부|영종|강화|거제|울릉|제주|진|완|영흥|선재|제부|월미|안면|석모|교동|백령|연평|대청|덕적|무의|장봉|욕지|한산|보길|청산|흑산|거문|돌산|가파|마라|우|소록|압해|암태|자은|임자|증|여의|가덕|남해|신지|고금|금일|비금|도초|하의|위|선유|원산|삽시|지심|사량|미륵|오동|금오|추자)도$/;
+const NO_DONG = /(?:이동|자동|수동|운동|행동|활동|작동|전동|공동|변동|연동|진동|감동|노동|냉동|합동|출동|충동|아동|청동|부동|유동|시동|구동|가동|반동|\d동|몇동|우리동|옆동)$/;
+const NO_STATION = /(?:지역|구역|영역|무역|통역|면역|용역|광역|전역|권역|번역|주역|검역|환승역|지하철역|전철역|기차역|가까운역|무슨역|이역|그역|출발역|도착역)$/;
+/** Nouns before "에서" and "사는" that are no town: the counter, the web, a room, a time. */
+const NO_SITE = /(?:집|센터|시청|구청|군청|사무소|동사무소|은행|마트|편의점|가게|상점|매장|회사|학교|병원|약국|공장|창고|사무실|아파트|빌라|오피스텔|원룸|투룸|주택|맨션|기숙사|고시원|건물|상가|단지|방|거실|주방|부엌|욕실|화장실|베란다|마당|옥상|지하|층|현관|복도|밖|안|앞|뒤|옆|위|아래|쪽|곳|데|여기|거기|저기|어디|이곳|그곳|동네|도시|지역|시골|근처|주변|해외|외국|국내|한국|대한민국|우리나라|인터넷|온라인|사이트|홈페이지|누리집|앱|어플|폰|핸드폰|휴대폰|모바일|컴퓨터|카톡|정부|기관|업체|관서|출입국|관리소|관리실|경비실|판매소|세탁소|식당|카페|호텔|시장|이전|이후|중|때|날|일|월|년|주|전|후|시간|사이|가운데|동안|상태|경우|기준|과정|혼자|같이|둘이|셋이|가족|부부|친구|부모님|남편|아내|아이|아들|딸|엄마|아빠|할머니|할아버지|외국인|한국인|주민|시민|세입자|집주인|월세|전세|자가|임대|신혼|이사|계약|신고|봉투|서랍|냉장고|침대|소파|차|버스|지하철|역|길|도로|지금|현재|아직|요즘|오래|처음|계속|잠깐|방금|살림|거|것|제|저|나|우리|24|\d)$/;
+const SHOPS = /^(?:당근|당근마켓|쿠팡|이케아|다이소|중고나라|번개장터|홈플러스|롯데마트|코스트코|지마켓|네이버|유튜브|뉴스|정부24|하이코리아)$/;
+const JOSA = "(?:에서|에|으로|로|은|는|이|가|의|도|랑|하고|과|와|인데|근처|쪽|집|사는|삽니다|살아요)?";
+/** The name of something that looks like a place and is not known here, or "". */
+export function strangePlace(text) {
+  const words = String(text ?? "");
+  if (HOME_NAMES.test(words) || CITY_NAMES.some(([, pattern]) => pattern.test(words))) return "";
+  const hangul = /[가-힣]/.test(words);
+  if (hangul) {
+    const han = /(?:^|[^\p{L}])(\p{Script=Han}{2,})/u.exec(words)?.[1]; if (han) return han;
+    const latin = /(?<![\p{L}\d-])([A-Za-z]{2,}(?: [A-Z][a-z]+)?)(?=에서|에 ?(?:살|사|있|거주)|시(?:에|$| )|주에| 사는| 살)/u.exec(words)?.[1]; if (latin && !/^(?:tv|pc|arc|kt|sk|lg|apt|rfid|online|web|app|ars)$/i.test(latin)) return latin;
+    for (const [, name, kind] of words.matchAll(new RegExp(`(?<![가-힣])([가-힣]{1,5}?(읍|면|리|동|역|섬|도|마을|입구|신도시))${JOSA}(?![가-힣])`, "gu"))) {
+      const stem = name.slice(0, -kind.length), last = stem.charCodeAt(stem.length - 1) - 0xac00, final = last >= 0 ? last % 28 : 0;
+      if (kind === "읍" && !/[없있싶]$/.test(stem)) return name;
+      // "서종면", but not "하면", "살면", "장면".
+      if (kind === "면" && final && final !== 8 && stem.length > 1 && !/(?:있으|없으|앞|뒷|옆|정|측|장|전|반|단|양|냉|평|후|방|쌀국수)$/.test(stem.slice(-1)) || kind === "면" && /면 [가-힣]{1,4}리(?![가-힣])/.test(words) && stem.length > 1) return name;
+      if (kind === "리" && stem.length > 1 && !NO_VILLAGE.test(name) && !SHORT_REPAIR.test(name) && !mentions(name).length) return name;
+      if (kind === "동" && stem.length > 1 && !NO_DONG.test(name)) return name;
+      if (kind === "역" && stem.length > 1 && !NO_STATION.test(name)) return name;
+      if (kind === "섬") return name;
+      if (kind === "도" && ISLANDS.test(name)) return name;
+      if (kind === "마을" && !/^(?:우리|이|그|옆|새|한|온)?$/.test(stem)) return name;
+      if (kind === "입구" && !/(?:아파트|현관|단지|지하철|건물|주차장|빌라|골목|상가)$/.test(stem) && stem) return name;
+      if (kind === "신도시" && stem) return name;
+    }
+    if (/신도시/.test(words)) return /([가-힣]+) ?신도시/.exec(words)?.[1] || "신도시";
+    for (const [, name] of words.matchAll(/(?<![가-힣])([가-힣]{2,6}?)(?:시|군|구)?(?:에서(?:는|도)?(?![가-힣])(?! ?(?:산|샀|구입|구매|주문|받은|받았|가져온|배송))|(?:에)? ?(?:사는|살고|살아|삽니다|거주)(?!던|았))/gu)) if (!NO_SITE.test(name) && !mentions(name).length && !/(?:[은는을를도만의랑]|하고)$/.test(name) && !SHOPS.test(name)) return name;
+    return "";
+  }
+  const named = /\b(?:in|at|en|near) ((?:\p{Lu}[\p{L}'’-]+)(?: \p{Lu}[\p{L}'’-]+)?)/u.exec(words)?.[1];
+  if (named && !NO_PLACE.test(named) && !NO_PLACE.test(named.split(" ")[0]) && !/^(?:English|Spanish|ARC|Apartment|Room|Building|Government|Hikorea|Internet)/i.test(named)) return named;
+  return "";
+}
+
+/** The city bags of the asked kinds: a size that exists with its price, one that does not with the next ones, then the whole row. */
+export function bagPrices(kinds, sizes) {
+  return kinds.map((kind) => ({ kind, rows: BAG_PRICES[kind], asked: sizes.filter((one) => one.kind === kind || !one.kind).map(({ liters }) => {
+    const row = BAG_PRICES[kind].find(([size]) => size === liters);
+    return row ? { liters, price: row[1] } : { liters, near: [BAG_PRICES[kind].findLast(([size]) => size < liters), BAG_PRICES[kind].find(([size]) => size > liters)].filter(Boolean) };
+  }) }));
+}
 /** A town's name as the Korean answer writes it. */
 export const koreanTown = (city) => (OTHER_CITIES[city] || ABROAD[city] || PLACED[city] || "").split("|").map((name) => name.replace(/\(\?=.*|에서$/, "")).find((name) => /^[가-힣]+$/.test(name)) || city;
 export const namesHome = (text) => HOME_NAMES.test(text) && !cityIn(text);
@@ -121,7 +172,10 @@ const NO_TOWN = new Set("a an the my our your his her their this that these thos
 const AT = once((name) => new RegExp(`\\b(?:in|en|at)\\s+(?:central |downtown )?(?:${name})|(?:${name})(?:시|특별시|광역시)?(?: 집)?(?:에서|에 있는)(?! ?[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|온 |전입(?! ?스티커)|옮|쓰던|사용하던|산 |샀|가져온|구입))`, "iu"));
 /** Where the thing to throw away is: {} in Anyang, { city } elsewhere, { ask } when the words leave it open. */
 export function townOf(text) {
-  const words = String(text ?? ""), lives = /안양(?:시)?(?:에|에서)? ?(?:살|사는|거주)|\b(?:live|living|vivo|resident) (?:in|en|of) anyang\b/iu.test(words), here = /\b(?:in|en|at) anyang\b|안양(?:시|역)?(?:에서(?! ?[가-힣]+(?:으로|로) ?(?:이사|가|옮))|에 있|집)/i.test(words);
+  const words = String(text ?? "");
+  // "We leave Anyang for Hanam, the sofa goes before": the errand is in Anyang, unless it is named elsewhere.
+  if (leavesAnyang(words) && !CITY_NAMES.some(([, pattern]) => pattern.test(words) && AT(pattern.source).test(words))) return {};
+  const lives = /안양(?:시)?(?:에|에서)? ?(?:살|사는|거주)|\b(?:live|living|vivo|resident) (?:in|en|of) anyang\b/iu.test(words), here = /\b(?:in|en|at) anyang\b|안양(?:시|역)?(?:에서(?! ?[가-힣]+(?:으로|로) ?(?:이사|가|옮))|에 있|집)/i.test(words);
   for (const [name, pattern] of CITY_NAMES) if (pattern.test(words) && AT(pattern.source).test(words)) {
     if (!here || (lives && !/안양(?:시)?에서 ?(?:버|내놓|폐기)/.test(words) && !new RegExp(`anyang,? (?:and|y)|안양(?:이랑|하고|과)`, "i").test(words))) return { city: name };
     // "In Anyang and in Suwon": the rules of one hold for it alone. Any other pair of towns leaves open where the thing is.
@@ -133,7 +187,9 @@ export function townOf(text) {
   // "I live in Anyang, but my mother's bed is in Jeju": the other town is the place of the errand, unless they came from it.
   if (HOME_NAMES.test(words) && !COMES.test(words)) {
     const other = CITY_NAMES.find(([, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words) && !LEAVES_ONLY.test(words))?.[0];
-    if (other && !new RegExp(`\\bnot (?:in )?(?:${CITY_NAMES.find(([name]) => name === other)[1].source})|(?:${CITY_NAMES.find(([name]) => name === other)[1].source})(?:시)? ?(?:이|가)? ?(?:말고|아니)`, "iu").test(words)) return lives ? { city: other } : { ask: other };
+    // "안양 아파트 … 당진 않겠지만": beside Anyang a bare name counts only as somebody's home or with an ending of place.
+    const placed = other && new RegExp(`(?:${CITY_NAMES.find(([name]) => name === other)[1].source})(?:시|군|구|도)?(?:에서|에|으로|로|역|시|군|구|도| ?(?:사는|살|집|댁|할머니|본가))`, "iu").test(words);
+    if (other && (placed || !/[가-힣]/.test(words) || /친정|본가|시댁|처가|부모님|할머니|할아버지|고향|댁/.test(words)) && !new RegExp(`\\bnot (?:in )?(?:${CITY_NAMES.find(([name]) => name === other)[1].source})|(?:${CITY_NAMES.find(([name]) => name === other)[1].source})(?:시)? ?(?:이|가)? ?(?:말고|아니)`, "iu").test(words)) return lives ? { city: other } : { ask: other };
   }
   if (here) return {};
   const doubt = !HOME_NAMES.test(words) && DOUBTFUL_TOWN.exec(words)?.[1];

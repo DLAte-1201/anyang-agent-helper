@@ -180,7 +180,7 @@ test("the city's mattress prices", () => assert.match(say("mattress"), /single: 
 
 // ---- 5. Another place
 test("a place that is not Anyang gets no Anyang rules, known or not", async () => {
-  for (const text of ["I live in Sokcho. How do I throw away a sofa?", "속초에서 소파 버리는 법", "I live in Atlantis. How do I throw away a sofa?", "역삼동에 살아요. 소파는요?", "Vivo en Yeosu. ¿Cómo tiro un sofá?", "I am moving out of Anyang on January 5. When do I report it?"]) {
+  for (const text of ["I live in Sokcho. How do I throw away a sofa?", "속초에서 소파 버리는 법", "I live in Atlantis. How do I throw away a sofa?", "역삼동에 살아요. 소파는요?", "Vivo en Yeosu. ¿Cómo tiro un sofá?"]) {
     const { result } = await during([text], false, () => act("find_disposal", { item: "sofa" }));
     assert.equal(result.field, "city", text); for (const lang of ["en", "ko", "es"]) assert.doesNotMatch(plainAnswer([ok(result)], lang), /key=|2,000|인터넷 신고완료/, text);
     assert.doesNotMatch(await chat(text, [["find_disposal", { item: "sofa" }]], "Leave it on the curb."), /curb|key=807/, text);
@@ -208,7 +208,7 @@ test("Korean and Spanish answers hold every step in that language", () => {
 test("Spanish names are known, and a Spanish question is answered in Spanish by code", async () => {
   for (const [thing, id] of Object.entries({ "colchón viejo": "furniture", colchon: "furniture", nevera: "large-appliance", "vaso roto": "broken-glass", "botella de vino": "glass-bottle" })) assert.equal(fresh().findDisposal(thing).matches?.[0].id, id, thing);
   const text = await chat("¿Cómo tiro un colchón viejo en Anyang?", [["find_disposal", { item: "mattress" }]], "Pay 7,000 won in cash.");
-  assert.match(text, /^\*\*Colchón\*\*: Residuo voluminoso[^]*individual: 5,000 wones/); assert.doesNotMatch(text, /7,000|Checked against|translation/);
+  assert.match(text, /^\*\*Para casas y cosas en Anyang[^\n]*\n\n\*\*Colchón\*\*: Residuo voluminoso[^]*individual: 5,000 wones/); assert.doesNotMatch(text, /7,000|Checked against|translation/);
 });
 
 // ---- 7. Two errands in one message (a stranger's test of the live page, 25 December: the mattress was lost twice)

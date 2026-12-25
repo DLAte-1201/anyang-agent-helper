@@ -80,9 +80,9 @@ test("rides, refusals, the site's own facts and a pressed Keep button are finish
 test("with no facts, no sentence of a cut reply is shown", async () => {
   const ask = (content, answer) => play(content, { last: half(answer) });
   // Since the fourth check no sentence of the model is shown without facts: a greeting gets the site's own words.
-  assert.match(await ask("hi", "I can help with waste. 1.5 litres of wat"), /^Hello! I can help with how to throw something away[^]*031-8045-7000\.$/);
-  assert.match(await ask("안녕하세요", "쓰레기 배출을 도와드립니다. 그리고 지하"), /^안녕하세요\. 안양에서[^]*031-8045-7000으로 하세요\.$/);
-  assert.match(await ask("so what is it", "Half a sent"), /^I have not looked anything up for that/);
+  assert.match(await ask("hi", "I can help with waste. 1.5 litres of wat"), /^\*\*For homes and things in Anyang[^\n]*\n\nHello! I can help with how to throw something away[^]*031-8045-7000\.$/);
+  assert.match(await ask("안녕하세요", "쓰레기 배출을 도와드립니다. 그리고 지하"), /^\*\*안양에 있는[^\n]*\n\n안녕하세요\. 안양에서[^]*031-8045-7000으로 하세요\.$/);
+  assert.match(await ask("so what is it", "Half a sent"), /^\*\*For homes and things in Anyang[^\n]*\n\nI have not looked anything up for that/);
 });
 
 test("the waste desk reads the bag's Korean name beside every city bag", () => {
@@ -105,7 +105,7 @@ test("what the model invents never reaches the visitor", async () => {
 });
 test("no sentence of the model stands beside the facts, not even one made of their words", async () => {
   const text = await play("Which bag takes the chicken bones?", { desk: [ok(new Desk({ now }).findDisposal("chicken bones"))], uses: "website_find_disposal", last: says("Chicken bones go in the food waste bag.") });
-  assert.doesNotMatch(text, /go in the food waste bag/); assert.match(text, /^\*\*Bones/);
+  assert.doesNotMatch(text, /go in the food waste bag/); assert.match(text, /^\*\*For homes and things in Anyang[^\n]*\n\n\*\*Bones/);
 });
 test("five or more fans are collected at home, fewer go to the community center, for the agents and the button alike", () => {
   const desk = new Desk({ now });
@@ -128,7 +128,7 @@ test("a plan that lacks a detail ends with the question for it", async () => {
   assert.match(text, /Please tell me whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card, and whether you are renting\.$/);
 });
 test("asked to book, the site says first that it cannot", async () => {
-  assert.match(await play("Can you book the sofa pickup for me?", { desk: [sofa()], uses: "website_find_disposal" }), /^This site cannot book/);
+  assert.match(await play("Can you book the sofa pickup for me?", { desk: [sofa()], uses: "website_find_disposal" }), /^\*\*For homes and things in Anyang[^\n]*\n\nThis site cannot book/);
 });
 test("a new question starts a new turn, and small talk may not bring figures of its own", () => {
   const messages = [{ role: "system" }, { role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "user", content: "c" }, calls, tool({})];

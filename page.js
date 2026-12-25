@@ -6,7 +6,7 @@ import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
 import { clearLines, planLines } from "./site-actions.js";
-import { refusalText, rideText, taskText, wasteText } from "./plain.js";
+import { refusalText, rideText, scopeOf, taskText, wasteText } from "./plain.js";
 import { languageOf } from "./visitor.js";
 
 const $ = (id) => document.getElementById(id);
@@ -37,6 +37,7 @@ function drawWaste(result, own = lang) {
   }
   // Two things in one lookup are two answers.
   const shown = result.every ? result.matches : result.matches.slice(0, 1), others = result.matches.slice(shown.length);
+  if (shown.length) box.append(el("p", { className: "scope", lang: own }, scopeOf(own).replaceAll("**", "")));
   for (const item of shown) {
   const text = wasteText(item, own);
   box.append(
