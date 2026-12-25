@@ -135,7 +135,7 @@ save("actions.json", {
   version: 1,
   module: "./site-actions.js",
   network: "anyang_helper",
-  note: "Agents call these as website_<name>. effect irreversible: the page asks the visitor first. effect write: the page asks first when the visitor's own words did not ask for the change.",
+  note: "Agents call these as website_<name>. effect irreversible: the page asks the visitor first. effect write: the page shows where the change goes and what it writes, and the visitor says yes or no.",
   actions: ACTIONS.map(({ name, description, effect, inputSchema }) => ({ name, description, effect, inputSchema })),
 });
 save("links.json", { version: 1, networks: { anyang_helper: {} } });

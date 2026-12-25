@@ -1,6 +1,6 @@
 // Writes the tools' facts as a finished answer, with no model. The page uses it when the model's own reply is empty or cut off.
 
-import { ITEMS, SOURCES } from "./data.js";
+import { ITEMS, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
 import { ITEMS_ES, TASKS_ES, WAYS_ES } from "./spanish.js";
 
 /** "en", "ko" or "es". Any other language gets the English facts. */
@@ -16,17 +16,21 @@ const spanishDate = ({ date }) => { const [year, month, day] = date.split("-").m
 const dateIn = (day, lang) => (lang === "ko" ? koreanDate(day) : lang === "es" ? spanishDate(day) : day.label);
 
 const PROOF = "그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)";
+const LATE_KO = "기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다.";
+const LATE_TASK_KO = "되도록 빨리 관할 출입국·외국인관서에 새 주소를 신고하세요. 기한이 지나 행정복지센터와 시청에서는 이 신고를 받지 않습니다.";
 const KOREAN_TASKS = {
   citizen: "새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다.",
-  foreigner: `새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, ${PROOF}를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다.`,
-  overseas: `새 거소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 국내거소 이전을 신고하세요. 국내거소신고증, 여권, ${PROOF}를 가져가세요. 수수료는 없습니다.`,
-  leaseReport: "보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다.",
+  foreigner: `새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, ${PROOF}를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. ${LATE_KO}`,
+  foreignerLate: `${LATE_TASK_KO} 외국인등록증, 여권, ${PROOF}를 가져가세요.`,
+  overseasLate: `${LATE_TASK_KO} 국내거소신고증, 여권, ${PROOF}를 가져가세요.`,
+  overseas: `새 거소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 국내거소 이전을 신고하세요. 국내거소신고증, 여권, ${PROOF}를 가져가세요. 수수료는 없습니다. ${LATE_KO}`,
+  leaseReport: "보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다.",
   lease: "늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우).",
 };
 const REFUSED = {
-  en: { moveDate: "I could not plan that date. Please tell me the day you move in, with the year.", other: "" },
-  ko: { moveDate: "그 날짜로는 계획을 만들지 못했습니다. 이사하는 날을 연도까지 알려 주세요.", other: "요청을 처리하지 못했습니다. 아무것도 바뀌지 않았습니다." },
-  es: { moveDate: "No he podido planear esa fecha. Dime el día en que te mudas, con el año.", other: "No se ha podido hacer. No ha cambiado nada." },
+  en: { moveDate: "I could not plan that date. Please tell me the day you move in, with the year.", text: "I added nothing. Please write in one message what to put on your list, in your own words.", other: "" },
+  ko: { moveDate: "그 날짜로는 계획을 만들지 못했습니다. 이사하는 날을 연도까지 알려 주세요.", text: "아무것도 추가하지 않았습니다. 목록에 넣을 말을 한 메시지에 그대로 적어 주세요.", other: "요청을 처리하지 못했습니다. 아무것도 바뀌지 않았습니다." },
+  es: { moveDate: "No he podido planear esa fecha. Dime el día en que te mudas, con el año.", text: "No he añadido nada. Escribe en un solo mensaje, con tus palabras, qué poner en tu lista.", other: "No se ha podido hacer. No ha cambiado nada." },
 };
 const DETAILS = {
   en: { moveDay: "the day you move in", status: "whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether you are renting", signed: "the day you signed the lease" },
@@ -45,6 +49,9 @@ const won = (price, lang) => `${price.toLocaleString("en-US")}${pick(lang, " won
 /** The city's own price for the thing, or "". */
 export function feeText(fee, language) {
   if (!fee) return "";
+  // The thing is named, so that two of them in one message do not melt into one.
+  const named = fee.unclear && fee.asked && !/\d{3}|won\b|원/.test(fee.asked) ? pick(codeOf(language), `“${fee.asked}”: `, `“${fee.asked}”: `, `«${fee.asked}»: `) : "";
+  if (fee.unclear) return named + pick(codeOf(language), `The city's price list has no line that surely fits this thing, so I give no price. Look at the list below or ask ${PHONES.city.number}.`, `안양시 수수료표에서 이 물건에 꼭 맞는 줄을 고를 수 없어 금액을 말씀드리지 않습니다. 아래 수수료표를 보거나 ${PHONES.city.number}에 물어보세요.`, `En la lista de precios de la ciudad no hay una línea que corresponda con seguridad a este objeto, así que no doy ningún precio. Mira la lista de abajo o pregunta al ${PHONES.city.number}.`);
   const lang = codeOf(language), size = { en: 0, ko: 1, es: 2 }[lang];
   const rows = fee.rows.map((row) => [row[size], won(row[3], lang)].filter(Boolean).join(lang === "ko" ? " " : ": "));
   return `${pick(lang, "Price on the city's list", "안양시 수수료표", "Precio en la lista de la ciudad")} (${pick(lang, "read December 25, 2026", "2026년 12월 25일 확인", "leída el 25 de diciembre de 2026")}), ${fee[lang]}: ${rows.join("; ")}.`;
@@ -97,13 +104,13 @@ const TASK = { "plan-lease": "lease", "plan-lease-report": "leaseReport" };
 
 /** One task in Korean or Spanish: what to do, and the last day with how it was counted. null for the visitor's own item. */
 export function taskText(task, status, language) {
-  const lang = codeOf(language), planned = TASK[task.id] || (task.id === "plan-report" ? status : "");
+  const lang = codeOf(language), planned = TASK[task.id] || (task.id === "plan-report" ? (task.late && status !== "citizen" ? `${status}Late` : status) : "");
   if (!planned || lang === "en") return null;
   const due = task.due && dateIn(task.due, lang), ko = lang === "ko";
   const lines = [];
-  if (task.due) lines.push(ko ? `기한은 ${due}까지입니다.` : `Hazlo a más tardar el ${due}.`);
+  if (task.due && task.late) lines.push(ko ? `기한은 ${due}까지였습니다.` : `El último día fue el ${due}.`);
+  else if (task.due) lines.push(ko ? `기한은 ${due}까지입니다.` : `Hazlo a más tardar el ${due}.`);
   if (task.signed) lines.push(ko ? `계약한 날인 ${dateIn(task.signed, lang)}부터 셌고, 이사하는 날과는 상관없습니다.` : `Se cuenta desde el día de la firma, ${dateIn(task.signed, lang)}, no desde la mudanza.`);
-  if (task.dayOff) lines.push(ko ? "그날은 쉬는 날이니 그 전에 가거나 온라인으로 신고하세요." : "Ese día es festivo o fin de semana: ve antes o hazlo en línea.");
   if (task.movedDate) lines.push(ko ? `${task.days}일째인 ${dateIn({ date: task.movedDate }, lang)}이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다.` : `El día ${task.days} es ${dateIn({ date: task.movedDate }, lang)}, que no es laborable, así que la ley pasa el último día al siguiente día laborable.`);
   return { text: (ko ? KOREAN_TASKS : TASKS_ES)[planned], due: lines.join(" ") };
 }
@@ -115,7 +122,7 @@ function checklist(result, lang, only = false) {
     const local = taskText(task, result.move?.status, lang), maybe = result.ifRent && TASK[task.id] ? IF_RENT[lang] : "";
     if (local) return maybe + [local.text, local.due].filter(Boolean).join(" ");
     const own = task.id.startsWith("own-") ? pick(lang, "Your own note: ", "직접 적은 항목: ", "Tu propia nota: ") : "";
-    const due = task.due ? pick(lang, `Do it by ${task.due.label}.`, `기한은 ${dateIn(task.due, lang)}까지입니다.`, `Hazlo a más tardar el ${dateIn(task.due, lang)}.`) : task.when ? stop(task.when) : "";
+    const due = task.due && task.late ? `The last day was ${task.due.label}.` : task.due ? pick(lang, `Do it by ${task.due.label}.`, `기한은 ${dateIn(task.due, lang)}까지입니다.`, `Hazlo a más tardar el ${dateIn(task.due, lang)}.`) : task.when ? stop(task.when) : "";
     return maybe + own + [stop(task.text), due, task.note ? stop(task.note) : ""].filter(Boolean).join(" ");
   });
   const day = result.move?.date?.date && result.checklist.some((task) => task.id === "plan-report") ? pick(lang, `Counted from your moving day, ${dateIn(result.move.date, lang)}.`, `이사하는 날인 ${dateIn(result.move.date, lang)}부터 셌습니다.`, `Contado desde el día de la mudanza, ${dateIn(result.move.date, lang)}.`) : "";
@@ -183,7 +190,7 @@ function one({ status, result }, lang, words) {
   if (!result) return "";
   if (result.field === "declined" || result.field === "kept") return [pick(lang, "I left your checklist as it was.", "체크리스트는 바꾸지 않았습니다.", "He dejado tu lista como estaba."), result.preview ? checklist(result.preview, lang, true) : ""].filter(Boolean).join("\n\n");
   if (result.ok === false) return refusalText(result, lang);
-  if (result.matches) return waste(result.matches[0], lang);
+  if (result.matches) return (result.every ? result.matches : result.matches.slice(0, 1)).map((item) => waste(item, lang)).join("\n\n");
   if (result.rides) return route(result, lang);
   if (result.removed) return pick(lang, "Your checklist was deleted.", "체크리스트를 모두 지웠습니다.", "Tu lista se ha borrado.");
   if (result.rules) {
@@ -211,6 +218,28 @@ export function plainAnswer(facts, language = "en", words = null) {
 }
 
 // ---- What the model may say in its own words. Prices, dates, deadlines, offices and numbers come from the data files only.
+
+/** The fixed answers to things no tool covers, for what the message asks. A late report's fine depends on who is late. */
+export function topicsIn(text, status = "") {
+  const found = [], has = (pattern) => pattern.test(text);
+  if (has(/\bwater\b[^.?!]{0,20}\b(?:bills?|fees?|charges?|costs?|meter)\b|\b(?:bills?|pay|settle)\b[^.?!]{0,30}\bwater\b(?! bottle)|(?:상하)?수도 ?(?:요금|세|계량)|\b(?:factura|recibo|cuenta)s?\b[^.?!]{0,20}\bagua\b/i)) found.push("water");
+  const bags = /\bbags?\b|봉투|\bbolsas?\b/i, elsewhereBought = /\b(?:old|other|another|previous|former|last|different) (?:city|town|district|place|address|home|neighbou?rhood)|\b(?:bought|buy|got|used) (?:them )?(?:in|from)\b|\bbags? from\b|\bus(?:e|ing)\b[^.?!]{0,20}\b(?:old|leftover|remaining|previous)\b[^.?!]{0,15}\bbags?\b|(?:쓰던|남은|남았) ?(?:종량제 ?)?봉투|다른 ?(?:시|지역|도시|동네|구|곳)|(?:전|이전|예전)에 ?살던|이사 ?(?:오기 )?전|[가-힣]+에서 ?(?:쓰던|사용하던|산|샀던|가져온|구입한)|\b(?:otra|anterior|antigua) ciudad\b|\bciudad anterior\b|\bbolsas? de (?!basura|pl)\p{Lu}/iu;
+  if (has(bags) && has(elsewhereBought)) found.push("oldbags");
+  if (has(/\bfined?s?\b|\blate (?:fees?|charges?|penalt)|\bpenalt|과태료|벌금|범칙금|\bmultas?\b/i) && has(/\breport|\bregist|\blate\b|\bdeadline|\baddress\b|\bmov|신고|전입|체류지|늦|\bdeclar|\btarde\b|\bmudanza\b|\bplazo\b/i) && !has(/\blease report|임대차 ?신고|\bam fine\b|\bfine with\b/i)) found.push(...(status ? [`fine${status}`] : ["finecitizen", "fineforeigner", "fineoverseas"]));
+  if (has(/확정 ?일자|\bfixed[- ]date|\bstamp\b|\bsello\b/i) && has(/\bonline\b|\binternet\b|\bwebsite\b|\bgov\.?kr\b|정부24|온라인|인터넷|\ben línea\b|\bpor internet\b/iu)) found.push("stamponline");
+  return found;
+}
+export function topicsText(ids, language) {
+  const lang = codeOf(language);
+  return ids.length ? [...ids.map((id) => TOPICS[id][lang]), sourcesOf(ids.flatMap((id) => TOPICS[id].sources).map((name) => SOURCES[name]), lang)].join("\n\n") : "";
+}
+
+// Errands people bring to a city office that this site holds nothing about.
+const OUTSIDE = /\b(?:birth|newborn|regist\w* (?:my|our|a|the) (?:\w+ )?(?:baby|son|daughter|child)|marriage|marry|wedding|divorce|death|funeral|passport|visa (?:extension|renewal)|extend my visa|driv(?:er'?s|ing) licen[cs]e|health insurance|pension|tax(?:es)?|school|kindergarten|day ?care|parking|electric(?:ity)? bill|gas bill|internet (?:line|contract|provider)|bank account|seal certificate|dog|cat (?:regist|licen)|pet registration|job|library)\b|출생|출산|혼인|결혼 ?신고|이혼|사망|장례|여권|비자 ?연장|운전면허|건강보험|국민연금|세금|재산세|주민세|학교|유치원|어린이집|주차|전기 ?요금|가스 ?요금|인감|반려동물 ?등록|도서관|통장 ?개설|\b(?:nacimiento|recién nacid[oa]|matrimonio|divorcio|defunción|pasaporte|renovar (?:mi |el )?visado|carné de conducir|seguro (?:médico|de salud)|impuestos?|escuela|colegio|guardería|aparcamiento|biblioteca)\b/iu;
+export const asksOutside = (text) => OUTSIDE.test(text);
+const PART = { en: "**The other part of your question.** ", ko: "**질문의 다른 부분.** ", es: "**La otra parte de tu pregunta.** " };
+/** The fixed referral. `beside`: other parts of the same message were answered. */
+export const noFacts = (language, beside = false) => { const lang = codeOf(language); return (beside ? PART[lang] : "") + NO_FACTS[lang]; };
 
 /** What is still missing when the visitor asked for a moving plan and none was made, or "". */
 export function stillNeeded(words, language) {

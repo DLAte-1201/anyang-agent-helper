@@ -33,7 +33,9 @@ function drawWaste(result, own = lang) {
     box.append(el("p", { className: "error", lang: own }, refusalText(result, own)));
     return;
   }
-  const [item, ...others] = result.matches;
+  // Two things in one lookup are two answers.
+  const shown = result.every ? result.matches : result.matches.slice(0, 1), others = result.matches.slice(shown.length);
+  for (const item of shown) {
   const text = wasteText(item, own);
   box.append(
     el("article", { className: `label ${item.wayId}`, lang: own },
@@ -44,6 +46,7 @@ function drawWaste(result, own = lang) {
       el("blockquote", {}, ko(item.city), " ", links([item.source, item.fee?.page, ...item.more].filter(Boolean), own)),
     ),
   );
+  }
   if (others.length) {
     box.append(el("p", { className: "others" }, word("other", 0, own), " ", ...others.flatMap((other, i) => {
       const pick = el("button", { type: "button", className: "link" }, wasteText(other, own).name);
@@ -79,7 +82,7 @@ function drawRide() {
 function taskBody(task, status) {
   const local = taskLines(task, status);
   const day = local ? (local.due ? el("b", { className: "when" }, local.due) : null)
-    : task.due ? el("time", { dateTime: task.due.date }, lang === "en" ? `By ${task.due.label}` : task.due.date) : task.when ? el("b", { className: "when" }, task.when) : null;
+    : task.due ? el("time", { dateTime: task.due.date }, lang === "en" ? `${task.late ? "The last day was" : "By"} ${task.due.label}` : task.due.date) : task.when ? el("b", { className: "when" }, task.when) : null;
   return [day, !local && task.note ? el("p", {}, task.note) : null, task.source ? el("p", {}, links([task.source, ...(task.more || [])])) : null];
 }
 

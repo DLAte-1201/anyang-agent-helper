@@ -57,7 +57,7 @@ test("after a no, another call writes nothing in that turn, also when the words 
     assert.match(question({ action: "clear_checklist", arguments: { expectedVersion: shared.version } }).refusal, /said no/);
     assert.equal(JSON.stringify(shared.tasks), before);
     // The next message is a new turn.
-    visitor.messages = [...wish, "Add buy bin bags to my list"];
+    visitor.messages = [...wish, "Add buy bin bags to my list"]; visitor.confirm = async (one) => { assert.equal(one.asked, true); return true; };
     assert.equal((await act("add_checklist_item", { text: "buy bin bags" })).ok, true);
   });
   assert.equal(asked.length, 1); empty();
@@ -125,7 +125,7 @@ test(`${SENTENCES.length} sentences with negations and mixed statuses`, () => {
 test("the day of signing is not the moving day", async () => {
   const words = read("I signed the lease on January 7, 2027. I'm a Korean citizen and I rent. Make my checklist.");
   assert.deepEqual([words.dates, words.signed], [[], "2027-01-07"]);
-  const both = read("1월 7일에 계약했고 1월 29일에 이사해요."); assert.deepEqual([both.dates, both.signed], [["2027-01-29"], "2027-01-07"]);
+  const both = read("12월 7일에 계약했고 1월 29일에 이사해요."); assert.deepEqual([both.dates, both.signed], [["2027-01-29"], "2026-12-07"]);
   empty();
   const signed = new Date(shared.today() + 5 * 86_400_000).toISOString().slice(0, 10);
   const { result } = await during([`I signed the lease on ${signed}. I'm a Korean citizen and I rent. Make my checklist.`], true, () => act("plan_move", { moveDate: signed, weekday: "not_said", status: "citizen", home: "rents" }));
@@ -142,10 +142,10 @@ test("a missing detail is one short question, never a guess", async () => {
 });
 test("the lease report is counted from signing", () => {
   const [, lease] = fresh().previewMove({ moveDate: "2027-01-29", status: "citizen", renting: true, signed: "2027-01-07" }).checklist;
-  assert.equal(lease.due.date, "2027-02-06"); assert.match(lease.note, /Counted from the day you signed, Thu, Jan 7, 2027, not from the move\. Sat, Feb 6, 2027 is a day off/);
+  assert.equal(lease.due.date, "2027-02-10"); assert.match(lease.note, /Counted from the day you signed, Thu, Jan 7, 2027, not from the move\. Day 30 is Sat, Feb 6, 2027, a day off/);
   assert.equal(fresh().previewMove({ moveDate: "2027-01-29", status: "citizen", renting: true }).checklist[1].due, null);
   const text = plainAnswer([ok({ ...fresh().getPlan(), leaseCase: fresh().leaseTask("2027-01-07") })], "en", read("I signed the lease on January 7, 2027. Do I have to report the lease?"));
-  assert.match(text, /Do it by Sat, Feb 6, 2027/); assert.doesNotMatch(text, /Korean citizens have/);
+  assert.match(text, /Do it by Wed, Feb 10, 2027/); assert.doesNotMatch(text, /Korean citizens have/);
 });
 
 test("a list wished for with the signing day only: the lease is dated, the moving day is asked for", async () => {

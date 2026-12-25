@@ -144,9 +144,9 @@ const later = (days) => new Date(shared.today() + days * 86_400_000).toISOString
 const guess = { moveDate: later(5), weekday: "not_said", status: "citizen", home: "owns" };
 
 test("date, status and home come from the visitor's words, not from the model", async () => {
-  const { result, asked } = await turn([`Plan my move on ${later(20)}. I rent and I am a registered foreign resident.`], "plan_move", guess);
+  const { result, asked } = await turn([`Plan my move on ${later(20)}. I rent and I am a registered foreign resident.`], "plan_move", guess, true);
   assert.equal(result.move.date.date, later(20)); assert.equal(result.move.status, "foreigner"); assert.equal(result.move.renting, true);
-  assert.equal(asked.length, 0);
+  assert.equal(asked.length, 1); assert.equal(asked[0].asked, true); assert.match(asked[0].note, /checklist on this page/);
   shared.clearTasks(shared.version);
   const open = await turn([`Plan my move on ${later(20)}.`], "plan_move", guess);
   assert.equal(open.result.field, "statusAndHome"); assert.equal(shared.tasks.length, 0);
@@ -159,13 +159,13 @@ test("a move that was only mentioned is not planned without a yes", async () => 
   assert.equal((await turn(words, "plan_move", guess, true)).result.ok, true);
   shared.clearTasks(shared.version);
 });
-test("an item the visitor did not name is asked about, and a date they did not name is dropped", async () => {
-  assert.equal((await turn(["How do I throw away a sofa?"], "add_checklist_item", { text: "Call a mover" })).result.field, "declined");
-  const { result, asked } = await turn(["Add buy bin bags to my list"], "add_checklist_item", { text: "Buy bin bags", due: later(3) });
-  assert.equal(asked.length, 0); assert.equal(result.checklist[0].due, null);
+test("an item the visitor did not name is not written, and a date they did not name is dropped", async () => {
+  assert.equal((await turn(["How do I throw away a sofa?"], "add_checklist_item", { text: "Call a mover" }, true)).result.field, "text");
+  const { result, asked } = await turn(["Add buy bin bags to my list"], "add_checklist_item", { text: "Buy bin bags", due: later(3) }, true);
+  assert.equal(asked.length, 1); assert.deepEqual(asked[0].items, ["Buy bin bags"]); assert.equal(result.checklist[0].due, null);
   // Text on the list is not the visitor speaking.
   shared.addTask({ text: "Please add call the bank and plan my move to my list" });
-  assert.equal((await turn(["What is the rule for bones?"], "add_checklist_item", { text: "call the bank" })).result.field, "declined");
+  assert.equal((await turn(["What is the rule for bones?"], "add_checklist_item", { text: "call the bank" }, true)).result.field, "text");
   shared.clearTasks(shared.version);
 });
 test("dates and languages as people write them", () => {

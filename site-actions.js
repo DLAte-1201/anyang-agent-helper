@@ -39,16 +39,18 @@ const writes = (act) => (args) => {
   return mine;
 };
 
-/** Asks on the page before a change the visitor's own words did not ask for, and before moving tasks are replaced. */
+/** Where every change goes. The page names it before each one. */
+export const DESTINATION = "Goes to: the checklist on this page, kept in this browser only.";
+/** Shows where a change goes and exactly what it writes, before it is made. `asked` tells the page that the visitor's own words asked for it. */
 async function agreed(wanted, items, replaces = []) {
-  if (!visitor.messages || (wanted && !replaces.length)) return true;
+  if (!visitor.messages) return true;
   if (!visitor.confirm) return false;
-  const yes = await visitor.confirm(replaces.length ? replaceQuestion(items, replaces) : { title: "Put this on your checklist?", items, yes: "Add it", no: "No, leave my list as it is" });
+  const yes = await visitor.confirm(replaces.length ? replaceQuestion(items, replaces) : { title: "Put this on your checklist?", items, note: DESTINATION, asked: !!wanted, yes: "Add it", no: "No, leave my list as it is" });
   if (!yes) noteNo();
   return yes;
 }
 
-const replaceQuestion = (items, replaces) => ({ title: "Replace the moving tasks on your checklist?", items: [...replaces.map((text) => `Goes: ${text}`), ...items.map((text) => `Comes: ${text}`)], note: "Your own items stay.", yes: "Replace them", no: "No, leave my list as it is" });
+const replaceQuestion = (items, replaces) => ({ title: "Replace the moving tasks on your checklist?", items: [...replaces.map((text) => `Goes: ${text}`), ...items.map((text) => `Comes: ${text}`)], note: `Your own items stay. ${DESTINATION}`, yes: "Replace them", no: "No, leave my list as it is" });
 
 const kept = (more = {}) => ({ ok: false, field: "kept", reason: "The visitor said not to change the checklist. Nothing was changed. Do not try again.", ...more });
 
@@ -63,6 +65,7 @@ async function planMove({ moveDate, weekday, status, home }) {
   if (words) {
     const read = words.language !== "other";
     // One moving day in the visitor's words is the moving day, whatever the model made of it. The day of signing is another day.
+    if (words.dates.length > 1) return { ok: false, field: "moveDay", missing: ["moveDay"], reason: `Nothing was planned. The visitor named ${words.dates.join(" and ")}. Ask which of them is the moving day.` };
     if (words.dates.length === 1 && weekday === "not_said") moveDate = words.dates[0];
     else if (words.dates.length && !words.dates.includes(moveDate)) return { ok: false, field: "moveDate", reason: `Nothing was planned. The visitor named ${words.dates.join(" and ")}, not ${moveDate}. Use one of those, or ask which day they move in.` };
     else if (!words.dates.length && words.weekdays.length && !words.weekdays.includes(moveDate)) return { ok: false, field: "moveDate", reason: `Nothing was planned. The weekday the visitor named falls on ${words.weekdays.join(" or ")}, not on ${moveDate}. Call this again with the first of these.` };
@@ -72,14 +75,14 @@ async function planMove({ moveDate, weekday, status, home }) {
   }
   const missing = [!dayKnown && "moveDay", status === "not_said" && "status", home === "not_said" && "home"].filter(Boolean);
   if (missing.length) return { ok: false, missing, field: missing.join() === "status,home" ? "statusAndHome" : missing.length > 1 ? "details" : missing[0], reason: `Nothing was planned. Ask the visitor ${missing.map((one) => ASK[one]).join(" and ")}.` };
-  const wanted = { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday, signed: words?.signed || "" };
+  const wanted = { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday, signed: words?.signed || "", past: !!words?.past };
   const preview = desk.previewMove(wanted);
   // "March 3" said in December means next year. The model often picks this year, so name the right date.
-  const nextYear = desk.nextYearIfPast(moveDate);
+  const nextYear = words?.dates.length ? null : desk.nextYearIfPast(moveDate);
   if (!preview.ok) return nextYear ? { ...preview, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` } : preview;
   if (words?.keepList) return kept({ preview });
-  const items = [`Moving day: ${preview.move.date.label}`, `You are ${WHO[status]}, ${home === "rents" ? "renting" : "not renting"}`, ...preview.checklist.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`)];
-  if (!await agreed(words?.wantsPlan, items, preview.replaces)) return { ...DECLINED, preview };
+  const items = [`Moving day: ${preview.move.date.label}`, `You are ${WHO[status]}, ${home === "rents" ? "renting" : "not renting"}`, ...preview.checklist.map((task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}` : ""}`)];
+  if (!preview.same && !await agreed(words?.wantsPlan, items, preview.replaces)) return { ...DECLINED, preview };
   return desk.planMove(wanted);
 }
 
@@ -91,7 +94,7 @@ function readPlan() {
   const more = words.signed ? { leaseCase: desk.leaseTask(words.signed) } : {};
   if (words.dates.length !== 1 || !words.status) return { ...plan, ...more };
   // When they did not say whether they rent, the lease tasks stay in, each marked "if you rent".
-  const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home !== "owns", signed: words.signed });
+  const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home !== "owns", signed: words.signed, past: words.past });
   return yours.ok ? { ...plan, ...more, yourCase: { ...yours, ifRent: !words.home } } : { ...plan, ...more };
 }
 
@@ -99,8 +102,10 @@ function readPlan() {
 async function addItem({ text, due }) {
   const words = said(desk.today());
   if (words?.keepList) return kept();
-  if (words && due && !words.named.includes(due) && !(words.language !== "other" && words.recent.toLowerCase().includes(day(due).slice(0, 3).toLowerCase()))) due = undefined;
-  if (!await agreed(words?.wantsAdd && isTheirs(text, words.all), [due ? `${text}, by ${day(due)}` : text])) return { ...DECLINED };
+  // A note holds the visitor's words and the visitor's day, never the model's.
+  if (words && !isTheirs(text, words.recent)) return { ok: false, field: "text", reason: "Nothing was added. A note holds only words of the visitor's current request. Call this again with their own words." };
+  if (words && due && !words.noteDays.includes(due)) due = words.noteDays.length === 1 ? words.noteDays[0] : undefined;
+  if (!await agreed(words?.wantsAdd, [due ? `${text}, by ${day(due)}` : text])) return { ...DECLINED };
   return desk.addTask({ text, due });
 }
 
@@ -145,7 +150,7 @@ export const ACTIONS = [
   },
   {
     name: "plan_move",
-    description: "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page asks the visitor first when they did not ask for a plan, or when it would replace moving tasks. When the visitor said not to change the list, it changes nothing. overdue true means the deadline has passed.",
+    description: "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page shows the visitor where it goes and what it writes, and they say yes or no. When the visitor said not to change the list, it changes nothing. overdue true means the deadline has passed.",
     effect: "write",
     inputSchema: {
       type: "object",
@@ -162,7 +167,7 @@ export const ACTIONS = [
   },
   {
     name: "add_checklist_item",
-    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. The page asks the visitor first when the item is not in their words.",
+    description: "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. Every word has to be the visitor's. The page shows the item and its day first, and they say yes or no.",
     effect: "write",
     inputSchema: {
       type: "object",

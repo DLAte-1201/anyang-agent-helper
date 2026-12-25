@@ -28,6 +28,12 @@ export const SOURCES = {
   stampfee: { title: "Court rule on the lease stamp and its fee", url: "https://www.law.go.kr/법령/주택임대차계약증서의확정일자부여및정보제공에관한규칙" },
   leasereport: { title: "Ministry of Land: lease report", url: "https://rtms.molit.go.kr/main/serviceInfo.do" },
   lastday: { title: "Civil Act, Article 161: a last day on a day off", url: "https://www.law.go.kr/법령/민법/제161조" },
+  leaselast: { title: "Bupyeong-gu: lease report, a last day on a day off, and what counts as the report", url: "https://www.icbp.go.kr/main/civil/property/lease.jsp" },
+  late: { title: "Ministry of Justice: guide for local offices, page 78 (late reports go to immigration)", url: "https://www.immigration.go.kr/bbs/immigration/47/465762/download.do" },
+  latefine: { title: "Easy Law: address report of foreign workers and its fine", url: "https://www.easylaw.go.kr/CSA/template/hwp/csm/2042/4-1-1-1/parsed/content.view.html" },
+  registeract: { title: "Resident Registration Act, Article 40", url: "https://www.law.go.kr/법령/주민등록법/제40조" },
+  water: { title: "Anyang waterworks: questions and answers", url: "https://waterpay.anyang.go.kr/ncoe/board/boardFAQ.do" },
+  oldbags: { title: "Anyang City: city bags, sticker for new residents", url: "https://www.anyang.go.kr/main/contents.do?key=4993" },
 };
 
 export const PHONES = {
@@ -37,6 +43,8 @@ export const PHONES = {
   recycling: { name: "Anyang City recycling team", number: "031-8045-5753" },
   bags: { name: "Anyang Urban Corporation, city bags and sacks", number: "031-389-5291" },
   government: { name: "Government help line for every city", number: "110" },
+  water: { name: "Anyang water bill team", number: "031-8045-2445" },
+  emergency: { name: "Fire and ambulance", number: "119" },
 };
 
 /** How each kind of waste leaves the house. */
@@ -54,8 +62,8 @@ export const WAYS = {
 
 const BULKY_STEPS = [
   "Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000.",
-  "Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료.",
-  "Apartments: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags.",
+  "Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item.",
+  "Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags.",
   "Collection runs Tuesday to Friday. Items without a label are not collected.",
 ];
 const BULKY_KO = [
@@ -68,6 +76,9 @@ const HOURS = "Monday to Friday 08:00 to 18:00, closed 12:00 to 13:00, on public
 const HOURS_KO = "월요일부터 금요일 08:00~18:00이고 12:00~13:00, 공휴일, 대체공휴일, 5월 1일은 쉽니다";
 const HOME = "The crew comes into your home, so someone has to be there. Collection days depend on the area.";
 const HOME_KO = "집 안에서 수거할 때는 사람이 있어야 합니다. 수거 요일은 지역마다 다릅니다.";
+const WHOLE_KO = "분해되거나 절단된 가전, 가스나 기름을 쓰는 제품은 무상 방문 수거를 하지 않습니다.";
+const INK_KO = "프린터와 복사기는 잉크와 토너를 미리 빼서 새지 않게 밀봉하세요.";
+const INK = "Take ink and toner out of a printer or copier first and seal them.";
 const WHOLE = "Appliances that are broken into parts are not collected, and neither is anything that runs on gas or oil.";
 const BULKY_CITY = "대형생활폐기물 신청 후 폐기물품에 납부필증을 필히 부착하여 배출해주시기 바랍니다.";
 
@@ -83,7 +94,7 @@ export const ITEMS = [
     words: ["plastic", "container", "tub", "tupperware", "shampoo", "shampoo bottle", "detergent bottle", "lotion bottle", "coloured bottle", "colored bottle", "플라스틱", "용기", "샴푸통", "유색페트병", "유색병"],
     steps: ["Empty it and rinse it.", "Take off labels, and a pump with a metal spring in it.", "Press it flat if you can."],
     not: "Ashtrays, tableware, ceramics and toys do not count as recyclable plastic.",
-    koSteps: ["내용물을 비우고 물로 헹구세요.", "라벨과, 안에 철제 스프링이 든 펌프를 떼세요.", "가능하면 눌러서 부피를 줄이세요."],
+    koSteps: ["내용물을 비우고 물로 헹구세요.", "라벨과, 안에 철제 스프링이 든 펌프를 떼세요.", "가능하면 눌러서 부피를 줄이세요.", "재떨이, 식기, 도자기, 장난감은 플라스틱으로 재활용되지 않습니다."],
     city: "가능하면 압착하여 부피 축소" },
   { id: "can", en: "Drink or food can", ko: "캔", way: "recycle", source: "sorting",
     words: ["can", "tin", "aluminium", "aluminum", "beer can", "캔", "알루미늄", "통조림"],
@@ -183,7 +194,7 @@ export const ITEMS = [
     words: ["hanger", "clothes hanger", "coat hanger", "plastic hanger", "wire hanger", "metal hanger", "wooden hanger", "철제옷걸이", "플라스틱옷걸이", "옷걸이"],
     steps: ["Disposable hangers, such as the thin wire ones from a dry cleaner, go in the standard city bag (종량제봉투). You can also ask the dry cleaner to take them back.", "A solid hanger made to be used again, all of metal, is scrap metal: put it out for recycling, in a bag or tied with string.", "A hanger made of one plastic only goes with plastic recycling.", "Mixed materials: take them apart and sort each part. If you cannot, use the standard city bag."],
     tip: "A standing coat rack is bulky waste and needs a label.",
-    koSteps: ["세탁소에서 주는 얇은 철사 옷걸이 같은 1회용 옷걸이는 종량제봉투에 넣으세요. 세탁소에 물어보고 돌려줘도 됩니다.", "계속 쓰도록 만든, 전체가 쇠로 된 옷걸이는 고철입니다. 봉투에 넣거나 끈으로 묶어 재활용으로 내놓으세요.", "한 가지 플라스틱으로만 된 옷걸이는 플라스틱으로 내놓으세요.", "여러 재질이 섞였으면 재질별로 나누세요. 나누기 어려우면 종량제봉투에 넣으세요."],
+    koSteps: ["세탁소에서 주는 얇은 철사 옷걸이 같은 1회용 옷걸이는 종량제봉투에 넣으세요. 세탁소에 물어보고 돌려줘도 됩니다.", "계속 쓰도록 만든, 전체가 쇠로 된 옷걸이는 고철입니다. 봉투에 넣거나 끈으로 묶어 재활용으로 내놓으세요.", "한 가지 플라스틱으로만 된 옷걸이는 플라스틱으로 내놓으세요.", "여러 재질이 섞였으면 재질별로 나누세요. 나누기 어려우면 종량제봉투에 넣으세요.", "세워 두는 옷걸이(행거)는 대형폐기물이고 납부필증을 붙여야 합니다."],
     city: "이불, 쿠션, 방석, 스펀지, 1회용 옷걸이 등은 ⇒ 종량제봉투에 배출" },
   { id: "bedding", en: "Bedding, cushion or sponge", ko: "이불·쿠션·방석", way: "bag", source: "sorting", also: ["fees3"],
     words: ["bedding", "blanket", "duvet", "quilt", "cushion", "pillow", "sponge", "이불", "쿠션", "방석", "베개", "스펀지"],
@@ -192,13 +203,13 @@ export const ITEMS = [
     koSteps: ["종량제봉투에 넣어 내놓으세요.", "봉투에 들어가지 않는 이불은 대형폐기물로 신청할 수 있습니다. 안양시 수수료표에 이불류가 있습니다."],
     city: "이불, 쿠션, 방석, 스펀지, 1회용 옷걸이 등은 ⇒ 종량제봉투에 배출" },
   { id: "furniture", en: "Furniture", ko: "가구", way: "bulky", source: "bulky", also: ["fees"],
-    words: ["furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
+    words: ["furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "bed frame", "bed with mattress", "crib", "crib with mattress", "baby bed", "crib mattress", "baby mattress", "stone bed", "stone sofa", "computer desk", "conference table", "아기침대", "아기침대매트리스", "돌침대", "돌소파", "침대틀", "침대프레임", "컴퓨터책상", "회의용책상", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, not: "The free pickup line, 1599-0903, takes appliances only. It does not take furniture.", city: BULKY_CITY },
   { id: "mirror", en: "Mirror, frame, carpet or wood", ko: "거울·액자·카펫·목재", way: "bulky", source: "bulky", also: ["sorting", "fees3"],
     words: ["mirror", "frame", "carpet", "rug", "wood", "glass table top", "baby walker", "거울", "액자", "카펫", "목재", "나무", "식탁유리", "판유리", "보행기"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, city: "거울, 식탁유리, 액자, 카펫, 목재, 보행기 등은 ⇒ 대형폐기물 스티커를 구입하여 부착 배출" },
   { id: "other-bulky", en: "Piano, bicycle, tire, suitcase or other large thing", ko: "피아노·자전거·타이어·여행가방", way: "bulky", source: "bulky", also: ["fees3"],
-    words: ["piano", "bicycle", "bike", "tire", "tyre", "suitcase", "stroller", "car seat", "toilet", "bathtub", "cat tower", "drying rack", "coat rack", "wheelchair", "ironing board", "fish tank", "피아노", "자전거", "타이어", "여행가방", "캐리어", "유모차", "카시트", "변기", "욕조", "캣타워", "빨래건조대", "휠체어", "다리미판", "수족관"],
+    words: ["piano", "bicycle", "bike", "tire", "tyre", "suitcase", "stroller", "car seat", "tricycle", "potty", "standing coat rack", "clothes rack", "toilet", "bathtub", "cat tower", "drying rack", "coat rack", "wheelchair", "ironing board", "fish tank", "피아노", "자전거", "타이어", "여행가방", "캐리어", "유모차", "카시트", "세발자전거", "유아용변기", "행거", "스탠드옷걸이", "변기", "욕조", "캣타워", "빨래건조대", "휠체어", "다리미판", "수족관"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, not: "The free pickup line, 1599-0903, takes electric appliances only.", city: BULKY_CITY },
   { id: "gas-appliance", en: "Gas stove, gas oven, gas heater or boiler", ko: "가스레인지·보일러", way: "bulky", source: "bulky", also: ["fees2", "fees3", "pickup"],
     words: ["gas stove", "gas range", "gas oven", "gas cooker", "gas burner", "gas boiler", "boiler", "gas heater", "stove", "cooker", "가스레인지", "가스렌지", "가스오븐", "보일러", "가스보일러", "가스난로"],
@@ -213,19 +224,19 @@ export const ITEMS = [
   { id: "large-appliance", en: "Fridge, washing machine or air conditioner", ko: "냉장고·세탁기·에어컨", way: "pickup", source: "pickup",
     words: ["fridge", "refrigerator", "freezer", "washing machine", "washer", "dryer", "clothes dryer", "air conditioner", "aircon", "냉장고", "냉동고", "세탁기", "건조기", "에어컨"],
     steps: [`Book a free pickup at 15990903.or.kr or call 1599-0903, ${HOURS}.`, `One item is enough. ${HOME}`, "Empty it first. Anything fixed, such as an air conditioner, has to be taken down before they come."],
-    koSteps: [`15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. ${HOURS_KO}.`, `한 개부터 됩니다. ${HOME_KO}`, "안에 든 것을 비우세요. 에어컨처럼 고정된 제품은 미리 철거되어 있어야 합니다."],
+    koSteps: [`15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. ${HOURS_KO}.`, `한 개부터 됩니다. ${HOME_KO}`, "안에 든 것을 비우세요. 에어컨처럼 고정된 제품은 미리 철거되어 있어야 합니다.", WHOLE_KO],
     not: `${WHOLE} Furniture is not either.`,
     city: "단일 품목 : 1개 부터 가능" },
   { id: "tv", en: "TV or monitor", ko: "TV·모니터", way: "pickup", source: "pickup", also: ["sorting"],
     words: ["tv", "television", "monitor", "computer monitor", "screen", "텔레비전", "티비", "모니터"],
     steps: [`Look up the screen size. 31 inches or more: one is enough for a free pickup. Book at 15990903.or.kr or call 1599-0903, ${HOURS}.`, "30 inches or less: the pickup takes it only when you have five or more small appliances. With fewer, take it to your neighborhood community center (행정복지센터), free.", `Take a wall TV down before they come. ${HOME}`],
-    koSteps: [`화면 크기를 확인하세요. 31인치 이상은 한 대부터 무상 방문 수거가 됩니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "30인치 이하는 소형가전이 모두 5개 이상일 때만 방문 수거합니다. 5개 미만이면 동 행정복지센터에 무료로 내세요.", `벽걸이 TV는 미리 철거해 두세요. ${HOME_KO}`],
+    koSteps: [`화면 크기를 확인하세요. 31인치 이상은 한 대부터 무상 방문 수거가 됩니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "30인치 이하는 소형가전이 모두 5개 이상일 때만 방문 수거합니다. 5개 미만이면 동 행정복지센터에 무료로 내세요.", `벽걸이 TV는 미리 철거해 두세요. ${HOME_KO}`, WHOLE_KO],
     not: WHOLE, city: "31인치이상 TV, 모니터 등" },
   { id: "other-appliance", en: "Microwave, dishwasher or other electric appliance", ko: "전자레인지·식기세척기 등 전기 제품", way: "pickup", source: "pickup", also: ["sorting"],
-    words: ["appliance", "electric appliance", "electronics", "oven", "electric oven", "electric stove", "induction", "microwave", "dishwasher", "treadmill", "air purifier", "water purifier", "copier", "가전", "오븐", "인덕션", "전기레인지", "전자레인지", "식기세척기", "러닝머신", "공기청정기", "정수기", "복사기"],
+    words: ["appliance", "electric appliance", "electronics", "oven", "electric oven", "electric stove", "induction", "microwave", "dishwasher", "treadmill", "air purifier", "water purifier", "massage chair", "copier", "가전", "오븐", "인덕션", "전기레인지", "전자레인지", "식기세척기", "러닝머신", "공기청정기", "정수기", "안마의자", "복사기"],
     steps: [`Measure it: width + height + depth, and weight. 150 cm or more, or 12 kg or more: one is enough for a free pickup. Book at 15990903.or.kr or call 1599-0903, ${HOURS}.`, "Smaller and lighter than that: the pickup takes it only when you have five or more. With fewer, take it to your neighborhood community center (행정복지센터), free.", `Anything fixed or built in has to be taken out before they come. ${HOME}`],
-    koSteps: [`가로+세로+높이와 무게를 재세요. 합이 150cm 이상이거나 12kg 이상이면 한 개부터 무상 방문 수거가 됩니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "그보다 작고 가벼우면 5개 이상일 때만 방문 수거합니다. 5개 미만이면 동 행정복지센터에 무료로 내세요.", `고정되거나 빌트인인 제품은 미리 떼어 두세요. ${HOME_KO}`],
-    not: `${WHOLE} A gas stove goes out as bulky waste.`,
+    koSteps: [`가로+세로+높이와 무게를 재세요. 합이 150cm 이상이거나 12kg 이상이면 한 개부터 무상 방문 수거가 됩니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "그보다 작고 가벼우면 5개 이상일 때만 방문 수거합니다. 5개 미만이면 동 행정복지센터에 무료로 내세요.", `고정되거나 빌트인인 제품은 미리 떼어 두세요. ${HOME_KO}`, WHOLE_KO, INK_KO, "안마의자는 수거차가 들어올 수 있는 집 밖에 내놓아야 가져갑니다."],
+    not: `${WHOLE} A gas stove goes out as bulky waste.`, tip: `${INK} A massage chair is taken only when it stands outside the home, where the truck can reach it.`,
     city: "중형(가로+세로+높이의 합 150~200cm미만 또는 중량 12~ 40kg미만)" },
   { id: "tiny-appliance", en: "Phone, earphones or other very small device", ko: "휴대폰·이어폰 등 초소형 제품", way: "center", source: "sorting", also: ["pickup"],
     words: ["phone", "smartphone", "mobile phone", "cell phone", "earphones", "earbuds", "electric toothbrush", "shaver", "electric shaver", "휴대폰", "핸드폰", "스마트폰", "이어폰", "전동칫솔", "면도기"],
@@ -233,17 +244,17 @@ export const ITEMS = [
     koSteps: ["동 행정복지센터에 무료로 내세요.", "가로+세로+높이가 50cm 미만이고 1kg 미만인 제품은 큰 가전이나 소형가전 5개와 함께일 때만 방문 수거(1599-0903)가 됩니다. 5개를 셀 때는 들어가지 않습니다."],
     city: "5개미만 소형가전 등 배출 시 : 동행정복지센터에 무상배출" },
   { id: "small-appliance", en: "Small appliance", ko: "소형가전", way: "center", source: "sorting", also: ["pickup"],
-    words: ["small appliance", "laptop", "computer", "tablet", "printer", "fan", "vacuum", "vacuum cleaner", "rice cooker", "humidifier", "heater", "electric heater", "fan heater", "kettle", "electric kettle", "hair dryer", "toaster", "blender", "iron", "coffee maker", "speaker", "노트북", "컴퓨터", "태블릿", "프린터", "선풍기", "청소기", "밥솥", "가습기", "히터", "전기난로", "전기히터", "소형가전", "드라이기", "토스터", "믹서기", "다리미", "커피메이커", "스피커"],
+    words: ["small appliance", "laptop", "computer", "printer", "fan", "vacuum", "vacuum cleaner", "rice cooker", "humidifier", "heater", "electric heater", "fan heater", "kettle", "electric kettle", "hair dryer", "toaster", "blender", "iron", "coffee maker", "speaker", "노트북", "컴퓨터", "프린터", "선풍기", "청소기", "밥솥", "가습기", "히터", "전기난로", "전기히터", "소형가전", "드라이기", "토스터", "믹서기", "다리미", "커피메이커", "스피커"],
     steps: ["Fewer than five: take them to your neighborhood community center (행정복지센터), free.", `Five or more, each at least 50 cm (width + height + depth) or 1 kg: book a free pickup at 15990903.or.kr or call 1599-0903, ${HOURS}.`, "One that measures 150 cm or more, or weighs 12 kg or more, is collected on its own.", "Some apartment complexes have their own collection sacks. Ask the management office."],
-    koSteps: ["5개 미만이면 동 행정복지센터에 무료로 내세요.", `가로+세로+높이가 50cm 이상이거나 1kg 이상인 제품이 5개 이상이면 15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. ${HOURS_KO}.`, "합이 150cm 이상이거나 12kg 이상이면 한 개부터 방문 수거합니다.", "폐가전 수거함이 있는 아파트도 있습니다. 관리사무소에 물어보세요."],
+    koSteps: ["5개 미만이면 동 행정복지센터에 무료로 내세요.", `가로+세로+높이가 50cm 이상이거나 1kg 이상인 제품이 5개 이상이면 15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. ${HOURS_KO}.`, "합이 150cm 이상이거나 12kg 이상이면 한 개부터 방문 수거합니다.", "폐가전 수거함이 있는 아파트도 있습니다. 관리사무소에 물어보세요.", WHOLE_KO, INK_KO],
     not: WHOLE,
-    tip: "A heater that burns gas or kerosene does not go this way. It is bulky waste.",
+    tip: `A heater that burns gas or kerosene does not go this way. It is bulky waste. ${INK}`,
     city: "5개미만 소형가전 등 배출 시 : 동행정복지센터에 무상배출",
     // What applies when the visitor has five or more.
     fromFive: { way: "pickup", source: "pickup", also: ["sorting"],
       steps: [`Five or more are collected free at your home when each measures at least 50 cm (width + height + depth) or weighs at least 1 kg. Book at 15990903.or.kr or call 1599-0903, ${HOURS}.`, "Smaller ones do not count toward the five. If that leaves fewer than five, take them all to your neighborhood community center (행정복지센터), free.", `${HOME} To have them collected at your front door or yard instead, ask for that when you book.`],
-      koSteps: [`가로+세로+높이가 50cm 이상이거나 1kg 이상인 제품이 5개 이상이면 무료로 방문 수거합니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "그보다 작은 제품은 5개에 들어가지 않습니다. 그래서 5개가 안 되면 모두 동 행정복지센터에 무료로 내세요.", `${HOME_KO} 현관문 앞이나 마당에서 가져가기를 원하면 예약할 때 말하세요.`],
-      not: `${WHOLE} Take ink and toner out of a printer first and seal them.`,
+      koSteps: [`가로+세로+높이가 50cm 이상이거나 1kg 이상인 제품이 5개 이상이면 무료로 방문 수거합니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "그보다 작은 제품은 5개에 들어가지 않습니다. 그래서 5개가 안 되면 모두 동 행정복지센터에 무료로 내세요.", `${HOME_KO} 현관문 앞이나 마당에서 가져가기를 원하면 예약할 때 말하세요.`, WHOLE_KO, INK_KO],
+      not: `${WHOLE} ${INK}`,
       city: "중소형(가로+세로+높이의 합 50~150cm미만 또는 중량 1~ 12kg미만)" } },
   { id: "paint", en: "Leftover paint", ko: "남은 페인트", way: "ask", source: "notlisted",
     words: ["paint", "wall paint", "paint can", "leftover paint", "varnish", "페인트", "페인트통", "니스"],
@@ -254,8 +265,23 @@ export const ITEMS = [
     words: ["battery", "batteries", "power bank", "배터리", "건전지", "폐전지", "보조배터리"],
     steps: ["Apartment complexes that joined the city's service have a battery box. Ask the management office.", "No box where you live? Ask the city at 031-8045-5755."],
     not: "A car battery goes back to a garage, not into this box.",
-    koSteps: ["안양시 통합수거 서비스에 참여하는 공동주택에는 배터리수거함이 있습니다. 관리사무소에 물어보세요.", "수거함이 없으면 안양시 031-8045-5755에 물어보세요."],
+    koSteps: ["안양시 통합수거 서비스에 참여하는 공동주택에는 배터리수거함이 있습니다. 관리사무소에 물어보세요.", "수거함이 없으면 안양시 031-8045-5755에 물어보세요.", "자동차 배터리는 이 수거함에 넣지 말고 정비소에 돌려주세요."],
     city: "폐가전·폐전지 통합 수거 서비스" },
+  { id: "tablet", en: "Tablet or navigation device", ko: "태블릿·내비게이션", way: "center", source: "sorting", also: ["pickup"],
+    words: ["tablet", "ipad", "navigation device", "태블릿", "내비게이션", "아이패드"],
+    steps: ["Fewer than five: take them to your neighborhood community center (행정복지센터), free.", `Five or more: book a free pickup at 15990903.or.kr or call 1599-0903, ${HOURS}. For tablets the pickup page names no least size or weight.`, HOME],
+    koSteps: ["5개 미만이면 동 행정복지센터에 무료로 내세요.", `5개 이상이면 15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. ${HOURS_KO}. 태블릿은 수거 안내에 최소 크기나 무게가 없습니다.`, HOME_KO, WHOLE_KO],
+    not: WHOLE, city: "디스플레이: 30인치이하 TV, 모니터, 네비게이션, 테블릿PC 등 (5개 이상 부터 가능)" },
+  { id: "car-battery", en: "Car battery", ko: "자동차 배터리", way: "ask", source: "ewaste",
+    words: ["car battery", "vehicle battery", "자동차 배터리", "차량 배터리", "자동차배터리", "차량배터리", "차배터리"],
+    steps: ["Do not put it in the box for household batteries.", "Take it back to a garage. To ask first, call the city: 031-8045-5755."],
+    koSteps: ["가정용 폐전지 수거함에 넣지 마세요.", "정비소에 돌려주세요. 먼저 물어보려면 안양시 031-8045-5755로 전화하세요."],
+    city: "폐가전·폐전지 통합 수거 서비스" },
+  { id: "toy", en: "Toy", ko: "장난감", way: "ask", source: "fees3", also: ["sorting"],
+    words: ["toy", "plastic toy", "stuffed toy", "장난감", "플라스틱장난감"],
+    steps: ["A plastic toy is not recyclable plastic.", "The city's price list has children's toys as bulky waste with a paid label: 2,000 won.", "For a small toy, ask the city's recycling team whether the standard city bag will do: 031-8045-5753."],
+    koSteps: ["플라스틱 장난감은 플라스틱으로 재활용되지 않습니다.", "안양시 수수료표에는 유아용장난감이 대형폐기물로 2,000원입니다. 납부필증을 붙여야 합니다.", "작은 장난감을 종량제봉투에 넣어도 되는지는 안양시 재활용 담당 031-8045-5753에 물어보세요."],
+    city: "유아용장난감 모든규격 2,000" },
 ];
 
 /**
@@ -264,17 +290,24 @@ export const ITEMS = [
  */
 const ANY = "";
 export const FEES = [
-  { words: ["sofa", "couch", "소파"], page: "fees", en: "sofa", ko: "소파", es: "sofá", rows: [["1 seat", "1인용", "1 plaza", 2000], ["2 seats", "2인용", "2 plazas", 3000], ["3 seats", "3인용", "3 plazas", 4000]] },
-  { words: ["mattress", "매트리스", "colchon"], page: "fees", en: "mattress", ko: "매트리스", es: "colchón", rows: [["single", "1인용", "individual", 5000], ["double", "2인용", "doble", 8000], ["latex", "라텍스", "látex", 6000]] },
-  { words: ["bed", "침대", "cama"], page: "fees", en: "bed with mattress", ko: "침대 세트", es: "cama con colchón", rows: [["single", "1인용", "individual", 10000], ["double", "2인용", "doble", 15000]] },
+  { words: ["sofa", "couch", "소파"], page: "fees", en: "sofa", ko: "소파", es: "sofá", most: 3, rows: [["1 seat", "1인용", "1 plaza", 2000], ["2 seats", "2인용", "2 plazas", 3000], ["3 seats", "3인용", "3 plazas", 4000]] },
+  { words: ["mattress", "매트리스", "colchon"], page: "fees", en: "mattress", ko: "매트리스", es: "colchón", rows: [["single", "1인용", "individual", 5000], ["double", "2인용", "doble", 8000], ["latex", "라텍스", "látex", 6000]], most: 2 },
+  { words: ["bed frame", "침대틀", "침대프레임", "estructura de cama"], page: "fees", en: "bed frame without mattress", ko: "침대틀", es: "estructura de cama sin colchón", most: 2, rows: [["single", "1인용", "individual", 5000], ["double", "2인용", "doble", 8000]] },
+  { words: ["crib mattress", "baby mattress", "아기침대매트리스", "colchon de cuna"], page: "fees", en: "crib mattress", ko: "아기침대 매트리스", es: "colchón de cuna", rows: [[ANY, ANY, ANY, 2000]] },
+  { words: ["crib", "crib with mattress", "baby bed", "아기침대", "cuna"], page: "fees", en: "crib", ko: "아기침대", es: "cuna", rows: [["wooden frame", "틀(목재)", "estructura de madera", 3000], ["set with mattress", "세트", "con colchón", 5000]] },
+  { words: ["stone bed", "돌침대", "cama de piedra"], page: "fees", en: "stone bed", ko: "돌침대", es: "cama de piedra", most: 2, rows: [["single", "1인", "individual", 20000], ["double", "2인", "doble", 40000]] },
+  { words: ["stone sofa", "돌소파", "sofa de piedra"], page: "fees", en: "stone sofa", ko: "돌소파", es: "sofá de piedra", rows: [[ANY, ANY, ANY, 20000]] },
+  { words: ["computer desk", "컴퓨터책상", "escritorio de ordenador"], page: "fees", en: "computer desk", ko: "컴퓨터 책상", es: "escritorio de ordenador", rows: [["under 80 cm wide", "가로 80cm 미만", "menos de 80 cm de ancho", 4000], ["80 cm or wider", "가로 80cm 이상", "80 cm o más de ancho", 5000]] },
+  { words: ["conference table", "회의용책상", "mesa de reuniones"], page: "fees", en: "conference table", ko: "회의용 책상", es: "mesa de reuniones", rows: [["under 6 seats", "6인 미만", "menos de 6 personas", 4000], ["6 seats or more", "6인 이상", "6 personas o más", 5000]] },
+  { words: ["bed", "bed with mattress", "침대", "침대세트", "cama", "cama con colchon"], page: "fees", en: "bed with mattress", ko: "침대 세트", es: "cama con colchón", most: 2, rows: [["single", "1인용", "individual", 10000], ["double", "2인용", "doble", 15000]] },
   { words: ["chair", "의자", "silla"], page: "fees", en: "chair", ko: "의자", es: "silla", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["table", "식탁", "mesa"], page: "fees", en: "dining table", ko: "식탁", es: "mesa de comedor", rows: [["under 7 seats", "7인용 미만", "menos de 7 personas", 4000], ["7 seats or more", "7인용 이상", "7 personas o más", 5000], ["marble", "대리석", "de mármol", 15000]] },
   { words: ["desk", "책상", "escritorio"], page: "fees", en: "desk", ko: "책상", es: "escritorio", rows: [["drawers on one side", "편수", "cajones a un lado", 4000], ["drawers on both sides", "양수", "cajones a ambos lados", 5000]] },
   { words: ["wardrobe", "옷장", "장롱", "armario", "ropero"], page: "fees", en: "wardrobe, each section", ko: "장롱 1쪽", es: "armario, cada cuerpo", rows: [["under 110 cm wide", "가로 110cm 미만", "menos de 110 cm de ancho", 10000], ["110 cm or wider", "가로 110cm 이상", "110 cm o más de ancho", 15000]] },
   { words: ["drawer", "서랍장", "comoda"], page: "fees", en: "chest of drawers", ko: "서랍장", es: "cómoda", rows: [["under 5 tiers", "5단 미만", "menos de 5 niveles", 3000], ["5 tiers or more", "5단 이상", "5 niveles o más", 6000]] },
   { words: ["bookcase", "shelf", "책장", "estanteria", "librero"], page: "fees", en: "bookcase", ko: "책장", es: "estantería", rows: [["under 5 tiers", "5단 미만", "menos de 5 niveles", 3000], ["5 tiers or more", "5단 이상", "5 niveles o más", 6000]] },
-  { words: ["gas oven", "가스오븐"], page: "fees2", en: "gas oven range", ko: "가스오븐렌지", es: "cocina de gas con horno", rows: [["1 m or higher", "높이 1m 이상", "1 m de alto o más", 4000]] },
-  { words: ["boiler", "보일러", "caldera"], page: "fees3", en: "boiler", ko: "보일러", es: "caldera", rows: [["100 to 150 cm high", "높이 100cm 이상 150cm 미만", "de 100 a 150 cm de alto", 8000], ["150 cm or higher", "높이 150cm 이상", "150 cm de alto o más", 10000]] },
+  { words: ["gas oven", "가스오븐"], page: "fees2", en: "gas oven range", ko: "가스오븐렌지", es: "cocina de gas con horno", least: 100, rows: [["1 m or higher", "높이 1m 이상", "1 m de alto o más", 4000]] },
+  { words: ["boiler", "보일러", "caldera"], page: "fees3", en: "boiler", ko: "보일러", es: "caldera", least: 100, rows: [["100 cm or higher, but under 150 cm", "높이 100cm 이상 150cm 미만", "100 cm de alto o más, pero menos de 150 cm", 8000], ["150 cm or higher", "높이 150cm 이상", "150 cm de alto o más", 10000]] },
   { words: ["mirror", "거울", "espejo"], page: "fees3", en: "mirror", ko: "거울", es: "espejo", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["frame", "액자", "marco"], page: "fees3", en: "picture frame", ko: "액자", es: "marco", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["carpet", "rug", "카펫", "alfombra"], page: "fees3", en: "carpet", ko: "카펫", es: "alfombra", rows: [["under 2 x 4 m", "2×4m 미만", "menos de 2 x 4 m", 6000], ["2 x 4 m or more", "2×4m 이상", "2 x 4 m o más", 8000]] },
@@ -282,15 +315,17 @@ export const FEES = [
   { words: ["baby walker", "보행기"], page: "fees3", en: "baby walker", ko: "보행기", es: "andador de bebé", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["piano", "피아노"], page: "fees3", en: "piano", ko: "피아노", es: "piano", rows: [["upright", "업라이트", "vertical", 10000], ["grand", "그랜드", "de cola", 15000], ["electronic", "전자", "electrónico", 5000]] },
   { words: ["bicycle", "bike", "자전거", "bicicleta"], page: "fees3", en: "bicycle", ko: "자전거", es: "bicicleta", rows: [[ANY, ANY, ANY, 4000]] },
+  { words: ["tricycle", "세발자전거", "triciclo"], page: "fees3", en: "tricycle", ko: "세발자전거", es: "triciclo", rows: [[ANY, ANY, ANY, 2000]] },
+  { words: ["potty", "유아용변기", "orinal"], page: "fees3", en: "child's potty", ko: "유아용 변기", es: "orinal infantil", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["tire", "tyre", "타이어", "neumatico", "llanta"], page: "fees3", en: "tire", ko: "타이어", es: "neumático", rows: [[ANY, ANY, ANY, 3000]] },
   { words: ["suitcase", "여행가방", "캐리어", "maleta"], page: "fees3", en: "suitcase", ko: "여행가방", es: "maleta", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["stroller", "유모차", "cochecito"], page: "fees3", en: "stroller", ko: "유모차", es: "cochecito", rows: [[ANY, ANY, ANY, 2000]] },
-  { words: ["car seat", "카시트"], page: "fees3", en: "car seat", ko: "카시트", es: "silla de coche", rows: [[ANY, ANY, ANY, 3000]] },
+  { words: ["car seat", "카시트", "silla de coche", "silla para coche", "silla de auto"], page: "fees3", en: "car seat", ko: "카시트", es: "silla de coche", rows: [[ANY, ANY, ANY, 3000]] },
   { words: ["toilet", "변기", "inodoro"], page: "fees3", en: "toilet", ko: "양변기", es: "inodoro", rows: [[ANY, ANY, ANY, 5000]] },
   { words: ["bathtub", "욕조", "banera"], page: "fees3", en: "bathtub", ko: "욕조", es: "bañera", rows: [[ANY, ANY, ANY, 4000]] },
   { words: ["cat tower", "캣타워"], page: "fees3", en: "cat tower", ko: "캣타워", es: "torre para gatos", rows: [[ANY, ANY, ANY, 3000]] },
   { words: ["drying rack", "빨래건조대", "tendedero"], page: "fees3", en: "laundry rack", ko: "빨래건조대", es: "tendedero", rows: [[ANY, ANY, ANY, 2000]] },
-  { words: ["coat rack", "perchero"], page: "fees3", en: "coat rack", ko: "옷걸이", es: "perchero", rows: [[ANY, ANY, ANY, 2000]] },
+  { words: ["coat rack", "standing coat rack", "clothes rack", "행거", "스탠드옷걸이", "perchero"], page: "fees3", en: "coat rack", ko: "옷걸이", es: "perchero", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["wheelchair", "휠체어", "silla de ruedas"], page: "fees3", en: "wheelchair", ko: "휠체어", es: "silla de ruedas", rows: [[ANY, ANY, ANY, 4000]] },
   { words: ["ironing board", "다리미판"], page: "fees3", en: "ironing board", ko: "다리미판", es: "tabla de planchar", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["fish tank", "수족관", "acuario"], page: "fees3", en: "fish tank", ko: "수족관", es: "acuario", rows: [["under 1 m wide and high", "가로, 세로 1m 미만", "menos de 1 m de ancho y alto", 3000], ["1 m or more", "가로, 세로 1m 이상", "1 m o más", 5000]] },
@@ -316,24 +351,30 @@ export const TRANSFER = "geumjeong";
 
 const PROOF = "a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서)";
 
+const LATE = "Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center.";
+const LATE_TASK = "Report your new address at the immigration office of your area (관할 출입국·외국인관서) as soon as you can";
+const LATE_WHY = "The last day has passed, so the community center and the city office no longer take this report.";
+
 /** Who reports a move, and within how many days. */
 export const MOVE = {
   citizen: { days: 14, source: "movein", also: ["gov24"],
     task: "Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr",
     bring: "At the center, bring your own ID card and the ID cards of the others moving in. For your husband or wife, parents or children yours is enough. The form takes a signature or a seal, from you and from the household head if that is someone else. The city's page still asks for the household head's ID card and for seals, so if the household head cannot come, call 031-8045-7000 first. On gov.kr, sign in with a simple sign-in (간편인증) or a certificate (공동인증서). No fee.",
     city: "전입신고는 전입한 날로부터 14일 이내에 신거주지 동 행정복지센터에 신고" },
-  foreigner: { days: 15, source: "foreigners", also: ["gov24foreign", "gov24overseas"],
+  foreigner: { days: 15, source: "foreigners", also: ["gov24foreign", "gov24overseas", "late"],
     task: "Report your new address at the community center or city office of the new address, or at its immigration office",
-    bring: `Bring your residence card (외국인등록증), your passport, and ${PROOF}. No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15.`,
+    bring: `Bring your residence card (외국인등록증), your passport, and ${PROOF}. No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. ${LATE}`,
+    lateTask: LATE_TASK, lateBring: `${LATE_WHY} Bring your residence card (외국인등록증), your passport, and ${PROOF}.`,
     city: "전입한 날부터 15일 이내에 새로운 체류지의 시ㆍ군ㆍ구 또는 읍ㆍ면ㆍ동의 장이나 … 전입신고를 하여야 한다" },
-  overseas: { days: 14, source: "gov24overseas",
+  overseas: { days: 14, source: "gov24overseas", also: ["late"],
     task: "Report your new residence at the community center or city office of the new address, or at its immigration office",
-    bring: `Bring your domestic residence card (국내거소신고증), your passport, and ${PROOF}. No fee.`,
+    bring: `Bring your domestic residence card (국내거소신고증), your passport, and ${PROOF}. No fee. ${LATE}`,
+    lateTask: LATE_TASK, lateBring: `${LATE_WHY} Bring your domestic residence card (국내거소신고증), your passport, and ${PROOF}.`,
     city: "신거소 이전일로부터 14일 이내" },
-  leaseReport: { source: "leasereport", days: 30,
+  leaseReport: { source: "leasereport", days: 30, also: ["leaselast"],
     task: "Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won",
     when: "Do it within 30 days of signing the lease",
-    bring: "You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. A renewal at the same price is not reported.",
+    bring: "You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported.",
     city: "계약 체결일로부터 30일 이내에 공동신고 … 계약서 첨부 시 단독신고 가능하고, 확정일자 자동 부여됨" },
   lease: { source: "movein", also: ["leaseact", "stampfee"],
     task: "Get the fixed-date stamp (확정일자) on your lease",
@@ -366,4 +407,41 @@ export const OTHER_CITIES = {
   Naju: "나주", Gwangyang: "광양", Damyang: "담양", Gokseong: "곡성", Gurye: "구례", Goheung: "고흥", Boseong: "보성군", Hwasun: "화순", Jangheung: "장흥", Gangjin: "강진군", Haenam: "해남", Yeongam: "영암", Muan: "무안군", Hampyeong: "함평", Yeonggwang: "영광군", Jangseong: "장성군", Wando: "완도", "Jindo-gun": "진도군", "Sinan-gun": "신안군",
   Gimcheon: "김천", Andong: "안동시", Yeongju: "영주시", Yeongcheon: "영천시", Sangju: "상주시", Mungyeong: "문경", Gyeongsan: "경산시", Uiseong: "의성군", Cheongsong: "청송", Yeongyang: "영양군", Yeongdeok: "영덕", Cheongdo: "청도군", Goryeong: "고령군", Seongju: "성주군", Chilgok: "칠곡", Yecheon: "예천", Bonghwa: "봉화", Uljin: "울진", Ulleung: "울릉",
   Jinju: "진주시", Tongyeong: "통영", Sacheon: "사천시", Miryang: "밀양", Geoje: "거제", Yangsan: "양산시", Uiryeong: "의령", Haman: "함안", Changnyeong: "창녕", Namhae: "남해군", Hadong: "하동", Sancheong: "산청", Hamyang: "함양", Geochang: "거창", Hapcheon: "합천", Seogwipo: "서귀포",
+};
+
+/**
+ * Four things people ask about that have no tool: the answer is fixed. Each line rests on the page named in its sources,
+ * read on 25 December 2026.
+ */
+export const TOPICS = {
+  water: { sources: ["water"],
+    en: "**Last water bill.** When you move out, the water bill is settled for the use up to the day of the move. Call the Anyang water bill team, 031-8045-2445 or 031-8045-2446, or use 이사정산 on the city's waterworks site. If you pay by automatic transfer, cancel it at your bank yourself.",
+    ko: "**이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다.",
+    es: "**Última factura del agua.** Al mudarte, el agua se liquida según el consumo hasta el día de la mudanza. Llama al equipo de facturas de agua de Anyang, 031-8045-2445 o 031-8045-2446, o usa 이사정산 en la web del servicio de aguas. Si pagas por transferencia automática, cancélala tú en tu banco." },
+  oldbags: { sources: ["oldbags"],
+    en: "**City bags from your old city.** If you moved into Anyang, you can go on using them with a sticker for new residents (전입자용 종량제봉투 인증스티커) from your dong community center (행정복지센터). Ask for it when you report the move. It is given within 1 month of the day you moved in, for no more bags than you have left. Questions: 031-8045-5448.",
+    ko: "**전에 살던 곳의 종량제봉투.** 안양으로 전입했다면 동 행정복지센터에서 전입자용 종량제봉투 인증스티커를 받아 계속 쓸 수 있습니다. 전입신고를 할 때 신청하세요. 전입일로부터 1개월 이내에, 남은 봉투 수만큼만 줍니다. 문의는 031-8045-5448입니다.",
+    es: "**Bolsas oficiales de tu ciudad anterior.** Si te has mudado a Anyang, puedes seguir usándolas con una pegatina para nuevos residentes (전입자용 종량제봉투 인증스티커) del centro comunitario de tu barrio (행정복지센터). Pídela al declarar la mudanza. La dan en el plazo de 1 mes desde el día de la mudanza y para no más bolsas de las que te quedan. Preguntas: 031-8045-5448." },
+  finecitizen: { sources: ["registeract"],
+    en: "**A late report, Korean citizens.** Without a good reason, a late moving-in report can cost up to 50,000 won (과태료). For the sum in your case, ask the city: 031-8045-7000.",
+    ko: "**전입신고가 늦었을 때, 대한민국 국민.** 정당한 사유 없이 기간 안에 신고하지 않으면 5만원 이하의 과태료가 나올 수 있습니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요.",
+    es: "**Declaración tardía, ciudadanos coreanos.** Sin una causa justificada, declarar tarde la mudanza puede costar hasta 50,000 wones (과태료). Para saber la cantidad en tu caso, pregunta a la ciudad: 031-8045-7000." },
+  fineforeigner: { sources: ["latefine", "late"],
+    en: "**A late report, registered foreign residents.** You have 15 days from the day you moved in. Not reporting can bring a criminal fine (벌금) of up to 1,000,000 won. Once the 15 days have passed, go to the immigration office of your area (출입국·외국인관서), which also tells you the sum in your case. The community center no longer takes the report.",
+    ko: "**체류지 변경신고가 늦었을 때, 등록외국인.** 전입한 날부터 15일 안에 신고해야 합니다. 신고하지 않으면 100만원 이하의 벌금에 처해질 수 있습니다. 15일이 지났으면 행정복지센터가 아니라 관할 출입국·외국인관서로 가세요. 내 경우의 금액도 그곳에 물어보세요.",
+    es: "**Declaración tardía, residentes extranjeros registrados.** Tienes 15 días desde el día de la mudanza. No declararla puede traer una multa penal (벌금) de hasta 1,000,000 wones. Pasados los 15 días, ve a la oficina de inmigración de tu zona (출입국·외국인관서), que también te dice la cantidad en tu caso. El centro comunitario ya no acepta la declaración." },
+  fineoverseas: { sources: ["late"],
+    en: "**A late report, F-4 card.** You have 14 days from the day you moved. After that, go to the immigration office of your area (출입국·외국인관서). A late report can bring a fine (과태료). This site does not have the sum: ask that office.",
+    ko: "**거소이전 신고가 늦었을 때, F-4.** 거소를 옮긴 날부터 14일 안에 신고해야 합니다. 지났으면 관할 출입국·외국인관서로 가세요. 과태료 대상이며, 금액은 이 사이트에 없으니 그곳에 물어보세요.",
+    es: "**Declaración tardía, tarjeta F-4.** Tienes 14 días desde la mudanza. Después, ve a la oficina de inmigración de tu zona (출입국·외국인관서). Declarar tarde puede traer una multa (과태료). Este sitio no tiene la cantidad: pregunta en esa oficina." },
+  stamponline: { sources: ["stampfee"],
+    en: "**Fixed-date stamp online.** For a housing lease you can ask for the stamp (확정일자) at the Supreme Court's Internet Registry (인터넷등기소), www.iros.go.kr. The fee there is 500 won. A request made after 18:00 on a weekday, or on a Saturday or a public holiday, gets its date on the next working day.",
+    ko: "**온라인 확정일자.** 주택 임대차계약서는 대법원 인터넷등기소(www.iros.go.kr)에서 확정일자를 신청할 수 있습니다. 수수료는 500원입니다. 평일 18시 이후나 토요일, 공휴일에 접수되면 다음 근무일에 확정일자를 받습니다.",
+    es: "**Sello de fecha en línea.** Para un contrato de vivienda puedes pedir el sello (확정일자) en el Registro por Internet del Tribunal Supremo (인터넷등기소), www.iros.go.kr. Allí cuesta 500 wones. Una solicitud hecha después de las 18:00 en un día laborable, o en sábado o festivo, recibe la fecha del siguiente día laborable." },
+};
+/** For everything this site holds no facts about. No model writes a word here. */
+export const NO_FACTS = {
+  en: "This site has no facts about that, so I cannot answer it. Ask the Anyang City call center: 031-8045-7000.",
+  ko: "이 사이트에는 그에 대한 정보가 없어 답할 수 없습니다. 안양시 콜센터 031-8045-7000에 물어보세요.",
+  es: "Este sitio no tiene datos sobre eso, así que no puedo responder. Pregunta al centro de llamadas de la ciudad de Anyang: 031-8045-7000.",
 };

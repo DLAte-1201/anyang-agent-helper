@@ -2,7 +2,7 @@
   "version": 1,
   "module": "./site-actions.js",
   "network": "anyang_helper",
-  "note": "Agents call these as website_<name>. effect irreversible: the page asks the visitor first. effect write: the page asks first when the visitor's own words did not ask for the change.",
+  "note": "Agents call these as website_<name>. effect irreversible: the page asks the visitor first. effect write: the page shows where the change goes and what it writes, and the visitor says yes or no.",
   "actions": [
     {
       "name": "about_site",
@@ -89,7 +89,7 @@
     },
     {
       "name": "plan_move",
-      "description": "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page asks the visitor first when they did not ask for a plan, or when it would replace moving tasks. When the visitor said not to change the list, it changes nothing. overdue true means the deadline has passed.",
+      "description": "Put the moving tasks and their deadlines on the page's checklist. Call it when the visitor gives a moving date and wants a plan. It needs all three facts from the visitor. It replaces the earlier moving tasks and keeps the visitor's own items. The page shows the visitor where it goes and what it writes, and they say yes or no. When the visitor said not to change the list, it changes nothing. overdue true means the deadline has passed.",
       "effect": "write",
       "inputSchema": {
         "type": "object",
@@ -143,7 +143,7 @@
     },
     {
       "name": "add_checklist_item",
-      "description": "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. The page asks the visitor first when the item is not in their words.",
+      "description": "Add one item of the visitor's own to the checklist. Call it only when the visitor's own request names that item. Never add ideas of your own, and never after website_plan_move, which already adds every moving task. Every word has to be the visitor's. The page shows the item and its day first, and they say yes or no.",
       "effect": "write",
       "inputSchema": {
         "type": "object",

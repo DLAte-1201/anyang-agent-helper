@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CUT_OFF, STOPPED, USED_UP, chosen, groundAnswers, listStarts, turnOf, wholeSentences } from "../answers.js";
+import { CUT_OFF, USED_UP, chosen, groundAnswers, listStarts, turnOf, wholeSentences } from "../answers.js";
 import { ITEMS } from "../data.js";
 import { Desk } from "../desk.js";
 import { ACTIONS } from "../site-actions.js";
@@ -77,11 +77,12 @@ test("rides, refusals, the site's own facts and a pressed Keep button are finish
     for (const text of [direct, await bothCut(ask, [fact])]) { assert.match(text, FINISHED, `${name}: ${text}`); assert.doesNotMatch(text, /[{}]|undefined|cut off|끊겼/, name); }
   }
 });
-test("with no facts, a cut reply keeps its finished sentences and says there was more", async () => {
+test("with no facts, no sentence of a cut reply is shown", async () => {
   const ask = (content, answer) => play(content, { last: half(answer) });
-  assert.equal(await ask("hi", "I can help with waste. 1.5 litres of wat"), `I can help with waste.\n\n${STOPPED}`);
-  assert.match(await ask("안녕하세요", "쓰레기 배출을 도와드립니다. 그리고 지하"), /^쓰레기 배출을 도와드립니다\.\n\n답변이 길어/);
-  assert.equal(await ask("hi", "Half a sent"), CUT_OFF);
+  // Since the fourth check no sentence of the model is shown without facts: a greeting gets the site's own words.
+  assert.match(await ask("hi", "I can help with waste. 1.5 litres of wat"), /^Hello! I can help with how to throw something away[^]*031-8045-7000\.$/);
+  assert.match(await ask("안녕하세요", "쓰레기 배출을 도와드립니다. 그리고 지하"), /^안녕하세요\. 안양에서[^]*031-8045-7000으로 하세요\.$/);
+  assert.equal(await ask("so what is it", "Half a sent"), CUT_OFF);
   assert.equal(wholeSentences("Do this:\n1. Pay **online.** Then\n2. Pri"), "Do this:\n1. Pay **online.**");
   assert.equal(wholeSentences("Steps:\n1. "), "");
 });

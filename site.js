@@ -3,6 +3,7 @@ import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { cleanAnswer, plainAnswer } from "./plain.js";
+import { DESTINATION } from "./site-actions.js";
 import { keepsList, noteNo, saidNo, visitor } from "./visitor.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I try to translate, and the checked facts always follow in English.";
@@ -14,7 +15,7 @@ export function question(item) {
   if (keepsList()) return { refusal: "You said not to change the checklist, so nothing was deleted." };
   const check = desk.checkClear(item.arguments?.expectedVersion);
   if (!check.ok) return { refusal: check.reason };
-  return { title: "Delete your whole checklist?", items: check.items, note: "This cannot be undone.", yes: "Delete it", no: "Keep it" };
+  return { title: "Delete your whole checklist?", items: check.items, note: `This cannot be undone. ${DESTINATION.replace("Goes to", "Deletes from")} List version: ${item.arguments.expectedVersion}.`, yes: "Delete it", no: "Keep it" };
 }
 
 /** Shows the dialog and resolves to true only when the visitor presses the yes button. */
@@ -23,6 +24,8 @@ function ask(content) {
     const dialog = document.createElement("dialog");
     const title = Object.assign(document.createElement("h2"), { textContent: content.title, tabIndex: -1, autofocus: true, id: "ask-title" });
     dialog.setAttribute("aria-labelledby", "ask-title");
+    // Tells a test, and nobody else, that the visitor's own words asked for this.
+    dialog.dataset.asked = String(!!content.asked);
     const list = document.createElement("ul");
     for (const text of content.items) list.append(Object.assign(document.createElement("li"), { textContent: text }));
     const note = Object.assign(document.createElement("p"), { textContent: content.note || "" });

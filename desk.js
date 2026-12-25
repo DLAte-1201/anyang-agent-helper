@@ -18,7 +18,10 @@ export function countIn(text) {
 }
 // Words that say nothing about what kind of thing it is.
 const FILLER = new Set("a an the my our some old new used broken dead empty small big large leftover household home apartment 헌 낡은 고장난 빈 큰 작은 오래된 el la los las un una unos unas mi mis de viejo vieja viejos viejas usado usada roto rota rotos rotas vacio vacia grande pequeno pequena".split(" "));
+const CAN_VERB = /\bcan (?=(?:i|you|we|they|it|he|she|someone|somebody|the|my|this|that|be)\b)/g;
 const BROKEN = /\b(?:broken|shattered|smashed|cracked|rot[oa]s?)\b|깨진|깨졌|조각/;
+const SPANISH_NUMBERS = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
+Object.assign(NUMBERS, SPANISH_NUMBERS);
 /** Without accents, so that "colchon" and "colchón" are one word. Hangul stays whole. */
 export const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
 const namesOf = (item) => [...item.words, ...(ITEMS_ES[item.id]?.words || [])];
@@ -42,7 +45,14 @@ function lastDay(start, days) {
   return { ...dateFacts(time), time, moved: time === counted ? "" : dateFacts(counted).label, movedDate: time === counted ? "" : dateFacts(counted).date };
 }
 
-const HOME_NAMES = new RegExp(`anyang|안양|安養|安阳|アニャン|${HOME_PLACES}|${Object.values(STATIONS).filter((one) => !one.city).map((one) => `${one.en}|${one.ko}역`).join("|")}`, "i");
+// "Nanyang" holds "anyang" and is another place, so a Latin name must stand alone.
+const HOME_NAMES = new RegExp(["anyang", "안양", "安養", "安阳", "アニャン", ...HOME_PLACES.split("|"), ...Object.values(STATIONS).filter((one) => !one.city).flatMap((one) => [one.en, `${one.ko}역`])].map((name) => (/[a-z]/i.test(name) ? `\\b${name}\\b` : name)).join("|"), "i");
+/** "I live in Seoul": where the visitor's home is now. "I used to live" is not. */
+const LIVES = /(?<!used to )(?<!to )\b(?:live|living|reside|staying|based) in ([^.?!,;]{1,40})|\b(?:vivo|vivimos|resido) en ([^.?!,;]{1,40})|((?:[가-힣]+(?:시|구|군)? ?){1,3})에(?:서)? (?:살아|살고|삽니다|사는데|거주)/giu;
+const COMES = /\bmov\w*\b[^.?!]{0,40}\b(?:in)?to\b[^.?!]{0,20}\banyang\b|\bnow\b[^.?!]{0,30}\banyang\b|안양(?:시)?(?:으로|로|에)[^.?!]{0,12}(?:이사|전입|옮)|\bmud\p{L}*[^.?!]{0,20}\ba anyang\b/iu;
+const WORLD = /\bin (london|paris|berlin|madrid|barcelona|tokyo|osaka|kyoto|beijing|shanghai|hong kong|taipei|singapore|bangkok|hanoi|saigon|manila|jakarta|delhi|mumbai|sydney|melbourne|new york|los angeles|chicago|toronto|vancouver|mexico city|lima|bogota|moscow|rome|vienna|dubai|japan|china|vietnam|thailand|america|the us|the usa|the uk|canada|australia)\b/i;
+const NO_LIVING = /^(?:an?|the|my|our|this|that|his|her|their|one|two|house|apartment|flat|villa|officetel|korea|south|studio|dorm|building|here|there|peace|rented|new|old|same|small|big|un|una|el|la|mi)\b/i;
+const PLACE_ONLY = (text) => text.trim().replace(/\s+(?:and|but|near|next|close|with|since|for|now|where|y|cerca|con)\b.*$/i, "").trim();
 const CITY_NAMES = Object.entries(OTHER_CITIES).map(([name, others]) => [name, new RegExp(`\\b${name}\\b|${others}`, "i")]);
 const LEFT = (name) => new RegExp(`\\b(?:from|left|leaving|desde)\\s+(?:\\w+\\s+)?(?:${name})|(?:${name})(?:시|특별시|광역시)?에서[^.?!]*(?:이사 ?(?:왔|와|온|했|해)|왔|전입|옮)`, "i");
 
@@ -58,12 +68,23 @@ function unknownPlace(text) {
 const ANOTHER = "another city";
 /** The other city a text asks about, or "". A place the visitor only came from does not count, nor does one named beside Anyang. */
 export function cityIn(text) {
-  const words = String(text ?? "").replace(/\b(?:not|outside|leaving|left|from|out of)(?: (?!in\b)\w+)? anyang\b|\bnot (?:in|live in|living in) anyang\b|안양(?:시)?(?:이|가|은|는)? ?(?:아니|아닌|아닙|말고|에서 (?:이사|나가|떠나))/gi, " ");
+  if (/\b(?:live|living|home|house|flat|apartment|vivo)\b[^.?!]* (?:near|next to|close to|cerca de) anyang\b(?! station)|안양(?:시)? ?(?:근처|옆)에? ?(?:살|사는|거주)/i.test(String(text)) && !CITY_NAMES.some(([, pattern]) => pattern.test(text))) return ANOTHER;
+  // Where they live now counts before any other place they name, unless they are moving to Anyang.
+  if (!COMES.test(String(text))) for (const match of String(text ?? "").matchAll(LIVES)) {
+    const place = PLACE_ONLY(match[1] || match[2] || match[3] || "");
+    if (!place || HOME_NAMES.test(place) || NO_LIVING.test(place)) continue;
+    const known = CITY_NAMES.find(([, pattern]) => pattern.test(place))?.[0];
+    if (known) return known;
+    if (!match[3] && /^\p{Ll}[\p{L} -]+$/u.test(place) && place.split(" ").length < 3) return place.replace(/(?<=^| |-)\p{Ll}/gu, (letter) => letter.toUpperCase());
+  }
+  const words = String(text ?? "").replace(/\b(?:near|next to|close to|cerca de) anyang\b(?! station)/gi, " ").replace(/\b(?:not|outside|leaving|left|from|out of)(?: (?!in\b)\w+)? anyang\b|\bnot (?:in|live in|living in) anyang\b|안양(?:시)?(?:이|가|은|는)? ?(?:아니|아닌|아닙|말고|에서 (?:이사|나가|떠나))/gi, " ");
   if (/gwanak-?gu|관악구/i.test(words)) return "Seoul";
   if (HOME_NAMES.test(words)) return "";
   const known = CITY_NAMES.find(([name, pattern]) => pattern.test(words) && !LEFT(pattern.source).test(words))?.[0];
   // "I'm moving out of Anyang": the rules of the next city count, and it was not named.
   if (!known && /\b(?:out of|outside|leaving|not (?:live )?in) anyang\b|안양(?:시)?(?:에서|을|를) ?(?:이사 ?(?:가|나)|나가|떠나)/i.test(String(text))) return ANOTHER;
+  const abroad = !known && WORLD.exec(words)?.[1];
+  if (abroad) return abroad.replace(/(?<=^| )[a-z]/g, (letter) => letter.toUpperCase());
   return known || (CITY_NAMES.some(([, pattern]) => pattern.test(words)) ? "" : unknownPlace(words));
 }
 /** Another city named beside Anyang, unless the visitor only came from it. */
@@ -85,16 +106,32 @@ function dateFacts(time) {
 
 const taskOf = (id, one, due) => ({ id, text: one.task, note: one.bring, when: one.when || "", due, moved: "", movedDate: "", done: false, source: { ...SOURCES[one.source] }, more: (one.also || []).map((name) => ({ ...SOURCES[name] })) });
 
-/** The city's price for the thing a query names, or null. The longest name wins: "silla de ruedas" is no "silla". */
-function feeFor(query) {
+// Words that leave the kind of thing as it is, so the city's price still fits. Any other word may name a kind of its own.
+const PLAIN_WORDS = new Set("and or with in on for to it is i have from of at way out put person people persona personas seat seats seater plaza plazas single double twin individual doble leather fabric wooden wood metal plastic glass cuero tela madera white black brown red blue green grey gray beige kitchen dining office study living room bathroom kids child children s wide high long tall cm m meters metres won wones fee price cost label tier tiers drawers shelves clothes clear heavy very nice cheap please throw away dispose anyang korean ikea dead comedor cocina oficina infantil nino bebe con para".split(" "));
+const PLAIN_KOREAN = /버리.*|버려.*|수수료.*|가격.*|배출.*|처리.*|안양시?|낡은|오래된|고장난|헌|새|큰|작은|대형|소형|가죽|천|원목|나무|목재|철제|플라스틱|사무용|아이|어린이|유아용|사무실|학생용|주방|거실|흰색|검은색|갈색|\d+|[한두세네]|다섯|여섯|인용|인|단|개|대|쪽|짜리|센티|미터|cm|m|원|싱글|더블|세트|을|를|이|가|은|는|도|의|좀|하나/g;
+
+/**
+ * The city's price for the thing a query names. null: nothing on the list was named. { unclear }: the list names something
+ * like it, but no line that surely fits, so no price is said. The longest name wins: "silla de ruedas" is no "silla".
+ */
+function feeFor(query, item) {
   const plain = query.split(" ").map((word) => word.replace(/(?<=..[^s])s$/, "")).join(" "), solid = query.replace(/ /g, "");
-  let best = null, length = 0;
+  let best = null, name = "";
   for (const one of FEES) for (const word of one.words) {
     const hit = isHangul(word) ? solid.includes(word) : ` ${query} `.includes(` ${word} `) || ` ${plain} `.includes(` ${word} `);
-    if (hit && word.length > length) [best, length] = [one, word.length];
+    if (hit && word.length > name.length) [best, name] = [one, word];
   }
-  if (!best) return null;
-  const { words, page, ...fee } = best;
+  if (!best || !best.words.some((word) => namesOf(item).includes(word))) return null;
+  const { words, page, most, least, ...fee } = best;
+  const unclear = { unclear: true, asked: query, page: { ...SOURCES[page] } };
+  const own = new Set(tidy(fold([...words, fee.en, fee.es, ...fee.rows.flatMap((row) => [row[0], row[2]])].join(" "))).split(" "));
+  const rest = isHangul(name) ? [fee.ko, ...fee.rows.map((row) => row[1])].flatMap((text) => text.match(/[가-힣]{2,}/g) || []).reduce((left, word) => left.replace(word, ""), solid.replace(name, "")).replace(PLAIN_KOREAN, "").replace(/[a-z]+/g, "")
+    : (` ${query} `.includes(` ${name} `) ? ` ${query} `.replace(` ${name} `, " ").split(" ").map((word) => word.replace(/(?<=..[^s])s$/, "")) : ` ${plain} `.replace(` ${name} `, " ").split(" ")).filter((word) => word && !own.has(word) && !FILLER.has(word) && !PLAIN_WORDS.has(word) && !Number(word) && !NUMBERS[word] && !/^\d+(?:cm|m|st|th)?$/.test(word)).join(" ");
+  if (rest) return unclear;
+  const seats = /(\d+|one|two|three|four|five|six|seven|eight|dos|tres|cuatro|cinco|seis) ?(?:인용|인|seat|seater|person|people|plaza|persona)/.exec(query)?.[1];
+  if (most && seats && (Number(seats) || NUMBERS[seats]) > most) return unclear;
+  const size = /(\d+(?: \d+)?) ?(cm|센티|m)(?![a-z])/.exec(query);
+  if (least && size && Number(size[1].replace(" ", ".")) * (size[2] === "m" ? 100 : 1) < least) return unclear;
   return { ...fee, page: { ...SOURCES[page] } };
 }
 
@@ -148,15 +185,18 @@ export class Desk {
     const item = ITEMS.find((one) => one.id === id);
     if (!item) return null;
     const { words, fromFive, way, source, also = [], ...facts } = { ...item, ...(count >= 5 ? item.fromFive : null) };
-    const fee = way === "bulky" ? feeFor(query) : null;
+    const fee = way === "bulky" && query ? feeFor(query, item) : null;
     return { ...facts, ...(count >= 5 && fromFive ? { five: true } : null), ...(fee ? { fee } : null), steps: [...facts.steps], way: { ...WAYS[way] }, wayId: way, source: { ...SOURCES[source] }, more: also.map((id) => ({ ...SOURCES[id] })) };
   }
 
   /** Finds what the visitor named. The best match comes first. */
   findDisposal(text) {
-    const query = fold(tidy(text));
+    // "What can I recycle?" names no can.
+    const query = fold(tidy(text)).replace(CAN_VERB, "");
     if (!query) return refuse("Name one thing to throw away, such as a sofa.", "item");
     if (cityIn(text)) return elsewhere(cityIn(text));
+    const parts = this.partsOf(text);
+    if (parts) return parts;
     const count = countIn(text);
     const words = query.split(" ");
     // "boxes" and "bottles" also count as "box" and "bottle".
@@ -196,9 +236,26 @@ export class Desk {
     return { ok: true, asked: String(text).trim(), exact, matches: scored.slice(0, 3).map(([, id]) => this.item(id, count, query)) };
   }
 
+  /** "건전지와 우유팩": two things in one lookup are two answers. null when the text names one. */
+  partsOf(text) {
+    const parts = String(text).split(/\s*,\s*|\s+(?:and|y|e|or|o|그리고)\s+|(?<=[가-힣])(?:이랑|와|과|랑|하고)\s+/i).map((part) => part.trim()).filter(Boolean);
+    if (parts.length < 2) return null;
+    const found = parts.map((part) => this.findDisposal(part));
+    if (!found.every((one) => one.ok && one.exact) || new Set(found.map((one) => one.matches[0].id)).size < found.length) return null;
+    return { ok: true, asked: String(text).trim(), exact: true, every: true, matches: found.map((one) => one.matches[0]) };
+  }
+
+  /** Things a request names that none of the found kinds covers, by the name we give them. */
+  leftOut(text, ids, lang = "en") {
+    const held = new Set(ids.flatMap((id) => { const item = ITEMS.find((one) => one.id === id); return item ? namesOf(item).flatMap((word) => [word, ...word.split(" ")]) : []; }));
+    const query = fold(tidy(text)).replace(CAN_VERB, "").replace(/\b(?:no|without(?: an?)?|sin) \p{L}+/gu, "");
+    const words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]), solid = query.replace(/ /g, "");
+    return this.thingsIn(text).filter((id) => !ids.includes(id)).map((id) => ITEMS.find((one) => one.id === id)).filter((item) => !namesOf(item).filter((word) => (isHangul(word) ? solid.includes(word) : words.includes(word))).every((word) => [...held].some((one) => one === word || (isHangul(word) && one.includes(word) && solid.includes(one))))).map((item) => (lang === "ko" ? item.ko : lang === "es" ? ITEMS_ES[item.id].name : item.en));
+  }
+
   /** The kinds of waste a request seems to name. A hint only: "no printer" names one too. */
   thingsIn(text) {
-    const query = fold(tidy(text)).replace(/\bcan (?=(?:i|you|we|they|it|he|she|someone|somebody|the|my)\b)/g, ""), words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]);
+    const query = fold(tidy(text)).replace(CAN_VERB, "").replace(/\b(?:no|without(?: an?)?|sin) \p{L}+/gu, ""), words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]);
     return ITEMS.filter((item) => namesOf(item).some((word) => (isHangul(word) ? word.length > 1 && query.includes(word) : !word.includes(" ") && word.length > 2 && words.includes(word)))).map((item) => item.id);
   }
 
@@ -249,10 +306,11 @@ export class Desk {
   }
 
   /** Checks a move and works out its tasks. It changes nothing. */
-  previewMove({ moveDate, status, renting, weekday = null, signed = "" }) {
+  previewMove({ moveDate, status, renting, weekday = null, signed = "", past = false }) {
     const start = parseDate(moveDate);
     if (start === null) return refuse("Give the moving date as YYYY-MM-DD.", "moveDate");
-    if (start < this.today() - 60 * DAY || start > this.today() + 365 * DAY) {
+    // A move the visitor says is behind them may be longer ago: they still have to report it.
+    if (start < this.today() - (past ? 365 : 60) * DAY || start > this.today() + 365 * DAY) {
       return refuse("Choose a moving date from 60 days ago to one year from now.", "moveDate");
     }
     if (weekday && !dateFacts(start).label.startsWith(weekday)) {
@@ -265,7 +323,7 @@ export class Desk {
     const planned = this.moveTasks(status, renting, start, signed);
     const own = this.tasks.filter((task) => !task.id.startsWith("plan-"));
     if (own.length + planned.length > LONGEST) return refuse(`The checklist holds ${LONGEST} items. Remove some first.`, "moveDate");
-    return { ok: true, move: { date: dateFacts(start), status, renting, ...(signed && renting ? { signed } : null) }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(planned), checklist: planned };
+    return { ok: true, move: { date: dateFacts(start), status, renting, ...(signed && renting ? { signed } : null) }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(planned), same: this.holds(planned), checklist: planned };
   }
 
   planMove(wanted) {
@@ -276,6 +334,12 @@ export class Desk {
     this.tasks = [...plan.checklist.map((task) => ({ ...task, done: same && !!this.tasks.find((one) => one.id === task.id)?.done })), ...this.tasks.filter((task) => !task.id.startsWith("plan-"))];
     this.changed();
     return { ok: true, move: { ...this.move }, overdue: plan.overdue, ...this.receipt() };
+  }
+
+  /** Whether the list holds just these moving tasks already, so that nothing would change. */
+  holds(planned) {
+    const key = (task) => `${task.id} ${task.text} ${task.due?.date || ""}`;
+    return planned.map(key).join("\n") === this.tasks.filter((task) => task.id.startsWith("plan-")).map(key).join("\n");
   }
 
   /** The moving tasks already on the list that a new plan would change or take away. */
@@ -290,9 +354,9 @@ export class Desk {
   leaseTask(signed = "") {
     const start = parseDate(signed);
     if (start === null) return taskOf("plan-lease-report", MOVE.leaseReport, null);
-    const last = start + MOVE.leaseReport.days * DAY, due = dateFacts(last);
-    const off = closed(last) ? ` ${due.label} is a day off, so go before it or report online.` : "";
-    return { ...taskOf("plan-lease-report", MOVE.leaseReport, due), signed: dateFacts(start), dayOff: !!off, note: `Counted from the day you signed, ${dateFacts(start).label}, not from the move.${off} ${MOVE.leaseReport.bring}` };
+    const { date, label, moved, movedDate } = lastDay(start, MOVE.leaseReport.days);
+    const off = moved ? ` Day ${MOVE.leaseReport.days} is ${moved}, a day off, so the last day moves to the next working day.` : "";
+    return { ...taskOf("plan-lease-report", MOVE.leaseReport, { date, label }), days: MOVE.leaseReport.days, moved, movedDate, signed: dateFacts(start), note: `Counted from the day you signed, ${dateFacts(start).label}, not from the move.${off} ${MOVE.leaseReport.bring}` };
   }
 
   /** The moving tasks. The report hangs on the moving day, the lease report on the day of signing, the stamp on the day of the report. */
@@ -303,6 +367,8 @@ export class Desk {
       report.note = `Day ${MOVE[status].days} is ${moved}, ${/^S/.test(moved) ? "a weekend day" : "a public holiday"}, so the law moves the last day to the next working day. ${report.note}`;
       report.more.push({ ...SOURCES.lastday });
     }
+    // The guide of the Ministry of Justice: a foreign resident's late report is taken by the immigration office only.
+    if (MOVE[status].lateTask && Date.parse(date) < this.today()) Object.assign(report, { late: true, text: MOVE[status].lateTask, note: MOVE[status].lateBring, more: [...report.more, { ...SOURCES.late }] });
     return [report, ...(renting ? [this.leaseTask(signed), taskOf("plan-lease", MOVE.lease, null)] : [])];
   }
 
@@ -359,7 +425,7 @@ export class Desk {
   }
 
   receipt() {
-    return { version: this.version, checklist: this.tasks.map((task) => ({ ...task })) };
+    return { version: this.version, move: this.move ? { ...this.move } : null, checklist: this.tasks.map((task) => ({ ...task })) };
   }
 
   changed() {
