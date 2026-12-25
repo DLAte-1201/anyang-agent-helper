@@ -163,6 +163,7 @@ test("each thing asked for is answered or named, also when the message is about 
   assert.ok(first.toolCalls.length === 1 || /desk|throwing/.test(first.content));
   const { content } = await front("How do I throw away a sofa and a microwave?", "Done.", [ok(shared.findDisposal("sofa"))]); assert.match(content, /I did not look up: Microwave/);
   assert.doesNotMatch((await front("I have an old sofa and no printer. How do I dispose of it?", "Done.", [ok(shared.findDisposal("sofa"))])).content, /did not look up/);
+  for (const [ask, thing] of [["I have five broken small desk fans. How do I throw them away?", "5 desk fans"], ["I have three old phones in a drawer. Can they be collected?", "3 phones"], ["I'm throwing out steel chopsticks.", "steel chopsticks"]]) assert.doesNotMatch((await front(ask, "Done.", [ok(shared.findDisposal(thing))])).content, /did not look up/, ask);
   const lease = { chat: async () => ({ content: "Done.", toolCalls: [], finishReason: "stop" }) };
   groundAnswers(lease, { write: plainAnswer, clean: cleanAnswer, today: () => TODAY, things: (text) => shared.thingsIn(text) });
   const reply = await lease.chat({ messages: [{ role: "system" }, { role: "user", content: "By when do I report my lease?" }], tools: tools("waste_desk", "moving_desk") }); visitor.messages = null;

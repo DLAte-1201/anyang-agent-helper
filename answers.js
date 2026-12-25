@@ -201,7 +201,7 @@ export function groundAnswers(llm, { write, clean, today = () => Date.now(), thi
     const undone = forgotten(last, facts, [], things).map((name) => UNDONE[lang][name]).join("\n\n");
     // Each thing they named is answered or named as left out.
     const found = facts.flatMap((fact) => (fact.result?.matches || []).map((match) => match.id));
-    const forgot = found.length && !facts.some((fact) => fact.result?.field === "item") ? desk.leftOut(last, found, lang) : [];
+    const forgot = found.length && !facts.some((fact) => fact.result?.field === "item") ? desk.leftOut(last, found, lang, facts.map((fact) => fact.result?.asked || "")) : [];
     const left = forgot.length ? LEFT[lang](forgot.join(", ")) : "";
     return done([cannotAct(words?.recent || "", lang), note, checked, extra, left, undone, outside, more].filter(Boolean).join("\n\n"), reply);
   };

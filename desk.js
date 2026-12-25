@@ -246,8 +246,11 @@ export class Desk {
   }
 
   /** Things a request names that none of the found kinds covers, by the name we give them. */
-  leftOut(text, ids, lang = "en") {
+  leftOut(text, ids, lang = "en", asked = []) {
+    // "Phones in a drawer" throws out no drawer, and the words of a lookup, such as "desk fan", are all dealt with.
+    text = String(text).replace(/\b(?:in|inside|from|on|under|behind) (?:an?|the|my|our) \p{L}+/giu, " ");
     const held = new Set(ids.flatMap((id) => { const item = ITEMS.find((one) => one.id === id); return item ? namesOf(item).flatMap((word) => [word, ...word.split(" ")]) : []; }));
+    for (const word of fold(tidy(asked.join(" "))).split(" ")) for (const one of [word, word.replace(/s$/, ""), word.replace(/es$/, "")]) held.add(one);
     const query = fold(tidy(text)).replace(CAN_VERB, "").replace(/\b(?:no|without(?: an?)?|sin) \p{L}+/gu, "");
     const words = query.split(" ").flatMap((word) => [word, word.replace(/s$/, ""), word.replace(/es$/, "")]), solid = query.replace(/ /g, "");
     return this.thingsIn(text).filter((id) => !ids.includes(id)).map((id) => ITEMS.find((one) => one.id === id)).filter((item) => !namesOf(item).filter((word) => (isHangul(word) ? solid.includes(word) : words.includes(word))).every((word) => [...held].some((one) => one === word || (isHangul(word) && one.includes(word) && solid.includes(one))))).map((item) => (lang === "ko" ? item.ko : lang === "es" ? ITEMS_ES[item.id].name : item.en));
