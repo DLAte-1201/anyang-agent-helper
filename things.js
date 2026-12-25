@@ -14,9 +14,9 @@ const set = (text) => new Set(text.split(" "));
 /** Words that end the phrase a thing stands in. */
 const STOP = set("a an the my our your his her their this that these those some any i we you it is are was were be to of for from in on at with without and or but how do does can could should what where when which much fee price cost costs throw throwing throws put putting get getting rid dispose disposing disposal discard discarding dump recycle recycling remove take away out old have has got need want wants there about please if so also now un una unos unas el la los las mi mis tu su sus este esta ese esa que como donde cuanto cuesta cuestan vale tirar tiro tirare tengo de del para por con sin en y o a al se me lo es son hay quiero puedo desechar botar reciclar tarifa precio favor hoy manana ya antes cuando tambien pero no ni si esta estan");
 /** Words that leave the kind of thing as it is. */
-const PLAIN = set("old new used broken dead empty small big large leftover household home apartment person people seat seats seater single double twin leather wooden wood black white brown red blue green grey gray beige kitchen dining office study living room bathroom wide high long tall cm m meter meters metre metres clear heavy very nice cheap ikea dead entire whole tier tiers viejo vieja viejos viejas usado usada usados usadas roto rota rotos rotas grande pequeno pequena persona personas plaza plazas individual doble cuero madera blanco blanca negro negra comedor cocina oficina anyang korean picture household wall mounted damaged torn dirty ugly spare extra");
+const PLAIN = set("just only old new used broken dead empty small big large leftover household home apartment person people seat seats seater single double twin leather wooden wood black white brown red blue green grey gray beige kitchen dining office study living room bathroom wide high long tall cm m meter meters metre metres clear heavy very nice cheap ikea dead entire whole tier tiers viejo vieja viejos viejas usado usada usados usadas roto rota rotos rotas grande pequeno pequena persona personas plaza plazas individual doble cuero madera blanco blanca negro negra comedor cocina oficina anyang korean picture household wall mounted damaged torn dirty ugly spare extra");
 const CHILD = /^(?:child|children|childs|kid|kids|baby|babys|toddler|toddlers|infant|son|sons|daughter|daughters|nino|ninos|nina|ninas|bebe|bebes|infantil|infantiles|hijo|hija|hijos)$|아이|아기|유아|어린이|애기|아동|아들|딸/;
-const K_PLAIN = /^(?:낡은|오래된|고장난|고장|헌|새|큰|작은|대형|소형|빈|가죽|원목|나무|목재|철제|사무용|사무실|학생용|주방|거실|흰색|검은색|갈색|하얀|검은|우리|저희|제|내|저|집|우리집|안양|안양시|안양에서|평촌|범계|인덕원|만안구|동안구|혹시|지금|그|이|저런|그럼|다|쓴|안|쓰는|안쓰는|쓰던|버릴|무거운|깨진|부서진|망가진|남은|반쯤|[한두세네]|다섯|여섯|\d+)$|^\d+(?:인용|인|단|개|대|cm|m|센티|미터)$|^[일이삼사오]인용$|^(?:싱글|더블)$/;
+const K_PLAIN = /^(?:아니|아뇨|아니요|낡은|오래된|고장난|고장|헌|새|큰|작은|대형|소형|빈|가죽|원목|나무|목재|철제|사무용|사무실|학생용|주방|거실|흰색|검은색|갈색|하얀|검은|우리|저희|제|내|저|집|우리집|안양|안양시|안양에서|평촌|범계|인덕원|만안구|동안구|혹시|지금|그|이|저런|그럼|다|쓴|안|쓰는|안쓰는|쓰던|버릴|무거운|깨진|부서진|망가진|남은|반쯤|[한두세네]|다섯|여섯|\d+)$|^\d+(?:인용|인|단|개|대|cm|m|센티|미터)$|^[일이삼사오]인용$|^(?:싱글|더블)$/;
 const K_TAIL = /^(?:들|을|를|이|가|은|는|도|의|와|과|랑|이랑|하고|이나|나|에|만|까지|부터|로|으로|요|예요|이에요|인데|이고|그리고|버리|버려|버릴|수수료|값|가격|요금|폐기|처리|배출|얼마|한|두|세|네|\d+|개|대|좀|하나|세트|낡은)*$/;
 /** Sizes and kinds the city's table does not name. */
 const KIND = /^(?:queen|king|super|folding|electric|gaming|퀸|킹|슈퍼싱글|접이식|전동|전기)/;
@@ -158,6 +158,26 @@ function korean(text) {
   return found;
 }
 
+// ---- One rule for steps, prices and bookings: only the whole thing, which is still there and which the message wants to be rid of.
+/** What follows a thing that is rejected, stays, is gone or went to somebody else. Read up to the end of its clause. */
+const GONE_KO = /^(?:들)?(?:을|를|은|는|이|가|도|만)? ?(?:말고|말구|빼고|빼 ?줘|빼(?=$|[ ,.])|제외|아니고|아니라)|^(?:들)?(?:을|를|은|는|이|가|도|만)? ?(?:[가-힣]{0,6} ){0,2}?(?:됐(?:고|어|다|습)|필요 ?없|안 ?버(?!려지)|버리지 ?(?:않|말)|(?:이미|벌써|어제|그제|아까|다|떼서|깨져서)? ?(?:이미 |벌써 )?버렸(?!으면|을)|버린 ?(?:상태|지|뒤)|팔았|팔고|팔 ?거|주기로|줬(?!으)|드렸|가져갔|쓰기로|계속 ?쓰|그냥 ?쓰|놔두|냅두|둘 ?거|남기|남겨)/;
+/** "버리려다 그냥 쓰기로", "버리려고 했는데 친구가 가져갔어요": the wish of its clause was given up. */
+const GAVE_UP_KO = /^(?:을|를|은|는|이|가|도)? ?버리(?:려다|려고 ?(?:했|하)|기로 ?했)[^.?!]{0,16}(?:쓰기로|그냥 ?쓰|안 ?버|가져갔|팔았|줬|말기로|취소)/;
+const GONE_LEAD = /(?:\b(?:not|forget(?: about)?|skip|except|instead of|keep(?:ing)?|sold|gave away|(?:already|have|has|i|we) (?:threw|thrown|sold|dumped)(?: out| away)?)|(?:^|[^a-z])no(?= )(?! (?:quiero|puedo|tengo|se|necesito|me))|\b(?:ya (?:tire|vendi)|vendi|olvida|me quedo(?: con)?))(?: (?:the|my|a|an|that|this|our|el|la|los|las|mi|un|una))?(?: [a-z0-9-]+){0,2} ?$/;
+const GONE_TAIL = /^s? (?:is|are|was|were)? ?(?:already |now )?(?:gone|sold|staying|thrown (?:out|away))\b|^s? (?:ya no|se queda)\b/;
+/** "Legs of a sofa", "의자 바퀴", "세탁기 호스": a part, a cover or a thing made for it is another thing. */
+const PART_KO = /^(?:용(?= )|(?:이?랑|하고|와|과) ?(?:모양(?:이)? ?)?비슷|(?:의)? ?(?:다리|바퀴|날개|호스|선반|안장|커버|덮개|코드|전선|손잡이|문짝|문 ?(?:한|두|만|하나)|클리너|세제|리모컨|필터|헤드|등받이|팔걸이|받침)(?!\S*(?:포함|달린|있는)| ?(?:달린|있는|딸린|까지|포함|붙)))/, PART_ONLY_KO = /^(?:의)? ?(?:서랍|유리|뚜껑|쿠션|방석|솜|천)(?:[가-힣]{0,2})? ?(?:만|따로|하나만|하나 ?버)/;
+const PART_EN = /\b(?:legs?|wheels?|drawers?|doors?|handles?|covers?|cushions?|lid|shelf|shelves|hose|cord|cable|blades?|saddle|seat|armrests?|cleaner)(?: only)? (?:of|from|off) (?:the|a|an|my|our) (?:[a-z-]+ )?$/, PART_ES = /(?:^|[^a-z])(?:patas?|ruedas?|cajon(?:es)?|puertas?|asas?|fundas?|cojin(?:es)?|tapa|estantes?|manguera|cable|aspas?|sillin) (?:del|de la|de mi|de un|de una|de) (?:[a-z]+ )?$/;
+const WHOLE_THING = /통째|통으로|전체|붙어 ?있|까지 ?다|멀쩡|\bwhole\b|\bentero\b/;
+/** "" for a thing the message wants to be rid of as a whole, "gone" for one it rejects or no longer has, "part" for a piece of one. */
+export function fateOf(plain, one) {
+  const at = Math.max(plain.indexOf(one.said, one.from), one.from), lead = plain.slice(0, at), clause = lead.slice(Math.max(...[".", "?", "!", ";", ",", "\n"].map((mark) => lead.lastIndexOf(mark))) + 1), tail = plain.slice(/[가-힣]/.test(one.said) ? at + one.said.length : one.to).split(/[.?!;\n]/)[0];
+  // "냉장고 문짝은 떼서 버렸고": the part is gone, the thing is still there and no longer whole.
+  if (/^(?:의)? ?(?:모터|부품|기판|냉각기|컴프레서|드럼|문짝|문|날개|호스|선반|서랍|다리|바퀴|뚜껑|유리)\S{0,3} ?[^.?!]{0,8}(?:빼|뺐|떼|뗐|뗀|버렸|버린|팔았|없)/.test(tail)) return "";
+  if (GONE_KO.test(tail) || GAVE_UP_KO.test(tail) || GONE_TAIL.test(tail) || GONE_LEAD.test(clause)) return "gone";
+  if (!WHOLE_THING.test(plain) && (PART_KO.test(tail) || PART_ONLY_KO.test(tail) || PART_EN.test(lead) || PART_ES.test(lead))) return "part";
+  return "";
+}
 /** Said to be absent or to stay: "no printer", "프린터가 없어요", "phones in a drawer". */
 function absent(text, one) {
   const lead = text.slice(0, one.from), tail = text.slice(one.to);
@@ -167,12 +187,26 @@ const inside = (text, one) => /\b(?:in|inside|under|behind|on) (?:an?|the|my|our
 
 const PAPER = ["cardboard", "newspaper"];
 const SOILED = /기름|양념|치즈|소스|국물|음식(?:물)?(?:이|가)? ?묻|더러|\b(?:greas\w*|oily|oil|cheese|sauce|food[- ]stained|soiled|dirty)\b|\b(?:grasa|aceite|sucia|manchada)\b/;
+const plainOf = (text) => fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스");
+/** Names a thing the same way in a message and in what a later one says of it. */
+export const keyOf = (one) => `${one.id} ${one.fee?.lines[0].en || ""}`;
+/** The things a text rejects or no longer has ("gone"), and those it names only a part of ("part"). */
+export function setAside(text, spanish = null) {
+  const plain = plainOf(text), es = spanish ?? /[¿¡ñ]|\b(?:como|cuanto|tirar|tiro|el|la|un|una|mi|de)\b/.test(plain), all = [...latin(plain, es), ...korean(plain)];
+  const keys = (fate) => all.filter((one) => fateOf(plain, one) === fate).map((one) => `${one.id} ${one.fee?.en || ""}`);
+  return { gone: keys("gone"), part: keys("part") };
+}
 /** The things a text names, in its order. Each: id, fee (with sure or the rows to choose from), either (two kinds under one word), count. */
 export function mentions(text, spanish = null) {
-  const plain = fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
+  const plain = fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
   const es = spanish ?? /[¿¡ñ]|\b(?:como|cuanto|tirar|tiro|el|la|un|una|mi|de)\b/.test(plain);
   let all = [...latin(plain, es), ...korean(plain)].filter((one) => !absent(plain, one)).sort((a, b) => a.from - b.from);
+  // The rest of a part's name is no thing of its own: the "drawer" of a desk, the "glass" of a shelf.
+  const fates = all.map((one) => fateOf(plain, one)), parts = all.filter((_, i) => fates[i] === "part");
+  all = all.filter((one, i) => !fates[i] && !parts.some((part) => one !== part && !/^용/.test(plain.slice(plain.indexOf(part.said, part.from) + part.said.length)) && (one.from >= part.to ? one.from - part.to < 8 && !/(?:고|랑|와|과|,)/.test(plain.slice(part.to, one.from)) : part.from - one.to < 12 && /\b(?:of|from|off|de|del)\b/.test(plain.slice(one.to, part.from)))));
   if (all.some((one) => !inside(plain, one))) all = all.filter((one) => !inside(plain, one));
+  // The "껍데기" of a washing machine is its case, not a shell.
+  if (all.some((one) => /appliance|^tv$/.test(one.id))) all = all.filter((one) => one.said !== "껍데기");
   // The glass of "a door with glass" is no bottle.
   if (all.some((one) => /문짝|door/.test(one.said))) all = all.filter((one) => !["glass-bottle", "broken-glass"].includes(one.id));
   // Paper or a box with food or oil on it is no clean paper, whatever the word for it.
