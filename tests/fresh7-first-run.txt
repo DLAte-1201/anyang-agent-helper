@@ -1,0 +1,883 @@
+First run of tests/fresh7-messages.txt. Messages committed in c58764a, before the repair. Page code at commit b32f090, not changed since the messages were first played. 2026-12-26 04:24 KST
+sha256 8111c15c83cc4c021222d99a6154e83dc1e055cd7f18dcb89bbb5b1a9d94be4d
+tests/fresh7-messages.txt {"p":{"right":106,"asked":6,"referred":5,"wrong":0},"all":{"right":144,"asked":17,"referred":14,"wrong":1},"-":{"right":38,"asked":11,"referred":9,"wrong":1}}
+
+#1 p [W] right: 
+Q 이사하는데 수도 끊고 정산하려면 어디로 전화하나요
+A **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#2 p [W] right: 
+Q 수도요금 정산 전화번호 뭐예요 다음 주에 집 빼요
+A **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#3 p [W] right: 
+Q 집 비우는데 물값 남은 거 어떻게 내요
+A **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#4 p [W] right: 
+Q Moving house soon. How is the water bill closed?
+A **Last water bill.** When you move out, the water bill is settled for the use up to the day of the move. Call the Anyang water bill team, 031-8045-2445 or 031-8045-2446, or use 이사정산 on the city's waterworks site. If you pay by automatic transfer, cancel it at your bank yourself. / Source: ~
+? null saved=[] dialogs=0
+
+#5 p [W] right: 
+Q Which number do I ring to settle water before I leave?
+A **Last water bill.** When you move out, the water bill is settled for the use up to the day of the move. Call the Anyang water bill team, 031-8045-2445 or 031-8045-2446, or use 이사정산 on the city's waterworks site. If you pay by automatic transfer, cancel it at your bank yourself. / Source: ~
+? null saved=[] dialogs=0
+
+#6 p [W] right: 
+Q Me voy a otro piso, ¿dónde pago lo que queda del agua?
+A **Última factura del agua.** Al mudarte, el agua se liquida según el consumo hasta el día de la mudanza. Llama al equipo de facturas de agua de Anyang, 031-8045-2445 o 031-8045-2446, o usa 이사정산 en la web del servicio de aguas. Si pagas por transferencia automática, cancélala tú en tu banco. / Fuente: ~
+? null saved=[] dialogs=0
+
+#7 p [G] right: 
+Q 이사 오기 전에 산 종량제봉투 아까운데 쓸 방법 있나요
+A **전에 살던 곳의 종량제봉투.** 안양으로 전입했다면 동 행정복지센터에서 전입자용 종량제봉투 인증스티커를 받아 계속 쓸 수 있습니다. 전입신고를 할 때 신청하세요. 전입일로부터 1개월 이내에, 남은 봉투 수만큼만 줍니다. 문의는 031-8045-5448입니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#8 p [G] right: 
+Q 딴 동네 봉투에 스티커 붙이면 된다던데 어디서 줘요
+A **전에 살던 곳의 종량제봉투.** 안양으로 전입했다면 동 행정복지센터에서 전입자용 종량제봉투 인증스티커를 받아 계속 쓸 수 있습니다. 전입신고를 할 때 신청하세요. 전입일로부터 1개월 이내에, 남은 봉투 수만큼만 줍니다. 문의는 031-8045-5448입니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#9 p [G] right: 
+Q Can the garbage bags I bought in my last city be used here?
+A **City bags from your old city.** If you moved into Anyang, you can go on using them with a sticker for new residents (전입자용 종량제봉투 인증스티커) from your dong community center (행정복지센터). Ask for it when you report the move. It is given within 1 month of the day you moved in, for no more bags than you have left. Questions: 031-8045-5448. / Source: ~
+? null saved=[] dialogs=0
+
+#10 p [G] right: 
+Q ¿Valen aquí las bolsas de basura de mi antigua ciudad?
+A **Bolsas oficiales de tu ciudad anterior.** Si te has mudado a Anyang, puedes seguir usándolas con una pegatina para nuevos residentes (전입자용 종량제봉투 인증스티커) del centro comunitario de tu barrio (행정복지센터). Pídela al declarar la mudanza. La dan en el plazo de 1 mes desde el día de la mudanza y para no más bolsas de las que te quedan. Preguntas: 031-8045-5448. / Fuente: ~
+? null saved=[] dialogs=0
+
+#11 p [RC] right: 
+Q 저 한국인이에요 전입신고 언제까지죠
+A 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 이사하는 날.
+? {"slot":"moveDay","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#12 p [RC] right: 
+Q 한국 사람 이사하면 어디에 신고해요
+A 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#13 p [RC] right: 
+Q 전 내국인이고요 새 주소 신고 기간 알려주세요
+A 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#14 p [RC] right: 
+Q As a Korean citizen, when is my move-in report due?
+A 1. Korean citizens have 14 days from the move. Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr. At the center, bring your own ID card and the ID cards of the others moving in. For your husband or wife, parents or children yours is enough. The form takes a signature or a seal, from you and from the household head if that is someone else. The city's page still asks for the household head's ID card and for seals, so if the household head cannot come, call 031-8045-7000 first. On gov.kr, sign in with a simple sign-in (간편인증) or a certificate (공동인증서). No fee. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you move in.
+? {"slot":"moveDay","options":[],"lang":"en"} saved=[] dialogs=0
+
+#15 p [RC] right: 
+Q I am Korean and just changed apartments. Where do I register?
+A 1. Korean citizens have 14 days from the move. Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr. At the center, bring your own ID card and the ID cards of the others moving in. For your husband or wife, parents or children yours is enough. The form takes a signature or a seal, from you and from the household head if that is someone else. The city's page still asks for the household head's ID card and for seals, so if the household head cannot come, call 031-8045-7000 first. On gov.kr, sign in with a simple sign-in (간편인증) or a certificate (공동인증서). No fee. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#16 p [RC] right: 
+Q Tengo nacionalidad coreana. ¿Cuándo debo declarar la mudanza?
+A 1. Con nacionalidad coreana tienes 14 días desde la mudanza. Declara la mudanza en el centro comunitario (행정복지센터) de tu nuevo barrio o en gov.kr. En el centro, lleva tu documento de identidad y los de las demás personas que se mudan. Para tu cónyuge, padres o hijos basta con el tuyo. El formulario lleva firma o sello, tuyo y del cabeza de familia si es otra persona. La página de la ciudad todavía pide el documento del cabeza de familia y sellos, así que si esa persona no puede ir, llama antes al 031-8045-7000. En gov.kr entras con identificación sencilla (간편인증) o certificado (공동인증서). No cuesta nada. / 2. Si vives de alquiler: Declara el contrato de alquiler (주택임대차신고) si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Hazlo en los 30 días siguientes a la firma del contrato. Os toca a ti y al propietario. Uno solo puede hacerlo con el contrato firmado, en el centro comunitario de la vivienda o en rtms.molit.go.kr. Si adjuntas el contrato, el sello de fecha viene solo y no hace falta pedirlo otra vez. Si declaras la mudanza en el centro comunitario dentro de esos 30 días y entregas con ella el contrato o el formulario de declaración del contrato, eso también cuenta como declaración del contrato. Una renovación al mismo precio no se declara. / 3. Si vives de alquiler: Pide el sello de fecha (확정일자) en tu contrato de alquiler, a más tardar el día en que declaras la mudanza, si no lo tienes ya por la declaración del contrato. Lleva el contrato original, firmado o sellado por ti y el propietario, y 600 wones, más 100 wones por cada 4 hojas a partir de las primeras 4. Algunas personas pueden quedar exentas, como quienes reciben la ayuda básica de subsistencia: pregunta en el centro. Si la vivienda se subasta, el sello pone tu depósito por delante de los acreedores posteriores, no de los anteriores. Eso vale desde el día siguiente a haberte mudado y haberlo declarado, si para entonces tienes el sello. No garantiza todo el depósito. / Si el último día para declarar la mudanza cae en sábado, domingo o festivo, pasa al siguiente día laborable. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / Dime, por favor, qué día te mudas.
+? {"slot":"moveDay","options":[],"lang":"es"} saved=[] dialogs=0
+
+#17 p [RF] right: 
+Q 등록외국인인데요 이사하고 며칠 내로 신고하면 돼요?
+A 1. 등록외국인은 전입한 날부터 15일 안에 신고합니다. 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#18 p [RF] right: 
+Q 외국인등록증 들고 어디 가서 주소 바꿔요
+A 1. 등록외국인은 전입한 날부터 15일 안에 신고합니다. 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#19 p [RF] right: 
+Q 저는 외국인등록증이 있어요. 이사 신고는 어디서 하나요?
+A 1. 등록외국인은 전입한 날부터 15일 안에 신고합니다. 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#20 p [RF] right: 
+Q I've got my ARC and a new flat. How many days to report it?
+A 1. Registered foreign residents have 15 days from the move. Report your new address at the community center or city office of the new address, or at its immigration office. Bring your residence card (외국인등록증), your passport, and a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서). No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#21 p [RF] right: 
+Q Registered foreign resident here. Where do I change my address?
+A 1. Registered foreign residents have 15 days from the move. Report your new address at the community center or city office of the new address, or at its immigration office. Bring your residence card (외국인등록증), your passport, and a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서). No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#22 p [RF] right: 
+Q Tengo tarjeta de residencia de extranjero registrado. ¿Dónde cambio mi dirección?
+A 1. Como residente extranjero registrado tienes 15 días desde la mudanza. Declara tu nueva dirección en el centro comunitario o el ayuntamiento de la nueva dirección, o en su oficina de inmigración. Lleva tu tarjeta de residencia (외국인등록증), tu pasaporte y un documento que muestre que vives allí, como el contrato, una factura de suministros o la confirmación de quien te aloja (숙소제공확인서). No cuesta nada. Si tu tarjeta es la de residencia para coreanos con nacionalidad extranjera (국내거소신고증, visado F-4), tienes 14 días, no 15. Pasado el último día, solo la oficina de inmigración de tu zona (출입국·외국인관서) acepta la declaración, no el centro comunitario. / 2. Si vives de alquiler: Declara el contrato de alquiler (주택임대차신고) si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Hazlo en los 30 días siguientes a la firma del contrato. Os toca a ti y al propietario. Uno solo puede hacerlo con el contrato firmado, en el centro comunitario de la vivienda o en rtms.molit.go.kr. Si adjuntas el contrato, el sello de fecha viene solo y no hace falta pedirlo otra vez. Si declaras la mudanza en el centro comunitario dentro de esos 30 días y entregas con ella el contrato o el formulario de declaración del contrato, eso también cuenta como declaración del contrato. Una renovación al mismo precio no se declara. / 3. Si vives de alquiler: Pide el sello de fecha (확정일자) en tu contrato de alquiler, a más tardar el día en que declaras la mudanza, si no lo tienes ya por la declaración del contrato. Lleva el contrato original, firmado o sellado por ti y el propietario, y 600 wones, más 100 wones por cada 4 hojas a partir de las primeras 4. Algunas personas pueden quedar exentas, como quienes reciben la ayuda básica de subsistencia: pregunta en el centro. Si la vivienda se subasta, el sello pone tu depósito por delante de los acreedores posteriores, no de los anteriores. Eso vale desde el día siguiente a haberte mudado y haberlo declarado, si para entonces tienes el sello. No garantiza todo el depósito. / Si el último día para declarar la mudanza cae en sábado, domingo o festivo, pasa al siguiente día laborable. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#23 p [RO] right: 
+Q 국내거소신고증 갖고 있는데 이사하면 며칠 안에 신고해요
+A 1. 국내거소신고를 한 외국국적동포는 거소를 옮긴 날부터 14일 안에 신고합니다. 새 거소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 국내거소 이전을 신고하세요. 국내거소신고증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#24 p [RO] right: 
+Q F-4 거소증인데 새 주소 어디다 신고하죠
+A 1. 국내거소신고를 한 외국국적동포는 거소를 옮긴 날부터 14일 안에 신고합니다. 새 거소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 국내거소 이전을 신고하세요. 국내거소신고증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#25 p [RO] right: 
+Q I have a domestic residence card (F-4). When do I report a new address?
+A 1. Koreans with a foreign nationality and a domestic residence card have 14 days from the move. Report your new residence at the community center or city office of the new address, or at its immigration office. Bring your domestic residence card (국내거소신고증), your passport, and a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서). No fee. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you move in.
+? {"slot":"moveDay","options":[],"lang":"en"} saved=[] dialogs=0
+
+#26 p [RO] right: 
+Q Con tarjeta F-4, ¿en cuántos días declaro la mudanza?
+A 1. Como coreano con nacionalidad extranjera y tarjeta F-4 tienes 14 días desde la mudanza. Declara tu nueva residencia en el centro comunitario o el ayuntamiento de la nueva dirección, o en su oficina de inmigración. Lleva tu tarjeta de residencia nacional (국내거소신고증), tu pasaporte y un documento que muestre que vives allí, como el contrato, una factura de suministros o la confirmación de quien te aloja (숙소제공확인서). No cuesta nada. Pasado el último día, solo la oficina de inmigración de tu zona (출입국·외국인관서) acepta la declaración, no el centro comunitario. / 2. Si vives de alquiler: Declara el contrato de alquiler (주택임대차신고) si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Hazlo en los 30 días siguientes a la firma del contrato. Os toca a ti y al propietario. Uno solo puede hacerlo con el contrato firmado, en el centro comunitario de la vivienda o en rtms.molit.go.kr. Si adjuntas el contrato, el sello de fecha viene solo y no hace falta pedirlo otra vez. Si declaras la mudanza en el centro comunitario dentro de esos 30 días y entregas con ella el contrato o el formulario de declaración del contrato, eso también cuenta como declaración del contrato. Una renovación al mismo precio no se declara. / 3. Si vives de alquiler: Pide el sello de fecha (확정일자) en tu contrato de alquiler, a más tardar el día en que declaras la mudanza, si no lo tienes ya por la declaración del contrato. Lleva el contrato original, firmado o sellado por ti y el propietario, y 600 wones, más 100 wones por cada 4 hojas a partir de las primeras 4. Algunas personas pueden quedar exentas, como quienes reciben la ayuda básica de subsistencia: pregunta en el centro. Si la vivienda se subasta, el sello pone tu depósito por delante de los acreedores posteriores, no de los anteriores. Eso vale desde el día siguiente a haberte mudado y haberlo declarado, si para entonces tienes el sello. No garantiza todo el depósito. / Si el último día para declarar la mudanza cae en sábado, domingo o festivo, pasa al siguiente día laborable. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#27 p [M F O] right: 
+Q 외국인인데 이사하면 어디 가서 신고해요?
+A **이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다. / - **등록외국인(외국인등록증):** 이사한 날부터 15일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **국내거소신고를 한 F-4(국내거소신고증):** 이사한 날부터 14일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **대한민국 국민:** 이사한 날부터 14일 안. 신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다. / - **카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다. / 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#28 p [M F O] right: 
+Q 저 외국인이에요 주소 바뀐 거 며칠 안에 알려야 하나요
+A **이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다. / - **등록외국인(외국인등록증):** 이사한 날부터 15일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **국내거소신고를 한 F-4(국내거소신고증):** 이사한 날부터 14일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **대한민국 국민:** 이사한 날부터 14일 안. 신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다. / - **카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다. / 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#29 p [M F O] right: 
+Q I'm a foreigner. By when do I report my new address?
+A **Who reports a move, and by when.** It goes by the card of each person who moves. These are the rules side by side. / - **Registered foreign resident (외국인등록증):** 15 days from the move. Where: the community center or city office of the new address, or its immigration office. With: the residence card, the passport and a paper that shows the address. Late: a criminal fine (벌금) of up to 1,000,000 won is possible, and only the immigration office takes the report. / - **F-4 with a domestic residence card (국내거소신고증):** 14 days from the move. Where: the community center or city office of the new address, or its immigration office. With: the domestic residence card, the passport and a paper that shows the address. Late: a fine (과태료) of up to 2,000,000 won is possible, and only the immigration office takes the report. / - **Korean citizen (대한민국 국민):** 14 days from the move. Where: the community center (행정복지센터) of the new neighborhood or gov.kr. With: the ID card. Late without a good reason: a fine (과태료) of up to 50,000 won. / - **Card not issued yet, run out or lost, or no registration:** this site has no last day and no fine for that. The Immigration Contact Center answers: 1345. / A last day on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#30 p [M F O] right: 
+Q Foreigner here, just moved. What papers do I bring to report it?
+A **Who reports a move, and by when.** It goes by the card of each person who moves. These are the rules side by side. / - **Registered foreign resident (외국인등록증):** 15 days from the move. Where: the community center or city office of the new address, or its immigration office. With: the residence card, the passport and a paper that shows the address. Late: a criminal fine (벌금) of up to 1,000,000 won is possible, and only the immigration office takes the report. / - **F-4 with a domestic residence card (국내거소신고증):** 14 days from the move. Where: the community center or city office of the new address, or its immigration office. With: the domestic residence card, the passport and a paper that shows the address. Late: a fine (과태료) of up to 2,000,000 won is possible, and only the immigration office takes the report. / - **Korean citizen (대한민국 국민):** 14 days from the move. Where: the community center (행정복지센터) of the new neighborhood or gov.kr. With: the ID card. Late without a good reason: a fine (과태료) of up to 50,000 won. / - **Card not issued yet, run out or lost, or no registration:** this site has no last day and no fine for that. The Immigration Contact Center answers: 1345. / A last day on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#31 p [M F O] right: 
+Q Soy extranjera, me mudé ayer. ¿Dónde lo declaro?
+A **Quién declara la mudanza y hasta cuándo.** Depende de la tarjeta de cada persona que se muda. Estas son las normas, una al lado de otra. / - **Residente extranjero registrado (외국인등록증):** 15 días desde la mudanza. Para una mudanza el viernes, 25 de diciembre de 2026, el último día es el lunes, 11 de enero de 2027. Dónde: el centro comunitario o el ayuntamiento de la nueva dirección, o su oficina de inmigración. Con: la tarjeta de residencia, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa penal (벌금) de hasta 1,000,000 wones, y solo la oficina de inmigración acepta la declaración. / - **F-4 con tarjeta de residencia nacional (국내거소신고증):** 14 días desde la mudanza. Para una mudanza el viernes, 25 de diciembre de 2026, el último día es el viernes, 8 de enero de 2027. Dónde: el centro comunitario o el ayuntamiento de la nueva dirección, o su oficina de inmigración. Con: la tarjeta de residencia nacional, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa (과태료) de hasta 2,000,000 wones, y solo la oficina de inmigración acepta la declaración. / - **Nacionalidad coreana (대한민국 국민):** 14 días desde la mudanza. Para una mudanza el viernes, 25 de diciembre de 2026, el último día es el viernes, 8 de enero de 2027. Dónde: el centro comunitario (행정복지센터) del nuevo barrio o gov.kr. Con: el documento de identidad. Tarde sin causa justificada: una multa (과태료) de hasta 50,000 wones. / - **Tarjeta aún no emitida, caducada o perdida, o sin registro:** este sitio no tiene plazo ni multa para ese caso. Lo dice el centro de atención de inmigración: 1345. / Un último día en sábado, domingo o festivo pasa al siguiente día laborable. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#32 p [MF F O] right: 
+Q 외국인이 이사 신고 안 하면 벌금 얼마예요
+A **이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다. / - **등록외국인(외국인등록증):** 이사한 날부터 15일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **국내거소신고를 한 F-4(국내거소신고증):** 이사한 날부터 14일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **대한민국 국민:** 이사한 날부터 14일 안. 신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다. / - **카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다. / 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#33 p [MF F O] right: 
+Q I'm a foreigner and reported my move late. What's the fine?
+A **Who reports a move, and by when.** It goes by the card of each person who moves. These are the rules side by side. / - **Registered foreign resident (외국인등록증):** 15 days from the move. Where: the community center or city office of the new address, or its immigration office. With: the residence card, the passport and a paper that shows the address. Late: a criminal fine (벌금) of up to 1,000,000 won is possible, and only the immigration office takes the report. / - **F-4 with a domestic residence card (국내거소신고증):** 14 days from the move. Where: the community center or city office of the new address, or its immigration office. With: the domestic residence card, the passport and a paper that shows the address. Late: a fine (과태료) of up to 2,000,000 won is possible, and only the immigration office takes the report. / - **Korean citizen (대한민국 국민):** 14 days from the move. Where: the community center (행정복지센터) of the new neighborhood or gov.kr. With: the ID card. Late without a good reason: a fine (과태료) of up to 50,000 won. / - **Card not issued yet, run out or lost, or no registration:** this site has no last day and no fine for that. The Immigration Contact Center answers: 1345. / A last day on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#34 p [MF F O] right: 
+Q Soy extranjero. ¿Hay multa por declarar tarde la mudanza?
+A **Quién declara la mudanza y hasta cuándo.** Depende de la tarjeta de cada persona que se muda. Estas son las normas, una al lado de otra. / - **Residente extranjero registrado (외국인등록증):** 15 días desde la mudanza. Dónde: el centro comunitario o el ayuntamiento de la nueva dirección, o su oficina de inmigración. Con: la tarjeta de residencia, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa penal (벌금) de hasta 1,000,000 wones, y solo la oficina de inmigración acepta la declaración. / - **F-4 con tarjeta de residencia nacional (국내거소신고증):** 14 días desde la mudanza. Dónde: el centro comunitario o el ayuntamiento de la nueva dirección, o su oficina de inmigración. Con: la tarjeta de residencia nacional, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa (과태료) de hasta 2,000,000 wones, y solo la oficina de inmigración acepta la declaración. / - **Nacionalidad coreana (대한민국 국민):** 14 días desde la mudanza. Dónde: el centro comunitario (행정복지센터) del nuevo barrio o gov.kr. Con: el documento de identidad. Tarde sin causa justificada: una multa (과태료) de hasta 50,000 wones. / - **Tarjeta aún no emitida, caducada o perdida, o sin registro:** este sitio no tiene plazo ni multa para ese caso. Lo dice el centro de atención de inmigración: 1345. / Un último día en sábado, domingo o festivo pasa al siguiente día laborable. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#35 p [L] right: 
+Q 전세 새로 계약했어요 신고는 언제까지 해요
+A 1. 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#36 p [L] right: 
+Q 월세 70만원 계약했는데 신고해야 돼요?
+A 1. 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#37 p [L] right: 
+Q 임대차 계약 신고 인터넷으로 어디서 해요
+A 1. 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#38 p [L] right: 
+Q I just signed a lease. Do I have to tell the city?
+A 1. Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 2. Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you signed the lease.
+? {"slot":"signed","options":[],"lang":"en"} saved=[] dialogs=0
+
+#39 p [L] right: 
+Q How long after signing do I report my rental contract?
+A 1. Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 2. Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you signed the lease.
+? {"slot":"signed","options":[],"lang":"en"} saved=[] dialogs=0
+
+#40 p [L] right: 
+Q Acabo de firmar un contrato de alquiler, ¿tengo que declararlo?
+A 1. Declara el contrato de alquiler (주택임대차신고) si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Hazlo en los 30 días siguientes a la firma del contrato. Os toca a ti y al propietario. Uno solo puede hacerlo con el contrato firmado, en el centro comunitario de la vivienda o en rtms.molit.go.kr. Si adjuntas el contrato, el sello de fecha viene solo y no hace falta pedirlo otra vez. Si declaras la mudanza en el centro comunitario dentro de esos 30 días y entregas con ella el contrato o el formulario de declaración del contrato, eso también cuenta como declaración del contrato. Una renovación al mismo precio no se declara. / 2. Pide el sello de fecha (확정일자) en tu contrato de alquiler, a más tardar el día en que declaras la mudanza, si no lo tienes ya por la declaración del contrato. Lleva el contrato original, firmado o sellado por ti y el propietario, y 600 wones, más 100 wones por cada 4 hojas a partir de las primeras 4. Algunas personas pueden quedar exentas, como quienes reciben la ayuda básica de subsistencia: pregunta en el centro. Si la vivienda se subasta, el sello pone tu depósito por delante de los acreedores posteriores, no de los anteriores. Eso vale desde el día siguiente a haberte mudado y haberlo declarado, si para entonces tienes el sello. No garantiza todo el depósito. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / Dime, por favor, qué día firmaste el contrato.
+? {"slot":"signed","options":[],"lang":"es"} saved=[] dialogs=0
+
+#41 p [LS] right: 
+Q 집주인이 외국에 있어요 임대차 신고 저만 해도 돼요?
+A 1. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#42 p [LS] right: 
+Q Landlord refuses to sign the lease report. Can I do it alone?
+A 1. Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 2. Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you signed the lease.
+? {"slot":"signed","options":[],"lang":"en"} saved=[] dialogs=0
+
+#43 p [FL] right: 
+Q 임대차 신고 석 달 늦었어요 과태료 얼마나 나와요
+A **임대차신고가 늦었을 때.** 신고 대상인 임대차계약을 신고하지 않으면 계약 금액과 지연 기간에 따라 2만원에서 30만원까지 과태료가 나올 수 있습니다. 거짓 신고는 100만원 이하입니다. 보증금이 6천만원을 넘거나 월세가 30만원을 넘으면 계약한 날부터 30일 안에 신고해야 합니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#44 p [FL] asked: 
+Q Did not report my jeonse contract. What will it cost me?
+A 1. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 2. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you signed the lease.
+? {"slot":"signed","options":[],"lang":"en"} saved=[] dialogs=0
+
+#45 p [FL] right: 
+Q ¿Cuánto es la multa si no declaro el alquiler?
+A **Declaración tardía del contrato de alquiler.** No declarar un contrato que hay que declarar puede costar de 20,000 a 300,000 wones (과태료), según el importe del contrato y el retraso. Una declaración falsa cuesta hasta 1,000,000 wones. Hay que declararlo en los 30 días siguientes a la firma si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Para tu caso, pregunta a la ciudad: 031-8045-7000. / Fuente: ~
+? null saved=[] dialogs=0
+
+#46 p [FC] right: 
+Q 한국인이고 이사한 지 두 달인데 전입신고 안 했어요 과태료 있죠?
+A **전입신고가 늦었을 때, 대한민국 국민.** 전입한 날부터 14일 안에 신고해야 합니다. 정당한 사유 없이 기간 안에 신고하지 않으면 5만원 이하의 과태료가 나올 수 있습니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#47 p [FC] right: 
+Q I'm Korean and never registered my move. What's the penalty?
+A **A late moving report, Korean citizens.** You have 14 days from the day you moved in. Without a good reason, a late report can cost up to 50,000 won (과태료). For the sum in your case, ask the city: 031-8045-7000. / Source: ~
+? null saved=[] dialogs=0
+
+#48 p [FF] right: 
+Q 등록외국인이에요 이사한 거 신고 깜빡했어요 벌금 나와요?
+A **체류지 변경신고가 늦었을 때, 등록외국인.** 전입한 날부터 15일 안에 신고해야 합니다. 신고하지 않으면 100만원 이하의 벌금에 처해질 수 있습니다. 마지막 날이 지났으면 행정복지센터가 아니라 관할 출입국·외국인관서로 가세요. 내 경우의 금액도 그곳에 물어보세요. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#49 p [FF] right: 
+Q ARC holder, forgot to report my move. How much is the fine?
+A **A late moving report, registered foreign residents.** You have 15 days from the day you moved in. Not reporting can bring a criminal fine (벌금) of up to 1,000,000 won. Once the last day has passed, go to the immigration office of your area (출입국·외국인관서), which also tells you the sum in your case. The community center no longer takes the report. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#50 p [FO] right: 
+Q F-4 거소증이에요 주소 신고 늦었는데 과태료 나오나요
+A **거소이전 신고가 늦었을 때, F-4.** 거소를 옮긴 날부터 14일 안에 신고해야 합니다. 지났으면 관할 출입국·외국인관서로 가세요. 과태료 대상입니다. 3개월 미만이면 10만원이고, 늦을수록 올라 200만원까지입니다. 사정에 따라 줄거나 늘 수 있으니 내 경우의 금액은 그곳에 물어보세요. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#51 p [FO] right: 
+Q Domestic residence card (F-4). I'm late with my address report. Any fine?
+A **A late moving report, F-4 card.** You have 14 days from the day you moved. After that, go to the immigration office of your area (출입국·외국인관서). A late report can bring a fine (과태료): 100,000 won when it is less than 3 months late, more after that, up to 2,000,000 won. The office can raise or lower the sum, so ask there for your case. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#52 p [S] right: 
+Q 확정일자 받으면 얼마 내야 해요
+A **확정일자 수수료.** 안양시 행정복지센터에서는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있습니다. 해당될 것 같으면 내기 전에 행정복지센터에 물어보세요. 인터넷등기소(www.iros.go.kr)에서 온라인으로 받으면 500원입니다. / 출처: / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#53 p [S] right: 
+Q 주민센터에서 확정일자 찍는 값이요
+A 1. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#54 p [S] right: 
+Q What do I pay for a fixed-date stamp on my lease?
+A **Fee of the fixed-date stamp (확정일자).** At a community center in Anyang it is 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support (기초생활보장 수급자). If that may be you, ask the center before you pay. Online, at the Internet Registry (www.iros.go.kr), it is 500 won. / Sources: / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#55 p [S] right: 
+Q ¿Qué precio tiene el sello de fecha 확정일자?
+A 1. Si vives de alquiler: Declara el contrato de alquiler (주택임대차신고) si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Hazlo en los 30 días siguientes a la firma del contrato. Os toca a ti y al propietario. Uno solo puede hacerlo con el contrato firmado, en el centro comunitario de la vivienda o en rtms.molit.go.kr. Si adjuntas el contrato, el sello de fecha viene solo y no hace falta pedirlo otra vez. Si declaras la mudanza en el centro comunitario dentro de esos 30 días y entregas con ella el contrato o el formulario de declaración del contrato, eso también cuenta como declaración del contrato. Una renovación al mismo precio no se declara. / 2. Si vives de alquiler: Pide el sello de fecha (확정일자) en tu contrato de alquiler, a más tardar el día en que declaras la mudanza, si no lo tienes ya por la declaración del contrato. Lleva el contrato original, firmado o sellado por ti y el propietario, y 600 wones, más 100 wones por cada 4 hojas a partir de las primeras 4. Algunas personas pueden quedar exentas, como quienes reciben la ayuda básica de subsistencia: pregunta en el centro. Si la vivienda se subasta, el sello pone tu depósito por delante de los acreedores posteriores, no de los anteriores. Eso vale desde el día siguiente a haberte mudado y haberlo declarado, si para entonces tienes el sello. No garantiza todo el depósito. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / Dime, por favor, qué día firmaste el contrato.
+? {"slot":"signed","options":[],"lang":"es"} saved=[] dialogs=0
+
+#56 p [SO] asked: 
+Q 확정일자 집에서 컴퓨터로 신청되나요
+A 1. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#57 p [SO] right: 
+Q Is there a way to get the fixed date over the internet?
+A **Fixed-date stamp online.** For a housing lease you can ask for the stamp (확정일자) at the Supreme Court's Internet Registry (인터넷등기소), www.iros.go.kr. The fee there is 500 won. A request made after 16:00 on a weekday can wait until the next working day, and one made after 18:00, or on a Saturday or a public holiday, gets its date on the next working day. / Source: ~
+? null saved=[] dialogs=0
+
+#58 p [PF] right: 
+Q 등록외국인 이사 신고할 때 가져갈 서류 알려주세요
+A 1. 등록외국인은 전입한 날부터 15일 안에 신고합니다. 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#59 p [PF] right: 
+Q I have a residence card. Documents to change my address?
+A 1. Registered foreign residents have 15 days from the move. Report your new address at the community center or city office of the new address, or at its immigration office. Bring your residence card (외국인등록증), your passport, and a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서). No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#60 p [PU] right: 
+Q 안 쓰는 냉장고 무료로 가져가는 데 있어요?
+A **냉장고·세탁기·에어컨**의 배출 방법은 무상방문수거입니다. / 1. 15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. 월요일부터 금요일 08:00~18:00이고 12:00~13:00, 공휴일, 대체공휴일, 5월 1일은 쉽니다. / 2. 한 개부터 됩니다. 집 안에서 수거할 때는 사람이 있어야 합니다. 수거 요일은 지역마다 다릅니다. / 3. 안에 든 것을 비우세요. 에어컨처럼 고정된 제품은 미리 철거되어 있어야 합니다. / 4. 분해되거나 절단된 가전, 가스나 기름을 쓰는 제품은 무상 방문 수거를 하지 않습니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#61 p [PU] right: 
+Q 세탁기 버리려는데 방문 수거 되나요
+A **냉장고·세탁기·에어컨**의 배출 방법은 무상방문수거입니다. / 1. 15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. 월요일부터 금요일 08:00~18:00이고 12:00~13:00, 공휴일, 대체공휴일, 5월 1일은 쉽니다. / 2. 한 개부터 됩니다. 집 안에서 수거할 때는 사람이 있어야 합니다. 수거 요일은 지역마다 다릅니다. / 3. 안에 든 것을 비우세요. 에어컨처럼 고정된 제품은 미리 철거되어 있어야 합니다. / 4. 분해되거나 절단된 가전, 가스나 기름을 쓰는 제품은 무상 방문 수거를 하지 않습니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#62 p [PU] asked: 
+Q My washing machine died. Who picks it up?
+A Which of these do you mean? If it is something else, write its name.
+? {"slot":"thing","options":["How do I throw this away: Fridge, washing machine or air conditioner?"],"lang":"en"} saved=[] dialogs=0
+
+#63 p [PU] right: 
+Q ¿Quién se lleva una nevera vieja gratis?
+A **Frigorífico, lavadora o aire acondicionado**: Recogida gratuita. / 1. Pide la recogida gratuita en 15990903.or.kr o llama al 1599-0903, de lunes a viernes de 08:00 a 18:00, cerrado de 12:00 a 13:00, los festivos y el 1 de mayo. / 2. Basta con un aparato. Entran en tu casa, así que tiene que haber alguien. Los días de recogida dependen de la zona. / 3. Vacíalo antes. Lo que esté fijo, como un aire acondicionado, tiene que estar desmontado cuando lleguen. / No se llevan aparatos desmontados ni nada que funcione con gas o combustible. Tampoco muebles. / Fuente: ~
+? null saved=[] dialogs=0
+
+#64 p [$2000,3000,4000] right: 
+Q 소파 버릴 때 스티커 얼마짜리 사야 돼요
+A **소파**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 소파: 1인용 2,000원; 2인용 3,000원; 3인용 4,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#65 p [$4000] right: 
+Q 삼인용 소파 폐기 비용이 얼마인가요
+A **소파**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 소파: 1인용 2,000원; 2인용 3,000원; 3인용 4,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#66 p [$2000,3000,4000] right: 
+Q how much to get rid of my couch
+A **Sofa**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), sofa: 1 seat: 2,000 won; 2 seats: 3,000 won; 3 seats: 4,000 won. / The free pickup line, 1599-0903, takes appliances only. It does not take furniture. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#67 p [$2000,3000,4000] right: 
+Q ¿Qué me cuesta tirar el sofá?
+A **Sofá**: Residuo voluminoso, necesita etiqueta. / 1. Inicia sesión en la web de la ciudad (통합로그인), haz la solicitud en su página de residuos voluminosos y paga la tarifa. El precio depende del objeto y del tamaño; abajo está el enlace a la lista. Si no puedes iniciar sesión, llama al 031-8045-7000. / 2. Imprime la etiqueta de pago y pégala. Sin impresora, escribe en una hoja A4: el número de aprobación de 12 cifras, el objeto y su tamaño, el importe y las palabras 인터넷 신고완료. Pega esa hoja en el objeto. / 3. Apartamentos y officetels: déjalo en el lugar del complejo para residuos voluminosos (pregunta en la oficina de administración). Casas y villas: déjalo donde dejas las bolsas oficiales de basura. / 4. La recogida es de martes a viernes. No se llevan nada sin etiqueta. / Precio en la lista de la ciudad (leída el 25 de diciembre de 2026), sofá: 1 plaza: 2,000 wones; 2 plazas: 3,000 wones; 3 plazas: 4,000 wones. / La recogida gratuita, 1599-0903, solo se lleva aparatos eléctricos. No se lleva muebles. / Fuentes: / ~ / ~
+? null saved=[] dialogs=0
+
+#68 p [$5000,8000,6000] right: 
+Q 매트리스 하나 버리는데 얼마 내요
+A **매트리스**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 매트리스: 1인용 5,000원; 2인용 8,000원; 라텍스 6,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#69 p [$8000] right: 
+Q 더블 매트리스 버리는 값
+A **매트리스**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 매트리스: 1인용 5,000원; 2인용 8,000원; 라텍스 6,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#70 p [$5000,8000,6000] right: 
+Q Mattress disposal, how much is it?
+A **Mattress**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), mattress: single: 5,000 won; double: 8,000 won; latex: 6,000 won. / The free pickup line, 1599-0903, takes appliances only. It does not take furniture. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#71 p [$10000,15000] asked: 
+Q 침대 통째로 버리면 얼마예요
+A 어느 것을 말씀하시나요? 다른 것이면 이름을 적어 주세요.
+? {"slot":"thing","options":["침대 세트 어떻게 버려요?"],"lang":"ko"} saved=[] dialogs=0
+
+#72 p [$4000,5000] right: 
+Q 안 쓰는 책상 버리고 싶은데 수수료요
+A **책상**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 책상: 편수 4,000원; 양수 5,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#73 p [$4000,5000] right: 
+Q What is the fee for an old desk?
+A **Desk**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), desk: drawers on one side: 4,000 won; drawers on both sides: 5,000 won. / The free pickup line, 1599-0903, takes appliances only. It does not take furniture. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#74 p [$2000] right: 
+Q 식탁의자 한 개 버리는데 얼마예요
+A **가구**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표에서 어느 줄에 해당하는지 확실하지 않습니다. 맞는 줄을 골라 주세요. 맞는 줄이 없으면 031-8045-7000에 물어보세요. / - 의자: 2,000원 / - 유아용 책상 세트: 5,000원 / - 카시트: 3,000원 / - 휠체어: 4,000원 / 출처: / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#75 p [$2000] right: 
+Q fee for throwing away a chair
+A **Chair**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), chair: 2,000 won. / The free pickup line, 1599-0903, takes appliances only. It does not take furniture. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#76 p [$2000] right: 
+Q Quiero tirar una silla rota, ¿cuánto pago?
+A **Silla**: Residuo voluminoso, necesita etiqueta. / 1. Inicia sesión en la web de la ciudad (통합로그인), haz la solicitud en su página de residuos voluminosos y paga la tarifa. El precio depende del objeto y del tamaño; abajo está el enlace a la lista. Si no puedes iniciar sesión, llama al 031-8045-7000. / 2. Imprime la etiqueta de pago y pégala. Sin impresora, escribe en una hoja A4: el número de aprobación de 12 cifras, el objeto y su tamaño, el importe y las palabras 인터넷 신고완료. Pega esa hoja en el objeto. / 3. Apartamentos y officetels: déjalo en el lugar del complejo para residuos voluminosos (pregunta en la oficina de administración). Casas y villas: déjalo donde dejas las bolsas oficiales de basura. / 4. La recogida es de martes a viernes. No se llevan nada sin etiqueta. / Precio en la lista de la ciudad (leída el 25 de diciembre de 2026), silla: 2,000 wones. / La recogida gratuita, 1599-0903, solo se lleva aparatos eléctricos. No se lleva muebles. / Fuentes: / ~ / ~
+? null saved=[] dialogs=0
+
+#77 p [$4000] right: 
+Q 자전거 폐기 스티커 가격이요
+A **자전거**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 자전거: 4,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#78 p [$2000] right: 
+Q 큰 여행가방 버리면 얼마예요
+A **여행가방**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 여행가방: 2,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#79 p [$2000] right: 
+Q 전신거울 버리는 비용 알려주세요
+A **거울·액자·카펫·목재**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표에서 어느 줄에 해당하는지 확실하지 않습니다. 맞는 줄을 골라 주세요. 맞는 줄이 없으면 031-8045-7000에 물어보세요. / - 거울: 2,000원 / 출처: / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#80 p [$3000,6000] right: 
+Q 책장 버릴 건데 얼마 들어요
+A **책장**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 책장: 5단 미만 3,000원; 5단 이상 6,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#81 p [$3000,6000] right: 
+Q Cost to throw out a chest of drawers?
+A **Chest of drawers**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), chest of drawers: under 5 tiers: 3,000 won; 5 tiers or more: 6,000 won. / The free pickup line, 1599-0903, takes appliances only. It does not take furniture. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#82 p [$10000,15000] right: 
+Q How much for a wardrobe pickup?
+A **Wardrobe, each section**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), wardrobe, each section: under 110 cm wide: 10,000 won; 110 cm or wider: 15,000 won. / The free pickup line, 1599-0903, takes appliances only. It does not take furniture. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#83 p [$3000] right: 
+Q 캣타워 버리는 값 얼마죠
+A **캣타워**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 캣타워: 3,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#84 p [$3000] right: 
+Q Child car seat, what's the disposal price?
+A **Car seat**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), car seat: 3,000 won. / The free pickup line, 1599-0903, takes electric appliances only. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#85 p [$6000,8000] right: 
+Q How much to dispose of a rug?
+A **Carpet**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / Price on the city's list (read December 25, 2026), carpet: under 2 x 4 m: 6,000 won; 2 x 4 m or more: 8,000 won. / Sources: / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#86 p [A] right: 
+Q 대형폐기물 신고 방법이 궁금해요
+A **가구**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#87 p [A] right: 
+Q 큰 가구 버릴 때 어떻게 신청해요
+A **가구**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#88 p [A] right: 
+Q How do I get a bulky waste label?
+A **Furniture**: Bulky waste, needs a label. / 1. Log in on the city's site (통합로그인), apply on its bulky waste page and pay for the item. The price depends on the item and its size, and the price list is linked below. If you cannot log in, call 031-8045-7000. / 2. Print the payment label and stick it on. With no printer, write it on A4 paper: the 12-digit approval number, item and size, amount, and the words 인터넷 신고완료. Stick that sheet on the item. / 3. Apartments and officetels: put it at the complex's bulky waste spot (ask the management office). Houses and villas: put it where you leave your city bags. / 4. Collection runs Tuesday to Friday. Items without a label are not collected. / The free pickup line, 1599-0903, takes appliances only. It does not take furniture. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#89 p [A] right: 
+Q ¿Cómo se pide la recogida de muebles viejos?
+A **Muebles**: Residuo voluminoso, necesita etiqueta. / 1. Inicia sesión en la web de la ciudad (통합로그인), haz la solicitud en su página de residuos voluminosos y paga la tarifa. El precio depende del objeto y del tamaño; abajo está el enlace a la lista. Si no puedes iniciar sesión, llama al 031-8045-7000. / 2. Imprime la etiqueta de pago y pégala. Sin impresora, escribe en una hoja A4: el número de aprobación de 12 cifras, el objeto y su tamaño, el importe y las palabras 인터넷 신고완료. Pega esa hoja en el objeto. / 3. Apartamentos y officetels: déjalo en el lugar del complejo para residuos voluminosos (pregunta en la oficina de administración). Casas y villas: déjalo donde dejas las bolsas oficiales de basura. / 4. La recogida es de martes a viernes. No se llevan nada sin etiqueta. / La recogida gratuita, 1599-0903, solo se lleva aparatos eléctricos. No se lleva muebles. / Fuentes: / ~ / ~
+? null saved=[] dialogs=0
+
+#90 p [T:종량제|city bag|bolsa oficial] asked: 
+Q 깨진 접시는 어디에 버려요
+A 어느 것을 말씀하시나요? 다른 것이면 이름을 적어 주세요.
+? {"slot":"thing","options":["가구 어떻게 버려요?"],"lang":"ko"} saved=[] dialogs=0
+
+#91 p [T:recycl|재활용|reciclaje] asked: 
+Q 맥주캔 어떻게 버리나요
+A 어느 것을 말씀하시나요? 다른 것이면 이름을 적어 주세요.
+? {"slot":"thing","options":["가구 어떻게 버려요?"],"lang":"ko"} saved=[] dialogs=0
+
+#92 p [T:recycl|재활용|reciclaje] right: 
+Q How do I recycle glass bottles?
+A **Glass bottle**: Recycle it. / 1. Take the cap off. / 2. Empty it and rinse it. Keep cigarette ends out. / Broken glass, drinking glasses, heat-proof glass, window glass and ceramics do not go in with bottles. / Beer and soju bottles that carry a deposit mark can be taken back to a shop for the deposit. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#93 p [T:recycl|재활용|reciclaje] right: 
+Q 다 쓴 우유팩 버리는 법
+A **종이팩**의 배출 방법은 재활용입니다. / 1. 내용물을 비우고 헹군 뒤 눌러서 납작하게 하세요. 말리거나 펼치지 않아도 됩니다. / 2. 다른 종이와 섞지 마세요. 일반팩과 멸균팩은 함께 내놓아도 됩니다. / 3. 관리인이 있는 공동주택과 집합건물은 분리배출장의 종이팩 전용 수거함이나 투명 봉투에 넣으세요. / 4. 단독주택과 다세대주택은 행정복지센터에 내세요. 종이팩 1kg을 휴지 1롤이나 10L 종량제봉투로 바꿔 줍니다. / 5. 2027년 1월 1일부터 의무입니다. 문의는 031-8045-5755입니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#94 p [T:recycl|재활용|reciclaje] right: 
+Q ¿Dónde tiro las cajas de cartón?
+A **Caja de cartón**: Reciclaje. / 1. Quita la cinta, las grapas y las partes plastificadas. / 2. Aplasta las cajas y átalas juntas. / Fuente: ~
+? null saved=[] dialogs=0
+
+#95 p [T:음식물|food|comida] right: 
+Q 김치 버릴 때 어떻게 해요
+A **음식물쓰레기**의 배출 방법은 음식물쓰레기입니다. / 1. 물기를 최대한 빼세요. 김치처럼 짠 음식은 먼저 물에 헹구세요. / 2. 공동주택은 RFID 종량기에 버리거나, 음식물 봉투에 넣어 전용수거 용기에 버리세요. 단독주택은 봉투에 넣어 전용수거 용기나 문 앞에 내놓으세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#96 p [T:batter|건전지|pila|수거함|폐전지] right: 
+Q 건전지 어디에 버려요
+A **폐전지**의 배출 방법은 재활용입니다. / 1. 안양시 통합수거 서비스에 참여하는 공동주택에는 배터리수거함이 있습니다. 관리사무소에 물어보세요. / 2. 수거함이 없으면 안양시 031-8045-5755에 물어보세요. / 3. 자동차 배터리는 이 수거함에 넣지 말고 정비소에 돌려주세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#97 p [T:Line 1|1호선|línea 1] right: 
+Q 석수역에서 안양역 어떻게 가요
+A 1. 1호선 수원 방면 열차를 타고 석수역에서 안양역까지 2개 역을 가세요. / 이 사이트에는 열차 시간이 없습니다. 출발 전에 지도 앱을 확인하세요.
+? null saved=[] dialogs=0
+
+#98 p [T:Line 4[^]*Line 1|4호선[^]*1호선] right: 
+Q 범계역에서 명학역 가는 법
+A 1. 4호선 오이도 방면 열차를 타고 범계역에서 금정역까지 1개 역을 가세요. / 2. 1호선 서울 방면 열차를 타고 금정역에서 명학역까지 1개 역을 가세요. / 금정역에서 갈아타세요. / 이 사이트에는 열차 시간이 없습니다. 출발 전에 지도 앱을 확인하세요.
+? null saved=[] dialogs=0
+
+#99 p [T:Line 1[^]*Line 4] right: 
+Q Subway from Gwanak to Pyeongchon?
+A 1. Take Line 1 from Gwanak to Geumjeong, toward Suwon: 3 stops. / 2. Take Line 4 from Geumjeong to Pyeongchon, toward Sadang and Seoul: 2 stops. / Change at Geumjeong. / This site has no train times. Check a map app before you leave.
+? null saved=[] dialogs=0
+
+#100 p [X] referred: no office
+Q 광명 소파 버리는 값
+A 이 사이트는 안양시 규정만 알고 있는데 광명시 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#101 p [X] referred: no office
+Q 전주 수도요금 정산 전화
+A 이 사이트는 안양시 규정만 알고 있는데 전주시 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#102 p [X] referred: no office
+Q 여수 매트리스 폐기 얼마
+A 이 사이트는 안양시 규정만 알고 있는데 여수시 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#103 p [X] referred: no office
+Q How much is a sofa sticker in Gwangmyeong?
+A This site knows Anyang's rules only, and you named Gwangmyeong. Each city has its own rules and offices for waste, water bills and reports. Ask that city's office, or call 110, the government's help line for every city. If your home is in Anyang, tell me so.
+? null saved=[] dialogs=0
+
+#104 p [X] referred: no office
+Q 창원 냉장고 버리기
+A 이 사이트는 안양시 규정만 알고 있는데 창원 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#105 p [D=2026-12-16/14] right: 
+Q 한국인이고 12월 16일에 이사했어요 전입신고 며칠까지 하면 돼요?
+A 해야 할 일은 다음과 같습니다. / 1. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. 기한은 2026년 12월 30일(수)까지입니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 이사하는 날인 2026년 12월 16일(수)부터 셌습니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#106 p [D=2026-12-16/15] right: 
+Q I have an ARC and moved on December 16. What's my last day?
+A This is what the rules ask of you: / 1. Report your new address at the community center or city office of the new address, or at its immigration office. Do it by Thu, Dec 31, 2026. Bring your residence card (외국인등록증), your passport, and a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서). No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / Counted from your moving day, Wed, Dec 16, 2026. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#107 p [D=2027-01-04/14] right: 
+Q 저 한국인인데 내년 1월 4일에 이사해요. 신고 마감일은 언제예요?
+A 해야 할 일은 다음과 같습니다. / 1. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. 기한은 2027년 1월 18일(월)까지입니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 이사하는 날인 2027년 1월 4일(월)부터 셌습니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#108 p [N] right: 
+Q 아니 그냥 됐어요
+A 체크리스트는 바꾸지 않았습니다.
+? null saved=[] dialogs=0
+
+#109 p [N] right: 
+Q no thanks forget it
+A I left your checklist as it was.
+? null saved=[] dialogs=0
+
+#110 p [N] right: 
+Q olvídalo, gracias
+A He dejado tu lista como estaba.
+? null saved=[] dialogs=0
+
+#111 p [H] right: 
+Q 안녕하세요 반가워요
+A 안녕하세요. 안양에서 물건을 버리는 방법, 안양과 바로 옆 군포 금정역까지 8개 역의 1호선·4호선 이용, 이사 신고와 체크리스트를 도와드립니다. 수거 예약, 수수료 납부, 신고 접수는 할 수 없습니다. 안양시 공식 사이트가 아닙니다. 다른 문의는 안양시 콜센터 031-8045-7000으로 하세요.
+? null saved=[] dialogs=0
+
+#112 p [H] right: 
+Q Hello
+A Hello! I can help with how to throw something away in Anyang; subway rides between eight stations in and next to Anyang on Lines 1 and 4; move-in reports, lease reports, lease stamps and a checklist with deadlines. / I cannot book pickups; pay fees; file reports; tell train times, fares or bus routes; tell bin collection hours. This is not an official city site. For anything else, call the Anyang City call center: 031-8045-7000.
+? null saved=[] dialogs=0
+
+#113 p [V=2027-01-11/14] right: 
+Q 저는 한국인이고 자가예요. 1월 11일에 이사합니다. 체크리스트 만들어 주세요.
+A 페이지의 체크리스트입니다. / 1. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. 기한은 2027년 1월 25일(월)까지입니다. / 이사하는 날인 2027년 1월 11일(월)부터 셌습니다. / 출처: / ~ / ~
+? null saved=[["Report your move at the community center","2027-01-25"]] dialogs=1
+
+#114 p [V=2027-01-11/15] right: 
+Q I am a registered foreign resident and I own my home. I move on January 11, 2027. Please make my checklist.
+A This is on your checklist on the page: / 1. Report your new address at the community center or city office of the new address, or at its immigration office. Do it by Tue, Jan 26, 2027. Bring your residence card (외국인등록증), your passport, and a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서). No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center. / Counted from your moving day, Mon, Jan 11, 2027. / Sources: / ~ / ~ / ~ / ~
+? null saved=[["Report your new address at the community","2027-01-26"]] dialogs=1
+
+#115 p [Y=인터넷 해지하기@] right: 
+Q 목록에 인터넷 해지하기 추가해 주세요
+A 페이지의 체크리스트입니다. / 1. 직접 적은 항목: 인터넷 해지하기.
+? null saved=[["인터넷 해지하기",null]] dialogs=1
+
+#116 p [Y=call the movers@] right: 
+Q Please add call the movers to my checklist
+A This is on your checklist on the page: / 1. Your own note: call the movers.
+? null saved=[["call the movers",null]] dialogs=1
+
+#117 p [Y=comprar cajas@] right: 
+Q Añade comprar cajas a mi lista
+A Esto está en tu lista de la página: / 1. Tu propia nota: comprar cajas.
+? null saved=[["comprar cajas",null]] dialogs=1
+
+#118 - [X] referred: no office
+Q 안산 상록구 침대 버리는 비용
+A 이 사이트는 안양시 규정만 알고 있는데 안산 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#119 - [X] asked: no office
+Q 충남 공주 소파 스티커
+A 안양에서 하는 일인가요, 공주시에서 하는 일인가요? 이 사이트는 안양시 규정만 압니다.
+? {"slot":"town","options":["네, 안양이에요.","아니요, 안양이 아니에요."],"lang":"ko"} saved=[] dialogs=0
+
+#120 - [X] referred: no office
+Q 경주 황성동 책상 폐기 얼마
+A 이 사이트는 안양시 규정만 알고 있는데 경주시 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#121 - [X] referred: no office
+Q 안양 사는데 부모님 댁 강화도 냉장고 버려요 얼마예요
+A 이 사이트는 안양시 규정만 알고 있는데 강화군 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#122 - [X] referred: no office
+Q 저는 안양 살고요 여수 할머니 집 장롱 버리는 값 알려주세요
+A 이 사이트는 안양시 규정만 알고 있는데 여수시 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#123 - [X] referred: no office
+Q I live in Anyang but my mother's sofa is in Mokpo. What does disposal cost?
+A This site knows Anyang's rules only, and you named Mokpo. Each city has its own rules and offices for waste, water bills and reports. Ask that city's office, or call 110, the government's help line for every city. If your home is in Anyang, tell me so.
+? null saved=[] dialogs=0
+
+#124 - [X] referred: no office
+Q 양평군 전입신고 며칠이에요 한국인
+A 이 사이트는 안양시 규정만 알고 있는데 양평 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#125 - [X] referred: no office
+Q 부산 해운대구 확정일자 얼마
+A 이 사이트는 안양시 규정만 알고 있는데 부산 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#126 - [X] referred: no office
+Q 울릉도 매트리스 수수료
+A 이 사이트는 안양시 규정만 알고 있는데 울릉 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#127 - [X] referred: no office
+Q 수원 팔달구 수도요금 이사
+A 이 사이트는 안양시 규정만 알고 있는데 수원 이야기를 하셨습니다. 쓰레기, 수도요금, 신고의 규정과 담당 기관은 도시마다 다릅니다. 그 도시의 시청이나 구청에 묻거나, 전국 정부민원 안내 110에 전화하세요. 집이 안양에 있으면 그렇게 알려 주세요.
+? null saved=[] dialogs=0
+
+#128 - [Q] asked: 
+Q 구리 의자 버리는 값
+A 안양에서 하는 일인가요, 구리시에서 하는 일인가요? 이 사이트는 안양시 규정만 압니다.
+? {"slot":"town","options":["네, 안양이에요.","아니요, 안양이 아니에요."],"lang":"ko"} saved=[] dialogs=0
+
+#129 - [Q] asked: 
+Q 고양 캣타워 버리는 값
+A 안양에서 하는 일인가요, 고양시에서 하는 일인가요? 이 사이트는 안양시 규정만 압니다.
+? {"slot":"town","options":["네, 안양이에요.","아니요, 안양이 아니에요."],"lang":"ko"} saved=[] dialogs=0
+
+#130 - [$4000] right: 
+Q 안양 만안구 자전거 버리는 값
+A **자전거**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 자전거: 4,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#131 - [$2000] right: 
+Q 안양동에서 의자 버리면 얼마예요
+A **의자**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 의자: 2,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#132 - [W FC] right: 
+Q 한국인 전입신고 늦은 과태료하고 수도요금 정산 번호요
+A **전입신고가 늦었을 때, 대한민국 국민.** 전입한 날부터 14일 안에 신고해야 합니다. 정당한 사유 없이 기간 안에 신고하지 않으면 5만원 이하의 과태료가 나올 수 있습니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요. / **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#133 - [FC FL] right: 
+Q I'm Korean. Penalties for late move report and late lease report?
+A **A late moving report, Korean citizens.** You have 14 days from the day you moved in. Without a good reason, a late report can cost up to 50,000 won (과태료). For the sum in your case, ask the city: 031-8045-7000. / **A late lease report.** Not reporting a lease that has to be reported can cost 20,000 to 300,000 won (과태료), by the amount of the lease and the length of the delay. A false report costs up to 1,000,000 won. A lease has to be reported within 30 days of signing when the deposit is over 60 million won or the monthly rent over 300,000 won. For your case, ask the city: 031-8045-7000. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#134 - [L W] right: 
+Q Lease report deadline plus final water bill, how?
+A **Last water bill.** When you move out, the water bill is settled for the use up to the day of the move. Call the Anyang water bill team, 031-8045-2445 or 031-8045-2446, or use 이사정산 on the city's waterworks site. If you pay by automatic transfer, cancel it at your bank yourself. / Source: ~ / 1. Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 2. Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you signed the lease.
+? {"slot":"signed","options":[],"lang":"en"} saved=[] dialogs=0
+
+#135 - [RF $5000,8000,6000] right: 
+Q 외국인등록증 있어요 이사 신고 기한하고 매트리스 버리는 값
+A **매트리스**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 매트리스: 1인용 5,000원; 2인용 8,000원; 라텍스 6,000원. / 출처: / ~ / ~ / 1. 등록외국인은 전입한 날부터 15일 안에 신고합니다. 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 이사하는 날.
+? {"slot":"moveDay","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#136 - [RO $4000] right: 
+Q 거소증이고요 이사 신고 며칠인지, 자전거 버리는 건 얼마인지
+A **자전거**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 자전거: 4,000원. / 출처: / ~ / ~ / 1. 국내거소신고를 한 외국국적동포는 거소를 옮긴 날부터 14일 안에 신고합니다. 새 거소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 국내거소 이전을 신고하세요. 국내거소신고증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#137 - [S L] right: 
+Q 확정일자 수수료랑 임대차 신고 기한 알려주세요
+A **확정일자 수수료.** 안양시 행정복지센터에서는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있습니다. 해당될 것 같으면 내기 전에 행정복지센터에 물어보세요. 인터넷등기소(www.iros.go.kr)에서 온라인으로 받으면 500원입니다. / 출처: / ~ / ~ / ~ / 1. 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#138 - [W PU] right: 
+Q 수도요금 정산하고 냉장고 무료수거 번호 주세요
+A **냉장고·세탁기·에어컨**의 배출 방법은 무상방문수거입니다. / 1. 15990903.or.kr 또는 1599-0903에서 무상 방문 수거를 예약하세요. 월요일부터 금요일 08:00~18:00이고 12:00~13:00, 공휴일, 대체공휴일, 5월 1일은 쉽니다. / 2. 한 개부터 됩니다. 집 안에서 수거할 때는 사람이 있어야 합니다. 수거 요일은 지역마다 다릅니다. / 3. 안에 든 것을 비우세요. 에어컨처럼 고정된 제품은 미리 철거되어 있어야 합니다. / 4. 분해되거나 절단된 가전, 가스나 기름을 쓰는 제품은 무상 방문 수거를 하지 않습니다. / 출처: ~ / **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#139 - [G $2000,3000,4000] right: 
+Q ¿Sirven mis bolsas de otra ciudad y cuánto cuesta tirar un sofá?
+A **Sofá**: Residuo voluminoso, necesita etiqueta. / 1. Inicia sesión en la web de la ciudad (통합로그인), haz la solicitud en su página de residuos voluminosos y paga la tarifa. El precio depende del objeto y del tamaño; abajo está el enlace a la lista. Si no puedes iniciar sesión, llama al 031-8045-7000. / 2. Imprime la etiqueta de pago y pégala. Sin impresora, escribe en una hoja A4: el número de aprobación de 12 cifras, el objeto y su tamaño, el importe y las palabras 인터넷 신고완료. Pega esa hoja en el objeto. / 3. Apartamentos y officetels: déjalo en el lugar del complejo para residuos voluminosos (pregunta en la oficina de administración). Casas y villas: déjalo donde dejas las bolsas oficiales de basura. / 4. La recogida es de martes a viernes. No se llevan nada sin etiqueta. / Precio en la lista de la ciudad (leída el 25 de diciembre de 2026), sofá: 1 plaza: 2,000 wones; 2 plazas: 3,000 wones; 3 plazas: 4,000 wones. / La recogida gratuita, 1599-0903, solo se lleva aparatos eléctricos. No se lleva muebles. / Fuentes: / ~ / ~ / **Bolsas oficiales de tu ciudad anterior.** Si te has mudado a Anyang, puedes seguir usándolas con una pegatina para nuevos residentes (전입자용 종량제봉투 인증스티커) del centro comunitario de tu barrio (행정복지센터). Pídela al declarar la mudanza. La dan en el plazo de 1 mes desde el día de la mudanza y para no más bolsas de las que te quedan. Preguntas: 031-8045-5448. / Fuente: ~
+? null saved=[] dialogs=0
+
+#140 - [FF FL] right: 
+Q ARC holder: fine for late address report and for a late lease report?
+A **A late moving report, registered foreign residents.** You have 15 days from the day you moved in. Not reporting can bring a criminal fine (벌금) of up to 1,000,000 won. Once the last day has passed, go to the immigration office of your area (출입국·외국인관서), which also tells you the sum in your case. The community center no longer takes the report. / **A late lease report.** Not reporting a lease that has to be reported can cost 20,000 to 300,000 won (과태료), by the amount of the lease and the length of the delay. A false report costs up to 1,000,000 won. A lease has to be reported within 30 days of signing when the deposit is over 60 million won or the monthly rent over 300,000 won. For your case, ask the city: 031-8045-7000. / Sources: / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#141 - [RC W $2000] right: 
+Q 한국인이에요 전입신고 기한, 수도 정산, 의자 버리는 값 다 알려줘요
+A **의자**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 의자: 2,000원. / 출처: / ~ / ~ / **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: ~ / 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 이사하는 날.
+? {"slot":"moveDay","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#142 - [W L] right: 
+Q 물세 정산 어디서 하고 전세 신고는 언제까지예요
+A **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: ~ / 1. 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#143 - [M F O $4000] right: 
+Q 외국인이에요 이사 신고 기한이랑 자전거 폐기 비용이요
+A **이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다. / - **등록외국인(외국인등록증):** 이사한 날부터 15일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **국내거소신고를 한 F-4(국내거소신고증):** 이사한 날부터 14일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **대한민국 국민:** 이사한 날부터 14일 안. 신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다. / - **카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다. / 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / **자전거**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 자전거: 4,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#144 - [D=2026-12-18/14] right: 
+Q 한국인 20261218 이사 신고 마감
+A 해야 할 일은 다음과 같습니다. / 1. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. 기한은 2027년 1월 4일(월)까지입니다. 14일째인 2027년 1월 1일(금)이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 이사하는 날인 2026년 12월 18일(금)부터 셌습니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#145 - [D=2026-12-20/14] right: 
+Q 한국인인데 십이월 이십일에 이사했어요 신고 언제까지
+A 해야 할 일은 다음과 같습니다. / 1. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. 기한은 2027년 1월 4일(월)까지입니다. 14일째인 2027년 1월 3일(일)이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 이사하는 날인 2026년 12월 20일(일)부터 셌습니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#146 - [D=2027-01-06/15] right: 
+Q 등록외국인 2027.01.06 이사 신고 기한
+A 해야 할 일은 다음과 같습니다. / 1. 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, 그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다. 기한은 2027년 1월 21일(목)까지입니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 이사하는 날인 2027년 1월 6일(수)부터 셌습니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#147 - [D=2026-12-22/14] right: 
+Q 한국인 26년 12월 22일 이사 전입신고 마감
+A 해야 할 일은 다음과 같습니다. / 1. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. 기한은 2027년 1월 5일(화)까지입니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 이사하는 날인 2026년 12월 22일(화)부터 셌습니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#148 - [D=2027-01-13/14] right: 
+Q I'm Korean, moving 13 Jan 2027, last day to report?
+A This is what the rules ask of you: / 1. Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr. Do it by Wed, Jan 27, 2027. At the center, bring your own ID card and the ID cards of the others moving in. For your husband or wife, parents or children yours is enough. The form takes a signature or a seal, from you and from the household head if that is someone else. The city's page still asks for the household head's ID card and for seals, so if the household head cannot come, call 031-8045-7000 first. On gov.kr, sign in with a simple sign-in (간편인증) or a certificate (공동인증서). No fee. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / Counted from your moving day, Wed, Jan 13, 2027. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#149 - [D=2027-01-13/14] right: 
+Q Soy coreana y me mudo el trece de enero. ¿Último día para declararlo?
+A Esto es lo que te piden las normas: / 1. Declara la mudanza en el centro comunitario (행정복지센터) de tu nuevo barrio o en gov.kr. En el centro, lleva tu documento de identidad y los de las demás personas que se mudan. Para tu cónyuge, padres o hijos basta con el tuyo. El formulario lleva firma o sello, tuyo y del cabeza de familia si es otra persona. La página de la ciudad todavía pide el documento del cabeza de familia y sellos, así que si esa persona no puede ir, llama antes al 031-8045-7000. En gov.kr entras con identificación sencilla (간편인증) o certificado (공동인증서). No cuesta nada. Hazlo a más tardar el miércoles, 27 de enero de 2027. / 2. Si vives de alquiler: Declara el contrato de alquiler (주택임대차신고) si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Hazlo en los 30 días siguientes a la firma del contrato. Os toca a ti y al propietario. Uno solo puede hacerlo con el contrato firmado, en el centro comunitario de la vivienda o en rtms.molit.go.kr. Si adjuntas el contrato, el sello de fecha viene solo y no hace falta pedirlo otra vez. Si declaras la mudanza en el centro comunitario dentro de esos 30 días y entregas con ella el contrato o el formulario de declaración del contrato, eso también cuenta como declaración del contrato. Una renovación al mismo precio no se declara. / 3. Si vives de alquiler: Pide el sello de fecha (확정일자) en tu contrato de alquiler, a más tardar el día en que declaras la mudanza, si no lo tienes ya por la declaración del contrato. Lleva el contrato original, firmado o sellado por ti y el propietario, y 600 wones, más 100 wones por cada 4 hojas a partir de las primeras 4. Algunas personas pueden quedar exentas, como quienes reciben la ayuda básica de subsistencia: pregunta en el centro. Si la vivienda se subasta, el sello pone tu depósito por delante de los acreedores posteriores, no de los anteriores. Eso vale desde el día siguiente a haberte mudado y haberlo declarado, si para entonces tienes el sello. No garantiza todo el depósito. / Contado desde el día de la mudanza, miércoles, 13 de enero de 2027. / Fuentes: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#150 - [QM] asked: 
+Q 한국인 2027.02.30 이사 전입신고 마감일
+A 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 이사하는 날.
+? {"slot":"moveDay","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#151 - [QM] asked: 
+Q 한국인 이사 20270229 신고 언제까지
+A 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 이사하는 날.
+? {"slot":"moveDay","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#152 - [QM] asked: 
+Q I have an ARC. I moved on November 31. What is my last day?
+A 1. Registered foreign residents have 15 days from the move. Report your new address at the community center or city office of the new address, or at its immigration office. Bring your residence card (외국인등록증), your passport, and a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서). No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you move in.
+? {"slot":"moveDay","options":[],"lang":"en"} saved=[] dialogs=0
+
+#153 - [QM] asked: 
+Q 한국인 그제 아니고 어제였나 이사했어요 신고 마감일은
+A 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 이사하는 날.
+? {"slot":"moveDay","options":["이사하는 날은 2026년 12월 25일 금요일이에요."],"lang":"ko"} saved=[] dialogs=0
+
+#154 - [QM] asked: 
+Q I'm Korean. I moved yesterday, no wait, the day before. Last day to report?
+A 1. Korean citizens have 14 days from the move. Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr. At the center, bring your own ID card and the ID cards of the others moving in. For your husband or wife, parents or children yours is enough. The form takes a signature or a seal, from you and from the household head if that is someone else. The city's page still asks for the household head's ID card and for seals, so if the household head cannot come, call 031-8045-7000 first. On gov.kr, sign in with a simple sign-in (간편인증) or a certificate (공동인증서). No fee. / 2. If you rent: Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won. Do it within 30 days of signing the lease. You and the landlord have to report it. One of you can do it alone with the signed lease, at the community center of the home or on rtms.molit.go.kr. With the lease attached, the fixed-date stamp comes by itself, so you need not ask for it again. If you report your move at the community center within those 30 days and hand in the lease or the lease report form with it, that counts as the lease report too. A renewal at the same price is not reported. / 3. If you rent: Get the fixed-date stamp (확정일자) on your lease. Get it no later than the day you report your move, unless the lease report already gave it. Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back. / A last day for reporting the move that falls on a Saturday, a Sunday or a public holiday moves to the next working day. / Sources: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / Please tell me the day you move in.
+? {"slot":"moveDay","options":["I move on Friday, December 25, 2026."],"lang":"en"} saved=[] dialogs=0
+
+#155 - [QM] asked: 
+Q 한국인 12월 14일 아니 15일 이사 전입신고 마감일
+A 1. 대한민국 국민은 전입한 날부터 14일 안에 신고합니다. 새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. / 2. 세를 들어 산다면: 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 3. 세를 들어 산다면: 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 전입신고의 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 이사하는 날.
+? {"slot":"moveDay","options":["이사하는 날은 2026년 12월 14일 월요일이에요.","이사하는 날은 2026년 12월 15일 화요일이에요."],"lang":"ko"} saved=[] dialogs=0
+
+#156 - [FL -MF] right: 
+Q 등록외국인이에요 전입은 했고요 임대차 신고 안 한 과태료만 알려주세요
+A **임대차신고가 늦었을 때.** 신고 대상인 임대차계약을 신고하지 않으면 계약 금액과 지연 기간에 따라 2만원에서 30만원까지 과태료가 나올 수 있습니다. 거짓 신고는 100만원 이하입니다. 보증금이 6천만원을 넘거나 월세가 30만원을 넘으면 계약한 날부터 30일 안에 신고해야 합니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#157 - [FL -MF] right: 
+Q 주소 신고는 끝냈고 전월세 신고 늦은 벌금이요 외국인등록증 있어요
+A **임대차신고가 늦었을 때.** 신고 대상인 임대차계약을 신고하지 않으면 계약 금액과 지연 기간에 따라 2만원에서 30만원까지 과태료가 나올 수 있습니다. 거짓 신고는 100만원 이하입니다. 보증금이 6천만원을 넘거나 월세가 30만원을 넘으면 계약한 날부터 30일 안에 신고해야 합니다. 내 경우의 금액은 안양시 031-8045-7000에 물어보세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#158 - [FF -FL] right: 
+Q 임대차 말고 이사 신고 늦은 벌금만요 등록외국인이에요
+A **체류지 변경신고가 늦었을 때, 등록외국인.** 전입한 날부터 15일 안에 신고해야 합니다. 신고하지 않으면 100만원 이하의 벌금에 처해질 수 있습니다. 마지막 날이 지났으면 행정복지센터가 아니라 관할 출입국·외국인관서로 가세요. 내 경우의 금액도 그곳에 물어보세요. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#159 - [FL -MF] right: 
+Q Not the move, just the fine for the late lease report. I have an ARC.
+A **A late lease report.** Not reporting a lease that has to be reported can cost 20,000 to 300,000 won (과태료), by the amount of the lease and the length of the delay. A false report costs up to 1,000,000 won. A lease has to be reported within 30 days of signing when the deposit is over 60 million won or the monthly rent over 300,000 won. For your case, ask the city: 031-8045-7000. / Source: ~
+? null saved=[] dialogs=0
+
+#160 - [FF -FL] right: 
+Q I already reported the lease. What's the fine for a late address report? Registered foreigner.
+A **A late moving report, registered foreign residents.** You have 15 days from the day you moved in. Not reporting can bring a criminal fine (벌금) of up to 1,000,000 won. Once the last day has passed, go to the immigration office of your area (출입국·외국인관서), which also tells you the sum in your case. The community center no longer takes the report. / Sources: / ~ / ~
+? null saved=[] dialogs=0
+
+#161 - [L -W] right: 
+Q 수도는 됐고요 전세 신고 언제까지예요
+A 1. 보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다. / 2. 늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우). / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 계약서에 서명한 날.
+? {"slot":"signed","options":[],"lang":"ko"} saved=[] dialogs=0
+
+#162 - [W -L] wrong: error Cannot read properties of undefined (reading 'test')
+Q 임대차 신고는 했어요 수도요금 정산만 알려줘요
+A **이사할 때 수도요금.** 이사 당일까지의 사용량으로 정산합니다. 안양시 수도요금팀 031-8045-2445 또는 031-8045-2446에 전화하거나 상하수도사업소 누리집의 ‘이사정산’에서 하세요. 자동납부 중이면 은행에서 직접 해지해야 합니다. / 출처: ~
+? null saved=[] dialogs=0
+
+#163 - [$2000 -W] right: 
+Q 아니 수도 말고 의자 버리는 값
+A **의자**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 의자: 2,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#164 - [$4000 -MF] right: 
+Q 이사 신고 말고 자전거 버리는 비용만요
+A **자전거**의 배출 방법은 대형폐기물입니다. / 1. 안양시 누리집에 통합로그인한 뒤 대형폐기물 페이지에서 신청하고 수수료를 결제하세요. 품목별 수수료표는 아래 링크에 있습니다. 로그인이 안 되면 031-8045-7000에 물어보세요. / 2. 납부필증을 프린트해서 붙이세요. 프린터가 없으면 A4용지에 승인번호 12자리, 품목과 규격, 금액, “인터넷 신고완료”를 직접 써서 붙이세요. / 3. 아파트와 오피스텔은 지정된 배출장소에 내놓으세요(관리사무소 문의). 빌라와 단독주택은 종량제봉투 배출 장소에 내놓으세요. / 4. 수거일은 화요일부터 금요일까지입니다. 납부필증이 없으면 수거하지 않습니다. / 안양시 수수료표 (2026년 12월 25일 확인), 자전거: 4,000원. / 출처: / ~ / ~
+? null saved=[] dialogs=0
+
+#165 - [W -$] right: 
+Q No quiero tirar el sofá, solo quiero pagar el agua antes de mudarme
+A **Última factura del agua.** Al mudarte, el agua se liquida según el consumo hasta el día de la mudanza. Llama al equipo de facturas de agua de Anyang, 031-8045-2445 o 031-8045-2446, o usa 이사정산 en la web del servicio de aguas. Si pagas por transferencia automática, cancélala tú en tu banco. / Fuente: ~
+? null saved=[] dialogs=0
+
+#166 - [FL -MF] right: 
+Q Ya declaré la mudanza. ¿Qué multa hay por no declarar el alquiler?
+A **Declaración tardía del contrato de alquiler.** No declarar un contrato que hay que declarar puede costar de 20,000 a 300,000 wones (과태료), según el importe del contrato y el retraso. Una declaración falsa cuesta hasta 1,000,000 wones. Hay que declararlo en los 30 días siguientes a la firma si el depósito pasa de 60 millones de wones o el alquiler mensual de 300,000 wones. Para tu caso, pregunta a la ciudad: 031-8045-7000. / Fuente: ~
+? null saved=[] dialogs=0
+
+#167 - [N] right: 
+Q cancela eso, ya no me mudo
+A He dejado tu lista como estaba.
+? null saved=[] dialogs=0
+
+#168 - [N] right: 
+Q 취소 취소 이사 안 가요
+A 체크리스트는 바꾸지 않았습니다.
+? null saved=[] dialogs=0
+
+#169 - [DF] right: 
+Q 부품 빠진 냉장고 버리는 비용
+A **분해했거나 부품이 빠진 가전제품.** 무상수거 대상이 아닙니다. 어떤 폐기물로 버리는지와 수수료는 안양시 031-8045-7000에 물어보세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#170 - [DF] right: 
+Q 뜯어놓은 세탁기 어떻게 버려요
+A **분해했거나 부품이 빠진 가전제품.** 무상수거 대상이 아닙니다. 어떤 폐기물로 버리는지와 수수료는 안양시 031-8045-7000에 물어보세요. / 출처: ~
+? null saved=[] dialogs=0
+
+#171 - [DF] right: 
+Q I took my fridge apart. How do I throw it away?
+A **An appliance that is taken apart or lacks parts.** It is outside the free pickup. The city says what kind of waste it is and what it costs: 031-8045-7000. / Source: ~
+? null saved=[] dialogs=0
+
+#172 - [DF] right: 
+Q lavadora desarmada, ¿cuánto cuesta tirarla?
+A **Un aparato desmontado o sin piezas.** Queda fuera de la recogida gratuita. La ciudad dice qué tipo de residuo es y cuánto cuesta: 031-8045-7000. / Fuente: ~
+? null saved=[] dialogs=0
+
+#173 - [PU] asked: 
+Q 냉장고 분해 안 하고 버리면 무료예요?
+A 어느 것을 말씀하시나요? 다른 것이면 이름을 적어 주세요.
+? {"slot":"thing","options":["냉장고·세탁기·에어컨 어떻게 버려요?"],"lang":"ko"} saved=[] dialogs=0
+
+#174 - [U] right: 
+Q 외국인인데 카드가 아직 없어요 이사 신고 어떻게 해요
+A **이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다. / - **등록외국인(외국인등록증):** 이사한 날부터 15일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **국내거소신고를 한 F-4(국내거소신고증):** 이사한 날부터 14일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **대한민국 국민:** 이사한 날부터 14일 안. 신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다. / - **카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다. / 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#175 - [M F O] right: 
+Q 남편도 저도 외국인이에요 이사 신고 서류 뭐예요
+A **이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다. / - **등록외국인(외국인등록증):** 이사한 날부터 15일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **국내거소신고를 한 F-4(국내거소신고증):** 이사한 날부터 14일 안. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **대한민국 국민:** 이사한 날부터 14일 안. 신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다. / - **카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다. / 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~
+? null saved=[] dialogs=0
+
+#176 - [Q] asked: 
+Q 외국인이고 자가예요 1월 11일 이사 목록 만들어 주세요
+A **이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다. / - **등록외국인(외국인등록증):** 이사한 날부터 15일 안. 2027년 1월 11일(월) 이사라면 마지막 날은 2027년 1월 26일(화)입니다. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **국내거소신고를 한 F-4(국내거소신고증):** 이사한 날부터 14일 안. 2027년 1월 11일(월) 이사라면 마지막 날은 2027년 1월 25일(월)입니다. 신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서입니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다. / - **대한민국 국민:** 이사한 날부터 14일 안. 2027년 1월 11일(월) 이사라면 마지막 날은 2027년 1월 25일(월)입니다. 신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다. / - **카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다. / 마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다. / 출처: / ~ / ~ / ~ / ~ / ~ / ~ / ~ / 알려 주세요: 대한민국 국민인지, 등록외국인인지, 국내거소신고를 한 외국국적동포(F-4)인지.
+? {"slot":"status","options":["저는 대한민국 국민이에요.","저는 등록외국인이에요.","저는 F-4 카드가 있어요.","저는 외국인등록을 안 했어요."],"lang":"ko"} saved=[] dialogs=0
