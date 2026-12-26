@@ -187,7 +187,7 @@ export function compose(given, facts, lang) {
   const words = given.unplan ? { ...given, request: given.request.replace(given.unplan, " ").trim(), whole: given.whole.replace(given.unplan, " ").trim(), takesOff: true } : given;
   const parts = [], request = wantedIn(words.request, words.language === "es"), aside = request !== words.request;
   let question = null, looked = false;
-  const ask = (slot, text, options = []) => { if (question && slot !== question.slot && ["moveDay", "signed", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options }; };
+  const ask = (slot, text, options = []) => { if (question && slot !== question.slot && ["moveDay", "signed", "whichDay", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options }; };
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
   const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options }, fixed });
@@ -362,7 +362,8 @@ export function compose(given, facts, lang) {
       if (!wrote && !lost) {
         const missing = words.pending && !words.wantsPlan ? [] : leaseOnly ? [!words.signed && "signed"].filter(Boolean) : words.wantsPlan ? missingFor(words) : [!words.dates.length && (words.askDay || (BY_WHEN.test(request) && !mixed)) && "moveDay", words.askSigned && asksLease && "signed", !words.status && !mixed && "status"].filter(Boolean);
         const slot = missing[0];
-        if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang)) : SAY[slot][lang]);
+        if (words.whichDay) ask("whichDay", pick(lang, `Is ${SAY.day(words.whichDay, lang)} the day you move in, or the day you signed the lease?`, `${SAY.day(words.whichDay, lang)}은 이사하는 날인가요, 계약서에 서명한 날인가요?`, `¿El ${SAY.day(words.whichDay, lang)} es el día en que te mudas o el día en que firmaste el contrato?`), [SAY.moveDay(words.whichDay, lang), SAY.signed(words.whichDay, lang)]);
+        else if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang)) : SAY[slot][lang]);
       }
     }
   }

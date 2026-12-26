@@ -32,7 +32,7 @@ test("a part that was not taken out, a fault, the glass of a table, the chair of
   const cooker = (await say("망가진 전기밥솥 유료 배출 가격")).content; assert.match(cooker, /전기밥솥: 모든 규격 2,000원/); assert.match(cooker, /훼손된 제품은 무상으로 배출할 수 없습니다/);
   for (const text of ["책상의자 하나 버리면 얼마죠", "식탁 의자 한 개 버리는데 얼마예요"]) { const { content, question } = await say(text); assert.equal(question, null, text); assert.match(content, /의자: 2,000원/, text); assert.doesNotMatch(content, /[45],000원/, text); }
   const two = await say("책상 의자 버리면 얼마죠"); assert.equal(two.question.options.length, 2);
-  const power = (await say("한전 자동납부 해지랑 이사예약취소 차이")).content; assert.match(power, /한국전력 123/); assert.doesNotMatch(power, /정산합니다|지우기|031-8045-7000에 물어보세요\.$/);
+  const power = (await say("한전 자동납부 해지랑 이사예약취소 차이")).content; assert.match(power, /한국전력\(123\)/); assert.doesNotMatch(power, /정산합니다|지우기|031-8045-7000에 물어보세요\.$/);
 });
 // ---- What the check found beside the days, and the plain questions a clerk answers at once.
 const every = (lines) => lines.trim().split("\n").map((line) => line.trim().split(" => "));
@@ -44,7 +44,7 @@ test("a lost card, a proxy, a minor and a new registration are looked at before 
     주민등록증 분실 신고 어떻게 해요 => 읍·면·동 행정복지센터나 정부24
     외국인등록증 잃어버렸어요 => 1345
     미성년자만 이사하는데 온라인 전입신고 가능한지 => 미성년자만 이사할 때
-    전입신고 말소 후 재등록 구비서류 => 재등록은 일반 전입신고와 다르고`)) { const { content } = await say(text); assert.match(content, new RegExp(yes), text); assert.doesNotMatch(content, GENERAL, text); }
+    전입신고 말소 후 재등록 구비서류 => 재등록은 일반 전입신고와 절차가 다르며`)) { const { content } = await say(text); assert.match(content, new RegExp(yes), text); assert.doesNotMatch(content, GENERAL, text); }
   // The same words in another matter leave the general advice where it was.
   for (const text of ["그 대신 전입 신고 알려줘", "전입신고 대신 체류지 변경신고 하면 되나요", "외국인 친구 대신 내국인인 내 전입신고 기한 알려줘", "고등학생 아이랑 같이 이사하는데 온라인 전입신고 되나요", "거소증 잃어버린게 아니라 애초에 신청 안했어요 주소 신고 며칠"]) assert.match((await say(text)).content, GENERAL, text);
   assert.match((await say("주민등록증 재발급이랑 전입신고 같이 돼요")).content, /주민등록증을 잃어버렸을 때[^]*전입한 날부터 14일/);
@@ -71,7 +71,7 @@ test("known rows and entries are shown first", async () => {
     소형가전 몇 개부터 방문 수거해요 => 5개 이상이면
     종량제봉투 어디서 사나요 => 판매소 위치 검색[^]*key=4993
     대형폐기물 수거 신청 취소하고 싶어요 => 신청확인[^]*031-8045-7000
-    이사 쓰레기 한꺼번에 버리려면 어떻게 하나요 => 종류별로 나눠[^]*불연성마대`)) { const { content, question } = await say(text); assert.match(content, new RegExp(yes), text); assert.equal(question, null, text); }
+    이사 쓰레기 한꺼번에 버리려면 어떻게 하나요 => 종류별로 나눠[^]*불연성 마대`)) { const { content, question } = await say(text); assert.match(content, new RegExp(yes), text); assert.equal(question, null, text); }
   // Another kind, a part, a material or another meaning of the word still asks or refers.
   for (const text of ["접이식 침대 버리는 값", "전동 자전거 버리는 값", "회전 책상 버리는 값", "피아노 의자 버리는 값", "페트병 뚜껑만 모아서 버리는 곳", "깨진 플라스틱 접시 버리는 법", "약장 버리는 값", "의자 약 5개 버리려면 얼마예요", "How do I throw away a medicine cabinet?"]) { const { content, question } = await say(text); assert.equal(question?.slot, "thing", `${text} ${content}`); assert.doesNotMatch(content, /\d,000원|약국/, text); }
 });

@@ -1,0 +1,30 @@
+-	D=2026-12-05/30	임대차신고 언제까지예요 || 이사는 12월 20일이에요 || 계약은 12월 5일에 했어요
+-	D=2026-12-20/14	한국인 전입신고 언제까지 || 계약은 12월 5일이에요 || 이사는 12월 20일에 했어요
+-	D=2026-12-03/15	등록외국인 이사 신고 언제까지 || 12월 20일 || 그건 계약일이고 이사는 12월 3일에 했어요
+-	D=2026-12-05/30	12월 5일에 계약했고 12월 20일에 이사했어요 임대차신고 언제까지
+-	D=2026-12-20/14	한국인 12월 5일 계약 12월 20일 이사 전입신고 언제까지
+-	D=2026-12-05/30	한국인 12월 20일에 이사했어요 전입신고 언제까지 || 임대차 계약일은 12월 5일이에요 임대차신고는 언제까지예요
+-	Q	전입신고랑 임대차신고 언제까지 해요 || 12월 20일
+-	D=2026-12-18/14	한국인 계약일은 12월 1일 이사일은 12월 18일 전입신고 기한
+-	D=2026-12-20/14	한국인 이사 신고 || 2026-12-05 || 그날은 계약한 날이에요 || 이사는 12월 20일이에요
+-	V=2027-01-09/14	한국인이고 월세예요 계약은 12월 5일 이사는 1월 9일 목록 만들어줘
+-	D=2026-12-05/30	I signed on December 5 and moved in on December 20. When is the lease report due?
+-	D=2026-12-20/14	I'm Korean. I moved on December 20. I signed the lease on December 5. When must I report the move?
+-	D=2026-12-05/30	When must I report the lease? || Moving date: December 20 || Lease date: December 5
+-	D=2026-12-03/15	I have an ARC. When do I report my move? || December 20 || That is the day I signed. I moved on December 3.
+-	Q	When must I report the lease and the move? || December 20
+-	D=2026-12-20/14	I am Korean. Contract December 5, move December 20. When do I report the move?
+-	D=2026-12-05/30	When is my lease report due? || I moved on December 20 || I signed on December 5
+-	V=2027-01-09/14	I am Korean and I rent. I signed on December 5 and I move on January 9. Make my checklist.
+-	G=2026-12-20/15	我有外国人登录证，12月5日签的租房合同，12月20日搬的家，搬家申报截止到哪天？
+-	G=2026-12-05/30	12月20日搬家，12月5日签合同，租赁申报到哪天？
+-	G=2026-12-20/15	I have an ARC. When must I report my move? || 2026-12-05 是签合同的日子，2026-12-20 搬家
+-	G=2026-12-03/15	I have an ARC. When must I report my move? || 2026-12-20 || 2026-12-20 是签合同那天，我 2026-12-03 搬的家
+-	G=2026-12-05/30	租赁申报什么时候截止？ || 合同 2026-12-05 || 搬家 2026-12-20
+-	G=2026-12-20/15	我是登录外国人，搬家 2026-12-20，合同 2026-12-05，搬家申报到几号？
+-	G=2026-12-20/15	Tôi có thẻ ARC. Tôi ký hợp đồng ngày 5 tháng 12 và chuyển nhà ngày 20 tháng 12. Hạn khai báo chuyển nhà là khi nào?
+-	G=2026-12-05/30	Tôi chuyển nhà ngày 20 tháng 12, ký hợp đồng ngày 5 tháng 12. Hạn khai báo hợp đồng thuê là khi nào?
+-	G=2026-12-20/15	I have an ARC. When must I report my move? || Hợp đồng ký 2026-12-05, chuyển nhà 2026-12-20
+-	G=2026-12-03/15	I have an ARC. When must I report my move? || 2026-12-20 || 2026-12-20 là ngày ký hợp đồng, tôi chuyển nhà 2026-12-03
+-	G=2026-12-05/30	Hạn khai báo hợp đồng thuê là khi nào? || Hợp đồng 2026-12-05 || Chuyển nhà 2026-12-20
+-	G=2026-12-20/15	Tôi có thẻ ARC. Chuyển nhà 2026-12-20. Hợp đồng 2026-12-05. Khai báo chuyển nhà đến khi nào?
