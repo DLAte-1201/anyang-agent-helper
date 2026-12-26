@@ -20,8 +20,17 @@ const TRAD = "節繳補臨聖誕陰國錄簽號遷報間請給單幫賃戶買進
   SIMP = "节缴补临圣诞阴国录签号迁报间请给单帮赁户买进过这个说讲错对两后来时么证养阳刚几为还没机换话约订写记楼东区万应该办处变电里里于与并当实点无们吗旧钱历历农腊确认补注册会学体废家丢台湾将费价脑视灯柜坏书纸铁钟周礼离业务员标护资险师银网线归绿铺样读谁听从开关长远齐门颠寄张总边儿吗韩现归让谢见";
 const simple = (text) => [...text].map((letter) => { const at = TRAD.indexOf(letter); return at < 0 ? letter : SIMP[at]; }).join("");
 export const isTraditional = (text) => [...text].some((letter) => { const at = TRAD.indexOf(letter); return at >= 0 && TRAD[at] !== SIMP[at]; });
-/** A day of the lunar year: no day of this calendar, wherever the word stands. `SOLAR` says that the day is one of the common calendar. */
-const LUNAR = { zh: /农历|阴历|旧历|老历|夏历|腊月|腊八|正月|冬月|春节|过年|过完年|除夕|大年|元宵|端午|中秋|新年(?!快乐)|初[一二三四五六七八九十]|廿/, vi: /(?:ngay|thang|lich|\d{1,2}) ?,? ?\(?am\b|\bam,? (?:ngay|mung|mong|vao|lich|\d)|(?:^|[,.;(\n] ?)am(?= ?(?:$|[,.;)\n]|nhe|nha|a\b))|\b(?:am lich|lich am|lich ta|tet|thang chap|thang gieng|giao thua|ram thang|ngay ram|al)\b/ }, CALENDAR = { zh: /农历|阴历|旧历|老历|夏历|腊月|正月|冬月|初[一二三四五六七八九十]|廿/, vi: /(?:ngay|thang|lich|\d{1,2}) ?,? ?\(?am\b|\bam,? (?:ngay|mung|mong|vao|lich|\d)|(?:^|[,.;(\n] ?)am(?= ?(?:$|[,.;)\n]|nhe|nha|a\b))|\b(?:am lich|lich am|lich ta|thang chap|thang gieng|al)\b/ }, SOLAR = { zh: /阳历|公历|新历|国历|西历/, vi: /\b(?:duong lich|lich duong|lich tay)\b/ };
+/**
+ * Every word that can mean the lunar calendar, read with the marks as they were typed: "ấm" is warm and no âm. It leads to the question. Only
+ * where it is plainly a part of another word ("âm thanh", 农业, "chúng ta") it does not. `FEAST`: days of the lunar year, beside a move only.
+ */
+const CALENDAR = {
+  zh: /阴(?!天|雨|凉|影|暗|沉|间|险|森)|农(?!业|民|场|村|产|协|药|大|家|田|贸|行|夫|活|地|工)|旧(?:的)?历|黄历|皇历|(?:中国|传统|华人|越南)的?(?:日历|历)|老历|夏历|古历|腊|正月|冬月|初[一二三四五六七八九十]|廿/,
+  vi: /(?<!\p{L})(?:(?:âm|am)(?!\p{L})(?! (?:thanh|nhạc|nhac)(?!\p{L}))|[âa]\.? ?l(?!\p{L})|â(?!\p{L})|(?:nông|nong) (?:lịch|lich)|(?:lịch|lich) (?:việt|viet|cũ|cu|trung|tàu|tau|của|cua|trăng|trang|vạn|van)(?!\p{L})|(?:cổ|co) (?:truyền|truyen)|(?:truyền|truyen) (?:thống|thong)|(?:tháng|thang) (?:chạp|chap|giêng|gieng)|(?:rằm|ram)(?!\p{L}))|(?<!\p{L})(?<!(?:chúng|chung|người|nguoi) )ta(?!\p{L})/u,
+};
+const FEAST = { zh: /春节|过年|过完年|除夕|大年|元宵|端午|中秋|新年(?!快乐)/, vi: /(?<!\p{L})(?:tết|tet|giao thừa|giao thua|nguyên đán|nguyen dan)(?!\p{L})/u }, SOLAR = { zh: /阳历|公历|新历|国历|西历/, vi: /\b(?:duong lich|lich duong|lich tay)\b/ };
+/** What has a lunar day of its own: a birthday, a day of remembrance, the new year. Said of the move as well ("that day is my birthday"), it is not clear. */
+const ITS_OWN = { zh: /生日|生辰|忌日|祭|寿辰|满月|农历新年|婚礼|结婚/, vi: /\b(?:sinh nhat|ngay sinh|gio|dam gio|dam cuoi|cuoi|cung|thoi noi)\b/ }, SAME_DAY = { zh: /那天|当天|同(?:一)?天|一样|就是|搬|入住|迁|住进|签|合同|租/, vi: /\b(?:hom do|ngay do|cung ngay|cung hom|trung|giong|dung|chuyen|don|vao o|ky|hop dong|thue)\b/ };
 const HAN = "一二三四五六七八九", hanNumber = (word) => { if (/^\d+$/.test(word)) return Number(word); const w = word.replace(/^初/, "").replace(/廿/, "二十").replace(/卅/, "三十"), at = w.indexOf("十"); return at < 0 ? HAN.indexOf(w) + 1 : (at ? HAN.indexOf(w[0]) + 1 : 1) * 10 + (w[at + 1] ? HAN.indexOf(w[at + 1]) + 1 : 0); };
 const N = "(\\d{1,2}|[一二三四五六七八九十廿卅]{1,3})", ANYANG_ZH = "(?:韩国)?(?:京畿道)?安[阳养]市?|平村|坪村|凡溪|虎溪洞?|仁德院|冠阳洞?|飞山洞?|石水洞?|博达洞?|万安区|东安区";
 const CITY_ZH = { 首尔: "Seoul", 汉城: "Seoul", 水原: "Suwon", 釜山: "Busan", 仁川: "Incheon", 城南: "Seongnam", 果川: "Gwacheon", 军浦: "Gunpo", 義王: "Uiwang", 义王: "Uiwang", 光明市: "Gwangmyeong", 安山: "Ansan", 富川: "Bucheon", 大邱: "Daegu", 大田: "Daejeon", 光州: "Gwangju", 龙仁: "Yongin", 华城: "Hwaseong", 始兴: "Siheung" };
@@ -29,7 +38,7 @@ const kind = (type, value = "") => () => ({ type, value }), dayOf = (make) => (m
 /** The pieces, tried in this order at each place of the text. Each gives { type, value }. */
 const ZH = [
   // Days.
-  [LUNAR.zh, kind("odd")], [SOLAR.zh, kind("fill")],
+  [/阴历?|农历?|旧历|老历|夏历|腊月?|正月|冬月|初[一二三四五六七八九十]|廿|春节|过年|除夕|大年/, kind("odd")], [SOLAR.zh, kind("fill")],
   [/(20\d\d) ?年 ?(\d{1,2}) ?月 ?(\d{1,2}) ?[号日]?(?:那天|当天)?/, dayOf((m) => full(m[1], +m[2], +m[3]))], [/(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})[号日]?/, dayOf((m) => full(m[1], +m[2], +m[3]))],
   [/(去年|今年|明年) ?N ?月 ?N ?[号日]?/, dayOf((m, today) => full(new Date(today).getUTCFullYear() + { 去年: -1, 今年: 0, 明年: 1 }[m[1]], hanNumber(m[2]), hanNumber(m[3])))],
   [/N ?月 ?N ?(?:或者?|还是|、) ?N ?[号日]/, (m) => ({ type: "odd" })], [/N ?月 ?N ?[号日]? ?(?:或者?|还是|到|至|~|-) ?(?:N ?月 ?)?N ?[号日]/, kind("odd")],
@@ -58,7 +67,7 @@ const ZH = [
   [/(?:持有?|有|拿)?(?:着|的是)?(?:外国人)?(?:登录证|登陆证|居留证|ARC)(?:卡)?(?:持有)?|(?:已)?(?:登录|登陆|注册|登记)(?:的|了的)?外国人/i, kind("status", "foreigner")], [/外国人/, kind("status", "alien")],
   [/(?:大韩民国|韩国)(?:的)?(?:公民|国民|国籍|籍|人)/, kind("status", "citizen")], [/(?:中国|台湾|香港|越南|美国|日本|朝鲜族|蒙古|俄罗斯|泰国|菲律宾|印尼|印度)(?:人|籍|国籍)?/, kind("fill")],
   // A parcel, a job, a chair: no lease and no move.
-  [/签(?:收|到)(?:了|的)?|签(?:了|的|署|订)?(?:了|的)?(?:劳动|工作|手机|保险|服务|购房|买卖|旅行|贷款)(?:的)?(?:合同|合约)?|签证|(?:公司|办公室)?搬(?:了)?(?:东西|桌子|椅子|沙发|箱子|运|走|公司|办公室|砖|书|行李|货|家具|床|冰箱)|搬家公司/, kind("aside")],
+  [/签(?:收|到)(?:了|的)?|签(?:了|的|署|订)?(?:了|的)?(?:劳动|雇佣|雇用|僱傭|聘用|劳务|入职|就业|工作|兼职|手机|网络|宽带|保险|服务|装修|健身房?|购房|买卖|旅行|贷款)(?:的)?(?:合同|合约)?|(?:劳动|雇佣|雇用|聘用|劳务|入职|工作|手机|网络|宽带|保险|装修)(?:合同|合约)|签证|(?:学校|公司|办公室)搬(?:家|迁)?(?:了)?|搬(?:了)?(?:东西|桌子|椅子|沙发|箱子|运|走|公司|办公室|砖|书|行李|货|家具|床|冰箱)|搬家公司/, kind("aside")],
   // Money, and the day of the month on which the rent is paid.
   [/(?:押金|保证金|定金|月租金?|房租|租金)(?:是|为)? ?[\d.,一二三四五六七八九十百千]+ ?(?:万|千|百)?(?:韩元|韩币|元|won)?|(?:房租|租金|月租)(?:是)?每(?:个)?月 ?N ?[号日](?:交|缴|付|给)?/, kind("fill")],
   [/(?:合同|合约|租约)?(?:还|都|尚|仍)?(?:没有?|未)签(?:合同|合约|租约|约)?(?:呢)?/, kind("unsigned")],
@@ -107,7 +116,7 @@ const VI = [
   [/(?:vao )?(?:ngay|mung|mong|hom) (?:mung |mong )?(\d{1,2})(?![\d/])/, (m) => ({ type: "piece", value: nth(+m[1]) })],
   [/(?:vao )?nam (20\d\d)|(20\d\d)/, (m) => ({ type: "year", value: m[1] || m[2] })], [/nam (?:ngoai|truoc)/, kind("year", "last year")], [/nam nay/, kind("year", "this year")],
   // A parcel, a job, money, a school, cleaning: no lease and no move.
-  [/ky (?:nhan|gui|thi|nghi|ten nhan|so)|ky (?:giay )?ket hon|ky (?:hop dong )?(?:lao dong|lam viec|viec lam|bao hiem|dien thoai|mang|internet|dich vu|vay|mua ban|di lam)/, kind("aside")],
+  [/(?:da |se |vua |moi )?ky (?:nhan|gui|thi|nghi|ten nhan|so)|(?:da |se |vua |moi )?ky (?:giay )?ket hon|(?:da |se |vua |moi )?(?:ky (?:hop dong |hd )?|(?:hop dong|hd) )(?:lao dong|thu viec|lap(?: dat)?|mua|lam viec|viec lam|bao hiem|dien thoai|mang|internet|dich vu|vay|mua ban|di lam)/, kind("aside")],
   [/dang ky(?! (?:nguoi|ngoai|cu tru|thuong tru|tam tru|chuyen|dia chi|noi|cho|hop dong|khai|thay|viec))/, kind("aside")],
   [/chuyen (?:tien|khoan|truong|lop|viec|cong ty|nganh|phat|may bay|tau|xe|bay|giao|hang|so|mang|kenh|bus)(?: \w+)?/, kind("aside")], [/don (?:dep|ve sinh|rac|phong|sach|hang)(?: nha)?|don nha (?:cho )?(?:sach|dep|cua)(?: se)?|khong chuyen(?: di| nha| dau)+/, kind("aside")],
   [/(?:hay |xin |vui long |lam on )?(?:(?:lap|lam|tao|viet|gui|cho|dua|can|muon|soan) )?(?:(?:toi|minh|em) )?(?:(?:xin|mot|cai|ban|xem) )*(?:danh sach|checklist|bang viec can lam)(?: (?:chuyen nha|viec can lam|cac viec|can lam))?/, kind("plan")],
@@ -134,7 +143,7 @@ const VI = [
   [new RegExp(ANYANG_VI), kind("fill")], [new RegExp(CITY_VI), (m) => ({ type: "city", value: m[0][0].toUpperCase() + m[0].slice(1) })],
   // "My friend", "my sister": somebody else. "Until", "before", "after": no day.
   [/(?:ban|anh|chi|em|chong|vo|chu nha)(?: (?:cua )?(?:toi|minh))/, kind("unknown")],
-  [/xin chao|chao(?: (?:ban|anh|chi|em|admin|moi nguoi))?|alo|cam on(?: (?:ban|nhieu|anh|chi))*|toi|minh|em|e|to|gio|chung toi|la|va|thi|o|tai|vao|ngay|hom|nhe|nha(?= *$)|a|ah|oi|vay|day|do|voi|cho|giup|giup do|voi|phai|can|nen|muon|hoi|biet|co|da|roi|moi|vua|duoc|xin|khong a|dung khong|nhi|moi(?= )|viec|khai|cua|han quoc|nay|sinh song|song|hien|dang|deu/, kind("fill")],
+  [/xin chao|chao(?: (?:ban|anh|chi|em|admin|moi nguoi))?|alo|cam on(?: (?:ban|nhieu|anh|chi))*|toi|minh|em|e|to|gio|chung toi|chung ta|chung minh|la|va|thi|o|tai|vao|ngay|hom|nhe|nha(?= *$)|a|ah|oi|vay|day|do|voi|cho|giup|giup do|voi|phai|can|nen|muon|hoi|biet|co|da|roi|moi|vua|duoc|xin|khong a|dung khong|nhi|moi(?= )|viec|khai|cua|han quoc|nay|sinh song|song|hien|dang|deu/, kind("fill")],
 ].map(([test, make]) => [new RegExp(`(?<![a-z0-9])(?:${test.source.replaceAll("LEAD", LEAD)})(?![a-z0-9])`, "uy"), make]);
 
 const KANA = /[\u3040-\u30ff]/u, VI_MARK = /[ăđơưẠ-ỹ]|[àáâãèéêìíòóôõùúý](?=.*\b(?:tôi|nhà|ngày|tháng|là|có|không|ký|thuê)\b)/iu;
@@ -155,7 +164,7 @@ function piecesOf(text, list, today) {
   while (at < text.length) {
     if (/[\s"'“”‘’「」()（）:：、·~!！]/.test(text[at])) { at++; continue; }
     let hit = null; for (const [test, make] of list) { test.lastIndex = at; const match = test.exec(text); if (match && match[0].length && (!hit || match[0].length > hit.match[0].length)) hit = { match, make }; }
-    if (hit) { const one = hit.make(hit.match, today); found.push(one.odd ? { type: "odd" } : one.type === "aside" ? { type: "unknown" } && one : { ...one, said: hit.match[0], weak: one.type === "event" && !/合同|约|租|hop dong|\bhd\b|thue|家|入住|迁|住进|nha|vao|den|\bo\b/.test(hit.match[0]) }); at += hit.match[0].length; continue; }
+    if (hit) { const one = hit.make(hit.match, today); found.push(one.odd ? { type: "odd" } : one.type === "aside" ? { type: "unknown" } && one : { ...one, said: hit.match[0], weak: one.type === "event" && !(one.value === "sign" ? /租|房|屋|住|thue|nha|phong|can ho/ : /家|入住|迁|住进|nha|vao|den|\bo\b/).test(hit.match[0]) }); at += hit.match[0].length; continue; }
     const word = list === VI ? /^[^\s,.;!?]+/.exec(text.slice(at))?.[0] || text[at] : text[at]; found.push({ type: "unknown" }); at += word.length;
   }
   return found;
@@ -177,8 +186,7 @@ function clauseInEnglish(pieces, context) {
     if (one.type === "pending") out.push("My ARC has not come yet."); if (one.type === "visitor") out.push("I am not registered in Korea."); if (one.type === "unit") out.push("My unit is 101."); if (one.type === "city") out.push(`The home is in ${one.value}.`);
     if (one.type === "plan") out.push(!no ? "Make my checklist." : context.planned ? "Do not make a checklist." : "");
   }
-  // Not signed yet: it takes back a day of signing that was told, and says nothing against the day of the move.
-  if (has("unsigned") && (context.signs || context.signTold)) out.push(`I signed the lease ${UNKNOWN}.`);
+  if (has("unsigned")) out.push("I have not signed the lease yet.");
   if (has("notyet")) out.push("I have not moved yet.");
   if (has("both")) out.push("Both dates are wrong."); if (has("swap")) out.push("I got the dates backwards.");
   // A "no" that belongs to a status, a home or the list is spent there.
@@ -214,31 +222,35 @@ function clauseInEnglish(pieces, context) {
 /** A message in Chinese or Vietnamese as English sentences, or null when it is in another language or says nothing of moving in. */
 export function inEnglish(text, today, talked = false, planned = false, tongue = tongueOf(text), lunar = "") {
   if (!tongue) return null;
-  const plain = tongue === "zh" ? simple(text.normalize("NFKC")) : bare(text), list = tongue === "zh" ? ZH : VI;
+  const kept = withoutOthers(text, tongue); if (!kept.trim()) return talked ? "Thank you." : null;
+  const plain = tongue === "zh" ? simple(kept.normalize("NFKC")) : bare(kept), list = tongue === "zh" ? ZH : VI;
   const clauses = plain.split(tongue === "zh" ? /[，,。;；\n！!？?]+/ : /(?<!\d)[,;\n]+|,(?!\d)|[.!?]+(?=\s|$)|[;\n!?]+| (?:va|nhung|roi thi) /).map((one) => (one || "").trim()).filter(Boolean).map((one) => piecesOf(one, list, today));
   if (lunar) return lunarIn(clauses, lunar, talked, planned, { today });
+  // "I signed for a parcel on the 9th": another matter, in a clause of its own. It says nothing of the move.
+  const foreign = (own) => own.some((one) => one.type === "aside") && !own.some((one) => (one.type === "event" && !one.weak) || ["no", "wrong", "swap", "both", "status", "home", "plan", "report", "odd"].includes(one.type));
+  if (talked && clauses.some(foreign)) { const rest = clauses.filter((own) => !foreign(own)); if (!rest.length) return "Thank you."; clauses.splice(0, clauses.length, ...rest); }
   const pieces = clauses.flat(), any = (type, value) => pieces.some((one) => one.type === type && (!value || one.value === value));
   // Thanks and a greeting say nothing of a day.
   if (pieces.length && pieces.every((one) => one.type === "fill") && /谢|cam on/.test(plain)) return "Thank you.";
-  const base = { signs: any("event", "sign"), moves: any("event", "move"), dated: any("day") || any("event") || talked, today, planned, signTold: talked === "sign",
+  const base = { signs: any("event", "sign"), moves: any("event", "move"), dated: any("day") || any("event") || talked, today, planned,
     // "I am not Korean, I have the card": who somebody is says more than who they are not.
     named: clauses.some((own) => own.some((one, i) => one.type === "status" && own.slice(0, i).findLast((other) => other.type !== "fill")?.type !== "no")) }, out = []; let strong = false, lead = false;
   for (const [i, own] of clauses.entries()) {
     // "Not 2026, it is 2025."
     const next = clauses[i + 1], year = (one) => one?.find((piece) => piece.type === "year")?.value, only = (one, ...types) => one?.every((piece) => ["fill", "year", "but", ...types].includes(piece.type));
     if (year(own) && year(next) && only(own, "no") && own.some((one) => one.type === "no") && only(next)) { out.push(`Not ${year(own)} but ${year(next)}.`); strong = true; clauses.splice(i + 1, 1); continue; }
-    const later = clauses.slice(i + 1).some((next) => next.some((one) => one.type === "event" || one.type === "day")), made = clauseInEnglish(own, { ...base, lead, more: later });
+    const later = clauses.slice(i + 1).some((next) => next.some((one) => ["event", "day", "unsigned"].includes(one.type))), made = clauseInEnglish(own, { ...base, lead, more: later });
     strong ||= made.strong || (talked && ["wrong", "swap", "both", "no", "year", "shift", "loose"].some((type) => own.some((one) => one.type === type)));
     if (made.leads && later) { lead = true; continue; } lead = false; out.push(...made.out);
   }
   // What is told of a parcel or a job is no answer of ours, and "signed" or "carried" beside unknown words is nobody's lease.
   const real = clauses.flat().some((one) => (one.type === "event" && !one.weak) || ["status", "home", "plan", "report", "pending", "visitor"].includes(one.type));
   // Signed, and no word of a home anywhere: it can be any paper.
-  if (!real && !talked && any("event", "sign") && !any("event", "move")) return null;
+  if (!talked && !real && any("event", "sign") && !any("event", "move") && (any("unknown") || any("aside") || !clauses.flat().some((one) => /合同|合约|租约|签约|hop dong|\bhd\b/.test(one.said || "")))) return null;
   if (!real && (any("aside") || (!talked && any("event") && any("unknown")))) return talked ? `${UNKNOWN}.` : null;
   // "I moved, how is the water bill settled": the move is named in passing, and the question is about another thing.
   if (!talked && any("unknown") && !["day", "piece", "year", "status", "home", "plan", "report", "pending", "visitor", "shift", "loose", "odd"].some((type) => any(type))) return null;
-  return strong ? [...new Set(out)].join(" ") || (any("unsigned") ? "Thank you." : null) : null;
+  return strong ? [...new Set(out)].join(" ") || null : null;
 }
 
 /** A message that hangs on the lunar calendar. Its days are taken out, the event stays, and the page asks. `when`: the lunar word stands in it, or before or after it. */
@@ -262,12 +274,17 @@ export function tonguesOf(messages) {
     WEST.lastIndex = 0; last = ""; return "";
   });
 }
-const plainOf = (text, tongue) => (tongue === "zh" ? simple(text.normalize("NFKC")) : bare(text));
+const plainOf = (text, tongue) => (tongue === "zh" ? simple(text.normalize("NFKC")) : bare(text)), typedOf = (text, tongue) => (tongue === "zh" ? simple(text.normalize("NFKC")) : text.normalize("NFC").toLowerCase());
+/** The text without the clauses that give another thing its lunar day or its day: "my birthday is lunar 12/5". */
+function withoutOthers(text, tongue) {
+  return text.normalize("NFC").split(/([，,。;；\n！!？?]+|\. )/).filter((part) => { const plain = plainOf(part, tongue); return !(ITS_OWN[tongue].test(plain) && !SAME_DAY[tongue].test(plain) && (CALENDAR[tongue].test(typedOf(part, tongue)) || /\d|[一二三四五六七八九十]月/.test(plain))); }).join("");
+}
 /** For each message "word" when it speaks of the lunar calendar, "after" or "before" when another one of the chat does and it names a day, or "". */
 function lunarOf(messages, tongues, today) {
-  const word = messages.map((text, i) => { const tongue = tongues[i]; if (!tongue || buttonOf(text)) return false; const plain = plainOf(text, tongue); return CALENDAR[tongue].test(plain) || (LUNAR[tongue].test(plain) && piecesOf(plain, tongue === "zh" ? ZH : VI, today).some((one) => one.type === "event")); });
-  const solar = (i) => !!tongues[i] && SOLAR[tongues[i]].test(plainOf(messages[i], tongues[i])), last = word.lastIndexOf(true), first = word.indexOf(true);
-  return messages.map((text, i) => (word[i] ? "word" : last < 0 || !tongues[i] || buttonOf(text) || solar(i) ? "" : i > first ? "after" : "before")).map((one, i) => (one === "word" || !one || /\d|[一二三四五六七八九十]|天|qua|nay|mai|kia/.test(plainOf(messages[i], tongues[i])) && piecesOf(plainOf(messages[i], tongues[i]), tongues[i] === "zh" ? ZH : VI, today).some((piece) => ["day", "piece", "odd"].includes(piece.type)) ? one : ""));
+  const own = messages.map((text, i) => (tongues[i] && !buttonOf(text) ? withoutOthers(text, tongues[i]) : "")), piecesIn = (i) => piecesOf(plainOf(own[i], tongues[i]), tongues[i] === "zh" ? ZH : VI, today);
+  const word = own.map((text, i) => { if (!text) return false; const typed = typedOf(text, tongues[i]); return CALENDAR[tongues[i]].test(typed) || (FEAST[tongues[i]].test(typed) && (piecesIn(i).some((one) => one.type === "event") || piecesIn(i).length < 5 && !/快乐|恭喜|chuc|vui/.test(plainOf(text, tongues[i])))); });
+  const last = word.lastIndexOf(true), first = word.indexOf(true);
+  return own.map((text, i) => (word[i] ? "word" : last < 0 || !text || SOLAR[tongues[i]].test(plainOf(text, tongues[i])) || !piecesIn(i).some((piece) => ["day", "piece", "odd"].includes(piece.type)) ? "" : i > first ? "after" : "before"));
 }
 /** Whether the chat still waits for a day of the common calendar after a lunar one. */
 export function waitsForSolar(messages, today) {
@@ -276,7 +293,7 @@ export function waitsForSolar(messages, today) {
 /** The messages of a chat as the readers get them: what stands in Chinese or Vietnamese as English, all others as they were typed. */
 export function heard(messages, today) {
   let talked = false, planned = false; const tongues = tonguesOf(messages), lunar = lunarOf(messages, tongues, today);
-  return messages.map((text, i) => { const english = buttonOf(text) || inEnglish(text, today, talked, planned, tongues[i], lunar[i]); if (english) talked = talked === "sign" || /signed the lease|Lease date/.test(english) ? "sign" : true; if (!english || /\bMake my/.test(english)) planned = true; return english || text; });
+  return messages.map((text, i) => { const english = buttonOf(text) || inEnglish(text, today, talked, planned, tongues[i], lunar[i]); if (english) talked = true; if (!english || /\bMake my/.test(english)) planned = true; return english || text; });
 }
 /** The language to answer in: "zh-Hans", "zh-Hant", "vi", or "" for those that the page writes itself. */
 export function answerTongue(messages) {

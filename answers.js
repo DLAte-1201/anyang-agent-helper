@@ -78,6 +78,8 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     const words = read();
     // The newest message can put the day of a saved list in question, or settle it. Only the mark changes, never the list.
     if (begins && words) for (const [role, day] of [["move", desk.move?.date?.date], ["sign", desk.move?.signed]]) { const verdict = words.newest[role]; if (day && verdict) desk.doubt(role, verdict !== day); }
+    // The saved day was a lunar one, or may have been: the list says so until the day is given.
+    if (begins && words && lunar) for (const [role, day, known] of [["move", desk.move?.date?.date, words.dates.length], ["sign", desk.move?.signed, words.signed]]) if (day && !known) desk.doubt(role, true);
     const lang = words?.answerIn || (["ko", "es"].includes(words?.language) ? words.language : "en");
     // The whole line that says for whom an answer holds stands once in a visit and language, then a short one.
     if (words) words.scoped = !!visitor.scoped?.has(lang);
