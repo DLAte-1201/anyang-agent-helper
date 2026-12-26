@@ -142,16 +142,32 @@ const VI = [
   [/xin chao|chao(?: (?:ban|anh|chi|em|admin|moi nguoi))?|alo|cam on(?: (?:ban|nhieu|anh|chi))*|toi|minh|em|e|to|gio|chung toi|chung ta|chung minh|la|va|thi|o|tai|vao|ngay|hom|nhe|nha(?= *$)|a|ah|oi|vay|day|do|voi|cho|giup|giup do|voi|phai|can|nen|muon|hoi|biet|co|da|roi|moi|vua|duoc|xin|khong a|dung khong|nhi|moi(?= )|viec|khai|cua|han quoc|nay|sinh song|song|hien|dang|deu/, kind("fill")],
 ].map(([test, make]) => [new RegExp(`(?<![a-z0-9])(?:${test.source.replaceAll("LEAD", LEAD)})(?![a-z0-9])`, "uy"), make]);
 
-const KANA = /[\u3040-\u30ff]/u, VI_MARK = /[ăđơưẠ-ỹ]|[àáâãèéêìíòóôõùúý](?=.*\b(?:tôi|nhà|ngày|tháng|là|có|không|ký|thuê)\b)/iu;
-const VI_WORDS = /\b(?:toi|nha|ngay|thang|hop dong|chuyen|thue|khai bao|danh sach|nguoi|nuoc ngoai|xin loi|hom (?:qua|nay|kia)|nam ngoai|(?:co|cam|giu) the (?:arc|f-?4|nguoi)|ky hop|lap danh|quoc tich|cong dan|phong \d+|am lich|lich am|duong lich|that ra)\b/;
-/** Words that only stand in English or Spanish. "The ARC" is no thẻ ARC beside one of them, and a name in other letters changes nothing. */
-const WEST = /\b(?:i|have|had|has|move|moves|moved|moving|rent|rents|rented|renting|lease|sign|signed|signing|is|are|was|were|and|with|where|when|what|how|which|who|does|did|will|would|january|february|march|april|june|july|august|september|october|november|december|cards?|foreigner|foreign|resident|korean|citizen|make|please|report|apartment|house|need|should|from|for|this|that|of|bring|lost|show|live|thanks|yes|room|unit|yesterday|today|tomorrow|sorry|wrong|dates?|soy|tengo|mudo|mude|firme|contrato|diciembre|enero|mudanza|cuando|donde|alquiler|vivo|tarjeta|hoy|ayer|el|los|las|una)\b/g;
-/** "zh", "vi" or "" for the languages that are read elsewhere. */
-export function tongueOf(text) {
+const KANA = /[\u3040-\u30ff]/u;
+/** Small words that make a sentence Chinese. The weak ones stand in names and dishes too (李在明, 狗不理包子) and count beside a word of our matters. */
+const ZH_SMALL = /[我你您们是的了吗呢吧还这哪什怎么]/gu, ZH_WEAK = /[在有和要会能可给不没未也都已就把做很几请帮从把]/u, ZH_MATTER = /[搬签租住错]|合同|合约|清单|申报|日期|登录|\d ?月 ?\d/u;
+/** Small words of Vietnamese with their marks, and without them those that are neither a name nor Spanish or English. */
+const VI_SMALL = /^(?:tôi|mình|là|của|đã|không|ở|muốn|có|và|vào|ngày|tháng|chưa|được|bị|nhà|này|đó|rồi|hôm|sẽ|vừa|mới|với|tại|nhưng|cũng|vẫn|thuê|ký|chuyển|hợp|phải|cần|người|nếu|thì|để|khai|đang)$/, VI_BARE = /^(?:toi|cua|khong|muon|nha|ngay|chuyen|thue|chua|nguoi|nuoc|hop|roi|duoc|phai|khai|vao|cho|danh|sach|xin|loi|lich|duong|quoc|tich|dan)$/, VI_MORE = /^(?:minh|la|da|o|co|thang|dong|ky|hom|nay|qua|kia|nam|bao|lap|am|that|ra|the|giu|cam|phong|sai|nham|don|den|ngoai|cong|em|ban|mung|tet|ta|\d+)$/;
+/** A syllable as Vietnamese builds them, without marks. "llamo", "is" and "name" are none. */
+const VI_SYLLABLE = /^(?:ngh?|nh|gh?|gi|kh|ph|qu|th|tr|ch|[bcdhklmnprstvx])?[aeiouy]{1,3}(?:ng|nh|ch|[cmnpt])?$/, NEUTRAL = /^(?:arc|f|visa|anyang|seoul|suwon|gunpo|app|email|ok|won|\d+)$/;
+/** Words that only stand in English or Spanish. "The ARC" is no thẻ ARC beside one of them. */
+const WEST = /^(?:i|my|me|mi|we|he|she|it|a|an|in|on|at|to|have|had|has|move|moves|moved|moving|rent|rents|rented|renting|lease|sign|signed|signing|is|are|was|were|and|with|where|when|what|how|which|who|does|did|will|would|january|february|march|april|may|june|july|august|september|october|november|december|cards?|foreigner|foreign|resident|korean|citizen|make|please|report|apartment|house|need|should|from|for|the|this|that|of|eat|ate|bring|lost|show|live|thanks|yes|room|unit|yesterday|today|tomorrow|sorry|wrong|dates?|soy|es|en|de|y|tengo|mudo|mude|firme|contrato|diciembre|enero|mudanza|cuando|donde|alquiler|vivo|tarjeta|hoy|ayer|el|los|las|una?|con|por|se|llamo|como|comi)$/;
+/**
+ * "zh", "vi" or "" for the languages that are read elsewhere, decided by the sentence and not by a letter: a name, a dish or an address in an
+ * English, Korean or Spanish chat changes nothing. `west`: the chat runs in one of those three and has not been in one of these two.
+ */
+export function tongueOf(text, west = false) {
   if (/[가-힣]/.test(text) || KANA.test(text)) return "";
-  const han = (text.match(/\p{Script=Han}/gu) || []).length, plain = bare(text), west = (plain.replace(/\bthat ra\b/g, "").match(WEST) || []).length;
-  if (han) return west > 1 ? "" : "zh";
-  return VI_MARK.test(text.normalize("NFC")) ? (west > 1 && !VI_WORDS.test(plain) ? "" : "vi") : VI_WORDS.test(plain) && !west ? "vi" : "";
+  const han = (text.match(/\p{Script=Han}/gu) || []).length, words = text.normalize("NFC").toLowerCase().match(/[\p{L}\d]+/gu) || [];
+  if (han) {
+    const plain = simple(text), latin = words.flatMap((word) => word.match(/[a-zÀ-ỹ]{2,}|\bi\b/gu) || []).filter((word) => !NEUTRAL.test(bare(word))).length, small = (plain.match(ZH_SMALL) || []).length + (ZH_WEAK.test(plain) && ZH_MATTER.test(plain) ? 1 : 0) + (/\d ?月.*[搬签租]/u.test(plain) ? 1 : 0);
+    return latin ? (small > 1 && han >= 2 * latin || small && han >= 4 * latin ? "zh" : "") : small && han > 1 || !west ? "zh" : "";
+  }
+  const own = words.filter((word) => !NEUTRAL.test(word)), marked = /[ăđĩũơưẠ-ỹ]/iu.test(text.normalize("NFC")) || own.some((word) => VI_SMALL.test(word) && bare(word) !== word), plain = own.map(bare);
+  const strange = own.filter((word, i) => (!VI_SYLLABLE.test(plain[i]) || (word === plain[i] && WEST.test(word) && !(VI_MORE.test(word) && !/^(?:the|that)$/.test(word)))) && !VI_SMALL.test(word)).length;
+  if (marked) { const small = new Set(own.filter((word) => VI_SMALL.test(word))).size + new Set(own.filter((word, i) => word === plain[i] && VI_BARE.test(word))).size; return small && own.length > 1 && (small > strange || own.filter((word, i) => word !== plain[i]).length > 2 * strange) || !west && !strange && own.length > 0 ? "vi" : ""; }
+  // Without marks: two of its words at least, one of them no name, and more of them than of the others.
+  const sure = new Set(plain.filter((word) => VI_BARE.test(word))).size, more = new Set(plain.filter((word) => VI_MORE.test(word) && !/^\d/.test(word))).size, foreign = strange - (/\b(?:co|cam|giu|lam|mat) the\b|\bthat ra\b/.test(plain.join(" ")) ? 1 : 0);
+  return sure && sure + more > 1 && sure + more > foreign || !strange && (sure && (own.length > 3 || /\d/.test(text)) || !west && more > 2 && own.length > 3) || /\b(?:co|cam|giu) the (?:arc|f|nguoi)\b/.test(words.map(bare).join(" ")) && !foreign || !strange && /\b(?:am lich|lich am|duong lich|that ra)\b/.test(plain.join(" ")) ? "vi" : "";
 }
 
 /** The pieces of one clause. What no pattern knows comes as "unknown". */
@@ -229,9 +245,11 @@ function isClear(pieces, asked) {
 const topicsIn = (clauses, tongue) => clauses.some(({ own, pieces }) => pieces.some((one) => one.type === "event") || RENTING[tongue].test(own) || SIGNING[tongue].test(own));
 /** One message: { parts, doubts, raw }. `doubts`: the facts that it speaks of without a clear statement, "days" for those told before, "last" for what was told last. */
 function readTongue(text, tongue, today, { talked, planned }) {
-  const list = tongue === "zh" ? ZH : VI, split = tongue === "zh" ? /[，,。;；\n！!？?]+/ : /(?<!\d)[,;\n]+|,(?!\d)|[.!?]+(?=\s|$)|[;\n!?]+| (?:va|nhung|roi thi) /, typed = typedOf(text, tongue);
-  const clauses = plainOf(text, tongue).split(split).map((one) => (one || "").trim()).filter(Boolean).map((own) => ({ own, pieces: piecesOf(own, list, today) })), flat = clauses.flatMap((one) => one.pieces), any = (type, value) => flat.some((one) => one.type === type && (!value || one.value === value));
-  const calendar = CALENDAR[tongue].test(typed) || (FEAST[tongue].test(typed) && !/快乐|恭喜|chuc|chúc|vui/.test(typed)), asking = /[?？]\s*$/.test(text), other = ({ own, pieces }) => pieces.some((one) => one.type === "unknown") && !pieces.some((one) => ["doubt", "that", "no", "sorry", ...DAYS, ...WHO, "plan", "report"].includes(one.type)) && (asking || ASKS[tongue].test(own));
+  const list = tongue === "zh" ? ZH : VI, ends = tongue === "zh" ? /(?<=\?)(?!\?)|[，,。;；\n！!]+/ : /(?<=\?)(?!\?)|(?<!\d)[,;\n]+|,(?!\d)|[.!]+(?=\s|$)|[;\n!]+/, joins = tongue === "zh" ? /\n/ : / (?:va|nhung|roi thi) /, typed = typedOf(text, tongue);
+  // A question mark belongs to the clause before it, whatever follows. "Right?" alone asks about the clause before that.
+  const clauses = plainOf(text, tongue).split(ends).flatMap((whole) => { const asked = whole.includes("?"); return whole.replaceAll("?", " ").split(joins).map((one) => ({ own: (one || "").trim(), asked })); }).filter(({ own }) => own).map(({ own, asked }) => ({ own, asked, pieces: piecesOf(own, list, today) })), flat = clauses.flatMap((one) => one.pieces), any = (type, value) => flat.some((one) => one.type === type && (!value || one.value === value));
+  for (const [i, one] of clauses.entries()) if (i && (one.asked || /吗|khong$|\bha$/.test(one.own)) && one.pieces.every(({ type }) => ["fill", "no"].includes(type))) clauses[i - 1].asked = true;
+  const calendar = CALENDAR[tongue].test(typed) || (FEAST[tongue].test(typed) && !/快乐|恭喜|chuc|chúc|vui/.test(typed)), asking = /[?？]/.test(text), other = ({ own, pieces }) => pieces.some((one) => one.type === "unknown") && !pieces.some((one) => ["doubt", "that", "no", "sorry", ...DAYS, ...WHO, "plan", "report"].includes(one.type)) && (asking || ASKS[tongue].test(own));
   const lunar = calendar && (talked || any("event") || flat.some((one) => DAYS.includes(one.type)));
   // A question about another thing, and a paper that nobody calls a lease before anything else was told: no word of ours.
   const topical = topicsIn(clauses, tongue), aside = (one) => one.type === "unknown" && !topical || /^(?:今天|今日|(?:ngay )?hom nay)$/.test(one.said) && !topical;
@@ -242,7 +260,8 @@ function readTongue(text, tongue, today, { talked, planned }) {
   for (const one of clauses) {
     const { own, pieces } = one, has = (...types) => pieces.some((piece) => types.includes(piece.type)), kept = (...types) => clearly(pieces.filter((piece) => ["fill", ...types].includes(piece.type)), context);
     if (pieces.every((piece) => piece.type === "fill")) continue;
-    if (isClear(pieces, asking && one === clauses.at(-1))) { if (has("notyet")) doubts.add("moved"); parts.push(...clearly(pieces, context)); continue; }
+    if (one.asked && has("status") && pieces.every((piece) => ["fill", "status", "no"].includes(piece.type))) continue;
+    if (isClear(pieces, one.asked)) { if (has("notyet")) doubts.add("moved"); parts.push(...clearly(pieces, context)); continue; }
     if (other(one)) { parts.push({ role: "", text: `${UNKNOWN}.` }); continue; }
     const told = new Set(pieces.filter((piece) => piece.type === "event").map((piece) => piece.value));
     if (SIGNING[tongue].test(own)) told.add("sign"); if (has("home") && !told.has("sign") || RENTING[tongue].test(tongue === "vi" ? own.replace(LEASE_VI, " ") : own)) told.add("home");
@@ -266,12 +285,15 @@ const DATE_EN = "(?:(?:january|february|march|april|may|june|july|august|septemb
 ];
 const DENIES = /\b(?:not|no|never|none|nothing|neither|nor|without|wrong|sorry|actually|instead|before|if|but|maybe|about|around|used|yet|cannot|nunca|sin|si|pero|quizá|perdón|error|equivocad\w*|antes|todavía|aún)\b|n['’]t\b|안 |않|아니|못|잘못|아직|전에|만약|죄송|틀렸|없/i, LUNAR_WEST = /\blunar\b|음력|chinese calendar/i;
 const TOPIC = { home: /\b(?:rent\w*|tenan\w+|own\w*|landlord|alquil\w*|inquilin\w*|propietari\w*)\b|월세|전세|세입자|임차|임대|자가|집주인/i, move: /\b(?:mov(?:e|ed|ing)|mud\w+)\b|이사|입주|전입/i, sign: /\b(?:leas\w+|contract\w*|sign\w*|contrato\w*|firm\w+)\b|계약|서명/i }, THANKS = { ko: "감사합니다.", es: "Gracias por la ayuda." };
+/** A question that is one by its own words. "I rent, right?" is none: it tells something and doubts it. */
+const ASKS_WEST = /^(?:and |so |but )?(?:how|what|when|where|which|who|why|do|does|did|can|could|should|must|is|are|will|may|until|by)\b|(?<!\p{L})(?:cómo|cuándo|cuánto|dónde|qué|quién|cuál|hasta|puedo|debo|tengo que|hay que)(?!\p{L})|어떻게|언제|어디|얼마|무엇|뭐|몇|며칠/iu;
 function readWest(text, today) {
-  const parts = [], doubts = new Set(), sentences = text.normalize("NFC").split(/[.!?\n;]+(?=\s|$)/).map((one) => one.trim().replace(/^¿/, "")).filter(Boolean), days = (one) => daysNamed(one, today).map(({ date }) => date), topicsOf = (one) => Object.keys(TOPIC).filter((role) => TOPIC[role].test(one));
-  const lunar = LUNAR_WEST.test(text), speaks = lunar || sentences.some((one) => DENIES.test(one) && topicsOf(one).length || /\d/.test(one)); if (!speaks && (/[?？]/.test(text) || !topicsOf(text).length) && !sentences.some((one) => CLEAR_WEST.some(([, test]) => test.test(one)))) return DENIES.test(text) && !/[?？]/.test(text) ? { parts, doubts: new Set(["last"]), topics: new Set(), lunar, thanks: THANKS[languageOf(text)] } : { raw: true };
+  const parts = [], doubts = new Set(), asked = new Set(), sentences = text.normalize("NFC").replace(/[?？]+/g, "?\n").split(/[.!\n;]+(?=\s|$)|\n/).map((one) => { const said = one.trim().replace(/^¿/, "").replace(/\s*\?$/, ""); if (/\?\s*$/.test(one)) asked.add(said); return said; }).filter(Boolean), days = (one) => daysNamed(one, today).map(({ date }) => date), topicsOf = (one) => Object.keys(TOPIC).filter((role) => TOPIC[role].test(one));
+  const lunar = LUNAR_WEST.test(text), speaks = lunar || sentences.some((one) => DENIES.test(one) && topicsOf(one).length || /\d/.test(one)); if (!speaks && (sentences.every((one) => !topicsOf(one).length || asked.has(one) && ASKS_WEST.test(one))) && !sentences.some((one) => CLEAR_WEST.some(([, test]) => test.test(one)))) return DENIES.test(text) && !/[?？]/.test(text) ? { parts, doubts: new Set(["last"]), topics: new Set(), lunar, thanks: THANKS[languageOf(text)] } : { raw: true };
   for (const one of sentences) {
-    const known = CLEAR_WEST.find(([, test]) => test.test(one)); if (known) { parts.push({ role: known[0], text: `${one}.`, wish: CLEAR_WEST.indexOf(known) > 2 && !known[0] }); continue; }
-    const [day, more] = days(one), role = !more && day && !DENIES.test(one) && ["move", "sign"].find((role) => certainDay(one, day, role, { today })); if (role && !lunar) { parts.push({ role, text: `${one}.` }); continue; }
+    const known = CLEAR_WEST.find(([, test]) => test.test(one)); if (known && asked.has(one) && CLEAR_WEST.indexOf(known) < 6 && (known[0] || CLEAR_WEST.indexOf(known) === 1)) { if (known[0]) doubts.add(known[0] === "day" ? "days" : known[0]); continue; }
+    if (known) { parts.push({ role: known[0], text: `${one}.`, wish: CLEAR_WEST.indexOf(known) > 2 && !known[0] }); continue; }
+    const [day, more] = days(one), role = !more && day && !asked.has(one) && !DENIES.test(one) && ["move", "sign"].find((role) => certainDay(one, day, role, { today })); if (role && !lunar) { parts.push({ role, text: `${one}.` }); continue; }
     const topics = topicsOf(one); if (!topics.length && !day && !DENIES.test(one)) { parts.push({ role: "", text: `${one}.` }); continue; }
     for (const role of topics) doubts.add(role); if (!topics.length) doubts.add(day ? "days" : "last");
   }
@@ -281,13 +303,13 @@ function readWest(text, today) {
 const PAGE_LANGUAGE = () => globalThis.document?.documentElement?.lang || "";
 /** The language of each message. One without words of its own, as "5/12", belongs to the last of these two that was written: there it means another day. */
 export function tonguesOf(messages) {
-  let last = isTongue(PAGE_LANGUAGE()) ? PAGE_LANGUAGE().slice(0, 2) : "", ours = last;
+  const page = isTongue(PAGE_LANGUAGE()) ? PAGE_LANGUAGE().slice(0, 2) : ""; let last = page, ours = page, west = false;
   return messages.map((text) => {
-    const own = tongueOf(text); if (own) { ours = last = own; return own; }
+    const own = tongueOf(text, west && !ours); if (own) { ours = last = own; return own; }
     if ((text.match(/\p{L}/gu) || []).length < 3) return ours;
     // "Am lich nhe": short words without marks, and none of them English.
-    if (last === "vi" && !/[가-힣]/.test(text) && !KANA.test(text) && !WEST.test(bare(text)) && !buttonOf(text)) { WEST.lastIndex = 0; return last; }
-    WEST.lastIndex = 0; last = ""; return "";
+    if (last === "vi" && !/[가-힣]/.test(text) && !KANA.test(text) && !bare(text).split(/[^a-z]+/).some((word) => WEST.test(word) && !VI_MORE.test(word)) && !buttonOf(text)) return last;
+    last = ""; west = true; return "";
   });
 }
 /** The button for a lease that is still to be signed. */
@@ -325,7 +347,7 @@ export function fold(messages, today) {
       last = one.parts.map(({ role }) => role).filter(Boolean); talked = true; continue;
     }
     const read = tongues[i] ? readTongue(text, tongues[i], today, { talked, planned }) : readWest(text, today);
-    if (read.raw) { raw = true; one.raw = text; continue; }
+    if (read.raw) { raw = true; if (tongues[i] || i === messages.length - 1 || !TOPIC.home.test(text)) one.raw = text; continue; }
     one.thanks = read.thanks || one.thanks; const { parts, doubts, topics, lunar } = read, days = Object.keys({ ...known, ...open }).filter((role) => role !== "home"), roles = new Set(), told = parts.filter((part) => part.role);
     const both = () => [...new Set([...days, ...[...topics].filter((role) => role !== "home")])];
     // "On the 18th I signed for a parcel": the day of the move, told for another matter, is in doubt as well.
