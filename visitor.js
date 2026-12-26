@@ -2,7 +2,7 @@
 // Nothing is chosen for the visitor: what can be read in two ways is asked back.
 
 import { STATIONS } from "./data.js";
-import { allHarmless, certainDay, daysWritten, knownAround, movedDay, movesDay, shiftsDay } from "./day-gate.js";
+import { allHarmless, certainDay, daysWritten, movesDay } from "./day-gate.js";
 import { cityIn, leavesAnyang, namesHome, strangePlace, townOf } from "./desk.js";
 import { mentions, setAside } from "./things.js";
 
@@ -594,7 +594,7 @@ const leavesDay = (text) => FIXED.has(text.trim()) || allHarmless(text) || (!AMO
 /**
  * The one place where a day becomes one that is counted from. `loose` is what the reader made of the chat. It stays certain only when the
  * whole chat holds that day alone, in a message that the gate knows word by word, or when the visitor pressed its button or
- * answered our question with it. Otherwise it is asked for, with every day found as a button. `at`: the message it stands in.
+ * answered our question with it. Otherwise it is asked for: see plainlySaid. `at`: the message it stands in.
  */
 function oneDay(role, loose, spoken, today) {
   const slot = { move: "moveDay", sign: "signed" }[role], buttons = spoken.map((text) => dayButton(text, today)), found = spoken.map((text, i) => (buttons[i] && buttons[i].role !== role ? [] : [...new Set(daysAt(text, today).found.map((one) => one.date))]));
@@ -602,40 +602,25 @@ function oneDay(role, loose, spoken, today) {
   // A later message that names one plain day of the other kind ("I signed on December 3" after the button for the move) leaves this one alone.
   const other = role === "move" ? "sign" : "move", elseDay = (text, days) => settled >= 0 && days.length === 1 && certainDay(text, days[0], other, { today });
   const later = (from) => spoken.slice(from + 1).every((text, i) => (buttons[from + 1 + i] ? true : found[from + 1 + i].length ? elseDay(text, found[from + 1 + i]) : leavesDay(text)));
-  // "Not the 20th, the 10th": a bare number is a day of the month that is named elsewhere.
-  const choices = (from) => { const days = [...new Set(found.slice(Math.max(0, from)).flat())], bare = days.length ? spoken.slice(Math.max(0, from)).flatMap((text) => [...text.matchAll(new RegExp(BARE_DAY.source, "giu"))].map((hit) => sameMonth(days[0], Number(/\d+/.exec(hit[0])[0])))).filter(Boolean) : []; return [...new Set([...days, ...bare])]; };
-  if (settled >= 0) return later(settled) ? { sure: found[settled][0], at: settled } : offered(spoken.slice(settled).filter((_, i) => buttons[settled + i]?.role !== other), [...choices(settled), ...(loose.ask || [])], today);
-  if (!loose.sure && !loose.ask) return role === "move" && found.some((days) => days.length) && movedDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? offered(spoken, choices(0), today) : loose;
-  const all = choices(0), at = found.findIndex((days) => days.length);
-  if (loose.sure && all.length === 1 && found.filter((days) => days.length).length === 1 && certainDay(spoken[at], loose.sure, role, { today }) && !spoken.slice(0, at).some((text, i) => !buttons[i] && AMOUNT.test(text)) && later(at)) return { sure: loose.sure, at };
-  return offered(spoken.filter((_, i) => buttons[i]?.role !== other), [...(loose.ask || []), ...(loose.sure ? [loose.sure] : []), ...all], today);
+  const open = () => ({ ask: plainlySaid(role, slot, spoken, buttons, today) });
+  if (settled >= 0) return later(settled) ? { sure: found[settled][0], at: settled } : open();
+  if (!loose.sure && !loose.ask) return role === "move" && found.some((days) => days.length) && movesDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? open() : loose;
+  const at = found.findIndex((days) => days.length);
+  if (loose.sure && new Set(found.flat()).size === 1 && spoken.every((text) => [...text.matchAll(new RegExp(BARE_DAY.source, "giu"))].every((hit) => sameMonth(loose.sure, Number(/\d+/.exec(hit[0])[0])) === loose.sure)) && found.filter((days) => days.length).length === 1 && certainDay(spoken[at], loose.sure, role, { today }) && !spoken.slice(0, at).some((text, i) => !buttons[i] && AMOUNT.test(text)) && later(at)) return { sure: loose.sure, at };
+  return open();
 }
 /**
- * The days that may stand on buttons. Where the words move, count or put right a day, the bare day is never offered alone: either the one
- * day that can be worked out from it stands beside it, with the visitor's own words for the move, or no day does and the date box asks.
+ * The day that may stand on a button: the one day of the whole chat, written plainly as the day of the event, in a sentence that the gate
+ * knows word by word, with no other sentence that counts, moves, puts right or names a day. Anything else gives no button: the page asks
+ * for the actual day and the date box takes it. A day that is worked out, spoken in part or stands beside another one is never offered.
  */
-function offered(given, days, today) {
-  // A message that moves its own one day speaks of that day: what an earlier message named is no choice beside it.
-  const last = given.findLastIndex((text) => daysWritten(text).length), newest = last > 0 && daysWritten(given[last]).length === 1 && !BARE_DAY.test(given[last]) && shiftsDay(given[last]), texts = newest ? given.slice(last) : given;
-  if (newest) days = days.filter((day) => day === daysAt(given[last], today).found[0]?.date);
-  const chat = texts.join(". "), 
-    // A day whose year is open is the one nearest to today.
-    alone = (hit) => { const read = daysAt(/[가-힣]/.test(chat) ? `${hit} 이사` : hit, today).found[0]?.date; return read && (days.filter((day) => day.slice(5) === read.slice(5)).sort((a, b) => Math.abs(Date.parse(a) - today) - Math.abs(Date.parse(b) - today))[0] || read); };
-  const moved = movedDay(chat);
-  if (moved) {
-    const from = moved.from ? alone(moved.from) : new Date(today).toISOString().slice(0, 10); if (!from) return { ask: [] };
-    const to = new Date(Date.parse(from) + moved.by * DAY).toISOString().slice(0, 10);
-    return { ask: (moved.denied ? [to] : [to, from]).sort(), words: { [to]: moved.words } };
-  }
-  if (texts.some((text) => movesAlone(text, texts, days))) return { ask: [] };
-  const written = [...new Set(texts.flatMap(daysWritten))], bare = [...chat.matchAll(new RegExp(BARE_DAY.source, "giu"))].map((hit) => Number(/\d+/.exec(hit[0])[0])), all = [...new Set(written.length > 1 ? [...written.map(alone).filter(Boolean), ...days.filter((day) => bare.includes(Number(day.slice(8))))] : days)].sort();
-  // One day, also when its year is open, needs a sentence without an unknown word, and no other sentence that could be about the day.
-  if (new Set(all.map((day) => day.slice(5))).size < 2 && written.length && !(knownAround(texts.findLast((text) => daysWritten(text).length)) && texts.flatMap((text) => text.split(/(?<=[.?!;\n])\s+/)).every((part) => daysWritten(part).length || leavesDay(part)))) return { ask: [] };
-  return { ask: all.slice(0, 4) };
+function plainlySaid(role, slot, spoken, buttons, today) {
+  const parts = spoken.flatMap((text, i) => (buttons[i] && buttons[i].role !== role ? [] : text.split(/(?<=[.?!;\n])\s+/).map((part) => ({ part, bare: visitor.dayAnswers.get(i) === slot }))));
+  const names = ({ part }) => { const { found, bad, moved } = daysAt(part, today); return found.length || bad.length || moved.length || daysWritten(part).length; }, here = parts.filter(names);
+  if (here.length !== 1 || !parts.every((one) => one === here[0] || (leavesDay(one.part) && !AMOUNT.test(one.part) && !movesDay(one.part) && !LOOSE.test(one.part.replace(ASKS_DAY, " "))))) return [];
+  const { found, bad, moved } = daysAt(here[0].part, today);
+  return found.length === 1 && !bad.length && !moved.length && !found[0].twin && certainDay(here[0].part, found[0].date, role, { bare: here[0].bare, today }) ? [found[0].date] : [];
 }
-/** Words that move a day by an amount, or put one right with no other day in sight. */
-const movesAlone = (given, texts, days) => { const chat = texts.join(" "), text = given.replace(/\bor (?:on )?the day after\b/giu, " "); return movesDay(text) && (Math.max(new Set(days.map((day) => day.slice(5))).size, new Set(texts.flatMap(daysWritten)).size) + (chat.match(new RegExp(BARE_DAY.source, "giu")) || []).length < 2 || MOVED_BY.test(text)); };
-const MOVED_BY = /하루|이틀|사흘|나흘|닷새|엿새|이레|열흘|보름|일주일|[한두세네몇이삼사\d] ?주(?![가-힣]*요일)|[한두세네몇삼사\d] ?(?:달|개월)|\d+ ?일 ?(?:전|뒤|후|먼저|일찍|빨리|당|앞|늦게|미|밀)|\b(?:days?|weeks?|months?) (?:ago|before|after|ahead|earlier|later)\b|\b(?:next|following) day\b|(?<!\p{L})(?:antes|después)(?!\p{L})/iu;
 let read = { key: "", words: null };
 /** Everything the checks need, read from the visitor's words. null when there is no chat turn. */
 export function said(today) {
@@ -667,7 +652,7 @@ function readAll(today) {
   const move = oneDay("move", day("move"), spoken, today), sign = oneDay("sign", day("sign"), spoken, today), { notes, unsure, left } = notesIn(request, today), keepList = keepsList(every);
   const going = spoken.some(leavesAnyang), city = spoken.reduce((city, text, i) => (SAY.town.en[1] === text || SAY.town.ko[1] === text || SAY.town.es[1] === text || NOT_HOME.test(text) && !cityIn(text) ? city || "another city" : cityIn(text) || (namesHome(text) || (i && /^\s*(?:yes|yeah|yep|yup|sí|si|네|넵|예|맞아요|맞습니다)(?!\p{L})/iu.test(text)) ? "" : city)), "");
   // Cancelling a pickup or a booking of the city is another matter.
-  const unplan = !CLEARS.test(left) && languageOf(left) !== "other" && !/외국인|체류|출입국|\bimmigration\b|inmigraci|수거|폐기물|\bpick ?up\b|\bcollection\b|\brecogida\b/i.test(left) ? UNPLAN.exec(left)?.[0] || "" : "";
+  const unplan = !CLEARS.test(left) && languageOf(left) !== "other" && !/한전|한국전력|자동 ?(?:납부|이체)|외국인|체류|출입국|\bimmigration\b|inmigraci|수거|폐기물|\bpick ?up\b|\bcollection\b|\brecogida\b/i.test(left) ? UNPLAN.exec(left)?.[0] || "" : "";
   const languages = texts.slice(start).map(languageOf), typed = typedNo();
   // The newest message that says anything of status decides, and the message being answered when it names others.
   const at = spoken.findLastIndex((text) => { const { kind, mixed } = statusIn(text); return kind || mixed; }), who = at >= 0 ? statusIn(spoken[at]) : {}, wish = every.length - texts.length + start;
@@ -677,7 +662,7 @@ function readAll(today) {
     before: texts[start - 1] || "", prior: texts.slice(0, start), wished: every.some((text) => PLAN.test(text) || CLEARS.test(text) || notesIn(text, today).notes.length > 0),
     language: languages[0] === "other" ? "other" : languages.at(-1), answerIn: texts.slice(start).map(wantedLanguage).findLast(Boolean) || "", away: Object.values(SAY.town).some((list) => list[1] === every.findLast((text) => Object.values(SAY.town).flat().includes(text))), last, request: left, whole: request, answers, all: texts.join("\n"),
     /** The one certain moving day, or the days to ask about. The same for the day of signing. */
-    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, signed: sign.sure || "", askSigned: sign.ask || null, dayWords: { moveDay: move.words, signed: sign.words },
+    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, signed: sign.sure || "", askSigned: sign.ask || null,
     /** Whether that day stands in an earlier message: then the answer shows it again before it counts from it. */
     dayPicked: !!move.sure && !!dayButton(spoken[move.at], today), signedPicked: !!sign.sure && !!dayButton(spoken[sign.at], today),
     dayBefore: !!move.sure && move.at < every.length - 1, signedBefore: !!sign.sure && sign.at < every.length - 1,

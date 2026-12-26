@@ -82,55 +82,11 @@ export function certainDay(text, date, role, { bare = false, more = null, today 
   return (lead === role && !paper(list[before].end, list[at].at)) || (tail === role && lead !== "report" && !paper(list[at].end, list[after].at));
 }
 
-// ---- A day that is moved or counted. It is only ever offered as a button, never counted from without the visitor's press.
-const NATIVE = { 하루: 1, 이틀: 2, 사흘: 3, 나흘: 4, 닷새: 5, 엿새: 6, 이레: 7, 여드레: 8, 아흐레: 9, 열흘: 10, 열하루: 11, 열이틀: 12, 보름: 15, 일주일: 7 }, WEEKS = { 한: 1, 두: 2, 세: 3, 네: 4, 일: 1, 이: 2, 삼: 3, 사: 4 };
-const COUNT = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fourteen: 14, fifteen: 15, twenty: 20, un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20 };
-const sino = (word) => { const digit = "일이삼사오육칠팔구", at = word.indexOf("십"); return at < 0 ? digit.indexOf(word) + 1 : (at ? digit.indexOf(word[0]) + 1 : 1) * 10 + (word[at + 1] ? digit.indexOf(word[at + 1]) + 1 : 0); };
-const N_EN = `(\\d{1,2}|${Object.keys(COUNT).join("|")})`, LINK = "(?=(?: the)? ?\\u0001)";
+// ---- What moves or counts a day.
+const NATIVE = "하루|이틀|사흘|나흘|닷새|엿새|이레|여드레|아흐레|열흘|열하루|열이틀|보름|일주일";
 const EARLY_KO = "먼저|일찍|빨리|빨랐|이르게|앞당[겨긴겼]|당[겨긴겼]|전(?!까지|세|입|월|화)", LATE_KO = "뒤|후|늦게|미[뤄뤘룬]|밀[려렸린]";
-/** Each way: the pattern, the days it moves, and what it has to be counted from: "day" the named day, "today", or "" either. */
-const WAYS = [
-  [`(?<![가-힣])(${Object.keys(NATIVE).sort((a, b) => b.length - a.length).join("|")}) ?(?:을|를|이|은|는)? ?(?:(${EARLY_KO})|(${LATE_KO}))`, (m) => NATIVE[m[1]] * (m[2] ? -1 : 1), (m) => (/^전/.test(m[2] || "") ? "near" : "")],
-  [`(?<![가-힣\\d])(\\d{1,2}|(?:이|삼)?십[일이삼사오육칠팔구]?|[이삼사오육칠팔구]) ?일 ?(?:을|를|이|은|는)? ?(?:(${EARLY_KO})|(${LATE_KO}))`, (m) => (Number(m[1]) || sino(m[1])) * (m[2] ? -1 : 1), (m) => (/^전/.test(m[2] || "") ? "near" : "")],
-  [`(?<![가-힣\\d])(\\d|[한두세네일이삼사]) ?주(?:일)? ?(?:을|를|이|은|는)? ?(?:(${EARLY_KO})|(${LATE_KO}))`, (m) => (Number(m[1]) || WEEKS[m[1]]) * (m[2] ? -7 : 7), (m) => (/^전/.test(m[2] || "") ? "near" : "")],
-  ["지 ?(\\d{1,2}) ?일(?:이|은)? ?(?:됐|되었|지났)", (m) => -m[1], () => "today"],
-  ["(?<![가-힣])(다다음|다음) ?날", (m) => (m[1] === "다음" ? 1 : 2), () => "day"], ["(?<![가-힣])전 ?날", () => -1, () => "day"],
-  [`\\b${N_EN} (day|week)s? ago\\b`, (m) => -COUNT_OF(m[1]) * unit(m[2]), () => "today"], [`\\b(?:a|one) fortnight (?:(before|ahead of) ?${LINK}|(earlier))`, () => -14, () => "day"],
-  [`\\b${N_EN} (day|week)s? (?:(?:before|ahead of) ?${LINK}|earlier\\b|early\\b|sooner\\b)`, (m) => -COUNT_OF(m[1]) * unit(m[2]), () => "day"], [`\\b${N_EN} (day|week)s? (?:after ?${LINK}|later\\b|late\\b)`, (m) => COUNT_OF(m[1]) * unit(m[2]), () => "day"],
-  [`\\bbrought forward (?:by )?${N_EN} (day|week)s?\\b`, (m) => -COUNT_OF(m[1]) * unit(m[2]), () => "day"], [`\\b(?:slipped|postponed|delayed|put off) (?:by )?${N_EN} (day|week)s?\\b`, (m) => COUNT_OF(m[1]) * unit(m[2]), () => "day"],
-  [`\\bthe day before ?${LINK}`, () => -1, () => "day"], [`\\bthe day after ?${LINK}`, () => 1, () => "day"], ["\\bthe (?:next|following) day\\b", () => 1, () => "day"],
-  [`(?<!\\p{L})hace ${N_EN} (d[ií]a|semana)s?(?!\\p{L})`, (m) => -COUNT_OF(m[1]) * unit(m[2]), () => "today"], [`(?<!\\p{L})${N_EN} (d[ií]a|semana)s? antes(?: del? ?${LINK}|(?! del?(?!\\p{L})))`, (m) => -COUNT_OF(m[1]) * unit(m[2]), () => "day"], [`(?<!\\p{L})${N_EN} (d[ií]a|semana)s? (?:después|más tarde)(?: del? ?${LINK}|(?! del?(?!\\p{L})))`, (m) => COUNT_OF(m[1]) * unit(m[2]), () => "day"],
-];
-const COUNT_OF = (word) => Number(word) || COUNT[word.toLowerCase()], unit = (word) => (/^(?:week|sem)/i.test(word) ? 7 : 1);
-const NAMED_DAY = /크리스마스(?! ?이브)|성탄절|\bchristmas(?! eve)(?: day)?\b|\bnavidad\b/giu;
-/** Words that move, count or put right a day. Beside one of them the bare day is no day to offer. */
-const MOVES_DAY = new RegExp(`${Object.keys(NATIVE).join("|")}|(?<![가-힣])(?:[한두세네몇이삼사] ?주|[한두세네몇삼사] ?달)|\\d ?(?:주|달|개월)|\\d+ ?일 ?(?:${EARLY_KO}|${LATE_KO})|먼저|일찍|빨[리랐라]|이르게|당[겨긴겼]|앞당|앞으로|미[뤄뤘룬]|밀[려렸린]|연기|늦[게춰]|다음 ?날|전 ?날|(?<![가-힣])(?:그|바로) ?(?:전|앞|뒤|다음)|(?<=[\\s일달주])전(?=에|이|\\s|$)|(?<=[\\s일달주])[뒤후](?=에|로|\\s|$)|오타|정정|고쳐|틀[렸린]|잘못|실은|사실|다시 ?보니|\\b(?:days?|weeks?|fortnights?|months?) (?:ago|before|after|ahead|earlier|early|later|late|sooner)\\b|\\b(?:day|week) (?:before|after)\\b|\\b(?:earlier|sooner|later|forward|slipped|postponed|delayed|resched\\w*|shift\\w*|eve of|on from|moved back|pushed|put off|next day|following day|typo|actually|sorry|wrong|mistake)\\b|(?<!\\p{L})(?:antes|después|más tarde|hace|retras\\p{L}*|aplaz\\p{L}*|adelant\\p{L}*|perdón|en realidad)(?!\\p{L})`, "iu");
+/** Words that move, count or put right a day. With one of them in the chat no day is offered on a button. */
+const MOVES_DAY = new RegExp(`${NATIVE}|(?<![가-힣])(?:[한두세네몇이삼사] ?주|[한두세네몇삼사] ?달)|\\d ?(?:주|달|개월)|\\d+ ?일 ?(?:${EARLY_KO}|${LATE_KO})|먼저|일찍|빨[리랐라]|이르게|당[겨긴겼]|앞당|앞으로|미[뤄뤘룬]|밀[려렸린]|연기|늦[게춰]|다음 ?날|전 ?날|(?<![가-힣])(?:그|바로) ?(?:전|앞|뒤|다음)|(?<=[\\s일달주])전(?=에|이|\\s|$)|(?<=[\\s일달주])[뒤후](?=에|로|\\s|$)|오타|정정|고쳐|틀[렸린]|잘못|실은|사실|다시 ?보니|\\b(?:days?|weeks?|fortnights?|months?) (?:ago|before|after|ahead|earlier|early|later|late|sooner)\\b|\\b(?:day|week) (?:before|after)\\b|\\b(?:earlier|sooner|later|forward|slipped|postponed|delayed|resched\\w*|shift\\w*|eve of|on from|moved back|pushed|put off|next day|following day|typo|actually|sorry|wrong|mistake)\\b|(?<!\\p{L})(?:antes|después|más tarde|hace|retras\\p{L}*|aplaz\\p{L}*|adelant\\p{L}*|perdón|en realidad)(?!\\p{L})`, "iu");
 export const movesDay = (text) => MOVES_DAY.test(plainDays(text).left.replace(/마지막 ?날|\blast day\b/giu, " "));
-/** The same without the words that only put a day right: "정정", "typo". What is left moves or counts a day. */
-export const shiftsDay = (text) => movesDay(text.replace(/오타|정정|고쳐|틀[렸린]|잘못|실은|사실|다시 ?보니|\b(?:typo|actually|sorry|wrong|mistake)\b|\bor (?:on )?the day after\b|(?<!\p{L})(?:perdón|en realidad)(?!\p{L})/giu, " "));
 /** The plain days of a text as they are written. */
 export const daysWritten = (text) => text.normalize("NFC").match(PLAIN_DAY) || [];
-/** Whether the sentence that holds the one day has no unknown word, so that this day can be offered alone. */
-export function knownAround(text) {
-  const { days, left } = plainDays(text), lists = LISTS[languageOf(text)]; if (days.length !== 1) return false;
-  const part = left.split(/(?<=[.?!;\n])\s+/).find((one) => one.includes("\u0001")).replace(WEEKDAY, " ");
-  return tokens(part).every(({ word }) => word.startsWith("\u0001") || lists.some((one) => one.test(word)) || /^(?:예정\S*|will|going|plan|voy|vamos)$/i.test(word));
-}
-/**
- * One date, one plain amount and one word for earlier or later: { by, from, words, denied }. `from`: the date as written, or "" for today.
- * null for anything more or less. The page offers the day it gives beside the unmoved one and asks.
- */
-export function movedDay(text) {
-  const hits = [], mark = (hit) => { hits.push(hit); return `\u0001${" ".repeat(hit.length - 1)}`; }, whole = text.normalize("NFC");
-  const bare = whole.replace(PLAIN_DAY, mark).replace(NAMED_DAY, mark).replace(WEEKDAY, (hit) => " ".repeat(hit.length)).replace(/마지막 ?날|\blast day\b/giu, (hit) => " ".repeat(hit.length)).replace(/\u0001 +/g, "\u0001 ");
-  if (hits.length > 1) return null;
-  let found = null, left = bare;
-  for (const [pattern, by, from] of WAYS) left = left.replace(new RegExp(pattern, "giu"), (...match) => { found = found ? "more" : { by: by(match), from: from(match), at: match.at(-2), words: match[0].trim() }; return " \u0002 "; });
-  if (!found || found === "more" || /쯤|정도|경에|(?<=\u0001\s*)(?:이나|인가)|또는|아니면|혹은|아마|\b(?:about|around|maybe|perhaps|or|roughly|almost|between)\b|(?<!\p{L})(?:unos|quizás?|casi|entre|o)(?!\p{L})/iu.test(left) || movesDay(left.replace(/\u0001/g, " ").replace(/틀[렸린]\S*|잘못\S*|실은|사실|다시 ?보니|정정|\b(?:sorry|actually|wrong|mistake)\b/giu, " ")) || /\d/.test(left.replace(/f-?4/gi, ""))) return null;
-  const spot = bare.indexOf("\u0001"), near = /^(?:오늘|어제|내일|모레|그저께|그제|today|yesterday|tomorrow|hoy|ayer|mañana)$/i.test(hits[0] || ""), denied = /말고|아니|아닌|\bnot\b|n['’]t\b|(?<!\p{L})no(?!\p{L})/iu.test(left), points = /(?:그|그날|그것|that)(?:보다|의|에서)? *$/iu.test(bare.slice(0, found.at)) || /\bthat\b/i.test(left);
-  if (!hits.length || (near && denied && !points)) return found.from === "day" || (hits.length === 0 && !/전|ago|hace|뒤|후|지 ?\d/.test(found.words)) ? null : { by: found.by, from: "", words: found.words, denied: true };
-  if (found.from === "today" || (denied && !points)) return null;
-  // "전" beside a date can count from today, unless it stands right behind the date or points at it.
-  if (found.from === "near" && !points && !/^\u0001 *(?:에서|보다|의|부터|에)? *$/.test(bare.slice(spot, found.at))) return null;
-  return { by: found.by, from: hits[0], words: found.words, denied };
-}

@@ -44,6 +44,6 @@ test("the thirty errands of the bench are answered. Only those that leave the da
   empty();
 });
 test("a correction belongs to the question before it", async () => {
-  setToday("2026-12-26"); empty(); const two = await play(["I'm Korean. I moved on December 12. When must I report?", "Sorry, I mean December 14"]); assert.equal(two.question?.slot, "moveDay"); assert.ok(two.question.options.some((one) => /December 14/.test(one))); assert.doesNotMatch(two.content, /Do it by/);
+  setToday("2026-12-26"); empty(); const two = await play(["I'm Korean. I moved on December 12. When must I report?", "Sorry, I mean December 14"]); assert.equal(two.question?.slot, "moveDay"); assert.deepEqual(two.question.options, []); assert.doesNotMatch(two.content, /Do it by/);
   assert.match((await play(["I moved December 14, I'm Korean. When must I report?", "no I'm not Korean, I have an ARC"])).content, /Dec 29, 2026/);
 });

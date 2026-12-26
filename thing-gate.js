@@ -4,7 +4,7 @@
 import { HOME_PLACES, ITEMS, STATIONS } from "./data.js";
 import { otherTown } from "./desk.js";
 import { ITEMS_ES } from "./spanish.js";
-import { fold, mentions, tidy, wordsBeside } from "./things.js";
+import { GLASS_TOP, fold, mentions, tidy, withoutWhole, wordsBeside } from "./things.js";
 
 const whole = (list) => new RegExp(`^(?:${list.join("|")})$`, "iu");
 const PRICE = "(?:값|가격|비용|수수료|수거비|폐기비|배출비|처리비|폐기료|요금|금액|얼마|스티커|스티카|딱지|필증|납부필증|돈)", END = "(?:이랑|랑|하고|은|는|이|가|을|를|도|만|요|은요|는요|이요|예요|이에요|에요|인가요|인지|인지요|죠|이죠|좀|좀요|임|여|유|야|내요|해요|드나요|들어요|들까요|나와요|짜리|짜리예요|짜리죠|짜리요|내야|내나요|붙여요|붙이나요|사요|있나요|내면|내고|주고|로|인데)?";
@@ -13,7 +13,7 @@ const ACT = "(?:폐기|배출|수거|처리|처분|신청|접수|신고|예약|�
 const NUMBER = "(?:\\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|일|이|삼|사|오|육|칠)";
 const KO = [
   whole([`(?:${THROW}|${ACT}|안내는|내놓는)?${PRICE}${END}`, `${THROW}`, `${THROW}(?:방법|법|곳|거)${END}`, `${ACT}${DO}`, `${ACT}${ACT}${DO}`, `${NUMBER}(?:개|대|장|채|벌|켤레|박스)(?:만|도|를|요|는|부터|이상)?`, `${NUMBER}(?:쪽|짝)`, "\\d+(?:\\.\\d+)?(?:인용|인|단|단짜리|인짜리|cm|m|센티|센치|미터|인치|평|평형|평짜리|kg|킬로|리터|l|인치짜리|센티짜리|리터짜리)?", "[일이삼사오육]인(?:용|짜리)?"]),
-  whole(["에서|에서는|하나|하나씩|하나만|하나요|하나를|둘|셋|개|대|장|한|두|세|네|몇|총|전부|모두|다|각각|같이|함께|한꺼번에|한번에", "을|를|은|는|이|가|도|만|의|요|랑|이랑|하고|와|과|에|로|으로|들|들이|들을|도요|만요|이요|예요|이에요|인데|인데요|이고", "얼만가요|얼마나|어떻게|어떡해|어떡하죠|어케|어케해|어케해요|어찌|어디|어디에|어디에다|어디다|어디다가|어디로|어디서|어디예요|어디요|뭐|무엇|무슨|누가|언제|어떤", "있는|해요|하나요|하죠|해야|해야해요|해야하나요|하는데|하는데요|하면|하려면|할까요|할|해|한|하는|합니까|돼요|되나요|되요|되죠|돼|되나|될까요|되는지|가능|가능해요|가능한가요|가능합니까|있나요|있어요|있는데|있는데요|싶어요|싶은데|싶은데요|싶습니다|좀|좀요|혹시|그럼|그러면|그리고|또|지금|이제|오늘|내일|그냥|직접|수|때|거|것|데|건|건데|건데요|걸|저|제|저희|우리|집|집에|집에서|집에있는|이거|이걸|이", "내놔요|내놔야|내놓나요|내놓는|내놓으려면|내놓으려는데|내놓으려고요|내놓을때|내놓을게요|내놓을|내놓으면|내놓고|내놓아요|내다|가져가요|가져가나요|가져가시나요|가져가|가지러|와요|와주나요|와줘요|불러요|치우려는데|치우고|붙여요|붙이나요|붙이면|사요|사야|사나요|내요|내나요|내야|내면|드나요|들어요|들까요|전화해요|주나요|나와요", "알려줘요?|알려주세요|알려주실래요|알려|가르쳐주세요|주세요|줘요?|주실래요|부탁드려요|부탁해요|부탁드립니다|궁금해요|궁금합니다|문의|문의요|안녕하세요|감사합니다|고마워요|네|아니|아니요|아뇨|맞나요|맞죠|맞아요|인가요|인지|이죠|무료|무료로|무료인가요|무상|무상으로|공짜|공짜로|공짜인가요|유료|유료인가요", "안양|안양시|안양에서|안양시에서|안양은|안양인데|안양시는|만안구|동안구|만안구에서|동안구에서|아파트|빌라|주택|원룸|오피스텔|아파트인데|빌라인데|거실|주방|안방|침실|부엌|사무실|이사|이사하면서|이사하는데|이사갈때|이사하고", "아기|애기|애|아이|고양이|방문|무상방문|학생|전신|여행|여행용|목욕|현관|화장실|애들방|드럼|통돌이|양문|양문형|밥먹는|앉는|타는|안타는|혼자|둘이|(?:한|두|세|네|한명|두명|세명|네명)(?:명|명이|이)?|온라인|온라인으로|인터넷|인터넷으로|주민센터|주민센터에|행정복지센터|집으로|집까지|사서|붙이고|끊어요|비싼가요|비싸요|말해요|갖다줘요|갖다|모으면|모았는데|모았어요|모아서|통째로|안양에|살아요|시민입니다|근처|여기서|가요|갈건데|깨끗한|(?:한|두|세|네|다섯|여섯|일|이|삼|사|오|육)단(?:짜리)?", "낡은|오래된|오래|된|헌|큰|작은|큰거|작은거|안쓰는|안쓰는거|쓰던|쓰는|다쓴|쓴|중고|멀쩡한|멀쩡한데|고장난|고장|고장났어요|고장나서|고장났는데|고장난거|안켜져요|안켜지는|가정용|사무용|학생용|어른용|어른|성인용|일반|가죽|원목|나무|목재|철제|흰색|검은색|하얀|검은|갈색|회색|싱글|더블|퀸|킹|짜리|인용|크기|사이즈|높이|가로|세로|폭|길이"]),
+  whole(["에서|에서는|하나|하나씩|하나만|하나요|하나를|둘|셋|개|대|장|한|두|세|네|몇|총|전부|모두|다|각각|같이|함께|한꺼번에|한번에", "을|를|은|는|이|가|도|만|의|요|랑|이랑|하고|와|과|에|로|으로|들|들이|들을|도요|만요|이요|예요|이에요|인데|인데요|이고", "얼만가요|얼마나|어떻게|어떡해|어떡하죠|어케|어케해|어케해요|어찌|어디|어디에|어디에다|어디다|어디다가|어디로|어디서|어디예요|어디요|뭐|무엇|무슨|누가|언제|어떤", "있는|해요|하나요|하죠|해야|해야해요|해야하나요|하는데|하는데요|하면|하려면|할까요|할|해|한|하는|합니까|돼요|되나요|되요|되죠|돼|되나|될까요|되는지|가능|가능해요|가능한가요|가능합니까|있나요|있어요|있는데|있는데요|싶어요|싶은데|싶은데요|싶습니다|좀|좀요|혹시|그럼|그러면|그리고|또|지금|이제|오늘|내일|그냥|직접|수|때|거|것|데|건|건데|건데요|걸|저|제|저희|우리|집|집에|집에서|집에있는|이거|이걸|이", "내놔요|내놔야|내놓나요|내놓는|내놓으려면|내놓으려는데|내놓으려고요|내놓을때|내놓을게요|내놓을|내놓으면|내놓고|내놓아요|내다|가져가요|가져가나요|가져가시나요|가져가|가지러|와요|오나요|오시나요|와주나요|와줘요|불러요|치우려는데|치우고|붙여요|붙이나요|붙이면|사요|사야|사나요|내요|내나요|내야|내면|드나요|들어요|들까요|전화해요|주나요|나와요", "알려줘요?|알려주세요|알려주실래요|알려|가르쳐주세요|주세요|줘요?|주실래요|부탁드려요|부탁해요|부탁드립니다|궁금해요|궁금합니다|문의|문의요|안녕하세요|감사합니다|고마워요|네|아니|아니요|아뇨|맞나요|맞죠|맞아요|인가요|인지|이죠|무료|무료로|무료인가요|무상|무상으로|공짜|공짜로|공짜인가요|유료|유료인가요", "안양|안양시|안양에서|안양시에서|안양은|안양인데|안양시는|만안구|동안구|만안구에서|동안구에서|아파트|빌라|주택|원룸|오피스텔|아파트인데|빌라인데|거실|주방|안방|침실|부엌|사무실|이사|이사하면서|이사하는데|이사갈때|이사하고", "아기|애기|애|아이|고양이|방문|무상방문|학생|전신|여행|여행용|목욕|현관|화장실|애들방|드럼|통돌이|양문|양문형|밥먹는|앉는|타는|안타는|혼자|둘이|(?:한|두|세|네|한명|두명|세명|네명)(?:명|명이|이)?|온라인|온라인으로|인터넷|인터넷으로|주민센터|주민센터에|행정복지센터|집으로|집까지|사서|붙이고|끊어요|비싼가요|비싸요|말해요|갖다줘요|갖다|모으면|모았는데|모았어요|모아서|통째로|안양에|살아요|시민입니다|근처|여기서|가요|갈건데|깨끗한|(?:한|두|세|네|다섯|여섯|일|이|삼|사|오|육)단(?:짜리)?", "낡은|오래된|오래|된|헌|큰|작은|큰거|작은거|안쓰는|안쓰는거|쓰던|쓰는|다쓴|쓴|중고|멀쩡한|멀쩡한데|고장난|고장|고장났어요|고장나서|고장났는데|고장난거|안켜져요|안켜지는|가정용|사무용|학생용|어른용|어른|성인용|일반|가죽|원목|나무|목재|철제|흰색|검은색|하얀|검은|갈색|회색|싱글|더블|퀸|킹|짜리|인용|크기|사이즈|높이|가로|세로|폭|길이"]),
 ];
 /** Words of the other errands: they stand beside a thing without touching it. */
 const KO_ERRAND = whole(["(?:등록)?외국인(?:인데|이에요|이고|입니다)?|한국인(?:인데|이에요|이고|입니다)?|전입|이사날|기한이랑|기한하고|영어로|한국어로|스페인어로|말해줘요?|답해줘요?", "(?:전입|이사|임대차|전월세|체류지|거소)?신고(?:는|랑|하고|도|기한|기한은)?|확정일자(?:는|도|랑|받는|받기|수수료|비용)?|수도(?:요금|세)?(?:는|도|랑)?|가스(?:는|도|랑)?|전기(?:요금)?(?:는|도|랑)?|정산(?:은|도|번호)?|요금|기한|기한은|혼인신고|여권|재발급|서류|받는|주소|변경|언제까지|종량제|종량제봉투|봉투(?:는|도|값)?|마대"]);
@@ -28,6 +28,8 @@ const ownWords = (things) => new Set(things.flatMap(({ id, fee }) => [...(fee ? 
 
 /** Damage or a missing part. "Broken" alone can mean that an appliance does not work, which the free pickup takes. */
 const DAMAGED = /훼손|파손|부서|부숴|부셔|부러|망가|깨[진졌져뜨먹]|금 ?(?:이 ?)?(?:간|갔)|찢|찌그|쪼개|조각|뜯|터[진졌]|절단|자른|잘[라랐린려]|분해(?! ?(?:안|하지|없이|금지))|해체|떨어[져졌진]|빠[진졌져]|반쪽|절반|반으로|불탄|불에 ?탄|녹슨|구멍|부품|\b(?:damag\w*|smash\w*|crack\w*|shatter\w*|crush\w*|dent(?:ed|s)?|torn|ripped|snapped|split|sawn|halves|half|missing|burn(?:t|ed)|disassembl\w*|dismantl\w*|apart|pieces|fell off|came off|broke off|incomplete)\b|(?<!\p{L})(?:dañad\p{L}*|agrietad\p{L}*|partid[oa]s?|desmontad\p{L}*|incomplet\p{L}*|quemad\p{L}*|desgarrad\p{L}*|abollad\p{L}*|romp\p{L}*|rompió|trozos)(?!\p{L})/iu;
+/** Of an appliance "망가진" says that it does not work, like "고장난", and not that it is in pieces. */
+const FAULT = /망가[가-힣]*/g;
 const BROKEN = /\bbroken?\b|\bbroke\b|(?<!\p{L})rot[oa]s?(?!\p{L})/iu;
 const OF_A_MOVE = /이사|전입|신고|기한|마감|언제까지|며칠|입주|계약|한국인|외국인|국민|등록|거소|월세|전세|자가|\b(?:mov(?:e|ed|ing)|came|arrived|lease|signed|rent|own|korean|foreign\w*|arc|resident|citizen|report)\b|(?<!\p{L})(?:mud[oéeó]|mudanza|mudamos|contrato|alquiler|corean[oa]|extranjer[oa]|declar\p{L}*)(?!\p{L})/iu;
 const APPLIANCES = ["large-appliance", "other-appliance", "small-appliance", "tiny-appliance", "tv"], LARGE = [...APPLIANCES, "furniture", "mirror", "other-bulky", "gas-appliance", "oil-appliance", "toy", "tablet"];
@@ -35,7 +37,8 @@ const APPLIANCES = ["large-appliance", "other-appliance", "small-appliance", "ti
 const NAMES = new Set([...ITEMS.flatMap((item) => [...item.words, item.en.toLowerCase()]), ...Object.values(ITEMS_ES).flatMap((one) => one.words || [])].map((word) => fold(tidy(word))));
 const JOINED = /랑|하고|와|과|및|그리고|또|도(?=\s)|[,.?!;\n&+/]|고(?=\s)|\b(?:and|y|or|o|e|plus)\b/iu;
 /** `home`: a place the visitor has told us is in Anyang. "" when the message leaves the things whole and ordinary, "damaged" when it speaks of damage or a missing part, "unknown" for a word nobody here knows. */
-export function besideThings(text, things, spanish = null, home = "") {
+export function besideThings(given, things, spanish = null, home = "") {
+  let text = withoutWhole(given); if (things.length && things.every((one) => APPLIANCES.includes(one.id))) text = text.replace(FAULT, " "); if (things.length === 1 && things[0].fee?.lines[0].words.includes("식탁유리")) text = text.replace(GLASS_TOP, "식탁유리");
   // "소파 유리", "a picture of a chair", "크기가 소파만 한 상자": two names with nothing that lists them can be one thing nobody here knows.
   const bin = things.length > 0 && things.every((one) => !LARGE.includes(one.id));
   if (!bin && (DAMAGED.test(text) || (BROKEN.test(text) && !things.every((one) => APPLIANCES.includes(one.id))))) return "damaged";

@@ -1,15 +1,15 @@
 // Writes the answer to one message from the visitor's own words and the page's own functions. The agents choose the desks
 // and carry out the changes. A fee, a day, a fine or an office stands here only when everything it depends on is certain.
 // If something is missing or can be read in two ways, the answer ends with one question and its buttons.
-import { FEES, ITEMS, PHONES, STATIONS } from "./data.js";
+import { FEES, ITEMS, PAID, PHONES, SOURCES, STATIONS } from "./data.js";
 import { bagPrices, cancelDue, desk, elsewhere, koreanTown, otherNamed, otherTown, strangePlace, townOf, waterTown } from "./desk.js";
-import { about, askFor, bagText, byStatus, checklist, dayAgain, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, shortScope, topicsText, waste } from "./plain.js";
+import { about, askFor, bagText, byStatus, checklist, dayAgain, feeText, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, shortScope, topicsText, waste } from "./plain.js";
 import { missingFor, openNotes, readPlan } from "./site-actions.js";
 import { ITEMS_ES } from "./spanish.js";
 import { besideThings } from "./thing-gate.js";
 import { TOWNS } from "./towns.js";
 import { certainDay } from "./day-gate.js";
-import { doubtful, keyOf, mentions, setAside } from "./things.js";
+import { doubtful, keyOf, mentions, setAside, withoutWhole } from "./things.js";
 import { SAY, daysNamed, stationsIn, statusIn } from "./visitor.js";
 
 // ---- What a message asks for.
@@ -38,6 +38,8 @@ const ASKS_US = /\b(?:can|could|will|would) you\b[^.?!]*\b(?:book|pay|file|submi
 const GAS = /도시 ?(?:가스|까스)|삼천리|가스(?=[^.?!]{0,14}(?:이사|전출|전입|연결|철거|끊|정산|예약|번호|전화|막|해지|신청|요금|연락|기사))(?!레인지[^.?!]{0,6}버|렌지[^.?!]{0,6}버|오븐|보일러|난로|통|캔|버너)|(?:이사|전출|짐)[^.?!]{0,20}가스(?!오븐|보일러|난로|통|캔|버너)|\bgas (?:company|bill|supplier|line|service|number|phone|meter|account|and water)\b|\b(?:disconnect|connect|settle|call|about|water and|cancel)\b[^.?!]{0,30}\bgas\b(?! (?:stove|can|range|oven|cooker|burner|boiler|heater))|\b(?:llam|cambi|baja|mud|número|compañía|cuenta|factura)\p{L}*[^.?!]{0,40}\bgas\b(?! butano)/iu;
 /** The electricity bill of a home, and the bills of a home taken together. */
 const POWER = /전깃세|\bpower bills?\b|\b(?:water|gas) and power\b|한전|한국전력|전기(?: ?(?:요금|세|료)|(?=랑|와|하고|,| ?(?:이사|정산|연락|해지|끊|명의|어디|번호)))|\belectric(?:ity)? (?:bill|account|company|meter|and)\b|\b(?:gas|water|close|settle|cancel)\b[^.?!]{0,30}\belectricity\b|\belectricity\b[^.?!]{0,30}\b(?:gas|water|settle|bill|leave|move)\b|\b(?:factura|cuenta|recibo)s? de (?:la )?(?:luz|electricidad)\b|\b(?:luz|electricidad)\b[^.?!]{0,20}\b(?:gas|agua|mud\p{L}*)|\b(?:gas|agua)\b[^.?!]{0,20}\b(?:luz|electricidad)\b/iu;
+/** A direct debit or a booking at KEPCO. The settlement on moving day is another matter. */
+const POWER_BILL = /(?:한전|한국전력|전기)[^.?!,]{0,8}(?<!(?:랑|하고|와) ?[가-힣 ]{0,8})(?:자동 ?(?:납부|이체)|예약[^.?!]{0,6}(?:취소|변경))|\belectric\w*[^.?!]{0,20}\b(?:autopay|direct debit|automatic payment)\b|\b(?:autopay|direct debit|automatic payment)\b[^.?!]{0,24}\belectric|(?<!\p{L})domicilia\p{L}*[^.?!]{0,24}(?:luz|electricidad)/iu;
 const UTILITIES = /공과금|(?:관리비|각종 ?요금)[^.?!]{0,8}정산|\butilit(?:y|ies)\b|\bfacturas? de (?:la|mi) casa\b|\bservicios de (?:la|mi) casa\b|\bbills\b[^.?!]{0,30}\b(?:mov(?:e|ing) out|leav\w+)\b/i;
 /** A price or a size of a city bag. */
 const BAG_PRICE = /(?:봉투|봉지|종량[제재]|마대|자루)/, SACK = /마대|자루|불연성|매립용|\b(?:non-?|un|in)(?:burnable|combustible|flammable)\b|\bno combustibles?\b|\bsacks?\b/i, BAG_WORDS = /\bsacks?\b|\b(?:trash|garbage|city|waste|rubbish) bags?\b|\bbolsas? (?:de basura|oficial(?:es)?)\b/i, SIZES = /(\d{1,3}(?:\.\d)?) ?(?:리터|리타|ℓ|l\b|liters?|litres?|litros?)/giu;
@@ -93,12 +95,6 @@ const BUTTONS = new Map(["en", "ko", "es"].flatMap((lang) => [
   ...FEES.map((fee) => [askThing(fee.en, lang), { id: ITEMS.find((item) => fee.words.some((word) => item.words.includes(word)))?.id, said: fee[lang], fee: { sure: true, lines: [fee] }, count: null, from: 0, to: 0 }]),
 ]));
 
-/** A worked-out day carries the visitor's own words for the move on its button: "December 16, a week earlier". The sentence it sends stays the plain one. */
-function dayLabels(slot, words, lang) {
-  const said = words.dayWords?.[slot], days = slot === "signed" ? words.askSigned : words.askDay; if (!said || !days) return null;
-  return days.map((day) => (said[day] ? `${SAY.day(day, lang)}${lang === "ko" ? ` (${said[day]})` : `, ${said[day]}`}` : SAY.day(day, lang)));
-}
-
 /** Whether the visitor's words ask for a change that the page can make for certain and that has not been made. */
 export function openWrites(words, facts) {
   if (!words || words.language === "other" || facts.some(({ status, result }) => status === "cancelled" || status === "unknown" || ["declined", "kept"].includes(result?.field))) return [];
@@ -152,6 +148,7 @@ export function wantedIn(text, spanish = false) {
 /** An appliance that is no longer whole: outside the free pickup, whatever it is. */
 const APART = /분해(?! ?(?:안|하지|없이|금지))|해체|뜯어|(?:부품|모터|기판|냉각기|컴프레서|콤프레샤|문짝|드럼|열교환기)[^.?!]{0,8}(?:빠|없|(?<!안 ?)(?:뺀|빼|뺐|떼|뗐|뗀|팔))|껍데기만|몸통만|\bdismantl|\bdisassembl|\b(?:took|taken|take)\b[^.?!]{0,20}\bapart\b|\bin (?:pieces|parts)\b|\bmissing parts\b|\bdesmont|\bdesarm|\bdespiez|\ben piezas\b/i;
 const APPLIANCES = ["large-appliance", "other-appliance", "small-appliance", "tiny-appliance", "tv"];
+const PAID_WAY = /유료|돈 ?(?:내고|주고|내서)|\bpaid\b|\bde pago\b/i;
 /** Things people ask for that neither the city's pages nor this site's list settle. */
 const UNLISTED = /석고 ?보드|(?<![가-힣])(?:시너|신나(?=$|[ ,.?!]|를|랑|하고|통))|\bthinner\b|\bdisolvente\b|벽돌|시멘트|콘크리트|(?<![가-힣])(?:화분 ?)?흙|타일|아크릴 ?판?|대리석(?! ?식탁)|안테나|전기 ?매트 ?코드|\b(?:plasterboard|drywall|bricks?|cement|concrete|tiles?|soil)\b|\b(?:ladrillos?|cemento|azulejos?|baldosas?|escayola)\b|커피 ?(?:찌꺼기|가루|박)|\bcoffee grounds?\b|\bposos de café\b|형광등|전구|\b(?:fluorescent (?:lamp|tube)|light ?bulb)s?\b|\btubos? fluorescentes?\b|\bbombillas?\b/i;
 /** The thing named before stays or goes to somebody else. */
@@ -177,10 +174,10 @@ export function compose(given, facts, lang) {
   const words = given.unplan ? { ...given, request: given.request.replace(given.unplan, " ").trim(), whole: given.whole.replace(given.unplan, " ").trim(), takesOff: true } : given;
   const parts = [], request = wantedIn(words.request, words.language === "es"), aside = request !== words.request;
   let question = null, looked = false;
-  const ask = (slot, text, options = [], labels = null) => { if (question && slot !== question.slot && ["moveDay", "signed", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options, labels }; };
+  const ask = (slot, text, options = []) => { if (question && slot !== question.slot && ["moveDay", "signed", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options }; };
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
-  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.labels ? { labels: question.labels } : null) }, fixed });
+  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options }, fixed });
 
   const writes = facts.filter(({ status, result }) => ["cancelled", "unknown"].includes(status) || result?.removed || ["declined", "kept"].includes(result?.field) || (result?.checklist && !result.rules));
   if (words.language === "other") return foreign(words, facts, writes);
@@ -223,7 +220,7 @@ export function compose(given, facts, lang) {
   const PIECE = /^(?:frame|marco|유리|서랍|drawer|shelf|cushion|쿠션|방석)$/, anew = named.length > 0 && !named.every((one) => PIECE.test(one.said) || earlier.some((other) => keyOf(other) === keyOf(one)));
   const list0 = !named.length && short && KEPT.test(request) ? [] : anew ? named : named.length && PRICES.test(request) ? named : out.length ? (named.length ? named : still) : !earlier.length || (named.length && named.every((one) => earlier.some((other) => keyOf(other) === keyOf(one)))) ? named : same ? earlier : earlier.map((one) => ({ ...one, either: null, vague: !one.fee, fee: one.fee && doubtful(one.fee.lines[0]) }));
   const list = list0.filter((one) => !(gas && ["gas-appliance", "gas-can"].includes(one.id)) && !(bagAsk && ["food", "plastic-bag", "book"].includes(one.id)) && !(UNLISTED.test(request) && one.id === "food"));
-  const booked = BOOKED.test(request) && (!words.pending || /(?:예약|약속)[^.?!]{0,6}(?:취소|변경|바꾸)|\bcancel\w*[^.?!]{0,24}\bappointment\b|cancel\p{L}*[^.?!]{0,10}cita/iu.test(request)) && !CANCELLED_LEASE.test(request), nothing = (!named.length && active.length > 0 && short && KEPT.test(request)) || (out.length > 0 && !list.length && ![...errandsIn(request, es)].some((one) => !one.startsWith("thing")));
+  const booked = BOOKED.test(request) && !POWER_BILL.test(request) && (!words.pending || /(?:예약|약속)[^.?!]{0,6}(?:취소|변경|바꾸)|\bcancel\w*[^.?!]{0,24}\bappointment\b|cancel\p{L}*[^.?!]{0,10}cita/iu.test(request)) && !CANCELLED_LEASE.test(request), nothing = (!named.length && active.length > 0 && short && KEPT.test(request)) || (out.length > 0 && !list.length && ![...errandsIn(request, es)].some((one) => !one.startsWith("thing")));
   const bulky = BULKY.test(request) && !list.length && !nothing, whole = PICKUP.test(request) && !list.length && !nothing, things = whole ? [/소형|작은|\bsmall\b/i.test(request) ? { id: "small-appliance", count: Number(/(\d+) ?(?:개|대)/.exec(request)?.[1]) || null, fee: null } : { id: "large-appliance", bulky: true, fee: null }] : bulky ? [{ id: "furniture", bulky: true, fee: null }] : list.filter((one) => !((water || bags) && ["pet-bottle", "plastic-bag"].includes(one.id)) && !(bags && one.id === "book"));
   const dropped = later.length > 0 && !named.length;
   const throws = !booked && !(dropped && !nothing) && (nothing || !words.unplan && UNLISTED.test(request) || !((gas || power) && !things.length) && !(bagAsk && !things.length) && !ride && (!fine || (things.length > 0 && /폐기|버리|버릴|수수료|\bthrow|\bdispos|\btirar/i.test(request) && errandsIn(request).size > 1)) && !words.takesOff && (!bags || things.length > 0) && !(stamp && !things.length) && (bulky || whole || THROWS.test(request) || (PRICES.test(request) && things.length > 0)) || (things.length > 0 && !words.takesOff && !MOVES.test(request) && !LEASES.test(request) && !ride && !fine && !words.wantsPlan && !bags));
@@ -254,12 +251,13 @@ export function compose(given, facts, lang) {
     else {
       // A price or a step needs a whole, ordinary thing: every other word of the message, and of the one that named the thing, is known to change nothing.
       const past = (words.prior || []).slice(-4), from = named.length || whole || bulky ? past.length : past.findLastIndex((text) => mentions(text, es).length), beside = whole || bulky || !things.length || button ? "" : [...(from < 0 ? [] : past.slice(from)), request].map((text) => besideThings(text, things, es, words.homeTown ? strangePlace(text) : "")).reduce((worst, one) => (worst === "damaged" || one === "damaged" ? "damaged" : worst || one), "");
-      const apart0 = beside === "damaged" || APART.test(request), broken = apart0 ? things.filter((one) => !APPLIANCES.includes(one.id)) : [], guarded = beside === "unknown" && !apart0;
+      const apart0 = beside === "damaged" || APART.test(withoutWhole(request)), broken = apart0 ? things.filter((one) => !APPLIANCES.includes(one.id)) : [], guarded = beside === "unknown" && !apart0;
       const sure = guarded ? [] : things.filter((one) => !one.either && !one.vague && !broken.includes(one)), open = guarded ? things[0] : things.find((one) => !apart0 && (one.vague || one.either && !sure.some((other) => one.either.includes(other.id))));
       const apart = apart0 ? things.filter((one) => APPLIANCES.includes(one.id)) : [];
       if (apart.length) parts.push(topicsText(["apart"], lang));
       if (broken.length) parts.push(topicsText(["broken"], lang));
       parts.push(...desk.answered(sure.filter((one) => !apart.includes(one))).map((item) => waste(item, lang)));
+      if (PAID_WAY.test(request) && !apart.length) for (const row of PAID) if (sure.some((one) => APPLIANCES.includes(one.id)) && row.words.test(request)) parts.push(`${feeText({ sure: true, lines: [row] }, lang)}\n${SOURCES.fees4.url}`);
       if (open) ask("thing", say("guess", lang), guarded ? [...new Set(things.slice(0, 4).flatMap((one) => (one.either ? one.either.map((id) => askThing(id, lang)) : [askThing(one.id, lang, one.fee?.lines[0] || (lang === "es" ? null : { [lang]: one.said }))])))] : open.vague ? [askThing(open.id, lang, open.fee?.lines[0])] : open.either.map((id) => askThing(id, lang)));
       // "페인트랑 시너", "tiles and a chair": the one without an entry is named beside the one that has one.
       const alone = things.length > 0 && UNLISTED.exec(request);
@@ -312,7 +310,7 @@ export function compose(given, facts, lang) {
     const at = words.homeTown ? {} : waterTown(request), city = at.city || (!at.ask && !words.going && Object.keys(at).length === 0 && words.city && !/anyang|안양/i.test(request) ? words.city : "");
     if (city) refuseTown(city); else if (at.ask) ask("town", say("water", lang), SAY.town[lang]); else topics.push("water");
   }
-  if (power) topics.push("power");
+  if (power) topics.push(...(bills || !POWER_BILL.test(request) || /정산|\bsettle/i.test(request) ? ["power"] : []), ...(POWER_BILL.test(request) ? ["powerbill"] : []));
   // "The old flat's water and the new one's": the bill of the new home belongs to the town one moves to.
   if ((water || gas) && words.going && /새 ?집|각각|\bnew (?:home|flat|house|place|apartment)\b|\bcasa nueva\b/i.test(request)) { const next = words.city || otherNamed(request); if (next) refuseTown(next); }
   if (bags) {
@@ -346,7 +344,7 @@ export function compose(given, facts, lang) {
       if (!wrote && !lost) {
         const missing = words.pending && !words.wantsPlan ? [] : leaseOnly ? [!words.signed && "signed"].filter(Boolean) : words.wantsPlan ? missingFor(words) : [!words.dates.length && (words.askDay || (BY_WHEN.test(request) && !mixed)) && "moveDay", words.askSigned && asksLease && "signed", !words.status && !mixed && "status"].filter(Boolean);
         const slot = missing[0];
-        if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang)) : SAY[slot][lang], dayLabels(slot, words, lang));
+        if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang)) : SAY[slot][lang]);
       }
     }
   }

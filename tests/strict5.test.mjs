@@ -57,18 +57,18 @@ test("another town gets no price and no steps of Anyang", async () => {
   const open = await say("I am moving from Seoul to Anyang on January 9. How much is it to throw away my sofa?"); assert.equal(open.question.slot, "town"); assert.doesNotMatch(open.content, /won/);
   assert.match(await text("I am moving from Seoul to Anyang on January 9. How much is it to throw away my sofa?", "Yes, in Anyang."), /2,000 won/); assert.match(await text("I am moving from Seoul to Anyang on January 9. How much is it to throw away my sofa?", "No, not in Anyang."), /110/);
 });
-test("two days, or a weekday that does not fit, are asked back, and the button settles it", async () => {
-  for (const [ask, days] of [["저는 한국인이고 월세예요. 1월 7일이나 9일에 이사할 거예요. 체크리스트를 만들어 주세요.", 2], ["Soy ciudadano coreano, vivo de alquiler. Me mudo el 7 o el 9 de enero. Haz mi lista.", 2], ["I am a Korean citizen, I rent and I move Wednesday January 9 2027. Make my checklist.", 1]]) {
-    const open = await say(ask); assert.equal(open.tasks.length, 0, ask); assert.equal(open.question.slot, "moveDay"); assert.equal(open.question.options.length, days);
-    const sure = await say([ask, open.question.options.at(-1)]); assert.equal(sure.tasks.find((task) => task.id === "plan-report").due.date, "2027-01-25", ask); assert.equal(sure.dialogs.length, 1);
+test("two days, or a weekday that does not fit, are asked back, and the date box settles it", async () => {
+  for (const [ask, lang] of [["저는 한국인이고 월세예요. 1월 7일이나 9일에 이사할 거예요. 체크리스트를 만들어 주세요.", "ko"], ["Soy ciudadano coreano, vivo de alquiler. Me mudo el 7 o el 9 de enero. Haz mi lista.", "es"], ["I am a Korean citizen, I rent and I move Wednesday January 9 2027. Make my checklist.", "en"]]) {
+    const open = await say(ask); assert.equal(open.tasks.length, 0, ask); assert.equal(open.question.slot, "moveDay"); assert.deepEqual(open.question.options, []);
+    const sure = await say([ask, SAY.moveDay("2027-01-09", lang)]); assert.equal(sure.tasks.find((task) => task.id === "plan-report").due.date, "2027-01-25", ask); assert.equal(sure.dialogs.length, 1);
   }
-  for (const ask of ["저는 한국인이에요. 이사한 지 20일 됐어요. 언제까지 신고해요?", "Soy coreano. Me mudé hace 20 días. ¿Cuándo tengo que declararlo?"]) { const { question } = await say(ask); assert.equal(question.slot, "moveDay"); assert.match(question.options.join(), /12월 5일|5 de diciembre/); }
+  for (const ask of ["저는 한국인이에요. 이사한 지 20일 됐어요. 언제까지 신고해요?", "Soy coreano. Me mudé hace 20 días. ¿Cuándo tengo que declararlo?"]) { const { question } = await say(ask); assert.equal(question.slot, "moveDay"); assert.deepEqual(question.options, []); }
 });
 test("each changed plan shows its preview with every input, and the same plan again asks nothing", async () => {
   setToday("2026-12-25"); empty(); const ask = (more) => { const [move, signed] = more.split(". "); return play([SAY.signed(signed.includes("7,") ? "2027-01-07" : "2027-01-08", "en"), `I am Korean. I rent. ${move}. Make a checklist.`]); };
   const first = await ask("I move January 9. I signed the lease on January 7, 2027."); assert.match(first.dialogs[0].items.join("\n"), /Moving day: Sat, Jan 9[^]*Lease signed on: Thu, Jan 7/);
   for (const more of ["I move January 10. I signed the lease on January 7, 2027.", "I move January 11. I signed the lease on January 7, 2027.", "I move January 11. I signed the lease on January 8, 2027."]) assert.equal((await ask(more)).dialogs.length, 1, more);
-  const old = await play("I am Korean. I signed my lease on January 7. When do I report the lease?"); assert.deepEqual(old.question.options.map((one) => /20\d\d/.exec(one)[0]), ["2026", "2027"]);
+  const old = await play("I am Korean. I signed my lease on January 7. When do I report the lease?"); assert.equal(old.question.slot, "signed"); assert.deepEqual(old.question.options, []);
   const { version } = desk, again = await ask("I move January 11. I signed the lease on January 8, 2027."); assert.equal(again.dialogs.length, 0); assert.equal(desk.version, version);
   const no = await play("I am Korean. I own my home. I move January 12. Make a checklist.", { answer: false }); assert.equal(no.dialogs.length, 1); assert.equal(desk.move.date.date, "2027-01-11"); empty();
 });

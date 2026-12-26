@@ -220,7 +220,7 @@ export const ITEMS = [
     koSteps: ["종량제봉투에 넣어 내놓으세요.", "봉투에 들어가지 않는 이불은 대형폐기물로 신청할 수 있습니다. 안양시 수수료표에 이불류가 있습니다."],
     city: "이불, 쿠션, 방석, 스펀지, 1회용 옷걸이 등은 ⇒ 종량제봉투에 배출" },
   { id: "furniture", en: "Furniture", ko: "가구", way: "bulky", source: "bulky", also: ["fees"],
-    words: ["furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "bed frame", "bed with mattress", "crib", "crib with mattress", "baby bed", "crib mattress", "baby mattress", "stone bed", "stone sofa", "computer desk", "conference table", "meeting table", "회의테이블", "회의용테이블", "회의책상", "아기침대", "아기침대매트리스", "돌침대", "돌소파", "침대틀", "침대프레임", "컴퓨터책상", "회의용책상", "dressing table", "vanity table", "vanity", "shoe cabinet", "shoe rack", "화장대", "신발장", "child desk set", "kids desk set", "유아용책상세트", "유아용책상셋트", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
+    words: ["책상의자", "식탁의자", "furniture", "sofa", "couch", "bed", "mattress", "desk", "chair", "table", "wardrobe", "shelf", "bookcase", "drawer", "bed frame", "bed with mattress", "crib", "crib with mattress", "baby bed", "crib mattress", "baby mattress", "stone bed", "stone sofa", "computer desk", "conference table", "meeting table", "회의테이블", "회의용테이블", "회의책상", "아기침대", "아기침대매트리스", "돌침대", "돌소파", "침대틀", "침대프레임", "컴퓨터책상", "회의용책상", "dressing table", "vanity table", "vanity", "shoe cabinet", "shoe rack", "화장대", "신발장", "child desk set", "kids desk set", "유아용책상세트", "유아용책상셋트", "가구", "소파", "침대", "매트리스", "책상", "의자", "식탁", "옷장", "장롱", "책장", "서랍장"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, not: "The free pickup line, 1599-0903, takes appliances only. It does not take furniture.", city: BULKY_CITY },
   { id: "mirror", en: "Mirror, frame, carpet or wood", ko: "거울·액자·카펫·목재", way: "bulky", source: "bulky", also: ["sorting", "fees3"],
     words: ["mirror", "frame", "carpet", "rug", "wood", "glass table top", "table glass", "baby walker", "거울", "액자", "카펫", "목재", "나무", "식탁유리", "책상유리", "판유리", "보행기"],
@@ -306,6 +306,13 @@ export const ITEMS = [
  * Each row: the size in English, Korean and Spanish ("" for every size), then the price.
  */
 const ANY = "";
+/** What the city takes for an appliance that is not given away free. Shown only to a visitor who asks for the paid way. */
+export const PAID = [
+  { words: /밥솥|\brice cooker|\barrocera/i, en: "electric rice cooker", ko: "전기밥솥", es: "arrocera eléctrica", rows: [["any size", "모든 규격", "todos los tamaños", 2000]] },
+  { words: /가습기|\bhumidifier|\bhumidificador/i, en: "humidifier", ko: "가습기", es: "humidificador", rows: [["any size", "모든 규격", "todos los tamaños", 2000]] },
+  { words: /(?<!미니 ?|소형 ?)세탁기|\bwashing machine|\blavadora/i, en: "washing machine", ko: "세탁기", es: "lavadora", rows: [["any size", "모든 규격", "todos los tamaños", 4000]] },
+  { words: /안마의자|\bmassage chair|\bsill[oó]n de masaje/i, en: "massage chair", ko: "안마의자", es: "sillón de masaje", rows: [["any size", "모든 규격", "todos los tamaños", 10000]] },
+];
 export const FEES = [
   { words: ["sofa", "couch", "소파"], page: "fees", en: "sofa", ko: "소파", es: "sofá", most: 3, rows: [["1 seat", "1인용", "1 plaza", 2000], ["2 seats", "2인용", "2 plazas", 3000], ["3 seats", "3인용", "3 plazas", 4000]] },
   { words: ["mattress", "매트리스", "colchon"], page: "fees", en: "mattress", ko: "매트리스", es: "colchón", rows: [["single", "1인용", "individual", 5000], ["double", "2인용", "doble", 8000], ["latex", "라텍스", "látex", 6000]], most: 2 },
@@ -317,7 +324,7 @@ export const FEES = [
   { words: ["computer desk", "컴퓨터책상", "escritorio de ordenador"], page: "fees", en: "computer desk", ko: "컴퓨터 책상", es: "escritorio de ordenador", rows: [["under 80 cm wide", "가로 80cm 미만", "menos de 80 cm de ancho", 4000], ["80 cm or wider", "가로 80cm 이상", "80 cm o más de ancho", 5000]] },
   { words: ["conference table", "meeting table", "회의용책상", "회의테이블", "회의용테이블", "회의책상", "mesa de reuniones"], page: "fees", en: "conference table", ko: "회의용 책상", es: "mesa de reuniones", note: { en: "For a table for exactly six, the city's ordinance names both prices, 4,000 and 5,000 won: ask 031-8045-7000 which one holds.", ko: "꼭 6인용이면 안양시 조례에 4,000원과 5,000원이 함께 나와 있으니 031-8045-7000에 물어보세요.", es: "Para una mesa de justo seis personas, la ordenanza de la ciudad nombra los dos precios, 4,000 y 5,000 wones: pregunta al 031-8045-7000 cuál vale." }, rows: [["under 6 seats", "6인 미만", "menos de 6 personas", 4000], ["6 seats or more", "6인 이상", "6 personas o más", 5000]] },
   { words: ["bed", "bed with mattress", "침대", "침대세트", "cama", "cama con colchon"], page: "fees", en: "bed with mattress", ko: "침대 세트", es: "cama con colchón", most: 2, rows: [["single", "1인용", "individual", 10000], ["double", "2인용", "doble", 15000]] },
-  { words: ["chair", "의자", "silla"], page: "fees", en: "chair", ko: "의자", es: "silla", rows: [[ANY, ANY, ANY, 2000]] },
+  { words: ["chair", "의자", "책상의자", "식탁의자", "silla"], page: "fees", en: "chair", ko: "의자", es: "silla", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["table", "식탁", "mesa"], page: "fees", en: "dining table", ko: "식탁", es: "mesa de comedor", rows: [["under 7 seats", "7인용 미만", "menos de 7 personas", 4000], ["7 seats or more", "7인용 이상", "7 personas o más", 5000], ["marble", "대리석", "de mármol", 15000]] },
   { words: ["desk", "책상", "escritorio"], page: "fees", en: "desk", ko: "책상", es: "escritorio", rows: [["drawers on one side", "편수", "cajones a un lado", 4000], ["drawers on both sides", "양수", "cajones a ambos lados", 5000]] },
   { words: ["dressing table", "vanity table", "vanity", "화장대", "tocador"], page: "fees", en: "dressing table", ko: "화장대", es: "tocador", note: { en: "The city's ordinance gives this price for a dressing table without its mirror. A mirror has a line of its own, 2,000 won. With a mirror, ask 031-8045-7000.", ko: "안양시 조례에서 이 금액은 거울을 뺀 화장대의 금액입니다. 거울은 따로 2,000원입니다. 거울이 달려 있으면 031-8045-7000에 물어보세요.", es: "En la ordenanza de la ciudad este precio es el de un tocador sin espejo. El espejo tiene su propia línea, 2,000 wones. Si tiene espejo, pregunta al 031-8045-7000." }, rows: [[ANY, ANY, ANY, 3000]] },
@@ -505,6 +512,10 @@ export const TOPICS = {
     en: "**Electricity when you move.** This is the same everywhere in Korea. On moving day read the meter and tell KEPCO (한국전력) the number: call 123. They settle the bill up to that day. In an apartment complex where the management fee holds the electricity, ask the management office (관리사무소) instead.",
     ko: "**이사할 때 전기요금.** 전국 어디서나 같습니다. 이사하는 날 계량기 숫자를 확인해 한국전력 123에 전화로 알리면 그날까지의 요금을 정산합니다. 관리비에 전기요금이 들어 있는 아파트는 관리사무소에 정산을 부탁하세요.",
     es: "**La electricidad al mudarte.** Es igual en toda Corea. El día de la mudanza lee el contador y da el número a KEPCO (한국전력) en el 123: liquidan la factura hasta ese día. Si vives en un complejo donde la luz va en la cuota de administración, pídelo en la oficina de administración (관리사무소)." },
+  powerbill: { sources: ["power"],
+    en: "**An electricity direct debit or a KEPCO booking.** This site has no facts about cancelling either. Ask KEPCO (한국전력): 123.",
+    ko: "**전기요금 자동이체와 한국전력 예약.** 해지하거나 취소하는 방법은 이 사이트에 없습니다. 한국전력 123에 물어보세요.",
+    es: "**Domiciliación de la luz o una cita con KEPCO.** Este sitio no tiene datos sobre cómo cancelarlas. Pregunta a KEPCO (한국전력): 123." },
   leasecancel: { sources: ["leasecancel"],
     en: "**A lease that was cancelled.** If it had been reported, report the cancellation (해제) too, within 30 days of the day it is final. The same holds when the deposit or the rent changes. You and the landlord report together. If one refuses, the other can do it alone (Article 6-3). If the lease was never reported, ask the city: 031-8045-7000.",
     ko: "**임대차 계약이 해제됐을 때.** 이미 신고한 계약이면 해제가 확정된 날부터 30일 안에 해제 신고도 해야 합니다. 보증금이나 차임이 바뀐 때도 같습니다. 임대인과 임차인이 함께 신고하고, 한쪽이 거부하면 혼자 할 수 있습니다(제6조의3). 신고한 적이 없는 계약이면 안양시 031-8045-7000에 물어보세요.",

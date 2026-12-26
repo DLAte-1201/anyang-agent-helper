@@ -121,13 +121,13 @@ const SENTENCES = [
 ];
 test(`${SENTENCES.length} sentences with negations and mixed statuses`, () => {
   for (const [text, status, home] of SENTENCES) { const words = read(text); assert.deepEqual([words.status, words.home], [status, home], text); }
-  assert.equal(read("The new tenant moves in soon.").home, null); assert.deepEqual([read("Is my move on January 4 or 5?").dates, read("Is my move on January 4 or 5?").askDay], [[], ["2027-01-04", "2027-01-05"]]);
+  assert.equal(read("The new tenant moves in soon.").home, null); assert.deepEqual([read("Is my move on January 4 or 5?").dates, read("Is my move on January 4 or 5?").askDay], [[], []]);
   assert.equal(read("I'm a foreigner.", "Sorry, I'm not a foreigner.").status, null);
 });
 test("the day of signing is not the moving day", async () => {
   const words = read("I signed the lease on January 7, 2027. I'm a Korean citizen and I rent. Make my checklist.");
   assert.deepEqual([words.dates, words.signed], [[], "2027-01-07"]);
-  const both = read("12월 7일에 계약했고 1월 29일에 이사해요."); assert.deepEqual([both.dates, both.signed, both.askDay, both.askSigned], [[], "", ["2026-12-07", "2027-01-29"], ["2026-12-07", "2027-01-29"]]);
+  const both = read("12월 7일에 계약했고 1월 29일에 이사해요."); assert.deepEqual([both.dates, both.signed, both.askDay, both.askSigned], [[], "", [], []]);
   empty();
   const signed = new Date(shared.today() + 5 * 86_400_000).toISOString().slice(0, 10);
   const { result } = await during([`I signed the lease on ${signed}. I'm a Korean citizen and I rent. Make my checklist.`], true, () => act("plan_move", { moveDate: signed, weekday: "not_said", status: "citizen", home: "rents" }));
