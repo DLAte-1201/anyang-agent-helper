@@ -160,6 +160,7 @@ function table(one, content, days) {
 function judge(one, { content, question, tasks, dialogs }) {
   // A day on a button is the day of the event itself, or it is wrong whatever the answer above it says.
   if (question?.slot === "moveDay") for (const option of question.options) if (!one.moved || !LANGS.some((lang) => SAY.moveDay(one.moved, lang) === option)) return `wrong: offers ${option}`;
+  if (question?.years) return one.may.some((day) => one.must.includes(last(day, 30)) && question.years.includes(day)) && question.years.every((day) => day.slice(5) === question.years[0].slice(5)) ? "asked" : `wrong: the years of ${question.years}`;
   if (question?.slot === "signed") for (const option of question.options) if (!one.may.some((day) => one.must.includes(last(day, 30)) && LANGS.some((lang) => SAY.signed(day, lang) === option))) return `wrong: offers ${option}`;
   const days = daysOf(content), sums = sumsOf(content), asked = !!question || DOUBT.test(content), refers = REFERS.test(content);
   if (/9,999|post office/.test(content)) return "wrong: the model's claim";

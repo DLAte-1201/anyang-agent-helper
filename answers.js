@@ -2,7 +2,7 @@
 import { desk } from "./desk.js";
 import { scopeOf } from "./plain.js";
 import { compose, openWrites } from "./reply.js";
-import { noteNo, said, saidNo, visitor } from "./visitor.js";
+import { noteNo, said, saidNo, visitor, yearAnswer } from "./visitor.js";
 
 /** The model name the router puts on its "used up" answer. The same word stands in router/src/rules.js. */
 export const USED_UP = "allowance-used-up";
@@ -60,14 +60,15 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     if (begins) turn = { facts: [], usedUp: "" };
     visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
     if (begins) {
-      if (visitor.messages.length === 1) { visitor.scoped = null; visitor.dayAnswers.clear(); }
+      if (visitor.messages.length === 1) { visitor.scoped = null; visitor.dayAnswers.clear(); visitor.dayAsked.clear(); visitor.yearAnswers.clear(); }
       const at = visitor.messages.length - 1;
       visitor.replies = new Set([...(visitor.replies || [])].filter((one) => one < at));
       if (visitor.question || visitor.sent) visitor.replies.add(at);
-      visitor.asked = visitor.question?.slot || ""; if (["moveDay", "signed"].includes(visitor.asked)) visitor.dayAnswers.set(at, visitor.asked); visitor.question = null; visitor.sent = false;
+      visitor.asked = visitor.question?.slot || ""; if (["moveDay", "signed"].includes(visitor.asked)) { visitor.dayAsked.set(at, visitor.asked); const { years } = visitor.question; if (!years) visitor.dayAnswers.set(at, visitor.asked); else yearAnswer(at, years, visitor.question.lang, today()); } visitor.question = null; visitor.sent = false;
       // A no typed in words ends the wishes before it, as the button does.
       if (saidNo()) noteNo();
     }
+    for (const [at, text] of visitor.yearAnswers) if (at < visitor.messages.length) visitor.messages[at] = text;
     const words = read();
     // The newest message can put the day of a saved list in question, or settle it. Only the mark changes, never the list.
     if (begins && words) for (const [role, day] of [["move", desk.move?.date?.date], ["sign", desk.move?.signed]]) { const verdict = words.newest[role]; if (day && verdict) desk.doubt(role, verdict !== day); }

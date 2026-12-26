@@ -8,7 +8,7 @@ import { empty, goOn, play, setToday } from "./play.mjs";
 
 const say = async (...messages) => { setToday("2026-12-26"); empty(); return play(messages); };
 test("a day named as signing never fills the move, in the chats of the reader", async () => {
-  const c3 = ["외국인 이사 신고", "등록외국인입니다", "12월 20일", "20일은 계약일이고 3일에 입주했어요", "임대차 12월 20일"], late = await say(...c3);
+  const c3 = ["외국인 이사 신고", "등록외국인입니다", "12월 20일", "20일은 계약일이고 3일에 입주했어요", "임대차 2026년 12월 20일"], late = await say(...c3);
   assert.doesNotMatch(late.content, /2027년 1월 4일/); assert.match(late.content, /계약일\(2026년 12월 20일\(일\)\) 기준으로 신고 기한은 2027년 1월 19일/);
   const chat = [...c3, "저는 등록외국인이에요.", "세를 들어 살아요.", "체크리스트 만들어줘"]; let end = await say(...chat); assert.equal(end.question?.slot, "moveDay"); assert.equal(end.tasks.length, 0);
   chat.push(SAY.moveDay("2026-12-03", "ko")); end = await goOn(chat); assert.deepEqual(end.tasks.filter((one) => one.due).map((one) => [one.id, one.due.date]), [["plan-report", "2026-12-18"], ["plan-lease-report", "2027-01-19"]]);
@@ -37,5 +37,6 @@ test("the housing buttons answer their question in every language", async () => 
 test("30 fresh messages with both days: none wrong", async () => {
   const all = { right: 0, asked: 0, referred: 0, wrong: 0 }, bad = [];
   for (const line of readFileSync(new URL("fresh15-messages.txt", import.meta.url), "utf8").trim().split(/\r?\n/)) { const [, want, text] = line.split("\t"), turns = text.split(" || "), [mark, why] = grade(want, await say(...turns), turns.length > 1); all[mark]++; if (mark === "wrong") bad.push(`${text} | ${why}`); }
-  if (process.env.COUNT) console.log(JSON.stringify(all)); assert.deepEqual(bad, []); assert.ok(all.right >= 27, JSON.stringify(all));
+  // Eight of the thirty tell the signing day without its year: since the seventeenth check that year is asked for.
+  if (process.env.COUNT) console.log(JSON.stringify(all)); assert.deepEqual(bad, []); assert.ok(all.right >= 19, JSON.stringify(all));
 });

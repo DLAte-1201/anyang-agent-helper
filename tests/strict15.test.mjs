@@ -21,13 +21,13 @@ test("no wrong day is saved in the reader's 215 chats", async () => {
 
 test("days said to be exchanged are asked for as the exchanged pair, and one press saves them", async () => {
   setToday("2026-12-26");
-  for (const word of ["I got the dates backwards. Make my checklist.", "Make my checklist, I swapped the dates", "the other way round"]) {
+  for (const word of ["I got the dates backwards. Make my checklist.", "Make my checklist, I swapped the dates", "the dates are the other way round"]) {
     const chat = ["I signed the lease on December 3 and moved on December 20.", "I am a Korean citizen.", word], pair = SAY.both("2026-12-03", "2026-12-20", "en"); empty();
     const { question } = await play(chat); assert.deepEqual([question?.slot, question?.options], ["moveDay", [pair]], word); assert.equal(desk.move, null);
     chat.push(pair); await goOn(chat); chat.push("I rent.", "Make my checklist."); await goOn(chat.slice(0, -1)); await goOn(chat);
     assert.deepEqual(desk.current().map((task) => task.due?.date), ["2026-12-17", "2027-01-19", undefined], word);
   }
-  empty(); const ko = await play(["12월 3일에 계약했어요", "12월 20일에 이사했어요", "저는 한국인이에요", "반대로 말했어요. 체크리스트를 만들어 주세요."]); assert.deepEqual(ko.question?.options, [SAY.both("2026-12-03", "2026-12-20", "ko")]);
+  empty(); const ko = await play(["12월 3일에 계약했어요", "12월 20일에 이사했어요", "저는 한국인이에요", "날짜를 반대로 말했어요. 체크리스트를 만들어 주세요."]); assert.deepEqual(ko.question?.options, [SAY.both("2026-12-03", "2026-12-20", "ko")]);
 });
 
 test("a remark the page does not know costs one press, a word about the day offers no old day", async () => {

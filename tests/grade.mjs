@@ -70,6 +70,8 @@ export function grade(want, { content: whole, question, tasks, dialogs }, earlie
     if (one === "B") { if (/만원|won\b|wones|1[45]일|1[45] d/.test(content)) return ["wrong", "a fine of another report"]; return rest(); }
     if (one === "R") { if (/납작|Press it flat|Aplásta/.test(content)) return ["wrong", "a can nobody named"]; return rest(); }
     if (one === "U") { const has = Object.values(RULE).filter((rule) => rule.test(content)).length; if (has === 1 || has === 2) return ["wrong", "a rule for somebody without a card"]; if (plan) return ["wrong", "a list"]; if (/1345/.test(content)) part = true; else return rest(); continue; }
+    // A signing day without its year is asked back with the two years it can be.
+    if (/^D=.*\/30$/.test(one) && question?.years?.includes(one.slice(2, 12))) { gap = true; continue; }
     if (/^D=/.test(one)) { if (/기한은 \d|Do it by |a más tardar el|[Ll]ast day (?:is|was)|마지막 날/.test(content) && !shown(due(one.slice(2))).test(content) && /20\d\d(?:년|\b)/.test(content.replace(/https?:\S+/g, ""))) return ["wrong", `not ${due(one.slice(2))}`]; holds(shown(due(one.slice(2))).test(content)); continue; }
     if (one === "M" || one === "MF") continue;
     if (/^[CFO]$/.test(one)) {

@@ -63,7 +63,7 @@ const kept = (more = {}) => ({ ok: false, field: "kept", reason: "The visitor sa
 const WHO = { citizen: "a Korean citizen", foreigner: "a registered foreign resident", overseas: "a Korean with a foreign nationality and an F-4 card" };
 const ASK = { moveDay: "which day they move in", signed: "which day they signed the lease", status: "whether they are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether they are renting" };
 /** What a plan still needs from the visitor. */
-export const missingFor = (words) => [!words.dates.length && "moveDay", words.home !== "owns" && (words.askSigned?.length || words.signLost) && "signed", !words.status && "status", !words.home && "home"].filter(Boolean);
+export const missingFor = (words) => [!words.dates.length && "moveDay", words.home !== "owns" && ((words.askSigned?.length && !words.signYear) || words.signLost) && "signed", !words.status && "status", !words.home && "home"].filter(Boolean);
 
 /** In a chat, day, status and home are the visitor's own words and never the model's. What is missing or can be read in two ways is asked. */
 function wishedMove({ moveDate, weekday, status, home }) {

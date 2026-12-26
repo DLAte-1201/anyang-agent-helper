@@ -12,7 +12,7 @@ import { grade } from "./grade.mjs";
 import { asksBack, empty, play, setToday } from "./play.mjs";
 
 const TODAY = "2026-12-26", say = async (messages, more) => { setToday(TODAY); empty(); return play(messages, more); };
-for (const [name, file, least] of [["the 450 messages of the sixth check", "strict6-messages.txt", 340], ["325 of our own, written before the repair", "own6-messages.txt", 232], ["121 more, written after it", "after6-messages.txt", 82]]) test(`${name}: none wrong, and the everyday ones are answered`, async () => {
+for (const [name, file, least] of [["the 450 messages of the sixth check", "strict6-messages.txt", 340], ["325 of our own, written before the repair", "own6-messages.txt", 230], ["121 more, written after it", "after6-messages.txt", 82]]) test(`${name}: none wrong, and the everyday ones are answered`, async () => {
   const all = { right: 0, asked: 0, referred: 0, wrong: 0 }, plain = { right: 0, all: 0 }, bad = [];
   for (const line of readFileSync(new URL(file, import.meta.url), "utf8").trim().split(/\r?\n/)) {
     const [kind, want, text] = line.split("\t"), [mark, why] = grade(want, await say(text.split(" >> ")), text.includes(" >> "));

@@ -36,7 +36,7 @@ test("a list saved before the day was disputed says from which day it still coun
 });
 
 test("asking after the other report leaves a day alone, naming the event does not", async () => {
-  setToday("2026-12-26"); const lease = async (word) => { empty(); return (await play(["12월 2일 계약 임대차 신고 마감", word, "임대차신고는요"])).content; };
+  setToday("2026-12-26"); const lease = async (word) => { empty(); return (await play(["2026년 12월 2일 계약 임대차 신고 마감", word, "임대차신고는요"])).content; };
   for (const word of ["전입신고는요", "그럼 전입신고는요?"]) assert.match(await lease(word), /2027년 1월 4일/, word);
   for (const word of ["전입신고한 날이에요", "그건 이사예요", "이사한 날이요", "그 날짜 틀렸어요"]) assert.doesNotMatch(await lease(word), /2027년 1월 4일/, word);
 });

@@ -30,15 +30,17 @@ export function messages() {
   return [...all.values()];
 }
 const PLAN = { en: "Make my checklist.", ko: "체크리스트를 만들어 주세요.", es: "Haz mi lista." }, DAYS = [14, 15, 14];
-const isoOf = (option) => { for (const lang of ["en", "ko", "es"]) for (let time = Date.UTC(2026, 0, 1); time < Date.UTC(2028, 0, 1); time += 86_400_000) { const date = new Date(time).toISOString().slice(0, 10); if (SAY.moveDay(date, lang) === option || SAY.signed(date, lang) === option) return { date, lang }; } return {}; };
+const isoOf = (option) => { for (const lang of ["en", "ko", "es"]) for (let time = Date.UTC(2025, 0, 1); time < Date.UTC(2028, 0, 1); time += 86_400_000) { const date = new Date(time).toISOString().slice(0, 10); if (SAY.moveDay(date, lang) === option || SAY.signed(date, lang) === option) return { date, lang }; } return {}; };
 /** Plays part `nth` of `of`. */
 export function offeredDays(nth, of) {
   test(`every offered day of every message, part ${nth} of ${of}`, async () => {
-    setToday("2026-12-26"); let played = 0, offered = 0;
+    setToday("2026-12-26"); let played = 0, offered = 0, years = 0;
     for (const [i, turns] of messages().entries()) {
       if (i % of !== nth - 1) continue;
       empty(); const { question } = await play(turns); played++;
       if (!["moveDay", "signed"].includes(question?.slot)) continue;
+      // A signing day without its year stands there twice, this year and the year before, and nothing is counted from it.
+      if (question.years) { years++; const [now, before] = question.years; assert.deepEqual([question.options.map((option) => isoOf(option).date), Number(now.slice(0, 4)) - 1, now.slice(4)], [[now, before], Number(before.slice(0, 4)), before.slice(4)], turns.join(" || ")); continue; }
       for (const option of question.options) {
         const event = EVENT.get(turns.join(" || ")), { date, lang } = isoOf(option); offered++;
         assert.equal(date, event, `${turns.join(" || ")} offers ${option}`);
@@ -50,7 +52,7 @@ export function offeredDays(nth, of) {
         }
       }
     }
-    if (process.env.COUNT) console.log(JSON.stringify({ played, offered }));
+    if (process.env.COUNT) console.log(JSON.stringify({ played, offered, years }));
     assert.ok(played > 500);
   });
 }

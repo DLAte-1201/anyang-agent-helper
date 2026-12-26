@@ -195,10 +195,12 @@ export function compose(given, facts, lang) {
   const words = given.unplan ? { ...given, request: given.request.replace(given.unplan, " ").trim(), whole: given.whole.replace(given.unplan, " ").trim(), takesOff: true } : given;
   const parts = [], request = wantedIn(words.request, words.language === "es"), aside = request !== words.request;
   let question = null, looked = false;
-  const ask = (slot, text, options = []) => { if (question && slot !== question.slot && ["moveDay", "signed", "whichDay", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options }; };
+  const ask = (slot, text, options = [], years = null) => { if (question && slot !== question.slot && ["moveDay", "signed", "whichDay", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options, years }; };
+  /** A signing day without its year, with the two years it can be. */
+  const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해는 언제인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
-  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options }, fixed });
+  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed });
 
   const writes = facts.filter(({ status, result }) => ["cancelled", "unknown"].includes(status) || result?.removed || ["declined", "kept"].includes(result?.field) || (result?.checklist && !result.rules));
   if (words.language === "other") return foreign(words, facts, writes);
@@ -368,14 +370,17 @@ export function compose(given, facts, lang) {
       else if (!wrote && !leaseOnly && !words.wantsPlan && !words.status && words.dates.length && !special.length) { table = true; if (asksLease || words.home === "rents") parts.push(rules(plan, lang, { ...own, leaseOnly: true })); }
       else if (!wrote) parts.push(!leaseOnly && plan.yourCase ? checklist(plan.yourCase, lang, true) : rules(plan, lang, own));
       if (!wrote && !lost) {
-        const missing = words.pending && !words.wantsPlan ? [] : leaseOnly ? [!words.signed && "signed"].filter(Boolean) : words.wantsPlan ? missingFor(words) : [!words.dates.length && (words.askDay || (BY_WHEN.test(request) && !mixed)) && "moveDay", words.askSigned && asksLease && "signed", !words.status && !mixed && "status"].filter(Boolean);
+        const missing = words.reopened && !words.wantsPlan ? [words.reopened] : words.pending && !words.wantsPlan ? [] : leaseOnly ? [!words.signed && "signed"].filter(Boolean) : words.wantsPlan ? missingFor(words) : [!words.dates.length && (words.askDay || (BY_WHEN.test(request) && !mixed)) && "moveDay", words.askSigned && asksLease && "signed", !words.status && !mixed && "status"].filter(Boolean);
         const slot = missing[0];
         if (words.whichDay) ask("whichDay", pick(lang, `Is ${SAY.day(words.whichDay, lang)} the day you move in, or the day you signed the lease?`, `${SAY.day(words.whichDay, lang)}은 이사하는 날인가요, 계약서에 서명한 날인가요?`, `¿El ${SAY.day(words.whichDay, lang)} es el día en que te mudas o el día en que firmaste el contrato?`), [SAY.moveDay(words.whichDay, lang), SAY.signed(words.whichDay, lang)]);
         else if ((slot === "moveDay" || slot === "signed") && words.still[slot === "signed" ? "sign" : "move"]) { const { move, sign } = words.still, both = slot === "moveDay" && move && sign; ask(slot, stillThese(slot === "moveDay" ? move : "", both || slot === "signed" ? sign : "", lang), [both ? SAY.both(move, sign, lang) : SAY[slot](slot === "signed" ? sign : move, lang)]); }
+        else if (slot === "signed" && words.signYear) askYear();
         else if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? (words.swapped ? [SAY.both(words.swapped.move, words.swapped.sign, lang)] : ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang))) : SAY[slot][lang]);
       }
     }
   }
+  // "Both days are incorrect": the two questions stand open again, one after the other.
+  if (words.reopened && !question && !words.wantsPlan) { looked = true; if (words.reopened === "signed" && words.signYear) askYear(); else ask(words.reopened, askFor(words.reopened === "moveDay" ? ["moveDay", "signed"] : ["signed"], lang)); }
   // The two days are said to be exchanged: asked at once, also when nothing else was wanted.
   if (words.swapped && !question && words.newest.move === "?") { looked = true; ask("moveDay", askFor(["moveDay"], lang), [SAY.both(words.swapped.move, words.swapped.sign, lang)]); }
   // A list that was saved from a day the visitor has since disputed says so. It is theirs, and nothing changes it without them.
