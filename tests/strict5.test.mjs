@@ -7,7 +7,8 @@ import { calendarFile } from "../calendar.js";
 import { HOLIDAYS, HOLIDAY_SPAN } from "../data.js";
 import { Desk, desk } from "../desk.js";
 import { plainAnswer } from "../plain.js";
-import { empty, play, setToday } from "./play.mjs";
+import { asksBack, empty, play, setToday } from "./play.mjs";
+import { SAY } from "../visitor.js";
 
 const say = async (messages, more) => { setToday("2026-12-25"); empty(); return play(messages, more); };
 const text = async (...messages) => (await say(messages)).content;
@@ -24,7 +25,7 @@ test("a fine belongs to its report", async () => {
   assert.match(await text("I am a Korean citizen. What is the fine for a late report?", open.question.options[2]), /no facts/);
 });
 test("each person has their own rule, and someone who is not registered has none", async () => {
-  const family = await text("저는 등록외국인이고 아들은 F-4입니다. 1월 20일에 이사해요. 전입신고 언제까지?"); assert.match(family, /등록외국인[^\n]*마지막 날은 2027년 2월 4일[^]*F-4[^\n]*마지막 날은 2027년 2월 3일[^]*대한민국 국민[^]*1345/); assert.doesNotMatch(family, /아들/);
+  const family = await text("저는 등록외국인이고 아들은 F-4입니다. 1월 20일에 이사해요. 전입신고 언제까지?", "이사하는 날은 2027년 1월 20일 수요일이에요."); assert.match(family, /등록외국인[^\n]*마지막 날은 2027년 2월 4일[^]*F-4[^\n]*마지막 날은 2027년 2월 3일[^]*대한민국 국민[^]*1345/); assert.doesNotMatch(family, /아들/);
   assert.match(await text("저는 등록외국인이고 아들은 F-4입니다. 제 체류지 변경 신고가 늦으면 벌금이 있나요?"), /등록외국인[^]*100만원 이하의 벌금[^]*F-4/);
   const visit = await say("I have a C-3 visa. I am not registered. I move on Jan 20. I rent. Make a checklist."); assert.match(visit.content, /no registration:\*\* this site has no last day[^]*1345/); assert.equal(visit.question, null); assert.equal(visit.tasks.length, 0); assert.equal(visit.dialogs.length, 0);
 });
@@ -61,10 +62,10 @@ test("two days, or a weekday that does not fit, are asked back, and the button s
     const open = await say(ask); assert.equal(open.tasks.length, 0, ask); assert.equal(open.question.slot, "moveDay"); assert.equal(open.question.options.length, days);
     const sure = await say([ask, open.question.options.at(-1)]); assert.equal(sure.tasks.find((task) => task.id === "plan-report").due.date, "2027-01-25", ask); assert.equal(sure.dialogs.length, 1);
   }
-  assert.match(await text("저는 한국인이에요. 이사한 지 20일 됐어요. 언제까지 신고해요?"), /2026년 12월 21일|2026년 12월 19일/); assert.match(await text("Soy coreano. Me mudé hace 20 días. ¿Cuándo tengo que declararlo?"), /de diciembre de 2026/);
+  for (const ask of ["저는 한국인이에요. 이사한 지 20일 됐어요. 언제까지 신고해요?", "Soy coreano. Me mudé hace 20 días. ¿Cuándo tengo que declararlo?"]) { const { question } = await say(ask); assert.equal(question.slot, "moveDay"); assert.match(question.options.join(), /12월 5일|5 de diciembre/); }
 });
 test("each changed plan shows its preview with every input, and the same plan again asks nothing", async () => {
-  setToday("2026-12-25"); empty(); const ask = (more) => play(`I am Korean. I rent. ${more} Make a checklist.`);
+  setToday("2026-12-25"); empty(); const ask = (more) => { const [move, signed] = more.split(". "); return play([SAY.signed(signed.includes("7,") ? "2027-01-07" : "2027-01-08", "en"), `I am Korean. I rent. ${move}. Make a checklist.`]); };
   const first = await ask("I move January 9. I signed the lease on January 7, 2027."); assert.match(first.dialogs[0].items.join("\n"), /Moving day: Sat, Jan 9[^]*Lease signed on: Thu, Jan 7/);
   for (const more of ["I move January 10. I signed the lease on January 7, 2027.", "I move January 11. I signed the lease on January 7, 2027.", "I move January 11. I signed the lease on January 8, 2027."]) assert.equal((await ask(more)).dialogs.length, 1, more);
   const old = await play("I am Korean. I signed my lease on January 7. When do I report the lease?"); assert.deepEqual(old.question.options.map((one) => /20\d\d/.exec(one)[0]), ["2026", "2027"]);

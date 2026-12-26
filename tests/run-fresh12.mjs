@@ -6,7 +6,7 @@ const file = process.argv[2] || "tests/fresh12-messages.txt", count = {}, all = 
 setToday("2026-12-26");
 for (const [i, line] of readFileSync(file, "utf8").trim().split(/\r?\n/).entries()) {
   const [kind, want, text] = line.split("\t"); empty();
-  const reply = await play(text.split(" || ")), [mark, why] = grade(want, reply);
+  const turns = text.split(/ (?:\|\||>>) /), reply = await play(turns), [mark, why] = grade(want, reply, turns.length > 1);
   count[mark] = (count[mark] || 0) + 1; all[kind][mark] = (all[kind][mark] || 0) + 1;
   console.log(`## ${i + 1} ${mark}${why ? ` (${why})` : ""} [${want}] ${text}\n${reply.content}${reply.question ? `\n?? ${JSON.stringify(reply.question)}` : ""}\n`);
 }

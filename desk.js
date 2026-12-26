@@ -231,8 +231,10 @@ export function dateFacts(time) {
 
 const taskOf = (id, one, due) => ({ id, text: one.task, note: one.bring, when: one.when || "", due, moved: "", movedDate: "", done: false, source: { ...SOURCES[one.source] }, more: (one.also || []).map((name) => ({ ...SOURCES[name] })) });
 
+/** The day a last day was counted from, for the same sentence. "" for a day the visitor set. */
+export const countedFrom = (task) => (task.signed ? `, counted from the day you signed, ${task.signed.label}` : task.from ? `, counted from your moving day, ${task.from.label}` : "");
 /** One task as every preview shows it: what, where and by when. */
-export const taskLine = (task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}` : ""}`;
+export const taskLine = (task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}${countedFrom(task)}` : ""}`;
 
 export class Desk {
   constructor({ storage = null, now = () => Date.now() } = {}) {
@@ -437,7 +439,7 @@ export class Desk {
   /** The moving tasks already on the list, which a new plan replaces, with the days they were made from. */
   replacedBy() {
     const old = this.current().filter((task) => task.id.startsWith("plan-"));
-    return old.map((task) => `${task.text}${task.due ? `, by ${task.due.label}` : ""}`);
+    return old.map((task) => `${task.text}${task.due ? `, by ${task.due.label}${countedFrom(task)}` : ""}`);
   }
 
   /** The lease report. Its 30 days run from the day of signing, never from the move, so it has a date only when that day is known. */
@@ -455,7 +457,7 @@ export class Desk {
     const last = lastDay(start, MOVE[status].days);
     if (!last) return [];
     const { date, label, moved, movedDate } = last;
-    const report = { ...taskOf("plan-report", MOVE[status], { date, label }), days: MOVE[status].days, moved, movedDate };
+    const report = { ...taskOf("plan-report", MOVE[status], { date, label }), days: MOVE[status].days, moved, movedDate, from: dateFacts(start) };
     if (moved) {
       report.note = `Day ${MOVE[status].days} is ${moved}, ${/^S/.test(moved) ? "a weekend day" : "a public holiday"}, so the law moves the last day to the next working day. ${report.note}`;
       report.more.push({ ...SOURCES.lastday });

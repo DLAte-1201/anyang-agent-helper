@@ -15,6 +15,7 @@ export const SOURCES = {
   clearpet: { title: "Anyang City: clear PET bottles", url: "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=62&key=259&nttNo=263533" },
   fees: { title: "Anyang City: bulky waste prices", url: "https://www.anyang.go.kr/main/contents.do?key=2216" },
   fees2: { title: "Anyang City: bulky waste prices, kitchen", url: "https://www.anyang.go.kr/main/contents.do?key=2218" },
+  fees4: { title: "Anyang City: bulky waste prices, appliances", url: "https://www.anyang.go.kr/main/contents.do?key=2217" },
   fees3: { title: "Anyang City: bulky waste prices, other things", url: "https://www.anyang.go.kr/main/contents.do?key=2219" },
   bags: { title: "Anyang Urban Corporation: what goes in which bag, with prices", url: "https://www.auc.or.kr/base/contents/view?contentsNo=343&menuLevel=3&menuNo=33" },
   cartons: { title: "Anyang City: cartons are collected separately", url: "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=62&key=259&nttNo=465646" },
@@ -29,6 +30,7 @@ export const SOURCES = {
   leasereport: { title: "Ministry of Land: lease report", url: "https://rtms.molit.go.kr/main/serviceInfo.do" },
   lastday: { title: "Civil Act, Article 161: a last day on a day off", url: "https://www.law.go.kr/법령/민법/제161조" },
   leaselast: { title: "Bupyeong-gu: lease report, a last day on a day off, and what counts as the report", url: "https://www.icbp.go.kr/main/civil/property/lease.jsp" },
+  hikorea: { title: "Guro-gu, Seoul: reporting a foreigner's new address online at HiKorea", url: "https://www.guro.go.kr/www/contents.do?key=1639&" },
   late: { title: "Ministry of Justice: guide for local offices, page 78 (late reports go to immigration)", url: "https://www.immigration.go.kr/bbs/immigration/47/465762/download.do" },
   latefine: { title: "Easy Law: address report of foreign workers and its fine", url: "https://www.easylaw.go.kr/CSA/template/hwp/csm/2042/4-1-1-1/parsed/content.view.html" },
   latef4: { title: "Decree to the Act on Overseas Koreans, annex: fines for a late report", url: "https://www.law.go.kr/LSW/flDownload.do?flSeq=162421053" },
@@ -86,10 +88,10 @@ const HOURS = "Monday to Friday 08:00 to 18:00, closed 12:00 to 13:00, on public
 const HOURS_KO = "월요일부터 금요일 08:00~18:00이고 12:00~13:00, 공휴일, 대체공휴일, 5월 1일은 쉽니다";
 const HOME = "The crew comes into your home, so someone has to be there. Collection days depend on the area.";
 const HOME_KO = "집 안에서 수거할 때는 사람이 있어야 합니다. 수거 요일은 지역마다 다릅니다.";
-const WHOLE_KO = "분해되거나 절단된 가전, 가스나 기름을 쓰는 제품은 무상 방문 수거를 하지 않습니다.";
+const WHOLE_KO = "분해되거나 절단된 가전, 가스나 기름을 쓰는 제품은 무상 방문 수거를 하지 않습니다. 훼손된 제품은 무상으로 배출할 수 없습니다.";
 const INK_KO = "프린터와 복사기는 잉크와 토너를 미리 빼서 새지 않게 밀봉하세요.";
 const INK = "Take ink and toner out of a printer or copier first and seal them.";
-const WHOLE = "Appliances that are broken into parts are not collected, and neither is anything that runs on gas or oil.";
+const WHOLE = "Appliances that are broken into parts are not collected, and neither is anything that runs on gas or oil. The city takes no damaged appliance free of charge.";
 const BULKY_CITY = "대형생활폐기물 신청 후 폐기물품에 납부필증을 필히 부착하여 배출해주시기 바랍니다.";
 
 export const ITEMS = [
@@ -173,7 +175,7 @@ export const ITEMS = [
     koSteps: ["음식이나 기름이 묻은 부분은 재활용되지 않으니 종량제봉투에 넣으세요.", "묻지 않은 깨끗하고 마른 부분은 떼어 내 상자류로 내놓으세요."],
     city: "나무젓가락, 병뚜껑, 이쑤시개, 비닐, 종이 등 가축이 먹을 수 없는 것은 일반 종량제봉투에 담아 배출" },
   { id: "styrofoam", en: "Styrofoam", ko: "스티로폼", way: "recycle", source: "sorting",
-    words: ["styrofoam", "foam", "polystyrene", "ice box", "스티로폼", "스티로폼박스", "스티로폼상자", "아이스박스"],
+    words: ["styrofoam", "foam", "polystyrene", "ice box", "스티로폼", "스티로폼박스", "스티로폼상자", "아이스박스", "스티로폼아이스박스", "foam cooler", "foam ice box"],
     steps: ["Remove labels and anything stuck to it.", "Put it in a bag or tie it."],
     not: "Building insulation and pressed foam such as instant noodle cups are not recyclable.",
     koSteps: ["부착표와 이물질을 떼세요.", "봉투에 담거나 묶어서 내놓으세요.", "건축용 단열재와 컵라면 용기처럼 압축된 스티로폼은 재활용되지 않습니다."],
@@ -224,7 +226,7 @@ export const ITEMS = [
     words: ["mirror", "frame", "carpet", "rug", "wood", "glass table top", "table glass", "baby walker", "거울", "액자", "카펫", "목재", "나무", "식탁유리", "책상유리", "판유리", "보행기"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, city: "거울, 식탁유리, 액자, 카펫, 목재, 보행기 등은 ⇒ 대형폐기물 스티커를 구입하여 부착 배출" },
   { id: "other-bulky", en: "Piano, bicycle, tire, suitcase or other large thing", ko: "피아노·자전거·타이어·여행가방", way: "bulky", source: "bulky", also: ["fees3"],
-    words: ["room door", "bedroom door", "interior door", "wooden door", "문짝", "방문짝", "piano", "bicycle", "bike", "tire", "tyre", "suitcase", "stroller", "car seat", "tricycle", "potty", "child potty", "standing coat rack", "clothes rack", "toilet", "bathtub", "cat tower", "drying rack", "coat rack", "wheelchair", "ironing board", "fish tank", "aquarium", "피아노", "자전거", "타이어", "여행가방", "여행용가방", "캐리어", "유모차", "카시트", "세발자전거", "유아용변기", "행거", "스탠드옷걸이", "변기", "양변기", "욕조", "캣타워", "빨래건조대", "휠체어", "다리미판", "다림질판", "수족관", "어항"],
+    words: ["plastic cooler", "hard cooler", "plastic ice box", "플라스틱아이스박스", "ski set", "skis", "snowboard", "스키", "스키세트", "보드세트", "스노보드", "room door", "bedroom door", "interior door", "wooden door", "문짝", "방문짝", "piano", "bicycle", "bike", "tire", "tyre", "suitcase", "stroller", "car seat", "tricycle", "potty", "child potty", "standing coat rack", "clothes rack", "toilet", "bathtub", "cat tower", "drying rack", "coat rack", "wheelchair", "ironing board", "fish tank", "aquarium", "피아노", "자전거", "타이어", "여행가방", "여행용가방", "캐리어", "유모차", "카시트", "세발자전거", "유아용변기", "행거", "스탠드옷걸이", "변기", "양변기", "욕조", "캣타워", "빨래건조대", "휠체어", "다리미판", "다림질판", "수족관", "어항"],
     steps: BULKY_STEPS, koSteps: BULKY_KO, not: "The free pickup line, 1599-0903, takes electric appliances only.", city: BULKY_CITY },
   { id: "gas-appliance", en: "Gas stove, gas oven, gas heater or boiler", ko: "가스레인지·보일러", way: "bulky", source: "bulky", also: ["fees2", "fees3", "pickup"],
     words: ["gas stove", "gas range", "gas oven", "gas cooker", "gas burner", "gas boiler", "boiler", "gas heater", "stove", "cooker", "가스레인지", "가스렌지", "가스오븐", "보일러", "가스보일러", "가스난로"],
@@ -331,11 +333,14 @@ export const FEES = [
   { words: ["carpet", "rug", "카펫", "alfombra"], page: "fees3", en: "carpet", ko: "카펫", es: "alfombra", rows: [["under 2 x 4 m", "2×4m 미만", "menos de 2 x 4 m", 6000], ["2 x 4 m or more", "2×4m 이상", "2 x 4 m o más", 8000]] },
   { words: ["glass table top", "table glass", "식탁유리", "책상유리"], page: "fees3", en: "table glass or broken glass", ko: "식탁유리·깨진 유리", es: "vidrio de mesa o vidrio roto", rows: [[ANY, ANY, ANY, 3000]] },
   { words: ["baby walker", "보행기", "andador de bebe"], page: "fees3", en: "baby walker", ko: "보행기", es: "andador de bebé", rows: [[ANY, ANY, ANY, 2000]] },
-  { words: ["piano", "피아노"], page: "fees3", en: "piano", ko: "피아노", es: "piano", rows: [["upright", "업라이트", "vertical", 10000], ["grand", "그랜드", "de cola", 15000], ["electronic", "전자", "electrónico", 5000]] },
+  { words: ["piano", "피아노"], page: "fees3", en: "piano", ko: "피아노", es: "piano", rows: [["upright", "업라이트(어프라이트)", "vertical", 10000], ["grand", "그랜드", "de cola", 15000], ["electronic", "전자", "electrónico", 5000]] },
   { words: ["bicycle", "bike", "자전거", "bicicleta"], page: "fees3", en: "bicycle", ko: "자전거", es: "bicicleta", rows: [[ANY, ANY, ANY, 4000]] },
   { words: ["tricycle", "세발자전거", "triciclo"], page: "fees3", en: "tricycle", ko: "세발자전거", es: "triciclo", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["potty", "child potty", "유아용변기", "orinal", "orinal infantil"], page: "fees3", en: "child's potty", ko: "유아용 변기", es: "orinal infantil", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["room door", "bedroom door", "interior door", "wooden door", "문짝", "방문짝", "puerta de habitacion", "puerta de interior"], page: "fees3", en: "room door", ko: "방문짝", es: "puerta de habitación", rows: [["without glass", "유리 없는 문짝", "sin cristal", 2000], ["with glass", "유리 있는 문짝", "con cristal", 5000]] },
+  { words: ["plastic cooler", "hard cooler", "plastic ice box", "플라스틱아이스박스", "nevera portatil de plastico"], page: "fees3", en: "plastic cooler", ko: "플라스틱 아이스박스", es: "nevera portátil de plástico", rows: [[ANY, ANY, ANY, 3000]] },
+  { words: ["ski set", "skis", "snowboard", "스키", "스키세트", "보드세트", "스노보드", "esquis"], page: "fees3", en: "set of skis or a snowboard", ko: "스키(보드) 세트", es: "esquís o tabla de nieve", rows: [[ANY, ANY, ANY, 4000]] },
+  { words: ["blanket", "duvet", "quilt", "이불", "manta", "edredon"], page: "fees3", en: "duvet or blanket", ko: "이불류", es: "edredón o manta", rows: [["winter", "겨울(동절기)", "invierno", 3000], ["summer", "여름(하절기)", "verano", 2000]] },
   { words: ["tire", "tyre", "타이어", "neumatico", "llanta"], page: "fees3", en: "tire", ko: "타이어", es: "neumático", rows: [[ANY, ANY, ANY, 3000]] },
   { words: ["suitcase", "여행가방", "여행용가방", "캐리어", "maleta"], page: "fees3", en: "suitcase", ko: "여행가방", es: "maleta", rows: [[ANY, ANY, ANY, 2000]] },
   { words: ["stroller", "유모차", "cochecito"], page: "fees3", en: "stroller", ko: "유모차", es: "cochecito", rows: [[ANY, ANY, ANY, 2000]] },
@@ -370,7 +375,7 @@ export const TRANSFER = "geumjeong";
 
 const PROOF = "a paper that shows you live there, such as the lease, a utility bill or your host's confirmation (숙소제공확인서)";
 
-const LATE = "Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center.";
+const LATE = "Within that term you can also report online at www.hikorea.go.kr. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center.";
 const LATE_TASK = "Report your new address at the immigration office of your area (관할 출입국·외국인관서) as soon as you can";
 const LATE_WHY = "The last day has passed, so the community center and the city office no longer take this report.";
 
@@ -380,12 +385,12 @@ export const MOVE = {
     task: "Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr",
     bring: "At the center, bring your own ID card and the ID cards of the others moving in. For your husband or wife, parents or children yours is enough. The form takes a signature or a seal, from you and from the household head if that is someone else. The city's page still asks for the household head's ID card and for seals, so if the household head cannot come, call 031-8045-7000 first. On gov.kr, sign in with a simple sign-in (간편인증) or a certificate (공동인증서). No fee.",
     city: "전입신고는 전입한 날로부터 14일 이내에 신거주지 동 행정복지센터에 신고" },
-  foreigner: { days: 15, source: "foreigners", also: ["gov24foreign", "gov24overseas", "late"],
+  foreigner: { days: 15, source: "foreigners", also: ["gov24foreign", "gov24overseas", "late", "hikorea"],
     task: "Report your new address at the community center or city office of the new address, or at its immigration office",
     bring: `Bring your residence card (외국인등록증), your passport, and ${PROOF}. No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. ${LATE}`,
     lateTask: LATE_TASK, lateBring: `${LATE_WHY} Bring your residence card (외국인등록증), your passport, and ${PROOF}.`,
     city: "전입한 날부터 15일 이내에 새로운 체류지의 시ㆍ군ㆍ구 또는 읍ㆍ면ㆍ동의 장이나 … 전입신고를 하여야 한다" },
-  overseas: { days: 14, source: "gov24overseas", also: ["late"],
+  overseas: { days: 14, source: "gov24overseas", also: ["late", "hikorea"],
     task: "Report your new residence at the community center or city office of the new address, or at its immigration office",
     bring: `Bring your domestic residence card (국내거소신고증), your passport, and ${PROOF}. No fee. ${LATE}`,
     lateTask: LATE_TASK, lateBring: `${LATE_WHY} Bring your domestic residence card (국내거소신고증), your passport, and ${PROOF}.`,
@@ -449,7 +454,7 @@ export const ABROAD = {
 export const PLACED = { Lima: "리마에서", Rome: "Roma|로마에서", Porto: "Oporto|포르투", Nice: "니스에서", Valencia: "발렌시아", Granada: "그라나다", Cordoba: "Córdoba", Santiago: "산티아고", "La Paz": "라파스", Panama: "Panamá|파나마", Leon: "León", Bath: "", Turin: "Turín", Florence: "Florencia|피렌체", Venice: "Venecia|베네치아", Japan: "Japón|일본에서", China: "중국에서", Vietnam: "베트남에서", Thailand: "Tailandia|태국에서", Philippines: "the Philippines|Filipinas|필리핀에서", America: "미국에서", "the US": "the USA|the United States|Estados Unidos|EE\\.? ?UU", "the UK": "England|Inglaterra|영국에서", Canada: "Canadá|캐나다에서", Australia: "호주에서", Spain: "España|스페인에서", Mexico: "México|멕시코에서", Peru: "Perú|페루에서", Colombia: "콜롬비아에서", Argentina: "아르헨티나에서", Chile: "칠레에서", Germany: "Alemania|독일에서", France: "Francia|프랑스에서", Italy: "Italia|이탈리아에서", Portugal: "포르투갈에서", India: "인도에서", Indonesia: "인도네시아에서", Russia: "Rusia|러시아에서", Uzbekistan: "우즈베키스탄에서", Mongolia: "몽골에서", Nepal: "네팔에서" };
 
 /** What the city bags cost, one bag, in won, by liters. https://www.anyang.go.kr/main/contents.do?key=4993, read on December 26, 2026. */
-export const BAG_PRICES = { general: [[5, 150], [10, 300], [20, 550], [50, 1400], [75, 2100]], food: [[1.5, 50], [2.5, 80], [5, 150], [10, 300], [20, 550]] };
+export const BAG_PRICES = { general: [[5, 150], [10, 300], [20, 550], [50, 1400], [75, 2100]], food: [[1.5, 50], [2.5, 80], [5, 150], [10, 300], [20, 550]], reuse: [[10, 300], [20, 550]], workshop: [[75, 2100]], sack: [[20, 1000]] };
 
 /**
  * What people ask about that has no tool: the answer is fixed. Each line rests on the page named in its sources,
@@ -516,10 +521,14 @@ export const TOPICS = {
     en: "**Alien registration not finished yet.** Do not count on 15 days: that rule is for foreigners who are registered. This site has no rule and no last day for the time before. Call the Immigration Contact Center, 1345, now and ask what to do about the new address.",
     ko: "**외국인등록이 아직 끝나지 않은 경우.** 15일이라는 기한은 등록을 마친 외국인의 것이니 그대로 믿지 마세요. 등록 전의 규정과 기한은 이 사이트에 없습니다. 새 주소를 어떻게 알려야 하는지 지금 외국인종합안내센터 1345에 물어보세요.",
     es: "**Registro de extranjero aún sin terminar.** No cuentes con los 15 días: esa norma es para extranjeros ya registrados. Este sitio no tiene norma ni plazo para el tiempo anterior. Llama ahora al centro de atención de inmigración, 1345, y pregunta qué hacer con la nueva dirección." },
-  apart: { sources: ["pickup"],
-    en: "**An appliance that is taken apart or lacks parts.** It is outside the free pickup. The city says what kind of waste it is and what it costs: 031-8045-7000.",
-    ko: "**분해했거나 부품이 빠진 가전제품.** 무상수거 대상이 아닙니다. 어떤 폐기물로 버리는지와 수수료는 안양시 031-8045-7000에 물어보세요.",
-    es: "**Un aparato desmontado o sin piezas.** Queda fuera de la recogida gratuita. La ciudad dice qué tipo de residuo es y cuánto cuesta: 031-8045-7000." },
+  broken: { sources: ["fees", "fees3"],
+    en: "**A damaged thing or a part of one.** The city's price list does not say what holds for it. Ask the city before you put it out: 031-8045-7000.",
+    ko: "**부서졌거나 일부만 남은 물건.** 안양시 수수료표에는 이런 물건을 어떻게 하는지 나와 있지 않습니다. 내놓기 전에 안양시 031-8045-7000에 물어보세요.",
+    es: "**Una cosa dañada o solo una parte.** La lista de precios de la ciudad no dice qué vale en ese caso. Pregunta a la ciudad antes de sacarla: 031-8045-7000." },
+  apart: { sources: ["pickup", "fees4"],
+    en: "**An appliance that is damaged, taken apart or lacks parts.** It is outside the free pickup. The city says what kind of waste it is and what it costs: 031-8045-7000.",
+    ko: "**훼손됐거나 분해했거나 부품이 빠진 가전제품.** 무상수거 대상이 아닙니다. 어떤 폐기물로 버리는지와 수수료는 안양시 031-8045-7000에 물어보세요.",
+    es: "**Un aparato dañado, desmontado o sin piezas.** Queda fuera de la recogida gratuita. La ciudad dice qué tipo de residuo es y cuánto cuesta: 031-8045-7000." },
   stamponline: { sources: ["stampfee"],
     en: "**Fixed-date stamp online.** For a housing lease you can ask for the stamp (확정일자) at the Supreme Court's Internet Registry (인터넷등기소), www.iros.go.kr. The fee there is 500 won. A request made after 16:00 on a weekday can wait until the next working day, and one made after 18:00, or on a Saturday or a public holiday, gets its date on the next working day.",
     ko: "**온라인 확정일자.** 주택 임대차계약서는 대법원 인터넷등기소(www.iros.go.kr)에서 확정일자를 신청할 수 있습니다. 수수료는 500원입니다. 평일 16시 이후에 접수되면 다음 근무일로 넘어갈 수 있고, 18시 이후나 토요일, 공휴일에 접수되면 다음 근무일에 확정일자를 받습니다.",

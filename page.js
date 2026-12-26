@@ -1,6 +1,6 @@
 // Draws the page and connects its controls to the desk.
 import { ITEMS, LINES, SOURCES, STATIONS } from "./data.js";
-import { desk } from "./desk.js";
+import { countedFrom, desk } from "./desk.js";
 import { fold } from "./things.js";
 import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
@@ -85,7 +85,7 @@ function drawRide() {
 function taskBody(task, status) {
   const local = taskLines(task, status);
   const day = local ? (local.due ? el("b", { className: "when" }, local.due) : null)
-    : task.due ? el("time", { dateTime: task.due.date }, lang === "en" ? `${task.late ? "The last day was" : "By"} ${task.due.label}` : task.due.date) : task.when ? el("b", { className: "when" }, task.when) : null;
+    : task.due ? el("time", { dateTime: task.due.date }, lang === "en" ? `${task.late ? "The last day was" : "By"} ${task.due.label}${countedFrom(task)}` : task.due.date) : task.when ? el("b", { className: "when" }, task.when) : null;
   return [day, !local && task.note ? el("p", {}, task.note) : null, task.source ? el("p", {}, links([task.source, ...(task.more || [])])) : null];
 }
 

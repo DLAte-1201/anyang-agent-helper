@@ -106,9 +106,10 @@ test("past and present are read from the tense", () => {
   const dates = (text) => read(text).dates;
   for (const [text, date] of [["I moved on September 1.", "2026-09-01"], ["9월 1일에 이사했어요.", "2026-09-01"], ["Me mudé el 1 de septiembre.", "2026-09-01"], ["I moved in on December 20.", "2026-12-20"], ["1월 20일에 이사해요.", "2027-01-20"], ["Me mudo el 3 de enero.", "2027-01-03"]]) assert.deepEqual(dates(text), [date], text);
   for (const [text, days] of [["I move on September 1.", ["2026-09-01", "2027-09-01"]], ["I'm moving on December 20.", ["2026-12-20", "2027-12-20"]]]) assert.deepEqual([dates(text), read(text).askDay], [[], days], text);
-  const today = read("I signed the lease today and move January 20."); assert.deepEqual([today.signed, today.dates], ["2026-12-25", ["2027-01-20"]]);
-  const heute = read("오늘 계약했고 1월 20일에 이사해요."); assert.deepEqual([heute.signed, heute.dates], ["2026-12-25", ["2027-01-20"]]);
-  assert.deepEqual(dates("I move Jan 20 and throw out the sofa Jan 9."), ["2027-01-20"]); assert.deepEqual(dates("What can I do today? I move on January 20."), ["2027-01-20"]); assert.deepEqual(dates("I'm moving today."), ["2026-12-25"]);
+  const today = read("I signed the lease today and move January 20."); assert.deepEqual([today.signed, today.dates, today.askDay], ["", [], ["2026-12-25", "2027-01-20"]]);
+  const heute = read("오늘 계약했고 1월 20일에 이사해요."); assert.deepEqual([heute.signed, heute.dates, heute.askDay], ["", [], ["2026-12-25", "2027-01-20"]]);
+  // Two days in one message: none is chosen, each is offered.
+  for (const [text, days] of [["I move Jan 20 and throw out the sofa Jan 9.", ["2027-01-09", "2027-01-20"]], ["What can I do today? I move on January 20.", ["2026-12-25", "2027-01-20"]]]) assert.deepEqual([dates(text), read(text).askDay], [[], days], text); assert.deepEqual(dates("I'm moving today."), ["2026-12-25"]);
 });
 test("a move long past still gets its answer, and two possible days are asked about", async () => {
   empty();

@@ -71,6 +71,7 @@ function wishedMove({ moveDate, weekday, status, home }) {
   if (words?.city) return elsewhere(words.city);
   if (words?.language === "other") return { ok: false, field: "language", reason: "Nothing was planned. The page reads days and status in English, Korean and Spanish only. The visitor can use the form \"Moving in?\"." };
   if (words?.status === "visitor") return { ok: false, field: "unregistered", reason: "Nothing was planned. The report is for registered foreign residents." };
+  if (words?.keepList && missingFor(words).length) return kept();
   const missing = words ? missingFor(words) : [status === "not_said" && "status", home === "not_said" && "home"].filter(Boolean);
   if (missing.length) return { ok: false, missing, field: missing.join() === "status,home" ? "statusAndHome" : missing.length > 1 ? "details" : missing[0], reason: `Nothing was planned. Ask the visitor ${missing.map((one) => ASK[one]).join(" and ")}.` };
   const wanted = words ? { moveDate: words.dates[0], status: words.status, renting: words.home === "rents", signed: words.signed, past: words.past } : { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday };

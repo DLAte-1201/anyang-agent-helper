@@ -8,7 +8,7 @@ import { plainAnswer } from "../plain.js";
 import { mentions } from "../things.js";
 import { question, review } from "../site.js";
 import { ACTIONS } from "../site-actions.js";
-import { play, setToday } from "./play.mjs";
+import { asksBack, play, setToday } from "./play.mjs";
 import { said, visitor } from "../visitor.js";
 
 const NOW = Date.parse("2026-12-25T03:00:00Z"), TODAY = Date.parse("2026-12-25T00:00:00Z");
@@ -127,7 +127,7 @@ test(`${SENTENCES.length} sentences with negations and mixed statuses`, () => {
 test("the day of signing is not the moving day", async () => {
   const words = read("I signed the lease on January 7, 2027. I'm a Korean citizen and I rent. Make my checklist.");
   assert.deepEqual([words.dates, words.signed], [[], "2027-01-07"]);
-  const both = read("12월 7일에 계약했고 1월 29일에 이사해요."); assert.deepEqual([both.dates, both.signed], [["2027-01-29"], "2026-12-07"]);
+  const both = read("12월 7일에 계약했고 1월 29일에 이사해요."); assert.deepEqual([both.dates, both.signed, both.askDay, both.askSigned], [[], "", ["2026-12-07", "2027-01-29"], ["2026-12-07", "2027-01-29"]]);
   empty();
   const signed = new Date(shared.today() + 5 * 86_400_000).toISOString().slice(0, 10);
   const { result } = await during([`I signed the lease on ${signed}. I'm a Korean citizen and I rent. Make my checklist.`], true, () => act("plan_move", { moveDate: signed, weekday: "not_said", status: "citizen", home: "rents" }));
@@ -219,12 +219,14 @@ const TWO = [
 test("both halves of a message are answered, whichever desk the model forgot", async () => {
   setToday("2026-12-25");
   for (const [i, text] of TWO.entries()) for (const desks of [["moving_desk"], ["waste_desk"], []]) {
-    const { content } = await play(text, { desks });
-    assert.match(content, i ? /2027년 1월 25일/ : /Jan 25, 2027/); assert.match(content, i ? /1인용 5,000원/ : /single: 5,000 won/); assert.match(content, i ? /화요일부터 금요일/ : /Tuesday to Friday/);
+    const reply = await play(text, { desks }), { content } = reply;
+    // Two errands in one message: the day is asked for, and so is the thing beside "that same day".
+    assert.ok(asksBack(reply)); assert.doesNotMatch(content, i ? /2027년 1월 25일/ : /Jan 25, 2027/); assert.match(content, i ? /알려 주세요: 이사하는 날[^]*어느 것을/ : /Please tell me the day you move in[^]*Which of these|Which of these[^]*Please tell me the day you move in/);
+    const pressed = await play([text, i ? "매트리스 어떻게 버려요?" : "How do I throw this away: mattress?"], { desks }); assert.match(pressed.content, i ? /1인용 5,000원/ : /single: 5,000 won/); assert.match(pressed.content, i ? /화요일부터 금요일/ : /Tuesday to Friday/);
   }
 });
 test("a desk that breaks off takes nothing from the answer", async () => {
-  const { content } = await play(TWO[0], { broken: true }); assert.match(content, /Bulky waste[^]*Jan 25, 2027/);
+  const { content } = await play(TWO[0], { broken: true }); assert.match(content, /Registered foreign residents have 15 days[^]*Please tell me the day you move in/);
 });
 test("a sick child at night: 119 in the visitor's language, and no city number", async () => {
   assert.match(await chat("밤 11시에 아이가 열이 나면 안양에서 문 연 소아과나 약국을 어디서 찾아요?", [], "031-8045-7000"), /^이 사이트는 진료 안내를 하지 않습니다\. 응급이면 119/);

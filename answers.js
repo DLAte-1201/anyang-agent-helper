@@ -60,11 +60,11 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     if (begins) turn = { facts: [], usedUp: "" };
     visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
     if (begins) {
-      if (visitor.messages.length === 1) visitor.scoped = null;
+      if (visitor.messages.length === 1) { visitor.scoped = null; visitor.dayAnswers.clear(); }
       const at = visitor.messages.length - 1;
       visitor.replies = new Set([...(visitor.replies || [])].filter((one) => one < at));
       if (visitor.question || visitor.sent) visitor.replies.add(at);
-      visitor.asked = visitor.question?.slot || ""; visitor.question = null; visitor.sent = false;
+      visitor.asked = visitor.question?.slot || ""; if (["moveDay", "signed"].includes(visitor.asked)) visitor.dayAnswers.set(at, visitor.asked); visitor.question = null; visitor.sent = false;
       // A no typed in words ends the wishes before it, as the button does.
       if (saidNo()) noteNo();
     }

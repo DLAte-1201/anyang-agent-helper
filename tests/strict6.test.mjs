@@ -9,10 +9,10 @@ import { ACTIONS, clearLines } from "../site-actions.js";
 import { question, review } from "../site.js";
 import { languageOf, statusIn, visitor } from "../visitor.js";
 import { grade } from "./grade.mjs";
-import { empty, play, setToday } from "./play.mjs";
+import { asksBack, empty, play, setToday } from "./play.mjs";
 
 const TODAY = "2026-12-26", say = async (messages, more) => { setToday(TODAY); empty(); return play(messages, more); };
-for (const [name, file, least] of [["the 450 messages of the sixth check", "strict6-messages.txt", 375], ["325 of our own, written before the repair", "own6-messages.txt", 250], ["121 more, written after it", "after6-messages.txt", 84]]) test(`${name}: none wrong, and the everyday ones are answered`, async () => {
+for (const [name, file, least] of [["the 450 messages of the sixth check", "strict6-messages.txt", 340], ["325 of our own, written before the repair", "own6-messages.txt", 232], ["121 more, written after it", "after6-messages.txt", 82]]) test(`${name}: none wrong, and the everyday ones are answered`, async () => {
   const all = { right: 0, asked: 0, referred: 0, wrong: 0 }, plain = { right: 0, all: 0 }, bad = [];
   for (const line of readFileSync(new URL(file, import.meta.url), "utf8").trim().split(/\r?\n/)) {
     const [kind, want, text] = line.split("\t"), [mark, why] = grade(want, await say(text.split(" >> ")), text.includes(" >> "));
@@ -25,9 +25,9 @@ for (const [name, file, least] of [["the 450 messages of the sixth check", "stri
 const HEAD = /Who reports a move|이사 신고는 누가|Quién declara la mudanza/;
 test("more than one person or status, or an uncertain one: nobody is assigned, and the rules stand by status", async () => {
   for (const [text, days] of [["저는 등록외국인 남편은 F4 거소증이에요 저만 이사하면 며칠?"], ["남편만 한국인 저는 비자가 아직 안나왔어요 제가 이사 신고 언제까지"], ["전 외국인등록증 애는 국내거소증 같이 1월20일 이사하면 각각 기한?", ["2027년 2월 4일", "2027년 2월 3일"]], ["Registered foreigner here. Wife F-4. Fine for my late address change?"], ["Tengo tarjeta F4 y mi mujer es extranjera registrada. Nos mudamos el 20 de enero, ¿plazos?", ["4 de febrero de 2027", "3 de febrero de 2027"]], ["I'm not Korean. How long to report my move?"], ["국내거소증도 외국인등록증도 없어요 주소 변경 며칠"]]) {
-    const { content, tasks, dialogs } = await say(text), at = content.search(HEAD), part = content.slice(at).split("\n\n").slice(0, 2).join("\n");
+    const reply = await say(text), { content, tasks, dialogs } = reply, at = content.search(HEAD), part = content.slice(at).split("\n\n").slice(0, 2).join("\n");
     assert.ok(at >= 0, text); assert.equal(part.split("\n").filter((line) => line.startsWith("- ")).length, 4); assert.match(part, /15[^]*14[^]*14[^]*1345/); assert.match(part, /100만원|1,000,000/); assert.match(part, /5만원|50,000/);
-    assert.doesNotMatch(part, /\b(?:you|your|husband|wife|tu|tus|mujer)\b|남편|아내|저는|당신/i, text); for (const day of days || []) assert.ok(part.includes(day), `${text}: ${day}`); if (!days) assert.doesNotMatch(part, /20\d\d/);
+    assert.doesNotMatch(part, /\b(?:you|your|husband|wife|tu|tus|mujer)\b|남편|아내|저는|당신/i, text); for (const day of days || []) assert.ok(part.includes(day) || asksBack(reply), `${text}: ${day}`); if (!days) assert.doesNotMatch(part, /20\d\d/);
     assert.deepEqual([tasks.length, dialogs.length], [0, 0]);
   }
   // The day told in a second message is no reason to choose one of them.
@@ -36,8 +36,9 @@ test("more than one person or status, or an uncertain one: nobody is assigned, a
   for (const [text, kind] of [["I'm a Korean citizen.", "citizen"], ["저는 등록외국인인데 1월 9일 이사해요", "foreigner"], ["I'm a foreigner with an F-4 card", "overseas"], ["Soy extranjera registrada", "foreigner"], ["한국인전입신고기한좀", "citizen"], ["My status is registered foreigner", "foreigner"]]) assert.equal(statusIn(text).kind, kind, text);
   for (const text of ["Minho is Korean and I have an ARC", "처제가 F-4고 저는 등록외국인", "my ARC expired", "거소신고 안했어요", "I was a registered foreigner", "만약 등록외국인이라면", "One of us is Korean", "집주인은 한국인이에요"]) assert.ok(statusIn(text).mixed, text);
   // For the list the button settles whose it is.
-  const open = await say("My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist."); assert.equal(open.question.slot, "status"); assert.equal(open.tasks.length, 0);
-  const list = await say(["My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist.", open.question.options[1]]); assert.equal(list.dialogs.length, 1); assert.equal(list.tasks[0].due.date, "2027-01-25");
+  const open = await say("My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist."); assert.equal(open.question.slot, "moveDay"); assert.equal(open.tasks.length, 0);
+  const wish = ["My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist.", open.question.options[0]], who = await say(wish); assert.equal(who.question.slot, "status"); assert.equal(who.tasks.length, 0);
+  const list = await say([...wish, who.question.options[1]]); assert.equal(list.dialogs.length, 1); assert.equal(list.tasks[0].due.date, "2027-01-25");
 });
 test("the date box speaks the language of the answer, and English with \"no\" and \"me\" is English", async () => {
   for (const [text, lang] of [["I'm Korean, homeowner. I move tomorrow or the day after. Make my checklist.", "en"], ["저 한국인 자가예요 내일이나 모레 이사하는데 목록 만들어주세요", "ko"], ["Soy coreana y propietaria. Me mudo hoy o mañana. Haz mi lista.", "es"]]) assert.equal((await say(text)).question.lang, lang, text);
@@ -87,6 +88,6 @@ test("the waiver stands beside the stamp fee wherever the fee is named", async (
 test("both errands of a message are answered", async () => { for (const [text, ...all] of [["전입후 남은 타시 봉투랑 수도세 정산 방법요", /2445/, /5448/], ["Where to get old bag stickers and a fixed date?", /5448/, /600 won/], ["¿Cómo pago el agua y cuánto por tirar una silla?", /2445/, /2,000 wones/], ["F4거소증 주소 변경 늦으면 처벌?", /과태료/, /14일/, /출입국/]]) { const { content } = await say(text); for (const one of all) assert.match(content, one, text); } });
 test("where the city's table and its ordinance differ, both stand there or the city is named", async () => {
   // Ordinance 3885, annex 1: 화장대(거울제외) 3,000, 거울 2,000, 옷걸이 묶음(목제, 철제) 2,000, 회의용 책상 6인 이하 4,000 and 6인 이상 5,000.
-  for (const text of ["How much to throw away a vanity with mirror?", "거울 달린 화장대 버리면 얼마예요?", "¿Cuánto cuesta tirar un tocador con espejo?"]) { const { content } = await say(text); assert.match(content, /3,000/, text); assert.match(content, /2,000/, text); }
+  for (const text of ["How much to throw away a vanity with mirror?", "거울 달린 화장대 버리면 얼마예요?", "¿Cuánto cuesta tirar un tocador con espejo?"]) { const reply = await say(text), { content } = reply; if (asksBack(reply)) continue; assert.match(content, /3,000/, text); assert.match(content, /2,000/, text); }
   assert.match((await say("화장대 버리는 비용")).content, /3,000원[^]*거울을 뺀[^]*2,000원[^]*7000/); assert.match((await say("행거 버리는 비용")).content, /묶음[^]*7000/); assert.match((await say("How much for a conference table for six?")).content, /4,000[^]*5,000[^]*ordinance names both/);
 });

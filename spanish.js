@@ -9,7 +9,7 @@ const BULKY = [
 ];
 const HOURS = "de lunes a viernes de 08:00 a 18:00, cerrado de 12:00 a 13:00, los festivos y el 1 de mayo";
 const HOME = "Entran en tu casa, así que tiene que haber alguien. Los días de recogida dependen de la zona.";
-const WHOLE = "No se llevan aparatos desmontados ni nada que funcione con gas o combustible.";
+const WHOLE = "No se llevan aparatos desmontados ni nada que funcione con gas o combustible. La ciudad no acepta gratis ningún aparato dañado.";
 const INK = "Saca antes la tinta y el tóner de una impresora o fotocopiadora y ciérralos bien.";
 const CENTER = "el centro comunitario de tu barrio (행정복지센터)";
 const BAG = "la bolsa oficial de basura (종량제봉투)";
@@ -54,7 +54,7 @@ export const ITEMS_ES = {
   bedding: { name: "Ropa de cama, cojín o esponja", words: ["manta", "edredon", "cojin", "almohada", "esponja"], steps: [`Ponlo en ${BAG}.`], more: ["Si un edredón no cabe en la bolsa: la lista de precios de la ciudad también tiene la ropa de cama como residuo voluminoso con etiqueta de pago."] },
   furniture: { name: "Muebles", words: ["mueble", "muebles", "sofa", "cama", "colchon", "escritorio", "silla", "mesa", "armario", "ropero", "estanteria", "librero", "comoda", "cama con colchon", "estructura de cama", "somier", "cuna", "colchon de cuna", "cama de piedra", "sofa de piedra", "escritorio de ordenador", "mesa de reuniones", "escritorio infantil con silla", "tocador", "zapatero"], steps: BULKY, more: ["La recogida gratuita, 1599-0903, solo se lleva aparatos eléctricos. No se lleva muebles."] },
   mirror: { name: "Espejo, marco, alfombra o madera", words: ["espejo", "marco", "alfombra", "madera", "andador de bebe"], steps: BULKY },
-  "other-bulky": { name: "Piano, bicicleta, neumático, maleta u otra cosa grande", words: ["puerta de habitacion", "puerta de interior", "bicicleta", "neumatico", "llanta", "maleta", "cochecito", "inodoro", "banera", "tendedero", "perchero", "silla de ruedas", "silla de coche", "silla para coche", "silla de auto", "triciclo", "orinal", "orinal infantil", "acuario", "torre para gatos", "tabla de planchar"], steps: BULKY, more: ["La recogida gratuita, 1599-0903, solo se lleva aparatos eléctricos."] },
+  "other-bulky": { name: "Piano, bicicleta, neumático, maleta u otra cosa grande", words: ["nevera portatil de plastico", "esquis", "puerta de habitacion", "puerta de interior", "bicicleta", "neumatico", "llanta", "maleta", "cochecito", "inodoro", "banera", "tendedero", "perchero", "silla de ruedas", "silla de coche", "silla para coche", "silla de auto", "triciclo", "orinal", "orinal infantil", "acuario", "torre para gatos", "tabla de planchar"], steps: BULKY, more: ["La recogida gratuita, 1599-0903, solo se lleva aparatos eléctricos."] },
   "gas-appliance": { name: "Cocina, horno, estufa o caldera de gas", words: ["cocina de gas", "horno de gas", "estufa de gas", "caldera"], steps: ["Primero cierra el gas y haz que desconecten el aparato.", ...BULKY],
     more: ["La recogida gratuita, 1599-0903, no se lleva nada que funcione con gas o combustible.", "La lista de precios nombra una cocina de gas con horno y una caldera. Por otro aparato de gas la ciudad cobra como por un objeto parecido de ese tamaño: pregunta al 031-8045-7000."] },
   "oil-appliance": { name: "Estufa de queroseno o de combustible", words: ["estufa de queroseno", "queroseno", "estufa de parafina", "estufa de petroleo"], steps: ["Si queda combustible en el depósito, no lo tires. Pregunta antes a la ciudad dónde llevarlo: 031-8045-7000.", ...BULKY],
@@ -82,7 +82,7 @@ export const ITEMS_ES = {
 };
 
 const PROOF = "un documento que muestre que vives allí, como el contrato, una factura de suministros o la confirmación de quien te aloja (숙소제공확인서)";
-const LATE = "Pasado el último día, solo la oficina de inmigración de tu zona (출입국·외국인관서) acepta la declaración, no el centro comunitario.";
+const LATE = "Dentro de ese plazo también puedes declararla en línea en www.hikorea.go.kr. Pasado el último día, solo la oficina de inmigración de tu zona (출입국·외국인관서) acepta la declaración, no el centro comunitario.";
 const LATE_TASK = "Declara tu nueva dirección cuanto antes en la oficina de inmigración de tu zona (관할 출입국·외국인관서). El último día ya ha pasado, así que el centro comunitario y el ayuntamiento ya no aceptan esta declaración.";
 export const TASKS_ES = {
   citizen: "Declara la mudanza en el centro comunitario (행정복지센터) de tu nuevo barrio o en gov.kr. En el centro, lleva tu documento de identidad y los de las demás personas que se mudan. Para tu cónyuge, padres o hijos basta con el tuyo. El formulario lleva firma o sello, tuyo y del cabeza de familia si es otra persona. La página de la ciudad todavía pide el documento del cabeza de familia y sellos, así que si esa persona no puede ir, llama antes al 031-8045-7000. En gov.kr entras con identificación sencilla (간편인증) o certificado (공동인증서). No cuesta nada.",

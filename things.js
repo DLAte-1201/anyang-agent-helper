@@ -28,7 +28,7 @@ const DETERMINER = set("a an the my this that these those one some any empty old
 /** English words that are mostly no thing: "What can I", "book a pickup". */
 const DOUBTFUL = set("can book iron pet milk");
 /** One word for two kinds that leave the house in different ways. */
-const EITHER = { bottle: ["pet-bottle", "glass-bottle"], bottles: ["pet-bottle", "glass-bottle"], botella: ["pet-bottle", "glass-bottle"], botellas: ["pet-bottle", "glass-bottle"], 병: ["pet-bottle", "glass-bottle"], glass: ["glass-bottle", "broken-glass"], vidrio: ["glass-bottle", "broken-glass"], 유리: ["glass-bottle", "broken-glass"] };
+const EITHER = { bottle: ["pet-bottle", "glass-bottle"], bottles: ["pet-bottle", "glass-bottle"], botella: ["pet-bottle", "glass-bottle"], botellas: ["pet-bottle", "glass-bottle"], 병: ["pet-bottle", "glass-bottle"], glass: ["glass-bottle", "broken-glass"], vidrio: ["glass-bottle", "broken-glass"], 유리: ["glass-bottle", "broken-glass"], 아이스박스: ["styrofoam", "plastic cooler"], "ice box": ["styrofoam", "plastic cooler"] };
 export const BROKEN = /\b(?:broken?|broke|shattered|smashed|cracked|rot[oa]s?)\b|깨진|깨졌|깨뜨|조각/;
 
 const NAMES = new Map();
@@ -205,9 +205,17 @@ export function setAside(text, spanish = null) {
   const keys = (fate) => all.filter((one) => fateOf(plain, one) === fate).map((one) => `${one.id} ${one.fee?.en || ""}`);
   return { gone: keys("gone"), part: keys("part") };
 }
+/** The words of a text that stand outside the things it names. */
+export function wordsBeside(text, spanish = null) {
+  const plain = readable(text), es = spanish ?? /[¿¡ñ]|\b(?:como|cuanto|tirar|tiro|el|la|un|una|mi|de)\b/.test(plain); let left = plain;
+  for (const one of [...latin(plain, es), ...korean(plain)].sort((a, b) => b.from - a.from)) { const { from, to } = whereSaid(plain, one); left = `${left.slice(0, from)} ${"\u0001".repeat(Math.max(1, to - from - 1))}${left.slice(to)}`; }
+  return [...left.matchAll(/[\p{L}\p{N}\u0001]+(?:['’][\p{L}]+)?/gu)].map((match) => match[0].replace(/^\u0001+/, "").replace(/\u0001+$/, "")).filter(Boolean);
+}
+/** A message in the one spelling all names are looked for in. */
+const readable = (text) => fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
 /** The things a text names, in its order. Each: id, fee (with sure or the rows to choose from), either (two kinds under one word), count. */
 export function mentions(text, spanish = null) {
-  const plain = fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
+  const plain = readable(text);
   const es = spanish ?? /[¿¡ñ]|\b(?:como|cuanto|tirar|tiro|el|la|un|una|mi|de)\b/.test(plain);
   let all = [...latin(plain, es), ...korean(plain)].filter((one) => !absent(plain, one)).sort((a, b) => a.from - b.from);
   // The rest of a part's name is no thing of its own: the "drawer" of a desk, the "glass" of a shelf.

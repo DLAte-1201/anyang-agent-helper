@@ -10,6 +10,8 @@ const tools = (...names) => names.map((name) => ({ type: "function", function: {
 const FRONT = tools("waste_desk", "moving_desk", "website_plan_route", "website_about_site"), WASTE = tools("website_find_disposal"), MOVING = tools(...ACTIONS.map((one) => `website_${one.name}`).filter((name) => /move|checklist/.test(name)));
 const CLAIM = "Pay 9,999 won within five days at the post office.";
 export const setToday = (date) => { desk.now = () => Date.parse(`${date}T03:00:00Z`); };
+/** The page was not sure and asks for the day or the thing instead of giving a last day, a price or steps. Since the eleventh repair that is as good as the answer. */
+export const asksBack = (reply) => ["moveDay", "signed", "thing"].includes(reply.question?.slot);
 export const empty = () => { desk.tasks = []; desk.move = null; };
 
 /** `thing`: what the careless model looks up. `desks`: which desks it calls. `answer`: yes or no in every dialog. */

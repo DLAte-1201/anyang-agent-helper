@@ -1,5 +1,6 @@
 // The checklist's last days as a calendar file (iCalendar, RFC 5545). Only days the rules set, one all-day entry each.
 // No alarm is put in: nobody asked for one. The visitor's own items stay out, since no rule gives their day.
+import { countedFrom } from "./desk.js";
 import { taskText } from "./plain.js";
 
 const WORDS = {
@@ -37,7 +38,7 @@ export function calendarFile(tasks, status, lang = "en", now = Date.now()) {
   const stamp = new Date(now).toISOString().replace(/[-:]|\.\d+/g, "");
   const events = days.flatMap((task) => {
     const local = taskText(task, status, lang);
-    const about = local ? [local.text, local.due] : [`${task.text}.`, task.note];
+    const about = local ? [local.text, local.due] : [`${task.text}.`, countedFrom(task) && `${words.last}: ${task.due.label}${countedFrom(task)}.`, task.note];
     const pages = [...new Set([task.source, ...(task.more || [])].map((one) => one.url))];
     return ["BEGIN:VEVENT", `UID:${task.id}-${task.due.date}@anyang-agent-helper`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${compact(task.due.date)}`, `DTEND;VALUE=DATE:${compact(dayAfter(task.due.date))}`,
       `SUMMARY:${escape(`${words.last}: ${NAMES[task.id][lang]}`)}`, `DESCRIPTION:${escape([...about, words.note, `${words.source}:`, ...pages].filter(Boolean).join("\n"))}`, "TRANSP:TRANSPARENT", "END:VEVENT"];

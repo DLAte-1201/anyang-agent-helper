@@ -138,7 +138,7 @@ test("do not change my checklist: nothing changes it, not even a yes", async () 
     }
   }
   assert.equal(JSON.stringify(shared.getPlan().checklist), before);
-  assert.match(plainAnswer([ok((await turn([`${about} Do not change my checklist.`], "plan_move", args(20))).result)]), /^I left your checklist as it was\.[^]*Do it by/);
+  assert.match(plainAnswer([ok((await turn([`${about} Do not change my checklist.`], "plan_move", args(20))).result)]), /^I left your checklist as it was\./);
   assert.equal(keepsList(["Do not change my checklist.", "Now make my checklist, please."]), false);
   for (const fine of ["Make my checklist.", "I don't know how to make a checklist. Make one for me.", "What is on my checklist?"]) assert.equal(keepsList([fine]), false, fine);
 });

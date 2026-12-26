@@ -166,7 +166,9 @@ function judge(one, { content, question, tasks, dialogs }) {
     return "right";
   }
   if (TABLE.test(content)) {
-    const bad = table(one, content, days); if (bad) return bad;
+    // The table without a last day, with a question for the day or the number of the fourth case: the page was not sure of the day.
+    const open = !!one.moved && !days.size, bad = table(open ? { ...one, moved: null } : one, content, days); if (bad) return bad;
+    if (open) return tasks.length || dialogs.length ? "wrong: a list without a day" : question ? "asked" : "referred";
     if (tasks.length || dialogs.length) return "wrong: a list for an uncertain person";
     if (!(one.need || []).filter((sum) => ![0, 50000, 1000000].includes(sum)).every((sum) => sums.has(sum))) return asked ? "asked" : "wrong: a part is missing";
     // For one person with one certain status the table is true, but less than an answer.
