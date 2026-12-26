@@ -5,7 +5,7 @@
 import { certainDay } from "./day-gate.js";
 import { buttonOf, chineseOf, isTongue } from "./tongue-speak.js";
 import { TEXTS } from "./tongue-texts.js";
-import { SAY, datesIn, daysNamed, isAnswer, languageOf, visitor } from "./visitor.js";
+import { SAY, datesIn, daysNamed, homeOf, isAnswer, languageOf, visitor } from "./visitor.js";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], DAY = 86_400_000;
 /** Stands for every word that is not known. */
@@ -147,12 +147,16 @@ const KANA = /[\u3040-\u30ff]/u;
 const ZH_SMALL = /[我你您们是的了吗呢吧还这哪什怎么]/gu, ZH_WEAK = /[在有和要会能可给不没未也都已就把做很几请帮从把]/u, ZH_MATTER = /[搬签租住错]|合同|合约|清单|申报|日期|登录|\d ?月 ?\d/u;
 /** Small words of Vietnamese with their marks, and without them those that are neither a name nor Spanish or English. */
 const VI_SMALL = /^(?:tôi|mình|là|của|đã|không|ở|muốn|có|và|vào|ngày|tháng|chưa|được|bị|nhà|này|đó|rồi|hôm|sẽ|vừa|mới|với|tại|nhưng|cũng|vẫn|thuê|ký|chuyển|hợp|phải|cần|người|nếu|thì|để|khai|đang)$/, VI_BARE = /^(?:toi|cua|khong|muon|nha|ngay|chuyen|thue|chua|nguoi|nuoc|hop|roi|duoc|phai|khai|vao|cho|danh|sach|xin|loi|lich|duong|quoc|tich|dan)$/, VI_MORE = /^(?:minh|la|da|o|co|thang|dong|ky|hom|nay|qua|kia|nam|bao|lap|am|that|ra|the|giu|cam|phong|sai|nham|don|den|ngoai|cong|em|ban|mung|tet|ta|\d+)$/;
+/** What a newcomer writes first, as it is typed on a telephone: greetings, I and you, new, come, look for, house, rent, register, address, where, how. */
+const VI_FIRST = /^(?:xin|chao|ad|cho|hoi|ban|bn|toi|minh|em|anh|chi|moi|nguoi|mn|mng|oi|voi|giup|den|qua|sang|tim|kiem|nha|phong|tro|thue|dang|ky|dk|tam|tru|dia|doi|dau|nao|sao|gi|khi|bao|nhieu|cach|lam|lan|hang|ngay|chuyen|khai|nhan|chia|khoa|bo|vut|rac|ghe|muon|biet|chua|khong|ko|dc|duoc|roi|vua|ntn|ai|tau|viet|han|quoc|cua|giay|hop|dong)$/;
 /** A syllable as Vietnamese builds them, without marks. "llamo", "is" and "name" are none. */
 const VI_SYLLABLE = /^(?:ngh?|nh|gh?|gi|kh|ph|qu|th|tr|ch|[bcdhklmnprstvx])?[aeiouy]{1,3}(?:ng|nh|ch|[cmnpt])?$/, NEUTRAL = /^(?:arc|f|visa|anyang|seoul|suwon|gunpo|app|email|ok|won|\d+)$/;
 /** Words that only stand in English or Spanish. "The ARC" is no thẻ ARC beside one of them. */
 const WEST = /^(?:i|my|me|mi|we|he|she|it|a|an|in|on|at|to|have|had|has|move|moves|moved|moving|rent|rents|rented|renting|lease|sign|signed|signing|is|are|was|were|and|with|where|when|what|how|which|who|does|did|will|would|january|february|march|april|may|june|july|august|september|october|november|december|cards?|foreigner|foreign|resident|korean|citizen|make|please|report|apartment|house|need|should|from|for|the|this|that|of|eat|ate|bring|lost|show|live|thanks|yes|room|unit|yesterday|today|tomorrow|sorry|wrong|dates?|soy|es|en|de|y|tengo|mudo|mude|firme|contrato|diciembre|enero|mudanza|cuando|donde|alquiler|vivo|tarjeta|hoy|ayer|el|los|las|una?|con|por|se|llamo|como|comi)$/;
 /** Of these, the ones that are Vietnamese as well: ạ, ý, để, con, mẹ, mì, tớ. In a chat that is Vietnamese already they are read so. */
 const BOTH = /^(?:an?|y|de|con|me|mi|to|he|se|may)$/;
+/** Whether the first message of a chat is a newcomer's: two such words at least, more of them than of words that nobody knows, and no word that is only English or Spanish. */
+const newcomer = (plain) => { const hits = new Set(plain.filter((word) => VI_FIRST.test(word))).size; return hits > 1 && hits > plain.filter((word) => !VI_FIRST.test(word) && !VI_SYLLABLE.test(word)).length && !plain.some((word) => WEST.test(word) && !VI_FIRST.test(word) && !BOTH.test(word) && !/^(?:the|can)$/.test(word)); };
 /**
  * "zh", "vi" or "" for the languages that are read elsewhere, decided by the sentence and not by a letter: a name, a dish or an address in an
  * English, Korean or Spanish chat changes nothing. `west`: the chat runs in one of those three and has not been in one of these two.
@@ -168,7 +172,8 @@ export function tongueOf(text, west = false) {
   const names = new Set(text === text.toUpperCase() ? [] : (text.normalize("NFC").match(/(?<=[\p{L}\d,'’]\s+)\p{Lu}\p{L}*/gu) || []).map((word) => word.toLowerCase()));
   const own = words.filter((word) => !NEUTRAL.test(word)), marked = /[ăđĩũơưẠ-ỹ]/iu.test(text.normalize("NFC")) || own.some((word) => VI_SMALL.test(word) && bare(word) !== word), plain = own.map(bare);
   const strange = own.filter((word, i) => (!VI_SYLLABLE.test(plain[i]) || (word === plain[i] && WEST.test(word) && !(VI_MORE.test(word) && !/^(?:the|that)$/.test(word)))) && !VI_SMALL.test(word)).length;
-  if (marked) { const small = new Set(own.filter((word) => VI_SMALL.test(word) && !names.has(word))).size + new Set(own.filter((word, i) => word === plain[i] && VI_BARE.test(word))).size; return small && own.length > 1 && !(west && names.size === own.length - 1) && (small > strange || own.filter((word, i) => word !== plain[i]).length > 2 * strange) || !west && !strange && own.length > 0 ? "vi" : ""; }
+  if (marked) { const small = new Set(own.filter((word) => VI_SMALL.test(word) && !names.has(word))).size + new Set(own.filter((word, i) => word === plain[i] && VI_BARE.test(word))).size; const firstWords = !west && !names.size && newcomer(plain); return firstWords || small && own.length > 1 && !(west && names.size === own.length - 1) && (small > strange || own.filter((word, i) => word !== plain[i]).length > 2 * strange) || !west && !strange && own.length > 0 && !own.every((word, i) => (i ? names.has(word) : /^\p{Lu}/u.test(text.trim())) && !VI_FIRST.test(plain[i])) ? "vi" : ""; }
+  if (!west && newcomer(plain)) return "vi";
   // Without marks: two of its words at least, one of them no name, and more of them than of the others.
   const sure = new Set(plain.filter((word, i) => VI_BARE.test(word) && !names.has(own[i]))).size, more = new Set(plain.filter((word) => VI_MORE.test(word) && !/^\d/.test(word))).size, foreign = strange + (/\bi am\b/i.test(text) ? 1 : 0) - (/\b(?:co|cam|giu|lam|mat) the\b|\bthat ra\b/.test(plain.join(" ")) ? 1 : 0);
   return sure && sure + more > 1 && sure + more > foreign || !strange && (sure && (own.length > 3 || /\d/.test(text)) || !west && more > 2 && own.length > 3) || /\b(?:co|cam|giu) the (?:arc|f|nguoi)\b/.test(words.map(bare).join(" ")) && !foreign || !strange && /\b(?:am lich|lich am|duong lich|that ra)\b/.test(plain.join(" ")) ? "vi" : "";
@@ -350,8 +355,14 @@ export function fold(messages, today) {
       }
       last = one.parts.map(({ role }) => role).filter(Boolean); talked = true; continue;
     }
-    const read = tongues[i] ? readTongue(text, tongues[i], today, { talked, planned }) : readWest(text, today);
-    if (read.raw) { raw = true; if (tongues[i] || i === messages.length - 1 || !TOPIC.home.test(text)) one.raw = text; continue; }
+    let read = tongues[i] ? readTongue(text, tongues[i], today, { talked, planned }) : readWest(text, today);
+    // A message with a question mark anywhere in it never settles whether the home is rented. What the reader of the live page would take for it is asked with the button.
+    if (/[?？]/.test(text)) {
+      const tells = text.split(/(?<=[.!?？\n])/).some((said) => homeOf([said]) && !ASKS_WEST.test(said.trim().replace(/^¿/, "")));
+      if (tells && read.raw) read = { parts: [], doubts: new Set(), topics: new Set(), lunar: false };
+      if (!read.raw) { const kept = read.parts.filter((part) => part.role !== "home" && (part.role || part.wish || !homeOf([part.text]))); if (tells || kept.length < read.parts.length) read = { ...read, parts: kept, doubts: new Set([...read.doubts, "home"]) }; }
+    }
+    if (read.raw) { raw = true; if (i === messages.length - 1 || !homeOf([text]) && (tongues[i] || !TOPIC.home.test(text))) one.raw = text; continue; }
     one.thanks = read.thanks || one.thanks; const { parts, doubts, topics, lunar } = read, days = Object.keys({ ...known, ...open }).filter((role) => role !== "home"), roles = new Set(), told = parts.filter((part) => part.role);
     const both = () => [...new Set([...days, ...[...topics].filter((role) => role !== "home")])];
     // "On the 18th I signed for a parcel": the day of the move, told for another matter, is in doubt as well.
