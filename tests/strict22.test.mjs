@@ -16,6 +16,9 @@ test("his chats: a birthday as the reason for a lunar day, and two contracts in 
     assert.deepEqual((await pressed([...t.base, t.plan, ...says, t.plan], { sign: "" })).saved, ["2026-12-17", ""], says.join(" >> "));
   }
 });
+test("the question stands in the language of the sentence that was in doubt", async () => {
+  for (const [say, lang] of [["No he firmado el contrato todavía.", "es"], ["계약은 아직 안 했어요", "ko"], ["I have not signed the contract yet.", "en"]]) assert.equal((await run("我是韩国人", "我租房", say)).question?.lang, lang, say);
+});
 test("the buttons decide: not renting takes the lease tasks out, another day of the move goes into the list", async () => {
   const t = T.zh, no = await pressed([...t.base, "我不租房", t.plan], { home: "owns", move: "2026-12-17", sign: "" }); assert.deepEqual([...no.saved, no.renting], ["2026-12-17", "", false]); assert.ok(!desk.tasks.some((task) => /^plan-lease/.test(task.id)));
   const day = await run(...t.base, "说错了，是12月18号搬的", t.plan); assert.deepEqual(dayButtons(day), ["I move on Thursday, December 17, 2026.", "I move on Friday, December 18, 2026."]); assert.deepEqual((await pressed([...t.base, "说错了，是12月18号搬的", t.plan], { move: "2026-12-18" })).saved, ["2026-12-18", "2026-12-02"]);
