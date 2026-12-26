@@ -341,7 +341,7 @@ export function fold(messages, today) {
     if (bareDay.length && waits.length) for (const role of waits) dispute(role, open[role].lunar, bareDay.map((part) => isoOf(part.text)));
     for (const part of parts) {
       if (part.role && (roles.has(part.role) || part.role === "day" && waits.length)) continue;
-      if (part.role === "day") { const role = { moveDay: "move", signed: "sign" }[visitor.dayAnswers.get(i)] || "move"; known[role] = { value: isoOf(part.text), text: SAY[role === "move" ? "moveDay" : "signed"](isoOf(part.text), "en") }; }
+      if (part.role === "day") { const role = { moveDay: "move", signed: "sign" }[visitor.dayAnswers.get(i)] || "move"; const date = isoOf(part.text); if (date) known[role] = { value: date, text: SAY[role === "move" ? "moveDay" : "signed"](date, "en") }; }
       else if (part.role) { const value = part.role === "home" ? (/not|않|No /.test(part.text) ? "owns" : "rents") : isoOf(part.text) || known[part.role]?.value || ""; settle(part.role, value, value && part.role !== "home" && !isoOf(part.text) ? known[part.role].text : part.text); }
       one.parts.push(part);
     }

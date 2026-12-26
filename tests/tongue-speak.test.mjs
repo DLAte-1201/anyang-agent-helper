@@ -56,3 +56,8 @@ test("the page's own sentences on status and home are understood when they are t
     assert.equal(read(join("B.status.1", "B.home.2", "J.make")), "I am a Korean citizen. Make my checklist."); assert.match(read(join("B.status.3", "J.make")), /^I have an F-4 card\. Make my checklist\.$/);
   }
 });
+
+test("the window that replaces a list: a task inside a line is put into the reader's language whole, with its days", () => {
+  const tasks = ["Report your new address at the community center, the district office (구청) or city hall of the new address, or at its immigration office, by Mon, Jan 4, 2027, counted from your moving day, Sun, Dec 20, 2026", "Report the lease (주택임대차신고) if the deposit is over 60 million won or the monthly rent over 300,000 won, by Mon, Jan 4, 2027, counted from the day you signed, Fri, Dec 4, 2026", "Get the fixed-date stamp (확정일자) on your lease"];
+  for (const tongue of ["zh-Hans", "zh-Hant", "vi"]) for (const task of tasks) for (const lead of ["Goes", "Comes"]) { const text = into(`${lead}: ${task}`, tongue, undefined, OWN_TEXTS), alone = into(task, tongue, undefined, OWN_TEXTS); assert.ok(text.endsWith(alone), text); assert.doesNotMatch(text, /undefined|[\ue000-\uf8ff]|Goes|Comes|Report|Get /); }
+});

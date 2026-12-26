@@ -25,34 +25,34 @@ function patterns(texts, groups) {
 }
 /** Fragments that mean something only inside a sentence or as the whole of a label. */
 const INNER = /^(?:A\.ask\.|H\.(?:citizen|foreigner|overseas|renting|notRenting)$)/;
-function filled(one, match, tongue, texts) {
+function filled(one, match, tongue, texts, depth) {
   let text = texts[one.key][PLACE[tongue]]; if (!text) return null;
-  one.slots.forEach((slot, i) => { const value = match[i + 1]; text = text.replace(`{${slot}}`, () => (SLOT[slot] === DATE ? dayIn(value, tongue) : SLOT[slot] ? value : parts(value, tongue, texts))); });
+  one.slots.forEach((slot, i) => { const value = match[i + 1]; text = text.replace(`{${slot}}`, () => (SLOT[slot] === DATE ? dayIn(value, tongue) : SLOT[slot] ? value : parts(value, tongue, texts, depth))); });
   return text;
 }
 /** What stands in {what}, {task} or {status}: a list of our own fragments, each looked up on its own. */
-function parts(value, tongue, texts) {
+function parts(value, tongue, texts, depth) {
   const key = Object.keys(texts).find((one) => texts[one][0] === value); if (key && texts[key][PLACE[tongue]]) return texts[key][PLACE[tongue]];
-  if (value.includes(", and ")) return value.split(", and ").map((one) => parts(one, tongue, texts)).join(texts["A.ask.and"]?.[PLACE[tongue]] || ", and ");
-  return into(value, tongue, "ABCDEFGHIJK", texts);
+  if (value.includes(", and ")) return value.split(", and ").map((one) => parts(one, tongue, texts, depth)).join(texts["A.ask.and"]?.[PLACE[tongue]] || ", and ");
+  return into(value, tongue, "ABCDEFGHIJK", texts, depth + 1);
 }
-/** One text of the page in the reader's language. `groups`: whose sentences may stand in it. */
-export function into(text, tongue, groups = "ABCDEFGHIJK", texts = TEXTS) {
+/** One text of the page in the reader's language. `groups`: whose sentences may stand in it. `depth`: a sentence inside another one has marks of its own for what is done. */
+export function into(text, tongue, groups = "ABCDEFGHIJK", texts = TEXTS, depth = 0) {
   if (!PLACE[tongue] || !text) return text;
   // "Made for: Moving day: …; You are …; Lease signed on: …": three lines of the window in one.
   if (text.startsWith("Made for: ") && texts["K.clear.madeFor"]?.[PLACE[tongue]]) return texts["K.clear.madeFor"][PLACE[tongue]] + text.slice(10).split("; ").map((one) => into(one, tongue, groups, texts)).join(tongue === "vi" ? "; " : "；");
-  const kept = [], keep = (value) => `\uE000${kept.push(value) - 1}\uE001`;
+  const [begin, end] = [0, 1].map((one) => String.fromCharCode(0xe000 + 2 * depth + one)), marked = new RegExp(`${begin}(\\d+)${end}`, "g"), kept = [], keep = (value) => `${begin}${kept.push(value) - 1}${end}`;
   const whole = Object.keys(texts).find((key) => texts[key][0].trim() === text.trim() && groups.includes(key[0])); if (whole && texts[whole][PLACE[tongue]]) return texts[whole][PLACE[tongue]];
   let left = text;
   for (const one of patterns(texts, groups)) {
     if (INNER.test(one.key) || /^[IJ]/.test(one.key)) continue;
     left = left.replace(new RegExp(`${one.begins ? "(?<![\\w])" : ""}${one.source}${one.open}${one.ends ? "(?!\\w)" : ""}`, "gm"), (...match) => {
-      const value = filled(one, match, tongue, texts); if (value === null) return match[0];
+      const value = filled(one, match, tongue, texts, depth); if (value === null) return match[0];
       return keep(value + (one.open && match[one.slots.length + 1] ? (tongue === "vi" ? "." : "。") : ""));
     });
   }
   if (texts["C.sources"]?.[PLACE[tongue]]) left = left.replace(/^Source:/gm, () => keep(texts["C.sources"][PLACE[tongue]]));
-  while (/\uE000/.test(left)) left = left.replace(/\uE000(\d+)\uE001/g, (all, at) => kept[at]);
+  while (left.includes(begin)) left = left.replace(marked, (all, at) => kept[at]);
   // A weekday is written small inside a Vietnamese sentence and large where one begins.
   if (tongue === "vi") left = left.replace(/(^|[.!?:]\s+|\n)(chủ nhật|thứ (?:hai|ba|tư|năm|sáu|bảy))(?=, ngày)/g, (all, lead, day) => (/:\s+$/.test(lead) ? all : lead + day[0].toUpperCase() + day.slice(1)));
   return tongue === "vi" ? left : left.replace(/([。！？：]) +(?=[^\s\x00-\x7f*])/g, "$1");

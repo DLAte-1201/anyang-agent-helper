@@ -11,7 +11,7 @@ export const run = async (...turns) => { setToday("2026-12-26"); empty(); const 
 /** The same chat, and then the buttons of the page for as long as it asks. `sign`: "" presses "not signed yet". */
 export const pressed = async (turns, { home = "rents", move, sign }) => {
   setToday("2026-12-26"); empty(); const chat = [...turns], asked = []; let reply = await play(chat);
-  while (asked.length < 4 && ["home", "moveDay", "signed"].includes(reply.question?.slot)) { const { slot } = reply.question; asked.push(slot); chat.push(slot === "home" ? SAY.home.en[home === "rents" ? 0 : 1] : slot === "moveDay" ? SAY.moveDay(move, "en") : sign ? SAY.signed(sign, "en") : "I have not signed the lease yet."); reply = await goOn(chat); }
+  while (asked.length < 4 && ["home", "moveDay", "signed"].includes(reply.question?.slot)) { const { slot } = reply.question; asked.push(slot); chat.push(slot === "home" ? SAY.home.en[home === "rents" ? 0 : 1] : slot === "moveDay" ? SAY.moveDay(move, "en") : sign ? SAY.signed(sign, "en") : "I have not signed the lease yet."); visitor.question = null; visitor.sent = slot; reply = await goOn(chat); }
   return { ...reply, asked, chat, saved: [desk.move?.date.date || "", desk.move?.signed || ""], renting: desk.move?.renting };
 };
 /** The buttons of a question that carry a day. */

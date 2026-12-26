@@ -83,7 +83,7 @@ function showQuestion(box) {
   old?.remove();
   if (!wanted || (!wanted.options.length && !SAY[wanted.slot]?.call)) return;
   const row = Object.assign(document.createElement("div"), { className: "choices starters", question: wanted }), { lang = "en", tongue = "" } = wanted;
-  const answer = (text) => { visitor.question = null; visitor.sent = true; row.remove(); send(text); };
+  const answer = (text) => { visitor.question = null; visitor.sent = wanted.slot; row.remove(); send(text); };
   for (const text of wanted.options) { const button = Object.assign(document.createElement("button"), { type: "button", textContent: buttonIn(text, tongue) }); button.addEventListener("click", () => answer(button.textContent)); row.append(button); }
   if (typeof SAY[wanted.slot] === "function") {
     const [name, go] = PICK_DAY[lang].map((one) => into(one, tongue, "B")), label = Object.assign(document.createElement("label"), { textContent: `${name} ` }), day = Object.assign(document.createElement("input"), { type: "date" });

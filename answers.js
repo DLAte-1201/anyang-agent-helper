@@ -80,7 +80,7 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     if (begins) turn = { facts: [], usedUp: "" };
     const typed = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
     // A chat with Chinese or Vietnamese in it is read by tongues.js first. Any other goes to the readers as it was typed.
-    const mixed = hasTongue(typed); if (mixed && begins && typed.length > 1 && visitor.question) visitor.dayAsked.set(typed.length - 1, visitor.question.slot);
+    const mixed = hasTongue(typed); const answered = visitor.question?.slot || visitor.sent; if (mixed && begins && typed.length > 1 && answered) visitor.dayAsked.set(typed.length - 1, answered);
     const heardAs = mixed ? fold(typed, today()) : null; visitor.messages = heardAs ? heardAs.messages : typed; visitor.tongue = answerTongue(typed);
     if (heardAs && (heardAs.open.sign || heardAs.unsigned || heardAs.pressed === "sign")) visitor.yearAnswers.clear();
     if (begins) {
