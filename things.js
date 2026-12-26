@@ -22,7 +22,7 @@ const K_TAIL = /^(?:들|을|를|이|가|은|는|도|의|와|과|랑|이랑|하�
 const KIND = /^(?:queen|king|super|folding|electric|gaming|퀸|킹|슈퍼싱글|접이식|전동|전기)/;
 /** What can follow a thing's name in English or Korean without making it another thing: a "toilet seat" is no toilet. */
 const AFTER = set("died picked removal price costs disposal pickup collection sticker label stickers labels today tomorrow asap thanks pls plz total each only thrown trash garbage waste bulky tall inch inches one ones broke broken shattered is was then now gone free w wide big go goes going gets that thats which who near until while because its has cost costs");
-const K_AFTER = /^(?:유료|통째|통으로|분해|딱지|폐가전|포함|버|처리|폐기|배출|내놓|내다|내버|수거|얼마|가격|값|비용|수수료|요금|스티커|어떻|어디|언제|하나|둘|셋|\d|한|두|세|네|다섯|큰|작은|좀|지금|오늘|내일|같은|등|및|그리고|무료|공짜|안양|이거|이걸|어케|싱글|더블|[일이삼사오]인|돈|은|는|요$|그냥|혹시|신청|안 ?쓰|안$|각각|종량제|음쓰|폐지|모은|높이|어른|직접|실내기|일반|넣|[일이삼사오육칠][단]|딱|이사|미리|갈|모양|껍질|껍데기|라벨|테이프|분리|재활용|음식물|양문|폭|바퀴|스티카|묶|어찌|멀쩡|정상|부품|빼|떼|씻|말려|헹|들어|넣|신청|있|없|고장|깨|망가|부서|무상|신고|때문|사이즈|총|전부|모두|다 |다$|총|대형|짜리|방문|필요|때)/;
+const K_AFTER = /^(?:유료|몇|업라이트|그랜드|전자$|성인|어른|통째|통으로|분해|딱지|폐가전|포함|버|처리|폐기|배출|내놓|내다|내버|수거|얼마|가격|값|비용|수수료|요금|스티커|어떻|어디|언제|하나|둘|셋|\d|한|두|세|네|다섯|큰|작은|좀|지금|오늘|내일|같은|등|및|그리고|무료|공짜|안양|이거|이걸|어케|싱글|더블|[일이삼사오]인|돈|은|는|요$|그냥|혹시|신청|안 ?쓰|안$|각각|종량제|음쓰|폐지|모은|높이|어른|직접|실내기|일반|넣|[일이삼사오육칠][단]|딱|이사|미리|갈|모양|껍질|껍데기|라벨|테이프|분리|재활용|음식물|양문|폭|바퀴|스티카|묶|어찌|멀쩡|정상|부품|빼|떼|씻|말려|헹|들어|넣|신청|있|없|고장|깨|망가|부서|무상|신고|때문|사이즈|총|전부|모두|다 |다$|총|대형|짜리|방문|필요|때)/;
 const BRANDLESS = set("milk juice soymilk metal steel few several many just only inch other desk table floor standing portable cordless pizza delivery moving parcel shipping soda beer wine soju juice soy orange coca cola pepsi samsung lg hp dell apple android gaming office aa aaa lithium alkaline rechargeable chicken pork beef fish egg clam oyster banana apple winter summer kids child children men women school sports christmas butane camping insecticide mosquito hair bug spray wall leftover instant drip stand ceiling usb smart dishwasher robot stick upright handheld mobile cell home laser inkjet color colour photo");
 const DETERMINER = set("a an the my this that these those one some any empty old used dead broken beer drink drinks beverage food tin soda cola soup tuna metal aluminium aluminum mi un una");
 /** English words that are mostly no thing: "What can I", "book a pickup". */
@@ -48,13 +48,16 @@ const like = (a, b) => !CHAIRS.test(a) && !CHAIRS.test(b) && (isHangul(a) ? isHa
 const alike = (fee) => [fee, ...FEES.filter((one) => one !== fee && (PAIRS.some((pair) => pair.includes(one.en) && pair.includes(fee.en)) || one.words.some((a) => fee.words.some((b) => like(a, b)))))].slice(0, 6);
 const FOR_CHILDREN = /child|crib|tricycle|baby|stroller|car seat/;
 
+/** Kinds the city's row covers with "모든규격", all sizes: a folding chair is a chair and costs the same. */
+const ANY_KIND = { chair: /^(?:회전|접이식|접는|플라스틱|철제|사무|사무용|사무실|컴퓨터|학생|학생용|일반|회의용?|folding|swivel|plastic|metal|office|plegable|giratoria|plastico|metalica|oficina)$/, bicycle: /^(?:성인|성인용|어른|접이식|접는|일반|산악|로드|folding|mountain|road|adult|plegable|adulto)$/ };
+export const kindOf = (word, things) => things.some((one) => ANY_KIND[one.fee?.lines[0].en]?.test(word));
 /** The rows to choose from when a later message changes the thing. */
 export const doubtful = (fee) => ({ sure: false, lines: alike(FEES.find((one) => one.en === fee.en)) });
 /** The city's rows for a thing: { sure } with its own rows, or { sure: false } with the rows to choose from. */
 function priced({ fee, rest, phrase }) {
   if (!fee) return null;
   const own = new Set(fold(tidy([...fee.words, fee.en, fee.es, ...fee.rows.flat()].join(" "))).split(" "));
-  const doubt = rest.filter((word) => !own.has(word) && !(CHILD.test(word) && FOR_CHILDREN.test(fee.en)));
+  const doubt = rest.filter((word) => !own.has(word) && !ANY_KIND[fee.en]?.test(word) && !(CHILD.test(word) && FOR_CHILDREN.test(fee.en)));
   const seats = /(\d+|one|two|three|four|five|six|seven|eight|dos|tres|cuatro|cinco|seis)[ -]?(?:인용|인|seat|seater|person|people|plazas?|personas?)(?![a-z])/.exec(phrase)?.[1], size = /(\d+(?: \d+)?) ?(cm|센티|m)(?![a-z])/.exec(phrase);
   const outside = (fee.most && seats && (Number(seats) || NUMBERS[seats]) > fee.most) || (fee.least && size && Number(size[1].replace(" ", ".")) * (size[2] === "m" ? 100 : 1) < fee.least);
   return doubt.length || outside ? { sure: false, lines: alike(fee) } : { sure: true, lines: [fee] };
@@ -149,11 +152,13 @@ function korean(text) {
       from = k - 1;
     }
     const next = `${words[i + n]?.word || ""}${joined(i + n + 1) ? words[i + n + 1].word : ""}`, number = /^(\d{1,3}|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네)(?:대|개)/.exec(`${tail.replace(/^[을를이가은는도]/, "")}${joined(i + n) ? next : ""}`)?.[1] || (from < i && words.slice(from, i).map((each) => each.word).find((each) => Number(each) || NUMBERS[each]));
-    const after = !tail && joined(i + n) ? words[i + n].word : "", vague = !!after && !K_AFTER.test(after) && !KIND.test(after) && !K_PLAIN.test(after) && !K_NAMES.some((name) => name.length > 1 && after.startsWith(name));
+    const after = !tail && joined(i + n) ? words[i + n].word : "", vague = !!after && !K_AFTER.test(after) && !(one.id === "pet-bottle" && /^뚜껑(?!만)/.test(after)) && !(one.id === "cardboard" && /^(?:송장|테이프)/.test(after) && /떼|제거/.test(text)) && !KIND.test(after) && !K_PLAIN.test(after) && !K_NAMES.some((name) => name.length > 1 && after.startsWith(name));
     if (KIND.test(after)) rest.push(after);
     // "플라스틱 의자" is a chair: a material before a name is no thing of its own.
     const before = found.at(-1);
     if (before && !before.tail && before.last === i - 1 && joined(i) && ["plastic-container", "glass-bottle", "broken-glass", "scrap-metal", "mirror", "other-bulky"].includes(before.id) && /^(?:플라스틱|유리|나무|목재|고철|철사|자전거)$/.test(before.said)) { found.pop(); rest.push(before.said); }
+    // "택배 상자": two words for the one thing.
+    else if (before && !before.tail && before.last === i - 1 && joined(i) && before.id === one.id && !before.fee && !one.fee) found.pop();
     // "소파 쿠션", "피아노 의자": two bare names side by side are a list or one thing. The first is asked about.
     else if (before && !before.tail && before.last === i - 1 && joined(i)) { before.vague = true; if (one.fee) rest.push(before.said); }
     found.push({ ...one, tail, last: i + n - 1, vague, said: one.name, rest, count: Number(number) || NUMBERS[number] || null, from: words[from].from, to: words[i + n - 1].to, phrase: text.slice(words[from].from, words[joined(i + n) && K_PLAIN.test(words[i + n].word) ? i + n : i + n - 1].to) });
@@ -184,6 +189,8 @@ const PIECE_KO = /^(?:의)? ?(?:모터|문짝|문|날개|호스|선반|서랍|�
 /** "" for a thing the message wants to be rid of as a whole, "gone" for one it rejects or no longer has, "part" for a piece of one. */
 export function fateOf(plain, one) {
   const spot = whereSaid(plain, one), at = spot.from, lead = plain.slice(0, at), clause = lead.slice(Math.max(...[".", "?", "!", ";", ",", "\n"].map((mark) => lead.lastIndexOf(mark))) + 1), tail = plain.slice(spot.to).split(/[.?!;\n]/)[0];
+  // The cap of a bottle is part of its own entry.
+  if (one.id === "pet-bottle" && /^ ?뚜껑(?!만)/.test(tail)) return "";
   if (PIECE_KO.test(tail)) return "part";
   // "냉장고 문짝은 떼서 버렸고": the part is gone, the thing is still there and no longer whole.
   if (/^(?:의)? ?(?:모터|부품|기판|냉각기|컴프레서|드럼|문짝|문|날개|호스|선반|서랍|다리|바퀴|뚜껑|유리)\S{0,3} ?[^.?!]{0,8}(?:빼|뺐|떼|뗐|뗀|버렸|버린|팔았|없)/.test(tail)) return "";
@@ -221,7 +228,7 @@ export const GLASS_TOP = /(?:깨진 ?|깨져버린 ?)?유리 ?식탁 ?(?:의 ?)?
 const WHOLE_SAID = /(?:부품|모터|냉각기|컴프레서|문짝)(?:은|는|도|을|를|이|가)? ?(?:하나도 |전혀 |아직 )?(?:안 ?(?:뺐|뺀|빼|뗐|뗀|떼|빠졌|빠진)|(?:빼|떼|빠지)지 ?(?:않|안))[가-힣]*|(?:분해|훼손|파손)(?:은|는|도|를)? ?(?:안 ?(?:했|한|됐|된|되)|(?:하|되)지 ?않|없)[가-힣]*|\b(?:no|without(?: any)?) (?:missing parts|parts missing|damage)\b|\bnot (?:damaged|dismantled|disassembled|taken apart)\b|\bnothing (?:is )?missing\b/giu;
 export const withoutWhole = (text) => String(text).replace(WHOLE_SAID, (hit) => " ".repeat(hit.length));
 /** A message in the one spelling all names are looked for in. */
-const readable = (text) => fold(withoutWhole(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/어프라이트/g, "업라이트").replace(GLASS_TOP, "식탁유리").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
+const readable = (text) => fold(withoutWhole(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/어프라이트/g, "업라이트").replace(GLASS_TOP, "식탁유리").replace(/옷걸이 ?행거|행거 ?옷걸이/g, "행거").replace(/(?<![가-힣])작은 ?가전/g, "소형가전").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
 /** The things a text names, in its order. Each: id, fee (with sure or the rows to choose from), either (two kinds under one word), count. */
 export function mentions(text, spanish = null) {
   const plain = readable(text);

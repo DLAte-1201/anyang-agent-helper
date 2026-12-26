@@ -1,0 +1,100 @@
+p	D=2026-12-19/14 D=2026-12-19/15	12월 19일에 이사했어요 전입신고 언제까지 하면 돼요
+p	D=2026-12-25/14 D=2026-12-25/15	어제 안양으로 이사 왔어요 전입신고 기한 알려주세요
+p	D=2026-12-26/14 D=2026-12-26/15	오늘 호계동으로 이사했는데 전입신고 마감이 언제예요
+p	D=2026-12-10/14 D=2026-12-10/15	12월 10일에 만안구로 이사했어요 신고 기한이 언제까지인가요
+p	D=2027-01-05/14 D=2027-01-05/15	1월 5일에 이사해요 전입신고 며칠까지예요
+p	D=2026-12-17/14 D=2026-12-17/15	I moved to Anyang on December 17. When is the deadline to report it?
+p	D=2026-12-25/14 D=2026-12-25/15	I moved yesterday. By when must I report my move?
+p	D=2026-12-16/14 D=2026-12-16/15	Me mudé el 16 de diciembre. ¿Hasta cuándo tengo que declararlo?
+p	D=2026-12-03/14 D=2026-12-03/15	12월 3일에 이사 왔는데 전입신고 늦었나요
+p	D=2026-12-27/14 D=2026-12-27/15	내일 이사해요 전입신고는 언제까지죠
+-	QM	12월 20일쯤 이사했어요 전입신고 언제까지
+-	D=2026-12-18/14	한국인 12월 20일 이틀 전에 이사했어요 전입신고 언제까지
+p	$2000	식탁의자 두 개 버리는데 얼마예요
+p	$2000	사무용 의자 버리는 값 얼마죠
+p	$2000	접이식 의자 하나 폐기 비용
+p	$2000	플라스틱 의자 버리면 얼마예요
+p	$2000	나무 의자 한 개 스티커 얼마
+p	$2000	학생용 의자 버리는 가격
+p	$2000	회전의자 버리려고요 얼마예요
+p	$4000	성인 자전거 버리는 값
+p	$4000	아동용 자전거 버리는데 얼마예요
+p	$4000	접이식 자전거 폐기 수수료
+p	$10000	업라이트 피아노 버리는 비용
+p	$2000	행거 하나 버리려면 얼마예요
+p	$4000	전기장판 버리는 스티커 얼마예요
+p	$4000	전기장판 2인용 유료로 버리면 얼마
+p	$2000	How much to throw away an office chair?
+p	$2000	How much is it to get rid of a folding chair?
+p	$4000	How much does it cost to dispose of a kid's bicycle?
+p	$2000	¿Cuánto cuesta tirar una silla plegable?
+p	$2000	¿Cuánto cuesta tirar una silla de oficina?
+p	$2000	How much for a plastic chair?
+-	PU	안마의자 버리려고요 얼마예요
+-	$4000	휠체어 버리는 값
+-	NT	의자 다리만 버려요 얼마예요
+-	T:031-8045-7000	부러진 접이식 의자 버리는 값
+-	$2000 $3000 $4000	소파 버리는 값 얼마예요
+p	T:마대	깨진 접시는 어디에 버려요
+p	T:마대	깨진 머그컵 어떻게 버리나요
+p	T:마대	사기그릇 버리는 방법
+p	T:마대	유리컵 깨졌는데 어디다 버려요
+p	T:뚜껑	페트병 뚜껑 떼고 버려야 하나요
+p	T:뚜껑	페트병 뚜껑은 어디에 버려요
+p	T:뚜껑	생수병 뚜껑 닫고 버려요?
+p	T:테이프	택배박스 테이프 떼야 해요?
+p	T:테이프	택배 상자 송장 떼고 버리나요
+p	T:약국	먹다 남은 약 어디에 버려요
+p	T:약국	유통기한 지난 약 버리는 곳
+p	T:약국	폐의약품 수거함 어디 있어요
+p	T:\bcaps?\b	Do I take the cap off a plastic bottle?
+p	T:\btape\b	Should I remove the tape from a cardboard box?
+p	T:\bsack\b	Where do I throw away a broken plate?
+p	T:pharmac	Where do I take expired medicine?
+p	T:farmacia	¿Dónde tiro medicamentos caducados?
+p	T:불연성	¿Dónde tiro un plato roto?
+-	T:031-8045-7000	형광등 어디 버려요
+p	T:5개	소형가전 몇 개 모아야 방문 수거해요
+p	T:5개	작은 가전 하나도 가지러 오나요
+p	T:five	How many small appliances do I need for a pickup?
+p	T:key=4993	종량제봉투 어디서 팔아요
+p	T:key=4993	쓰레기봉투 파는 곳 알려주세요
+p	T:key=4993	Where can I buy city trash bags?
+p	T:key=4993	¿Dónde compro bolsas de basura oficiales?
+p	T:031-8045-7000	대형폐기물 신청한 거 취소되나요
+p	T:031-8045-7000	대형폐기물 스티커 환불 가능해요
+-	T:031-8045-7000	쓰레기 몇 시부터 내놓을 수 있어요
+-	T:031-8045-7000	재활용품 토요일에 내놔도 돼요
+p	T:위임	전입신고 대리인이 해도 되나요
+p	T:배우자[^\n]*위임|위임[^\n]*배우자	남편 대신 전입신고 가능한가요
+p	T:위임	친구가 대신 전입신고 해줄 수 있어요
+p	T:proxy|on your behalf|authori[sz]	Can someone else file my move report for me?
+p	T:미성년	미성년자 혼자 전입신고 온라인으로 되나요
+p	T:미성년	고등학생 아이만 전입하는데 인터넷 신고 되나요
+p	T:정부24[^]*주민등록증|주민등록증[^]*정부24	주민등록증 잃어버렸는데 분실신고 어디서 해요
+p	T:주민등록증[^]*재발급	민증 분실했어요 재발급 어떻게
+p	T:gov\.kr|Government24	I lost my Korean ID card. Where do I report it?
+p	T:1345	외국인등록증 분실했어요 어떻게 해요
+p	T:재등록	주민등록 말소됐는데 재등록 서류 뭐예요
+p	T:재등록	거주불명 등록 됐는데 다시 전입하려면
+p	T:나눠|나누어|종류별	이사하면서 나온 쓰레기 한꺼번에 버리고 싶어요
+p	T:나눠|나누어|종류별	이사 폐기물 한 번에 버리는 법
+p	T:나눠|나누어|종류별	이사 쓰레기 어떻게 버려요
+p	T:\bsort|\bseparate|by kind	How do I throw away all my moving rubbish at once?
+-	T20	전입신고 언제까지 || 12월 20일이요 || 종량제봉투 가격
+-	T:5 L 150원	전입신고 언제까지예요 || 어제요 || 음식물봉투 5리터 얼마
+-	D=2026-12-24/14	한국인 전입신고 언제까지 || 어제요 || 아니 그 전날
+-	D=2026-12-21/14	한국인 전입신고 언제까지 || 12월 20일이요 || 아니 21일이요
+-	D=2026-12-19/14	한국인 12월 18일에 이사했어요 전입신고 기한 || 아니 그 다음날이요
+-	D=2026-12-08/30	월세 계약 12월 5일에 했어요 임대차신고 언제까지 || 전입신고는요 || 아니 계약은 12월 8일이었어요 임대차 신고 마감은요
+-	$2000	소파 버리는 값 || 아니 의자요
+-	C F	소파 버리는 값 || 전입신고는 언제까지 해요
+-	$2000	전입신고 언제까지 || 의자 버리는 값
+-	T20	전입신고 언제까지 || 오늘요 || 쓰레기봉투 가격 || 20리터
+-	T20	When must I report my move? || December 20 || How much are trash bags?
+-	D=2026-12-24/14	I'm Korean. When must I report my move? || I moved yesterday || No, the day before
+-	$2000	책상 버리려고요 || 아니 책상의자 하나요
+-	T20	¿Cuándo declaro la mudanza? || Ayer || ¿Cuánto cuestan las bolsas de basura?
+-	D=2026-12-20/14	거소증 있어요 12월 20일에 이사했어요 신고 언제까지
+p	W	수도요금 이사정산 번호 알려주세요
+-	PU	소형가전 다섯 개 있는데 방문 수거 돼요

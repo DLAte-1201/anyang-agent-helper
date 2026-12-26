@@ -47,9 +47,11 @@ export function saysNo(text, open = false) {
   // "아니 의자요", "no, the desk", "아니 3리터요": with a thing, a size or a place behind it the no corrects, it does not take back.
   const rest = text.replace(NO_FIRST, " ");
   if (NO_LAST.test(text) && setAside(text).gone.length) return false;
-  if (NO_FIRST.test(text) && !TAKES_BACK.test(rest) && !KEEP.test(text) && (mentions(rest).length || setAside(rest).gone.length || cityIn(rest) || namesHome(rest) || strangePlace(rest) || /\d ?(?:인용|리터|센티|인|일|월|cm|l)(?![a-z])|\bthe \d{1,2}(?:st|nd|rd|th)\b|\bel \d{1,2}\b|\b(?:both|single|double|seat)/i.test(rest))) return false;
+  if (NO_FIRST.test(text) && !TAKES_BACK.test(rest) && !KEEP.test(text) && (OTHER_DAY.test(rest) || mentions(rest).length || setAside(rest).gone.length || cityIn(rest) || namesHome(rest) || strangePlace(rest) || /\d ?(?:인용|리터|센티|인|일|월|cm|l)(?![a-z])|\bthe \d{1,2}(?:st|nd|rd|th)\b|\bel \d{1,2}\b|\b(?:both|single|double|seat)/i.test(rest))) return false;
   return !open || (open === "but" && BUT.test(text)) || TAKES_BACK.test(text) || !tellsDetail(text.replace(NO_FIRST, " "), 0);
 }
+/** "아니 그 전날", "no, the day before": the day is put right, nothing is taken back. */
+const OTHER_DAY = /^[\s,.!]*(?:(?:그|바로) ?)?(?:전 ?날|다음 ?날|이틀|사흘|나흘|하루)|^[\s,.!]*(?:it was )?(?:the|a) day (?:before|after)|^[\s,.!]*(?:fue )?(?:el|un) día (?:antes|después|anterior|siguiente)/iu;
 /** With no wish for the list before it, "no, I have an ARC" corrects a detail and takes nothing back. */
 function typedNo() {
   const texts = visitor.messages || []; if (!texts.length) return false;
@@ -569,8 +571,11 @@ const FIXED = new Set(Object.values(SAY).flatMap((one) => (typeof one === "funct
 export const isAnswer = (text, asked = true) => FIXED.has(text.trim()) || ["en", "ko", "es"].some((lang) => [SAY.moveDay, SAY.signed].some((say) => new RegExp(`^${say("2027-01-01", lang).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/2027|January|enero|Friday|금요일|viernes|(?<!\d)1(?!\d)/g, "[\\p{L}\\d]+")}$`, "u").test(text.trim())))
   || (asked && !CLEARS.test(text) && !/일정|목록|취소|보여|\b(?:show|list)\b/i.test(text) && text.split(/\s+/).length <= 12 && !/[?？]|\b(?:how|what|when|where|make(?! (?:that|it)\b)|add|delete)\b|어떻게|언제|얼마|어디|추가|만들|신고(?:는|도)요|\b(?:cómo|cuándo|cuánto|dónde|haz|añade)\b/iu.test(text) && !mentions(text).length);
 
+/** An errand of its own, said openly while a question of ours stood there: "쓰레기봉투 가격", "임대차 마감은요". It is a new request and no answer. */
+const NEW_TOPIC = /(?:봉투|마대)[^.?!]{0,12}(?:가격|값|얼마|비용|파는|어디)|(?:가격|값|얼마)[^.?!]{0,8}봉투|(?:수도|가스|전기)[^.?!]{0,10}(?:정산|요금|번호)|(?:임대차|전입|체류지|거소|확정일자)[^.?!]{0,8}(?:마감|기한|신고|수수료)(?:은|는|이|가)?(?:요|\?|$| ?(?:언제|며칠|어떻))|\b(?:how much|what does)\b[^.?!]{0,30}\bbags?\b|\bbags?\b[^.?!]{0,12}\b(?:price|cost)|\bcu[aá]nto\b[^.?!]{0,20}\bbolsas?\b/iu;
+const newTopic = (text) => !FIXED.has(text.trim()) && (NEW_TOPIC.test(text) || (/버리|버려|버릴|폐기|\bthrow|\bget rid|\btir(?:o|ar)\b/i.test(text) && mentions(text).length > 0));
 /** "Sorry, the 14th", "no, I have an F-4 card": a detail for the question before it. */
-const tellsDetail = (text, today) => BARE_DAY.test(text) || AMOUNT.test(text) || daysAt(text, today).found.length > 0 || daysAt(text, today).moved.length > 0 || SHIFTED.test(text) || !!statusIn(text).kind || !!statusIn(text).mixed || !!homeOf([text]);
+const tellsDetail = (text, today) => OTHER_DAY.test(text.replace(NO_FIRST, " ")) || BARE_DAY.test(text) || AMOUNT.test(text) || daysAt(text, today).found.length > 0 || daysAt(text, today).moved.length > 0 || SHIFTED.test(text) || !!statusIn(text).kind || !!statusIn(text).mixed || !!homeOf([text]);
 /** "안양 아니에요", "not in Anyang": like the button. */
 const NOT_HOME = /안양(?:시)?(?:이|은|에)? ?(?:아니(?:에요|요|야|다|고)|아닌|아닙)|\bnot (?:in )?anyang\b|\bno (?:es |está |estoy )?(?:en )?anyang\b/iu;
 /** A day that moved, with no new one. */
@@ -635,7 +640,7 @@ function readAll(today) {
   const last = texts.at(-1);
   // Answers to our questions belong to the message they answer. After a no, an older wish is over.
   let start = texts.length - 1;
-  while (start > 0 && isAnswer(texts[start], texts.slice(Math.max(0, start - 3), start).some((text) => /\bmov|\blease\b|이사|전입|계약|신고|\bmud|\bcontrato\b/i.test(text)) && tellsDetail(texts[start], today) || !visitor.replies || visitor.replies.has(every.length - texts.length + start)) && every.length - texts.length + start > visitor.vetoed) start--;
+  while (start > 0 && !newTopic(texts[start]) && isAnswer(texts[start], texts.slice(Math.max(0, start - 3), start).some((text) => /\bmov|\blease\b|이사|전입|계약|신고|\bmud|\bcontrato\b/i.test(text)) && tellsDetail(texts[start], today) || !visitor.replies || visitor.replies.has(every.length - texts.length + start)) && every.length - texts.length + start > visitor.vetoed) start--;
   const request = texts[start], answers = texts.slice(start + 1);
   // What stands in a note says nothing of the visitor: "add pay rent on January 5" is no moving day and no tenant.
   const spoken = every.map((text) => notesIn(text, today).left), recent = spoken.slice(-6);
