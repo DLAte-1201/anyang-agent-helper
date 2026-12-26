@@ -179,4 +179,5 @@ export const TEXTS = {
   "K.ready": ["Three agents are ready: front desk, waste desk and moving desk.", "", "", ""],
   "K.ownItem": ["Add your own item", "", "", ""],
   "K.source": ["Official page", "", "", ""],
+  "K.solar": ["Please give the day in the common (solar) calendar, not the lunar one. The date box uses it.", "", "", ""],
 };

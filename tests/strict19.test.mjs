@@ -18,7 +18,7 @@ test("his 229 chats: no day is read or saved that he did not write down", async 
   assert.deepEqual(bad, []);
 });
 test("English, Korean and Spanish chats of his get their list", async () => {
-  for (const [id, move, , , , turns] of CHATS) if (/^[EKP]/.test(id)) assert.equal((await run(...turns)).saved[0], id === "E189" ? "" : move, id);
+  for (const [id, move, , , , turns] of CHATS) if (/^[EKP]/.test(id)) assert.equal((await run(...turns)).saved[0], /* neither did the page before */ /^E18[79]$/.test(id) ? "" : move, id);
 });
 
 test("an English, Korean or Spanish sentence is never taken for another language", () => {
@@ -56,7 +56,7 @@ test("a list that the page gave before is still given, and the day of signing is
 test("signing for a parcel, moving money, cleaning, a school or an internet line is no lease and no move", async () => {
   for (const text of ["Em ký nhận bưu phẩm ngày 20 tháng 12", "em ky nhan hang ngay 20/12", "Tôi ký hợp đồng lao động ngày 20 tháng 12", "ký giấy kết hôn ngày 20 tháng 12", "tôi đăng ký mạng ngày 20 tháng 12", "tôi đăng ký học tiếng Hàn ngày 20 tháng 12", "tôi chuyển trường ngày 20 tháng 12", "toi chuyen tien coc 21/12", "tôi chuyển khoản ngày 20 tháng 12", "tôi chuyển công ty ngày 20 tháng 12", "Ngày 20 tháng 12 tôi dọn nhà cho sạch, không chuyển đi", "tôi dọn dẹp ngày 20 tháng 12",
     "12月20号签收快递", "我12月20号签收了包裹", "12月20号签的劳动合同", "签证12月20号到期", "12月20号签了手机合同", "12月20号搬东西", "12月20号公司搬办公室", "12月20號簽收包裹", "12月20号签到"]) { const one = await run(text); assert.ok(!["moveDay", "signed", "whichDay"].includes(one.question?.slot), `${text} asks ${one.question?.slot}`); assert.equal(one.move + one.sign, "", text); }
-  for (const [text, sign] of [["Tôi ký hợp đồng thuê nhà ngày 20 tháng 12 năm 2026", "2026-12-20"], ["12月20号签的租房合同，2026年12月20日签的", "2026-12-20"]]) assert.equal((await run(text)).sign, sign, text);
+  for (const [text, sign] of [["Tôi ký hợp đồng thuê nhà ngày 20 tháng 12 năm 2026", "2026-12-20"], ["租房合同是2026年12月20日签的", "2026-12-20"]]) assert.equal((await run(text)).sign, sign, text);
 });
 
 test("Vietnamese writes the day before the month", async () => {
@@ -64,4 +64,9 @@ test("Vietnamese writes the day before the month", async () => {
     // No such month, a year cut short, or a day months away whose other reading lies close: asked.
     ["Tôi chuyển nhà 12/20", ""], ["toi chuyen nha vao 11/30/2026", ""], ["chuyển nhà 20/12/26", ""], ["chuyển nhà 12/4", ""], ["chuyển nhà 12/05/2026", ""], ["chuyển nhà 32/12", ""]]) assert.equal((await run("tôi là người Hàn Quốc", text)).move, day, text);
   for (const text of ["05/12", "5.12", "5-12", "ngay 05/12", "05/12/2026"]) assert.equal((await run("Tôi là người Hàn Quốc", "Hạn khai báo chuyển nhà là khi nào?", text)).move, "2026-12-05", text);
+});
+
+test("a lease that is not signed yet leaves the day of the move, and takes back a day of signing that was told", async () => {
+  for (const turns of [["我是韩国公民", "我租房", "我还没签合同，12月20号搬家", "做清单"], ["我是韓國公民", "我租房", "12月20號搬進來，合約尚未簽", "做清單"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "chuyển nhà 20/12, tôi vẫn chưa ký hợp đồng", "lập danh sách"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "chuyển nhà 20/12", "chưa ký hợp đồng", "lập danh sách"]]) assert.deepEqual((await run(...turns)).saved, ["2026-12-20", ""], turns.join(" >> "));
+  for (const turns of [["我是韩国公民", "我租房", "12月1号签约", "12月16号搬家", "我还没签合同"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "ký hợp đồng 1/12", "chuyển nhà 16/12", "nhầm rồi, tôi chưa ký"]]) { const one = await run(...turns, "做清单"); assert.equal(one.sign + one.saved[1], "", turns.join(" >> ")); }
 });

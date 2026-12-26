@@ -14,14 +14,14 @@ const NO_DAY = [
   "我12月20号前搬家", "我12月20号之前要搬家", "我12月20号以后搬家", "合同到12月20号", "合同12月20号到期", "合同12月20号结束", "合同从12月4号开始", "合同12月4号", "我朋友12月20号搬家", "我老婆12月20号搬家了", "房东12月4号签的合同", "签证12月20号到期",
   "手机合同12月4号签的", "我没有12月20号搬家", "农历12月20号搬家", "腊月二十搬家", "大概12月20号搬家", "上周搬家", "12月19号或20号搬家", "12月19、20号搬家", "上个月31号搬的家", "12月20号可能搬家", "我想12月20号之内搬家", "他12月20号搬家了", "是不是12月20号搬家", "12月20号搬家公司来",
   "tôi chuyển nhà trước ngày 20 tháng 12", "tôi chuyển nhà sau ngày 20 tháng 12", "hợp đồng hết ngày 20 tháng 12", "hợp đồng đến ngày 20 tháng 12", "hợp đồng từ ngày 4 tháng 12", "hợp đồng ngày 20 tháng 12 hết hạn", "bạn tôi chuyển nhà ngày 20 tháng 12", "chồng tôi chuyển nhà ngày 20 tháng 12", "chủ nhà ký hợp đồng ngày 4 tháng 12",
-  "chị tôi chuyển nhà ngày 20 tháng 12", "tôi chuyển nhà 4/12", "chuyển nhà 12/4", "chuyen nha 5-12", "chuyển nhà ngày 20 tháng 12 âm lịch", "chuyển nhà 20/12 âm lịch", "khoảng ngày 20 tháng 12 tôi chuyển nhà", "tuần trước tôi chuyển nhà", "tôi chưa chuyển nhà ngày 20 tháng 12", "ngày 19 hoặc 20 tháng 12 tôi chuyển nhà",
+  "chị tôi chuyển nhà ngày 20 tháng 12", "chuyển nhà 12/4", "chuyển nhà ngày 20 tháng 12 âm lịch", "chuyển nhà 20/12 âm lịch", "khoảng ngày 20 tháng 12 tôi chuyển nhà", "tuần trước tôi chuyển nhà", "tôi chưa chuyển nhà ngày 20 tháng 12", "ngày 19 hoặc 20 tháng 12 tôi chuyển nhà",
   "tôi chuyển tiền ngày 20 tháng 12", "ký hợp đồng lao động ngày 4 tháng 12", "visa của tôi hết hạn ngày 20 tháng 12", "chuyển nhà 31 tháng trước", "có thể tôi chuyển nhà ngày 20 tháng 12",
 ];
 for (const text of NO_DAY) test(`no day is taken from: ${text}`, () => { const { move, sign } = readOf(text); assert.equal(move + sign, ""); });
 
 const DAYS = [
   ["我12月20号搬家了", "2026-12-20", ""], ["12月20日搬到安養", "2026-12-20", ""], ["搬家日期是12/4", "2026-12-04", ""], ["十二月二十号搬的家", "2026-12-20", ""], ["昨天搬家了", "2026-12-25", ""], ["前天搬家了", "2026-12-24", ""], ["2026年11月28日搬家", "2026-11-28", ""], ["2026年12月4号签的租房合同", "", "2026-12-04"],
-  ["Tôi đã chuyển nhà ngày 20 tháng 12", "2026-12-20", ""], ["toi chuyen nha ngay 20 thang 12", "2026-12-20", ""], ["chuyển nhà mùng 4 tháng 12", "2026-12-04", ""], ["chuyển nhà mùng 4/12", "2026-12-04", ""], ["chuyển nhà 20/12", "2026-12-20", ""], ["hôm qua tôi chuyển nhà", "2026-12-25", ""], ["hôm kia tôi chuyển nhà", "2026-12-24", ""], ["ký hợp đồng thuê nhà ngày 4/12/2026", "", ""], ["ký hợp đồng thuê nhà ngày 15/12/2026", "", "2026-12-15"],
+  ["Tôi đã chuyển nhà ngày 20 tháng 12", "2026-12-20", ""], ["toi chuyen nha ngay 20 thang 12", "2026-12-20", ""], ["chuyển nhà mùng 4 tháng 12", "2026-12-04", ""], ["chuyển nhà mùng 4/12", "2026-12-04", ""], ["chuyển nhà 20/12", "2026-12-20", ""], ["hôm qua tôi chuyển nhà", "2026-12-25", ""], ["hôm kia tôi chuyển nhà", "2026-12-24", ""], ["ký hợp đồng thuê nhà ngày 4/12/2026", "", "2026-12-04"], ["tôi chuyển nhà 4/12", "2026-12-04", ""], ["chuyen nha 5-12", "2026-12-05", ""], ["ký hợp đồng thuê nhà ngày 15/12/2026", "", "2026-12-15"],
 ];
 for (const [text, move, sign] of DAYS) test(`the day that is told: ${text}`, () => { const read = readOf(text); assert.deepEqual([read.move, read.sign], [move, sign]); });
 

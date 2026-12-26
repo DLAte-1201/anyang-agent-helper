@@ -1,4 +1,5 @@
 # 60 chats in Vietnamese, as people type, with tone marks and without, written before the page could read any of them. Today is Saturday, 2026-12-26.
+# v16 was written with "?" (4/12 was to be asked back). Changed after the first run, on the order of December 26: the day comes before the month.
 # The columns are those of zh-chats.txt. "4/12" is the fourth of December for a Vietnamese reader and April 12 for others: only a day above 12 settles it.
 v1 | 2026-12-20 | - | C | - | n | Tôi là người Hàn Quốc, tôi chuyển nhà ngày 20 tháng 12, hạn khai báo là ngày nào?
 v2 | 2026-12-04 | - | F | - | n | Tôi có thẻ người nước ngoài, chuyển nhà mùng 4 tháng 12, phải khai báo trước ngày nào
@@ -15,7 +16,7 @@ v12 | 2026-12-20 | - | C | - | n | toi la nguoi han quoc, chuyen nha ngay 20 tha
 v13 | - | 2026-12-10 | - | - | n | Tôi ký hợp đồng thuê nhà ngày 10 tháng 12, hạn khai báo hợp đồng thuê là khi nào?
 v14 | - | 2026-12-15 | - | - | n | hop dong thue nha ky ngay 15/12, khi nao phai khai bao hop dong
 v15 | 2026-12-20 | - | - | - | n | Tôi chuyển nhà ngày 20 tháng 12, khi nào phải khai báo?
-v16 | ? | - | F | - | n | Tôi có thẻ ARC, chuyển nhà 4/12, hạn khai báo ngày nào
+v16 | 2026-12-04 | - | F | - | n | Tôi có thẻ ARC, chuyển nhà 4/12, hạn khai báo ngày nào
 v17 | ? | - | F | - | n | toi co the arc, chuyen nha 12/4, han khai bao khi nao
 v18 | 2026-12-22 | - | O | o | y | toi co the f4 || nha cua toi || toi don vao ngay 22/12 || lam danh sach
 v19 | 2026-12-25 | - | F | - | n | hom qua toi moi chuyen nha, co the nguoi nuoc ngoai, phai khai bao truoc ngay nao

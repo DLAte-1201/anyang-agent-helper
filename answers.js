@@ -1,6 +1,7 @@
 // Around the unchanged runtime: the agents choose desks and carry out changes, the page writes the answer, and links and lists work.
 import { into } from "./tongue-speak.js";
-import { answerTongue, heard } from "./tongues.js";
+import { TEXTS } from "./tongue-texts.js";
+import { answerTongue, heard, waitsForSolar } from "./tongues.js";
 import { desk } from "./desk.js";
 import { scopeOf } from "./plain.js";
 import { compose, openWrites } from "./reply.js";
@@ -61,7 +62,7 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     const begins = messages.every((message) => message.role === "user");
     if (begins) turn = { facts: [], usedUp: "" };
     const typed = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
-    visitor.messages = heard(typed, today()); visitor.tongue = answerTongue(typed);
+    visitor.messages = heard(typed, today()); visitor.tongue = answerTongue(typed); visitor.tongued = visitor.messages.some((text, i) => text !== typed[i]); const lunar = visitor.tongued && waitsForSolar(typed, today());
     if (begins) {
       if (visitor.messages.length === 1) { visitor.scoped = null; visitor.dayAnswers.clear(); visitor.dayAsked.clear(); visitor.yearAnswers.clear(); }
       const at = visitor.messages.length - 1;
@@ -84,6 +85,8 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     const finish = (reply) => {
       const answer = compose(words, facts(), lang);
       const tongue = lang === "en" ? visitor.tongue : "";
+      // A lunar day was told: no day stands on a button, and the common calendar is asked for by name.
+      if (lunar && ["moveDay", "signed"].includes(answer.question?.slot)) { answer.question.options = []; answer.text += `\n\n${TEXTS["K.solar"][0]}`; }
       visitor.question = answer.question && { ...answer.question, lang, tongue }; if (answer.years) { visitor.years = answer.years; visitor.yearsLang = lang; }
       if (answer.text.startsWith(scopeOf(lang))) (visitor.scoped ??= new Set()).add(lang);
       return done([answer.empty && turn.usedUp ? "" : into(answer.text, tongue), turn.usedUp].filter(Boolean).join("\n\n"), reply);
