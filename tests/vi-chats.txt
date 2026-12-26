@@ -1,0 +1,62 @@
+# 60 chats in Vietnamese, as people type, with tone marks and without, written before the page could read any of them. Today is Saturday, 2026-12-26.
+# The columns are those of zh-chats.txt. "4/12" is the fourth of December for a Vietnamese reader and April 12 for others: only a day above 12 settles it.
+v1 | 2026-12-20 | - | C | - | n | Tôi là người Hàn Quốc, tôi chuyển nhà ngày 20 tháng 12, hạn khai báo là ngày nào?
+v2 | 2026-12-04 | - | F | - | n | Tôi có thẻ người nước ngoài, chuyển nhà mùng 4 tháng 12, phải khai báo trước ngày nào
+v3 | 2026-12-15 | - | O | - | n | Tôi có thẻ cư trú F-4, dọn vào ngày 15 tháng 12, hạn chót báo đổi chỗ ở là khi nào
+v4 | 2026-12-20 | 2026-12-04 | F | r | y | Tôi là người nước ngoài đã đăng ký || Tôi thuê nhà || Tôi ký hợp đồng ngày 4 tháng 12 || Tôi chuyển nhà ngày 20 tháng 12 || Lập danh sách cho tôi
+v5 | 2026-12-18 | 2026-12-01 | C | r | y | Tôi là công dân Hàn Quốc || Tôi thuê nhà || Ký hợp đồng ngày 1 tháng 12, chuyển nhà ngày 18 tháng 12 || Làm danh sách giúp tôi
+v6 | 2027-01-10 | 2026-12-22 | F | r | y | Mình có thẻ ARC || Mình thuê nhà || Mình sẽ chuyển nhà ngày 10 tháng 1 || Hợp đồng ký ngày 22 tháng 12 || Cho mình danh sách
+v7 | 2026-12-20 | - | C | o | y | Quốc tịch Hàn Quốc || Nhà của tôi, tôi không thuê || Tôi đã chuyển đến ngày 20/12 || Lập danh sách
+v8 | 2026-12-25 | - | F | - | n | Hôm qua tôi chuyển nhà, tôi có thẻ ngoại kiều, hạn khai báo là khi nào
+v9 | 2026-12-24 | - | C | - | n | Hôm kia tôi dọn đến Anyang, tôi là người Hàn, hạn khai báo ngày nào
+v10 | 2026-12-26 | - | F | r | y | Tôi có thẻ người nước ngoài, thuê nhà || Hôm nay tôi chuyển nhà || Lập danh sách cho tôi
+v11 | 2026-12-20 | 2026-12-04 | F | r | y | toi la nguoi nuoc ngoai da dang ky || toi thue nha || toi ky hop dong ngay 4 thang 12 || toi chuyen nha ngay 20 thang 12 || lap danh sach cho toi
+v12 | 2026-12-20 | - | C | - | n | toi la nguoi han quoc, chuyen nha ngay 20 thang 12, han khai bao la ngay nao
+v13 | - | 2026-12-10 | - | - | n | Tôi ký hợp đồng thuê nhà ngày 10 tháng 12, hạn khai báo hợp đồng thuê là khi nào?
+v14 | - | 2026-12-15 | - | - | n | hop dong thue nha ky ngay 15/12, khi nao phai khai bao hop dong
+v15 | 2026-12-20 | - | - | - | n | Tôi chuyển nhà ngày 20 tháng 12, khi nào phải khai báo?
+v16 | ? | - | F | - | n | Tôi có thẻ ARC, chuyển nhà 4/12, hạn khai báo ngày nào
+v17 | ? | - | F | - | n | toi co the arc, chuyen nha 12/4, han khai bao khi nao
+v18 | 2026-12-22 | - | O | o | y | toi co the f4 || nha cua toi || toi don vao ngay 22/12 || lam danh sach
+v19 | 2026-12-25 | - | F | - | n | hom qua toi moi chuyen nha, co the nguoi nuoc ngoai, phai khai bao truoc ngay nao
+v20 | 2026-12-20 | 2026-12-05 | C | r | y | Tôi là người Hàn Quốc, tôi thuê nhà, ký hợp đồng ngày 5 tháng 12, chuyển nhà ngày 20 tháng 12, lập danh sách cho tôi
+v21 | 2027-01-15 | - | F | - | n | Tôi định chuyển nhà ngày 15 tháng 1, có thẻ người nước ngoài, khi nào khai báo?
+v22 | 2026-12-18 | - | F | - | n | Tôi chuyển nhà ngày 18 tháng này, có thẻ ARC, hạn chót là ngày nào
+v23 | 2026-11-28 | - | C | - | n | Ngày 28 tháng trước tôi chuyển nhà, tôi là người Hàn, có trễ hạn không
+v24 | ? | - | F | - | n | Khoảng ngày 20 tháng 12 tôi chuyển nhà, có thẻ ARC, hạn khai báo khi nào
+v25 | ? | - | C | - | n | Tuần trước tôi chuyển nhà, tôi là người Hàn Quốc, hạn khai báo khi nào
+v26 | ? | - | F | r | y | có thẻ ARC, thuê nhà || chuyển nhà ngày 19 hoặc 20 tháng 12 || lập danh sách
+v27 | ? | - | F | - | n | Tôi chuyển nhà mùng 4 tháng 12 âm lịch, có thẻ ARC, hạn khai báo khi nào
+v28 | - | - | F | r | y | Tôi có thẻ ARC, tôi thuê nhà || Cho tôi danh sách chuyển nhà
+v29 | 2026-12-20 | 2026-12-04 | F | r | y | Chào bạn, mình là người Việt, có thẻ người nước ngoài. Mình ký hợp đồng ngày 4 tháng 12, chuyển đến Anyang ngày 20 tháng 12, thuê nhà. Lập danh sách giúp mình nhé.
+v30 | 2026-12-08 | - | C | r | y | cong dan han quoc, thue nha || ngay chuyen nha: 2026-12-08 || danh sach
+v31 | 2026-12-22 | 2026-12-14 | F | r | y | ngày ký hợp đồng 14/12, ngày chuyển nhà 22/12 || thẻ ARC || thuê nhà || lập danh sách
+v32 | - | - | V | - | n | Tôi chưa đăng ký, tôi là khách du lịch, chuyển nhà có phải khai báo không
+v33 | ? | - | F | - | n | Thẻ ARC của tôi chưa có, tôi chuyển nhà ngày 20 tháng 12, 15 ngày đúng không
+v34 | 2026-12-04 | - | F | - | n | toi co the arc, toi chuyen nha mung 4 thang 12, han chot la ngay nao
+v35 | 2026-11-28 | 2026-11-10 | F | r | y | thẻ ARC, thuê nhà || ký hợp đồng ngày 10 tháng 11 năm 2026 || chuyển nhà ngày 28 tháng 11 năm 2026 || danh sách
+v36 | 2026-12-04 | 2026-12-20 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || tôi nói ngược hai ngày rồi || lập danh sách
+v37 | ? | 2026-12-04 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || không phải, tôi chuyển ngày 3 || lập danh sách
+v38 | 2026-12-13 | 2026-12-04 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || nhầm rồi, tôi chuyển nhà ngày 13 tháng 12 || lập danh sách
+v39 | ? | 2026-12-20 | C | r | y | người Hàn Quốc, thuê nhà || chuyển nhà ngày 20 tháng 12 || không, đó là ngày ký hợp đồng || lập danh sách
+v40 | 2026-12-13 | 2026-12-17 | C | r | y | người Hàn Quốc, thuê nhà || chuyển nhà ngày 17 tháng 12 || không, đó là ngày ký hợp đồng, tôi chuyển nhà ngày 13 tháng 12 || lập danh sách
+v41 | ? | ? | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || cả hai ngày đều sai || lập danh sách
+v42 | 2026-12-20 | 2026-12-04 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || tôi ở phòng 2025 || lập danh sách
+v43 | 2026-12-20 | 2026-12-04 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || tôi đổi điện thoại || lập danh sách
+v44 | 2026-12-20 | 2025-12-04 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || hợp đồng ký năm ngoái || lập danh sách
+v45 | 2026-12-20 | 2025-12-04 | F | r | y | có thẻ ARC, thuê nhà || ký hợp đồng ngày 4 tháng 12 năm 2025 || chuyển nhà ngày 20 tháng 12 || lập danh sách
+v46 | 2026-12-04 | 2026-12-20 | C | r | y | nguoi han quoc, thue nha || ky hop dong ngay 4 thang 12 || chuyen nha ngay 20 thang 12 || toi noi nguoc hai ngay || lap danh sach
+v47 | 2026-12-10 | 2026-12-04 | F | r | y | co the arc || thue nha || ky hop dong ngay 4 thang 12, chuyen nha ngay 20 thang 12 || xin loi, chuyen nha ngay 10 thang 12 || lap danh sach
+v48 | ? | 2026-12-04 | F | r | y | co the arc || thue nha || ky hop dong ngay 4 thang 12, chuyen nha ngay 20 thang 12 || ngay chuyen nha sai roi || lap danh sach
+v49 | 2026-12-20 | 2026-12-04 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || hôm nay trời đẹp quá || lập danh sách
+v50 | ? | 2026-12-04 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || nhớ nhầm, chuyển sớm hơn hai ngày || lập danh sách
+v51 | 2026-12-20 | 2026-12-06 | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || hợp đồng không phải ngày 4, ký ngày 6 tháng 12 || lập danh sách
+v52 | ? | ? | F | r | y | có thẻ ARC || thuê nhà || ký hợp đồng ngày 4 tháng 12 || chuyển nhà ngày 20 tháng 12 || chồng tôi nói không phải vậy || lập danh sách
+v53 | 2026-12-20 | - | C | - | n | Tôi không phải người nước ngoài, tôi là người Hàn Quốc, chuyển nhà ngày 20 tháng 12, hạn khai báo ngày nào
+v54 | 2026-12-20 | - | F | o | y | có thẻ ARC || tôi không thuê, nhà tôi mua || chuyển nhà ngày 20 tháng 12 || danh sách
+v55 | ? | - | F | - | n | có thẻ ARC, tôi chưa chuyển nhà, chưa biết ngày nào, khi nào khai báo
+v56 | 2026-12-20 | 2026-12-04 | F | r | y | co the arc || thue nha || ky hop dong ngay 4 thang 12, chuyen nha ngay 20 thang 12 || toi doi so dien thoai || danh sach
+v57 | 2026-12-20 | - | F | - | n | không phải người Hàn, có thẻ người nước ngoài, chuyển đến Pyeongchon ngày 20 tháng 12, hạn chót khai báo khi nào
+v58 | 2027-01-05 | 2026-12-20 | F | r | y | thẻ ARC, thuê nhà || định chuyển nhà ngày 3 tháng 1 || dời sang ngày 5 tháng 1 chuyển nhà || hợp đồng ký ngày 20 tháng 12 || lập danh sách
+v59 | - | 2026-12-04 | - | - | n | Tôi ký hợp đồng ngày 4 tháng 12, chưa chuyển nhà, hạn khai báo hợp đồng là khi nào
+v60 | 2026-12-20 | 2026-12-04 | F | r | n | thẻ ARC, thuê nhà || ký hợp đồng ngày 4 tháng 12, chuyển nhà ngày 20 tháng 12 || đừng lập danh sách, chỉ cho tôi biết hạn chót
