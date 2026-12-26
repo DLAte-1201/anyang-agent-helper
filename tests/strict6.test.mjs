@@ -73,7 +73,7 @@ async function overnight(messages, from, to, run) {
 }
 test("what is saved is what was shown: when the day turns over the preview comes again", async () => {
   empty(); const plan = await overnight(["I am a registered foreigner. I moved on Dec 11. I rent. Make a checklist."], "2026-12-28", "2026-12-29", () => act("plan_move", { moveDate: "2026-12-11", weekday: "not_said", status: "foreigner", home: "rents" }));
-  assert.equal(plan.shown.length, 2); assert.match(plan.shown[0], /community center or city office/); assert.match(plan.shown[1], /immigration office of your area[^\n]*last day was/); assert.ok(plan.shown[1].includes(desk.current()[0].text));
+  assert.equal(plan.shown.length, 2); assert.match(plan.shown[0], /community center, the district office \(구청\) or city hall/); assert.match(plan.shown[1], /immigration office of your area[^\n]*last day was/); assert.ok(plan.shown[1].includes(desk.current()[0].text));
   const again = await overnight(["Add call the bank tomorrow"], "2026-12-28", "2026-12-29", () => act("add_checklist_item", { text: "call the bank" })); assert.equal(again.shown.length, 2); assert.ok(again.shown[1].includes(desk.current().at(-1).due.label));
   const calm = await overnight(["Add buy tape"], "2026-12-29", "2026-12-29", () => act("add_checklist_item", { text: "buy tape" })); assert.equal(calm.shown.length, 1); empty();
   setToday("2026-12-28"); desk.planMove({ moveDate: "2026-12-11", status: "foreigner", renting: true, signed: "2026-12-10" });

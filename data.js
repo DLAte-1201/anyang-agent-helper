@@ -23,6 +23,7 @@ export const SOURCES = {
   hangers: { title: "Government briefing: hangers and other things people ask about", url: "https://www.korea.kr/multi/visualNewsView.do?newsId=148921965" },
   fire: { title: "National Fire Agency: butane cans", url: "https://www.korea.kr/news/policyNewsView.do?newsId=148923719" },
   gov24: { title: "Government24: moving-in report", url: "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000016&CappBizSubType=1" },
+  cityforeign: { title: "Anyang City: where foreigners report a change of address", url: "https://www.anyang.go.kr/en/contents.do?key=2767" },
   gov24foreign: { title: "Government24: foreigner's change of address", url: "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12700000026" },
   gov24overseas: { title: "Government24: moving a domestic residence", url: "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12700000106" },
   leaseact: { title: "Housing Lease Protection Act, Articles 3 and 3-2", url: "https://www.law.go.kr/법령/주택임대차보호법" },
@@ -388,7 +389,7 @@ const PROOF = "a paper that shows you live there, such as the lease, a utility b
 
 const LATE = "Within that term you can also report online at www.hikorea.go.kr. Once the last day has passed, only the immigration office of your area (출입국·외국인관서) takes the report, not the community center.";
 const LATE_TASK = "Report your new address at the immigration office of your area (관할 출입국·외국인관서) as soon as you can";
-const LATE_WHY = "The last day has passed, so the community center and the city office no longer take this report.";
+const LATE_WHY = "The last day has passed, so the community center, the district office and city hall no longer take this report.";
 
 /** Who reports a move, and within how many days. */
 export const MOVE = {
@@ -396,13 +397,13 @@ export const MOVE = {
     task: "Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr",
     bring: "At the center, bring your own ID card and the ID cards of the others moving in. For your husband or wife, parents or children yours is enough. The form takes a signature or a seal, from you and from the household head if that is someone else. The city's page still asks for the household head's ID card and for seals, so if the household head cannot come, call 031-8045-7000 first. On gov.kr, sign in with a simple sign-in (간편인증) or a certificate (공동인증서). No fee.",
     city: "전입신고는 전입한 날로부터 14일 이내에 신거주지 동 행정복지센터에 신고" },
-  foreigner: { days: 15, source: "foreigners", also: ["gov24foreign", "gov24overseas", "late", "hikorea"],
-    task: "Report your new address at the community center or city office of the new address, or at its immigration office",
+  foreigner: { days: 15, source: "foreigners", also: ["cityforeign", "gov24foreign", "gov24overseas", "late", "hikorea"],
+    task: "Report your new address at the community center, the district office (구청) or city hall of the new address, or at its immigration office",
     bring: `Bring your residence card (외국인등록증), your passport, and ${PROOF}. No fee. If your card is a domestic residence card for Koreans with a foreign nationality (국내거소신고증, F-4 visa), you have 14 days, not 15. ${LATE}`,
     lateTask: LATE_TASK, lateBring: `${LATE_WHY} Bring your residence card (외국인등록증), your passport, and ${PROOF}.`,
     city: "전입한 날부터 15일 이내에 새로운 체류지의 시ㆍ군ㆍ구 또는 읍ㆍ면ㆍ동의 장이나 … 전입신고를 하여야 한다" },
-  overseas: { days: 14, source: "gov24overseas", also: ["late", "hikorea"],
-    task: "Report your new residence at the community center or city office of the new address, or at its immigration office",
+  overseas: { days: 14, source: "gov24overseas", also: ["cityforeign", "late", "hikorea"],
+    task: "Report your new residence at the community center, the district office (구청) or city hall of the new address, or at its immigration office",
     bring: `Bring your domestic residence card (국내거소신고증), your passport, and ${PROOF}. No fee. ${LATE}`,
     lateTask: LATE_TASK, lateBring: `${LATE_WHY} Bring your domestic residence card (국내거소신고증), your passport, and ${PROOF}.`,
     city: "신거소 이전일로부터 14일 이내" },
@@ -517,9 +518,9 @@ export const TOPICS = {
     ko: "**이사할 때 전기요금.** 전국 어디서나 같습니다. 이사하는 날 계량기 숫자를 확인해 한국전력 123에 전화로 알리면 그날까지의 요금을 정산합니다. 관리비에 전기요금이 들어 있는 아파트는 관리사무소에 정산을 부탁하세요.",
     es: "**La electricidad al mudarte.** Es igual en toda Corea. El día de la mudanza lee el contador y da el número a KEPCO (한국전력) en el 123: liquidan la factura hasta ese día. Si vives en un complejo donde la luz va en la cuota de administración, pídelo en la oficina de administración (관리사무소)." },
   proxy: { sources: ["whoreports", "gov24"],
-    en: "**Somebody else reports the move of a Korean citizen.** If the head of the household cannot, the person who runs the household or the person who moves can do it. With the written authorization of the head of the household, a spouse, a parent, a child or another relative in the direct line can too, and so can the spouse of one (Resident Registration Act, Article 11). They go to the community center (행정복지센터) with the authorization and two ID cards, of the one who gives it and of the one who comes. For a friend or anybody else, ask first: 031-8045-7000. At gov.kr nobody can report for you. For a foreigner's address report ask 1345.",
-    ko: "**대한민국 국민의 전입신고를 다른 사람이 할 때.** 세대주가 신고할 수 없으면 세대를 관리하는 사람이나 전입하는 본인이 할 수 있습니다. 세대주의 위임을 받은 배우자, 직계혈족, 배우자의 직계혈족, 직계혈족의 배우자도 할 수 있습니다(주민등록법 제11조). 위임장과 함께 위임한 사람과 위임받은 사람의 신분증을 챙겨 행정복지센터에 방문해 주세요. 친구 등 그 밖의 사람이 대신할 수 있는지는 031-8045-7000에 먼저 문의해 주세요. 정부24에서는 대리 신고를 할 수 없습니다. 외국인의 체류지 변경신고는 1345에 문의해 주세요.",
-    es: "**Otra persona declara la mudanza de un ciudadano coreano.** Si el cabeza de familia no puede, lo hace quien lleva el hogar o la propia persona que se muda. Con su autorización escrita también pueden el cónyuge, los padres, los hijos u otro familiar en línea directa, y el cónyuge de uno de ellos (Ley de Registro de Residentes, artículo 11). Van al centro vecinal (행정복지센터) con la autorización y dos documentos de identidad, el de quien la da y el de quien acude. Para un amigo u otra persona, pregunta antes: 031-8045-7000. En gov.kr nadie puede declarar por ti. Para la declaración de un extranjero, pregunta al 1345." },
+    en: "**Somebody else reports the move of a Korean citizen.** If the head of the household cannot, the person who runs the household or the person who moves can do it. With the written authorization of the head of the household, the spouse, parents, children and other direct-line relatives of the head of the household can too, and so can the direct-line relatives of that spouse and the spouses of the head's own direct-line relatives (Resident Registration Act, Article 11). They go to the community center (행정복지센터) with the authorization and two ID cards, of the one who gives it and of the one who comes. For a friend or anybody else, ask first: 031-8045-7000. At gov.kr nobody can report for you. For a foreigner's address report ask 1345.",
+    ko: "**대한민국 국민의 전입신고를 다른 사람이 할 때.** 세대주가 신고할 수 없으면 세대를 관리하는 사람이나 전입하는 본인이 할 수 있습니다. 세대주의 위임을 받으면 세대주의 배우자, 세대주의 직계혈족, 세대주 배우자의 직계혈족, 세대주 직계혈족의 배우자도 할 수 있습니다(주민등록법 제11조). 위임장과 함께 위임한 사람과 위임받은 사람의 신분증을 챙겨 행정복지센터에 방문해 주세요. 친구 등 그 밖의 사람이 대신할 수 있는지는 031-8045-7000에 먼저 문의해 주세요. 정부24에서는 대리 신고를 할 수 없습니다. 외국인의 체류지 변경신고는 1345에 문의해 주세요.",
+    es: "**Otra persona declara la mudanza de un ciudadano coreano.** Si el cabeza de familia no puede, lo hace quien lleva el hogar o la propia persona que se muda. Con la autorización escrita del cabeza de familia también pueden su cónyuge, sus padres, sus hijos y otros familiares suyos en línea directa, los familiares en línea directa de su cónyuge y los cónyuges de sus propios familiares en línea directa (Ley de Registro de Residentes, artículo 11). Van al centro vecinal (행정복지센터) con la autorización y dos documentos de identidad, el de quien la da y el de quien acude. Para un amigo u otra persona, pregunta antes: 031-8045-7000. En gov.kr nadie puede declarar por ti. Para la declaración de un extranjero, pregunta al 1345." },
   minor: { sources: ["gov24"],
     en: "**Only a minor moves.** This site has no confirmed rule on whether a minor can report a move online. Ask the community center (행정복지센터) of the new neighborhood or 031-8045-7000 first.",
     ko: "**미성년자만 이사할 때.** 미성년자의 온라인 전입신고 가능 여부는 이 사이트에서 따로 안내하지 않습니다. 새 주소의 행정복지센터나 031-8045-7000에 먼저 문의해 주세요.",

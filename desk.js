@@ -218,7 +218,7 @@ export const elsewhere = (city) => {
   if (isAbroad(city)) return { ...refuse(`This site knows Anyang's rules only, and you named ${city}. It holds nothing about that place, so ask that city's office. If your home is in Anyang, tell me so.`, "city"), city, known: true, abroad: true };
   const known = city === ANOTHER || Object.hasOwn(OTHER_CITIES, city) || TOWNS.includes(city);
   return { ...refuse(known
-    ? `This site knows Anyang's rules only, and you named ${city}. Each city has its own rules and offices for waste, water bills and reports. Ask that city's office, or call ${PHONES.government.number}, the government's help line for every city. If your home is in Anyang, tell me so.`
+    ? `This site knows Anyang's rules only, and you named ${city}. Each city has its own rules and offices for waste, water bills and reports. Ask that city's office, or call ${PHONES.government.number}, the government's help line for all of Korea. If your home is in Anyang, tell me so.`
     : `Is ${city} in Anyang? I do not know that place, and this site knows Anyang's rules only. If it is in Anyang, say "yes, in Anyang". If not, ask that city's office. Within Korea you can also call ${PHONES.government.number}, the government's help line for every city.`, "city"), city, known };
 };
 
