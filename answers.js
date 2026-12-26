@@ -1,7 +1,7 @@
 // Around the unchanged runtime: the agents choose desks and carry out changes, the page writes the answer, and links and lists work.
 import { into } from "./tongue-speak.js";
 import { TEXTS } from "./tongue-texts.js";
-import { NOT_SIGNED, answerTongue, fold, hasTongue } from "./tongues.js";
+import { NOT_SIGNED, answerTongue, fold, hasTongue, isEven } from "./tongues.js";
 import { desk } from "./desk.js";
 import { askFor, doubtLines, scopeOf } from "./plain.js";
 import { compose, openWrites } from "./reply.js";
@@ -108,7 +108,9 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       const tongue = lang === "en" ? visitor.tongue : "";
       visitor.question = answer.question && { ...answer.question, lang, tongue }; if (answer.years) { visitor.years = answer.years; visitor.yearsLang = lang; }
       if (answer.text.startsWith(scopeOf(lang))) (visitor.scoped ??= new Set()).add(lang);
-      return done([answer.empty && turn.usedUp ? "" : into(answer.text, tongue), turn.usedUp].filter(Boolean).join("\n\n"), reply);
+      // Two languages in the first message, about even: the other one is offered in one line, in the page's own words.
+      const even = typed.length === 1 && isEven(typed[0]), other = !even ? "" : tongue ? /^.*?\./.exec(TEXTS["J.lead"][0])[0] : /[^.]*tiếng Việt[^.]*\./.exec(TEXTS["K.greeting"][3])?.[0].trim();
+      return done([answer.empty && turn.usedUp ? "" : into(answer.text, tongue), other, turn.usedUp].filter(Boolean).join("\n\n"), reply);
     };
     // Something the visitor said is in doubt: the page asks for it with buttons before anything else, and no agent is called.
     if (heardAs && !heardAs.raw && Object.keys(heardAs.open).length) { const answer = askOpen(heardAs.open, lang); visitor.question = { ...answer.question, lang, tongue: lang === "en" ? visitor.tongue : "" }; return done(into(answer.text, visitor.question.tongue)); }
