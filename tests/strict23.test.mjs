@@ -5,12 +5,12 @@ import { test } from "node:test";
 import { hasTongue, tongueOf } from "../tongues.js";
 import { pressed, run } from "./lunar.mjs";
 
-const EN = ["My name is Thắng.", "My surname is 金.", "I eat phở.", "My name is Đỗ Thị Mới", "My landlord is 李在明.", "I'm Nguyễn Văn Là", "I like bún chả and bánh mì", "We ate 麻婆豆腐 yesterday", "The shop is called 狗不理包子", "My address is 安養市 萬安區 安養路 12號", "I live on Đường Lê Lợi", "Call me Ngọc Ánh", "phở bò", "Nguyễn Thị Ánh", "李在明", "狗不理包子", "租房", "Thuê"];
+const EN = ["My name is Thắng.", "My surname is 金.", "I eat phở.", "My name is Đỗ Thị Mới", "My landlord is 李在明.", "I'm Nguyễn Văn Là", "I like bún chả and bánh mì", "We ate 麻婆豆腐 yesterday", "The shop is called 狗不理包子", "My address is 安養市 萬安區 安養路 12號", "I live on Đường Lê Lợi", "Call me Ngọc Ánh", "phở bò", "Nguyễn Thị Ánh", "李在明", "狗不理包子", "租房", "Thuê", "I am Nha Trang", "Quán Cơm Nhà", "Hi, Phạm Thị Nhà here", "你好"];
 const KO = ["安養市 萬安區", "제 이름은 Thắng이에요", "성은 金이에요", "金在明", "phở 좋아해요", "東安區 冠陽洞", "京畿道 安養市 東安區 1234", "Đặng Văn Lâm", "麻辣燙", "Bánh xèo", "제 친구는 李在明이에요"];
-const ES = ["Me llamo Đạt.", "Mi apellido es 金.", "Como phở.", "Soy Đỗ Văn Minh", "Me llamo Thang", "Vivo en 安養市 萬安區", "Mi casero es 李在明", "Me gusta el bánh mì", "Mi amigo se llama Ngọc", "Trần Thị Hà", "牛肉麵", "Hủ tiếu"];
+const ES = ["Soy Bùi Thị Có", "Me llamo Đạt.", "Mi apellido es 金.", "Como phở.", "Soy Đỗ Văn Minh", "Me llamo Thang", "Vivo en 安養市 萬安區", "Mi casero es 李在明", "Me gusta el bánh mì", "Mi amigo se llama Ngọc", "Trần Thị Hà", "牛肉麵", "Hủ tiếu"];
 const TALK = { en: ["I am a Korean citizen.", "I rent.", "I signed the lease on December 3.", "I moved on December 14.", "Make my checklist."], ko: ["저는 한국인이에요.", "월세예요.", "12월 3일에 계약했어요.", "12월 14일에 이사했어요.", "체크리스트를 만들어 주세요."], es: ["Soy ciudadano coreano.", "Vivo de alquiler.", "Firmé el contrato el 3 de diciembre.", "Me mudé el 14 de diciembre.", "Haz mi lista."] };
-test("41 names, dishes, addresses and single words in English, Korean and Spanish chats switch nothing, wherever they stand", () => {
-  assert.equal(EN.length + KO.length + ES.length, 41);
+test("46 names, dishes, addresses and single words in English, Korean and Spanish chats switch nothing, wherever they stand", () => {
+  assert.equal(EN.length + KO.length + ES.length, 46);
   for (const [lang, says] of [["en", EN], ["ko", KO], ["es", ES]]) for (const say of says) for (let at = 1; at <= TALK[lang].length; at++) assert.equal(hasTongue([...TALK[lang].slice(0, at), say, ...TALK[lang].slice(at)]), false, say);
   // A sentence with its own words around the name does so as the first one too.
   for (const say of [...EN.slice(0, 12), "제 이름은 Thắng이에요", ...ES.slice(0, 9)]) assert.equal(tongueOf(say), "", say);

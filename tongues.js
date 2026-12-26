@@ -160,13 +160,15 @@ export function tongueOf(text, west = false) {
   const han = (text.match(/\p{Script=Han}/gu) || []).length, words = text.normalize("NFC").toLowerCase().match(/[\p{L}\d]+/gu) || [];
   if (han) {
     const plain = simple(text), latin = words.flatMap((word) => word.match(/[a-zÀ-ỹ]{2,}|\bi\b/gu) || []).filter((word) => !NEUTRAL.test(bare(word))).length, small = (plain.match(ZH_SMALL) || []).length + (ZH_WEAK.test(plain) && ZH_MATTER.test(plain) ? 1 : 0) + (/\d ?月.*[搬签租]/u.test(plain) ? 1 : 0);
-    return latin ? (small > 1 && han >= 2 * latin || small && han >= 4 * latin ? "zh" : "") : small && han > 1 || !west ? "zh" : "";
+    return latin ? (small && han >= 4 * latin ? "zh" : "") : !west || small && han > 1 && !/^(?:你好|您好|谢谢你?)[!！。.]*$/u.test(plain.trim()) ? "zh" : "";
   }
+  // A word with a capital inside the sentence is a name: "Phạm Thị Nhà", "Nha Trang".
+  const names = new Set(text === text.toUpperCase() ? [] : (text.normalize("NFC").match(/(?<=[\p{L}\d,'’]\s+)\p{Lu}\p{L}*/gu) || []).map((word) => word.toLowerCase()));
   const own = words.filter((word) => !NEUTRAL.test(word)), marked = /[ăđĩũơưẠ-ỹ]/iu.test(text.normalize("NFC")) || own.some((word) => VI_SMALL.test(word) && bare(word) !== word), plain = own.map(bare);
   const strange = own.filter((word, i) => (!VI_SYLLABLE.test(plain[i]) || (word === plain[i] && WEST.test(word) && !(VI_MORE.test(word) && !/^(?:the|that)$/.test(word)))) && !VI_SMALL.test(word)).length;
-  if (marked) { const small = new Set(own.filter((word) => VI_SMALL.test(word))).size + new Set(own.filter((word, i) => word === plain[i] && VI_BARE.test(word))).size; return small && own.length > 1 && (small > strange || own.filter((word, i) => word !== plain[i]).length > 2 * strange) || !west && !strange && own.length > 0 ? "vi" : ""; }
+  if (marked) { const small = new Set(own.filter((word) => VI_SMALL.test(word) && !names.has(word))).size + new Set(own.filter((word, i) => word === plain[i] && VI_BARE.test(word))).size; return small && own.length > 1 && !(west && names.size === own.length - 1) && (small > strange || own.filter((word, i) => word !== plain[i]).length > 2 * strange) || !west && !strange && own.length > 0 ? "vi" : ""; }
   // Without marks: two of its words at least, one of them no name, and more of them than of the others.
-  const sure = new Set(plain.filter((word) => VI_BARE.test(word))).size, more = new Set(plain.filter((word) => VI_MORE.test(word) && !/^\d/.test(word))).size, foreign = strange - (/\b(?:co|cam|giu|lam|mat) the\b|\bthat ra\b/.test(plain.join(" ")) ? 1 : 0);
+  const sure = new Set(plain.filter((word, i) => VI_BARE.test(word) && !names.has(own[i]))).size, more = new Set(plain.filter((word) => VI_MORE.test(word) && !/^\d/.test(word))).size, foreign = strange + (/\bi am\b/i.test(text) ? 1 : 0) - (/\b(?:co|cam|giu|lam|mat) the\b|\bthat ra\b/.test(plain.join(" ")) ? 1 : 0);
   return sure && sure + more > 1 && sure + more > foreign || !strange && (sure && (own.length > 3 || /\d/.test(text)) || !west && more > 2 && own.length > 3) || /\b(?:co|cam|giu) the (?:arc|f|nguoi)\b/.test(words.map(bare).join(" ")) && !foreign || !strange && /\b(?:am lich|lich am|duong lich|that ra)\b/.test(plain.join(" ")) ? "vi" : "";
 }
 
