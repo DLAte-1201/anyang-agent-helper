@@ -29,7 +29,7 @@ test("an English, Korean or Spanish sentence is never taken for another language
 
 const LUNAR = {
   zh: { who: ["我有外国人登录证", "我租房"], words: ["农历", "農曆", "阴历", "陰曆", "旧历", "舊曆"], days: ["12月20号", "12月5日", "2026年12月20日", "12/20"], move: (d) => `${d}搬家`, sign: (d) => `${d}签的合同`, sep: "，", plan: "做清单", later: ["我说的是农历", "那是阴历", "农历的"] },
-  vi: { who: ["Tôi có thẻ người nước ngoài", "Tôi thuê nhà"], words: ["âm lịch", "am lich", "ÂM LỊCH", "lịch âm", "lich am"], days: ["ngày 20 tháng 12", "ngay 20 thang 12", "20/12", "mùng 5/12", "05/12/2026"], move: (d) => `tôi chuyển nhà ${d}`, sign: (d) => `tôi ký hợp đồng ${d}`, sep: ", ", plan: "lập danh sách", later: ["ý tôi là âm lịch", "am lich nhe", "đó là lịch âm"] },
+  vi: { who: ["Tôi có thẻ người nước ngoài", "Tôi thuê nhà"], words: ["âm", "(ÂL)", "âm lịch", "am lich", "ÂM LỊCH", "lịch âm", "lich am"], days: ["ngày 20 tháng 12", "ngay 20 thang 12", "20/12", "mùng 5/12", "05/12/2026"], move: (d) => `tôi chuyển nhà ${d}`, sign: (d) => `tôi ký hợp đồng ${d}`, sep: ", ", plan: "lập danh sách", later: ["tháng 12 âm nhé", "ngày âm", "ý tôi là âm lịch", "am lich nhe", "đó là lịch âm"] },
 };
 for (const [lang, t] of Object.entries(LUNAR)) test(`${lang}: a lunar word before or after a day, near or far, in the same message or a later one: asked, never counted`, async () => {
   const bad = [], see = async (...turns) => { const one = await run(...t.who, ...turns); if (one.move + one.sign + one.saved.join("")) bad.push(`${turns.join(" >> ")} counted ${one.move} ${one.sign} ${one.saved}`); else if (!["moveDay", "signed"].includes(one.question?.slot) || one.question.options.length) bad.push(`${turns.join(" >> ")} asks ${JSON.stringify(one.question)}`); };
@@ -55,7 +55,7 @@ test("a list that the page gave before is still given, and the day of signing is
 
 test("signing for a parcel, moving money, cleaning, a school or an internet line is no lease and no move", async () => {
   for (const text of ["Em ký nhận bưu phẩm ngày 20 tháng 12", "em ky nhan hang ngay 20/12", "Tôi ký hợp đồng lao động ngày 20 tháng 12", "ký giấy kết hôn ngày 20 tháng 12", "tôi đăng ký mạng ngày 20 tháng 12", "tôi đăng ký học tiếng Hàn ngày 20 tháng 12", "tôi chuyển trường ngày 20 tháng 12", "toi chuyen tien coc 21/12", "tôi chuyển khoản ngày 20 tháng 12", "tôi chuyển công ty ngày 20 tháng 12", "Ngày 20 tháng 12 tôi dọn nhà cho sạch, không chuyển đi", "tôi dọn dẹp ngày 20 tháng 12",
-    "12月20号签收快递", "我12月20号签收了包裹", "12月20号签的劳动合同", "签证12月20号到期", "12月20号签了手机合同", "12月20号搬东西", "12月20号公司搬办公室", "12月20號簽收包裹", "12月20号签到"]) { const one = await run(text); assert.ok(!["moveDay", "signed", "whichDay"].includes(one.question?.slot), `${text} asks ${one.question?.slot}`); assert.equal(one.move + one.sign, "", text); }
+    "12月20号签收快递", "我12月20号签收了包裹", "12月20号签的劳动合同", "签证12月20号到期", "12月20号签了手机合同", "12月20号搬东西", "12月20号公司搬办公室", "12月20號簽收包裹", "12月20号签到", "tôi ký tên ngày 20 tháng 12", "Em ký biên bản ngày 20 tháng 12 năm 2026", "我12月20号签字", "2026年12月20日签的"]) { const one = await run(text); assert.ok(!["moveDay", "signed", "whichDay"].includes(one.question?.slot), `${text} asks ${one.question?.slot}`); assert.equal(one.move + one.sign, "", text); }
   for (const [text, sign] of [["Tôi ký hợp đồng thuê nhà ngày 20 tháng 12 năm 2026", "2026-12-20"], ["租房合同是2026年12月20日签的", "2026-12-20"]]) assert.equal((await run(text)).sign, sign, text);
 });
 

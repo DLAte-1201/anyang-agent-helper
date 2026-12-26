@@ -21,7 +21,7 @@ const TRAD = "節繳補臨聖誕陰國錄簽號遷報間請給單幫賃戶買進
 const simple = (text) => [...text].map((letter) => { const at = TRAD.indexOf(letter); return at < 0 ? letter : SIMP[at]; }).join("");
 export const isTraditional = (text) => [...text].some((letter) => { const at = TRAD.indexOf(letter); return at >= 0 && TRAD[at] !== SIMP[at]; });
 /** A day of the lunar year: no day of this calendar, wherever the word stands. `SOLAR` says that the day is one of the common calendar. */
-const LUNAR = { zh: /农历|阴历|旧历|老历|夏历|腊月|腊八|正月|冬月|春节|过年|过完年|除夕|大年|元宵|端午|中秋|新年(?!快乐)|初[一二三四五六七八九十]|廿/, vi: /\b(?:am lich|lich am|lich ta|tet|thang chap|thang gieng|giao thua|ram thang|ngay ram|al)\b/ }, CALENDAR = { zh: /农历|阴历|旧历|老历|夏历|腊月|正月|冬月|初[一二三四五六七八九十]|廿/, vi: /\b(?:am lich|lich am|lich ta|thang chap|thang gieng|al)\b/ }, SOLAR = { zh: /阳历|公历|新历|国历|西历/, vi: /\b(?:duong lich|lich duong|lich tay)\b/ };
+const LUNAR = { zh: /农历|阴历|旧历|老历|夏历|腊月|腊八|正月|冬月|春节|过年|过完年|除夕|大年|元宵|端午|中秋|新年(?!快乐)|初[一二三四五六七八九十]|廿/, vi: /(?:ngay|thang|lich|\d{1,2}) ?,? ?\(?am\b|\bam,? (?:ngay|mung|mong|vao|lich|\d)|(?:^|[,.;(\n] ?)am(?= ?(?:$|[,.;)\n]|nhe|nha|a\b))|\b(?:am lich|lich am|lich ta|tet|thang chap|thang gieng|giao thua|ram thang|ngay ram|al)\b/ }, CALENDAR = { zh: /农历|阴历|旧历|老历|夏历|腊月|正月|冬月|初[一二三四五六七八九十]|廿/, vi: /(?:ngay|thang|lich|\d{1,2}) ?,? ?\(?am\b|\bam,? (?:ngay|mung|mong|vao|lich|\d)|(?:^|[,.;(\n] ?)am(?= ?(?:$|[,.;)\n]|nhe|nha|a\b))|\b(?:am lich|lich am|lich ta|thang chap|thang gieng|al)\b/ }, SOLAR = { zh: /阳历|公历|新历|国历|西历/, vi: /\b(?:duong lich|lich duong|lich tay)\b/ };
 const HAN = "一二三四五六七八九", hanNumber = (word) => { if (/^\d+$/.test(word)) return Number(word); const w = word.replace(/^初/, "").replace(/廿/, "二十").replace(/卅/, "三十"), at = w.indexOf("十"); return at < 0 ? HAN.indexOf(w) + 1 : (at ? HAN.indexOf(w[0]) + 1 : 1) * 10 + (w[at + 1] ? HAN.indexOf(w[at + 1]) + 1 : 0); };
 const N = "(\\d{1,2}|[一二三四五六七八九十廿卅]{1,3})", ANYANG_ZH = "(?:韩国)?(?:京畿道)?安[阳养]市?|平村|坪村|凡溪|虎溪洞?|仁德院|冠阳洞?|飞山洞?|石水洞?|博达洞?|万安区|东安区";
 const CITY_ZH = { 首尔: "Seoul", 汉城: "Seoul", 水原: "Suwon", 釜山: "Busan", 仁川: "Incheon", 城南: "Seongnam", 果川: "Gwacheon", 军浦: "Gunpo", 義王: "Uiwang", 义王: "Uiwang", 光明市: "Gwangmyeong", 安山: "Ansan", 富川: "Bucheon", 大邱: "Daegu", 大田: "Daejeon", 光州: "Gwangju", 龙仁: "Yongin", 华城: "Hwaseong", 始兴: "Siheung" };
@@ -94,7 +94,7 @@ const slash = (day, month, y, today) => {
 };
 const LEAD = "(?:(?:vao |tu )?(?:ngay |hom )?(?:mung |mong )?)";
 const VI = [
-  [/am lich|lich am|lich ta|tet|thang chap|thang gieng|giao thua|ram thang|ngay ram|al/, kind("odd")], [/duong lich|lich duong|lich tay/, kind("fill")],
+  [/am|am lich|lich am|lich ta|tet|thang chap|thang gieng|giao thua|ram thang|ngay ram|al/, kind("odd")], [/duong lich|lich duong|lich tay/, kind("fill")],
   [/LEAD(\d{1,2}) ?(?:hoac|hay|den|toi|-|,) ?(?:ngay )?\d{1,2} thang \d{1,2}/, kind("odd")],
   [/LEAD(\d{1,2}) ?thang ?(\d{1,2})(?: ?(?:,|nam|\/) ?(20\d\d))?(?! ?ngay)/, dayOf((m) => full(m[3] || 0, +m[2], +m[1]))], [/LEAD(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})/, dayOf((m) => full(m[1], +m[2], +m[3]))],
   [/LEAD(\d{1,2})[-/.](\d{1,2})[-/.](20\d\d)/, dayOf((m, today) => slash(+m[1], +m[2], m[3], today))], [/(?:vao |tu )?(?:ngay )?(mung|mong) (\d{1,2})[-/.](\d{1,2})/, dayOf((m) => full(0, +m[3], +m[2]))], [/LEAD(\d{1,2})[-/.](\d{1,2})(?![-/.\d])/, dayOf((m, today) => slash(+m[1], +m[2], 0, today))],
@@ -233,6 +233,8 @@ export function inEnglish(text, today, talked = false, planned = false, tongue =
   }
   // What is told of a parcel or a job is no answer of ours, and "signed" or "carried" beside unknown words is nobody's lease.
   const real = clauses.flat().some((one) => (one.type === "event" && !one.weak) || ["status", "home", "plan", "report", "pending", "visitor"].includes(one.type));
+  // Signed, and no word of a home anywhere: it can be any paper.
+  if (!real && !talked && any("event", "sign") && !any("event", "move")) return null;
   if (!real && (any("aside") || (!talked && any("event") && any("unknown")))) return talked ? `${UNKNOWN}.` : null;
   // "I moved, how is the water bill settled": the move is named in passing, and the question is about another thing.
   if (!talked && any("unknown") && !["day", "piece", "year", "status", "home", "plan", "report", "pending", "visitor", "shift", "loose", "odd"].some((type) => any(type))) return null;
