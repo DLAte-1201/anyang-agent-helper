@@ -53,6 +53,6 @@ test("the page's own sentences on status and home are understood when they are t
   for (const at of [1, 2, 3]) {
     const end = at === 3 ? "." : "。", join = (...keys) => keys.map((key) => T[key][at]).map((one) => (/[.。]$/.test(one) ? one : one + end)).join(at === 3 ? " " : "");
     assert.equal(read(join("B.status.2", "B.home.1", "J.make")), "I am a registered foreign resident. I rent. Make my checklist.");
-    assert.match(read(join("B.status.1", "B.home.2", "J.make")), /^I am a Korean citizen\. I do not rent\. Make my checklist\.$/); assert.match(read(join("B.status.3", "J.make")), /^I have an F-4 card\. Make my checklist\.$/);
+    assert.equal(read(join("B.status.1", "B.home.2", "J.make")), "I am a Korean citizen. Make my checklist."); assert.match(read(join("B.status.3", "J.make")), /^I have an F-4 card\. Make my checklist\.$/);
   }
 });

@@ -83,7 +83,7 @@ const T = {
   undone: ["Your checklist was not changed. Please ask for that again on its own, or use the form on this page.", "체크리스트는 바뀌지 않았습니다. 그것만 따로 다시 부탁하거나 이 페이지의 양식을 써 주세요.", "Tu lista no ha cambiado. Pídelo otra vez por separado o usa el formulario de esta página."],
   takeOff: ["To take one item off your checklist, press Remove beside it on this page. To mark it done, tick its box.", "체크리스트에서 한 항목을 없애려면 이 페이지에서 그 옆의 ‘지우기’를 누르세요. 끝낸 일은 네모 칸에 표시하세요.", "Para quitar un punto de tu lista, pulsa Quitar a su lado en esta página. Para marcarlo como hecho, usa su casilla."],
   water: ["Is the home you are leaving in Anyang? Water and gas are settled where that home is.", "떠나는 집이 안양에 있나요? 수도와 가스는 그 집이 있는 곳에서 정산합니다.", "¿La casa que dejas está en Anyang? El agua y el gas se liquidan donde está esa casa."],
-  english: ["I am not sure that I understood your question. These are the checked facts."],
+  english: ["I read English, Korean and Spanish only, so I cannot be sure of your question. These are the checked facts in English."],
 };
 const say = (key, lang) => T[key][{ en: 0, ko: 1, es: 2 }[lang]] ?? T[key][0];
 const nameOf = (id, lang) => { const fee = FEES.find((one) => one.en === id); if (fee) return fee[lang]; const item = ITEMS.find((one) => one.id === id); return lang === "ko" ? item.ko : lang === "es" ? ITEMS_ES[id].name : item.en; };
@@ -382,8 +382,6 @@ export function compose(given, facts, lang) {
       }
     }
   }
-  // The list stands, and the day of signing that was in doubt or is still to come is asked for beside it.
-  if ((words.unsigned || words.signTold || words.tongued && words.signLost) && words.home === "rents" && !question && writes.some(({ result }) => result?.move && result.checklist && !result.preview)) { const { sign } = words.still; ask("signed", sign ? stillThese("", sign, lang) : askFor(["signed"], lang), sign ? [SAY.signed(sign, lang)] : (words.askSigned || []).map((day) => SAY.signed(day, lang))); }
   // "Both days are incorrect": the two questions stand open again, one after the other.
   if (words.reopened && !question && !words.wantsPlan) { looked = true; if (words.reopened === "signed" && words.signYear) askYear(); else ask(words.reopened, askFor(words.reopened === "moveDay" ? ["moveDay", "signed"] : ["signed"], lang)); }
   // This year was taken for a signing day that came without one: said where a last day was counted from it.

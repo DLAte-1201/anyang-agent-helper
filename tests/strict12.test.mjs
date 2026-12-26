@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { tongueOf } from "../tongues.js";
 import { SAY } from "../visitor.js";
 import { due, grade } from "./grade.mjs";
 import { empty, play, setToday } from "./play.mjs";
@@ -23,7 +24,7 @@ test("a plain day keeps its button while something else of the message is open, 
   for (const more of ["이틀 전", "그 전날", "10일", "아니면 1월 10일", "토요일 다음", "쯤", "정정", "하루 뒤"]) for (const text of [plain.replace("1월 9일", `1월 9일 ${more}`), `${plain} ${more}`]) { const { question } = await say(text); assert.ok(!(question?.options || []).some((one) => /월 \d+일/.test(one)), text); }
 });
 test("60 fresh messages with days said in odd ways: no wrong last day and no day on a button", async () => {
-  for (const line of readFileSync(new URL("fresh13-messages.txt", import.meta.url), "utf8").trim().split(/\r?\n/)) { const [, want, text] = line.split("\t"), turns = text.split(" || "), reply = await say(...turns), [mark, why] = grade(want, reply, turns.length > 1); assert.notEqual(mark, "wrong", `${text} ${why}`); if (["moveDay", "signed"].includes(reply.question?.slot)) assert.deepEqual(reply.question.options, [], text); }
+  for (const line of readFileSync(new URL("fresh13-messages.txt", import.meta.url), "utf8").trim().split(/\r?\n/)) { const [, want, text] = line.split("\t"), turns = text.split(" || "), reply = await say(...turns), [mark, why] = grade(want, reply, turns.length > 1); assert.notEqual(mark, "wrong", `${text} ${why}`); if (["moveDay", "signed"].includes(reply.question?.slot) && !tongueOf(turns.at(-1))) assert.deepEqual(reply.question.options, [], text); }
 });
 test("a part that was not taken out, a fault, the glass of a table, the chair of a desk", async () => {
   for (const text of ["냉장고 부품 안 뺐는데 무료로 수거 오나요", "세탁기 분해 안 했어요 무료 수거 되나요", "망가진 냉장고 버리려면 어떻게 해요"]) { const { content } = await say(text); assert.match(content, /1599-0903/, text); assert.doesNotMatch(content, /무상수거 대상이 아닙니다/, text); }
@@ -39,8 +40,8 @@ const every = (lines) => lines.trim().split("\n").map((line) => line.trim().spli
 test("a lost card, a proxy, a minor and a new registration are looked at before the general advice", async () => {
   const GENERAL = /전입한 날부터 14일|이사한 날부터 15일/;
   for (const [text, yes] of every(`
-    혼자 사는데 전입신고 대리로 되나요 => 위임을 받은[^]*정부24에서는 대리 신고를 할 수 없습니다
-    전입신고를 남편이 대신 해도 되나요 => 위임을 받은 배우자
+    혼자 사는데 전입신고 대리로 되나요 => 위임을 받으면[^]*정부24에서는 대리 신고를 할 수 없습니다
+    전입신고를 남편이 대신 해도 되나요 => 위임을 받으면 세대주의 배우자
     주민등록증 분실 신고 어떻게 해요 => 읍·면·동 행정복지센터나 정부24
     외국인등록증 잃어버렸어요 => 1345
     미성년자만 이사하는데 온라인 전입신고 가능한지 => 미성년자만 이사할 때

@@ -80,7 +80,7 @@ const SAYS = ["B.say.move", "B.say.sign"];
 /** The English sentence of a pressed button, or "". One with a day is read by its fixed words, so that it holds after a reload as well. */
 export function buttonOf(text) {
   const typed = text.trim(); if (spoken.has(typed)) return spoken.get(typed);
-  const key = Object.keys(TEXTS).find((one) => /^B\.(?:status|home|town|fine)/.test(one) && TEXTS[one].slice(1).includes(typed)); if (key) return TEXTS[key][0];
+  const key = Object.keys(TEXTS).find((one) => /^B\.(?:status|home|town|fine|notSigned)/.test(one) && TEXTS[one].slice(1).includes(typed)); if (key) return TEXTS[key][0];
   if (/[\p{Script=Han}]|ngày \d/u.test(typed)) for (const tongue of CODES) for (const keys of [[SAYS[0]], [SAYS[1]], SAYS]) {
     if (keys.some((one) => !TEXTS[one][PLACE[tongue]])) continue;
     const match = new RegExp(`^${keys.map((one) => TEXTS[one][PLACE[tongue]].split("{day}").map(escaped).join("(.+?)")).join("\\s*")}$`, "u").exec(typed), labels = match?.slice(1).map((day) => labelOf(day, tongue)) || [];

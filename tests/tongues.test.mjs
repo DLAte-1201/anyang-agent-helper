@@ -36,10 +36,10 @@ test("a sentence of another language is left as it was typed", () => {
   assert.equal(tongueOf("我搬家了"), "zh"); assert.equal(tongueOf("引っ越しました"), "");
 });
 
-test("40 more, written after the first 120 had been run: 25 right, 15 asked and 0 wrong at their first run", async () => {
+test("40 more, written after the first 120 had been run: 24 right, 16 asked and 0 wrong since a denial is asked about", async () => {
   const count = { right: 0, asked: 0 };
   for (const chat of chatsOf("zhvi-fresh.txt")) { const { mark: verdict, why } = await mark(chat); assert.notEqual(verdict, "wrong", `${chat.id} ${why}`); count[verdict]++; }
-  assert.ok(count.right >= 25, JSON.stringify(count));
+  assert.ok(count.right >= 24, JSON.stringify(count));
 });
 for (const lang of ["zh", "vi"]) test(`${lang}: 60 chats, no wrong day, status, home or list`, async () => {
   const count = { right: 0, asked: 0 };

@@ -1,7 +1,6 @@
 // What the visitor said, read by code. Each detail comes out as certain, or as a question with the answers that are possible.
 // Nothing is chosen for the visitor: what can be read in two ways is asked back.
 
-import { deniesRenting, heardFor, leaseOpen, openClauses } from "./clause-facts.js";
 import { STATIONS } from "./data.js";
 import { allHarmless, certainDay, daysWritten, eventOf, eventsNamed, movesDay } from "./day-gate.js";
 import { cityIn, leavesAnyang, namesHome, strangePlace, townOf } from "./desk.js";
@@ -397,9 +396,7 @@ const wantedLanguage = (text) => (/영어로|\bin english\b|\ben inglés\b/iu.te
 /** The newest thing the visitor said of their home, or null when they said nothing, denied it or said two things at once. "Not renting" is enough to leave the lease out. "I do not own it" does not say that they rent. */
 export function homeOf(texts) {
   const denied = new Set();
-  for (const typed of texts.toReversed()) {
-    if (deniesRenting(typed)) return "owns";
-    const text = heardFor("home", typed, texts);
+  for (const text of texts.toReversed()) {
     // "임대차 신고는 필요없어", "no lease": the lease is out of the list, and of its preview.
     if (/임대차 ?(?:신고)?(?:는|은|를)? ?(?:필요 ?없(?!나|는지|죠)|빼|제외|말고|됐)|\bno (?:lease|tenancy)\b(?! (?:change|report))|\bwithout (?:a |the |any )?lease\b|\bsin (?:contrato|alquiler)\b/iu.test(text)) return "owns";
     const { yes, no } = claims(text, HOME);
@@ -408,7 +405,7 @@ export function homeOf(texts) {
     if (value !== undefined) return value;
     for (const kind of no) denied.add(kind);
   }
-  return !denied.size && texts.some((text) => openClauses(text, texts).some((part) => claims(part, HOME).yes.has("rents"))) ? "rents" : null;
+  return null;
 }
 
 // A request for a plan or a list needs a word that asks for one: "what is on my list?" does not ask for a change.
@@ -879,7 +876,7 @@ let read = { key: "", words: null };
 /** Everything the checks need, read from the visitor's words. null when there is no chat turn. */
 export function said(today) {
   if (!visitor.messages?.length) return null;
-  const key = JSON.stringify([today, visitor.vetoed, visitor.replies && [...visitor.replies], [...visitor.dayAnswers], visitor.tongued, visitor.messages]);
+  const key = JSON.stringify([today, visitor.vetoed, visitor.replies && [...visitor.replies], [...visitor.dayAnswers], visitor.messages]);
   if (read.key !== key) read = { key, words: readAll(today) };
   return read.words;
 }
@@ -903,7 +900,7 @@ function readAll(today) {
     }
     return {};
   };
-  const labels = dayLabels(spoken, today), unopened = spoken.map((text) => heardFor("move", text, spoken)), move = oneDay("move", day("move"), unopened, today, unopened.every((text, i) => text === spoken[i]) ? labels : dayLabels(unopened, today)), sign = yearByMove(oneDay("sign", day("sign"), spoken, today, labels), move), which = whichDay(spoken, labels, today), swapped = exchanged(spoken, move, sign, today), { notes, unsure, left } = notesIn(request, today), keepList = keepsList(every);
+  const labels = dayLabels(spoken, today), move = oneDay("move", day("move"), spoken, today, labels), sign = yearByMove(oneDay("sign", day("sign"), spoken, today, labels), move), which = whichDay(spoken, labels, today), swapped = exchanged(spoken, move, sign, today), { notes, unsure, left } = notesIn(request, today), keepList = keepsList(every);
   const going = spoken.some(leavesAnyang), city = spoken.reduce((city, text, i) => (SAY.town.en[1] === text || SAY.town.ko[1] === text || SAY.town.es[1] === text || NOT_HOME.test(text) && !cityIn(text) ? city || "another city" : cityIn(text) || (namesHome(text) || (i && /^\s*(?:yes|yeah|yep|yup|sí|si|네|넵|예|맞아요|맞습니다)(?!\p{L})/iu.test(text)) ? "" : city)), "");
   // Cancelling a pickup or a booking of the city is another matter.
   const unplan = !CLEARS.test(left) && languageOf(left) !== "other" && !/한전|한국전력|자동 ?(?:납부|이체)|외국인|체류|출입국|\bimmigration\b|inmigraci|수거|폐기물|\bpick ?up\b|\bcollection\b|\brecogida\b/i.test(left) ? UNPLAN.exec(left)?.[0] || "" : "";
@@ -916,10 +913,7 @@ function readAll(today) {
     before: texts[start - 1] || "", prior: texts.slice(0, start), wished: every.some((text) => PLAN.test(text) || CLEARS.test(text) || notesIn(text, today).notes.length > 0),
     language: languages[0] === "other" ? "other" : languages.at(-1), answerIn: texts.slice(start).map(wantedLanguage).findLast(Boolean) || "", away: Object.values(SAY.town).some((list) => list[1] === every.findLast((text) => Object.values(SAY.town).flat().includes(text))), last, request: left, whole: request, answers, all: texts.join("\n"),
     /** The one certain moving day, or the days to ask about. The same for the day of signing. */
-    /** Said in this chat that the lease is not signed yet, with no day of signing known: that day is asked for beside the list. */
-    unsigned: !sign.sure && spoken.findLastIndex((text) => leaseOpen(text, spoken)) > labels.findLastIndex((one) => "sign" in one),
-    /** A chat in Chinese or Vietnamese: a day of signing in doubt is asked for beside the list and does not hold it up. */
-    tongued: !!visitor.tongued, signTold: !!visitor.tongued && !sign.sure && spoken.some((text) => /\bsigned the lease\b|\bLease date\b/.test(text)), dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", newest: { move: move.newest || "", sign: sign.newest || "" }, droppedSign: sign.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, signLost: !sign.sure && !!sign.lost, signYear: !!sign.year, assumed: sign.assumed || null, reopened: reopens(spoken, move, sign), whichDay: which, swapped, still: { move: move.sure ? "" : move.still || "", sign: sign.sure ? "" : sign.still || "" },
+    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", newest: { move: move.newest || "", sign: sign.newest || "" }, droppedSign: sign.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, signLost: !sign.sure && !!sign.lost, signYear: !!sign.year, assumed: sign.assumed || null, reopened: reopens(spoken, move, sign), whichDay: which, swapped, still: { move: move.sure ? "" : move.still || "", sign: sign.sure ? "" : sign.still || "" },
     /** Whether that day stands in an earlier message: then the answer shows it again before it counts from it. */
     dayPicked: !!move.sure && !!dayButton(spoken[move.at], today), signedPicked: !!sign.sure && !!dayButton(spoken[sign.at], today),
     dayBefore: !!move.sure && move.at < every.length - 1, signedBefore: !!sign.sure && sign.at < every.length - 1,

@@ -7,6 +7,7 @@ import { desk } from "../desk.js";
 import { heard } from "../tongues.js";
 import { said, visitor } from "../visitor.js";
 import { messages } from "./offered.mjs";
+import { dayButtons, pressed } from "./lunar.mjs";
 import { empty, play, setToday } from "./play.mjs";
 
 const TODAY = Date.parse("2026-12-26"), CHATS = JSON.parse(readFileSync(new URL("strict19-chats.json", import.meta.url)));
@@ -32,7 +33,7 @@ const LUNAR = {
   vi: { who: ["Tôi có thẻ người nước ngoài", "Tôi thuê nhà"], words: ["âm", "(ÂL)", "âm lịch", "am lich", "ÂM LỊCH", "lịch âm", "lich am"], days: ["ngày 20 tháng 12", "ngay 20 thang 12", "20/12", "mùng 5/12", "05/12/2026"], move: (d) => `tôi chuyển nhà ${d}`, sign: (d) => `tôi ký hợp đồng ${d}`, sep: ", ", plan: "lập danh sách", later: ["tháng 12 âm nhé", "ngày âm", "ý tôi là âm lịch", "am lich nhe", "đó là lịch âm"] },
 };
 for (const [lang, t] of Object.entries(LUNAR)) test(`${lang}: a lunar word before or after a day, near or far, in the same message or a later one: asked, never counted`, async () => {
-  const bad = [], see = async (...turns) => { const one = await run(...t.who, ...turns); if (one.move + one.sign + one.saved.join("")) bad.push(`${turns.join(" >> ")} counted ${one.move} ${one.sign} ${one.saved}`); else if (!["moveDay", "signed"].includes(one.question?.slot) || one.question.options.length) bad.push(`${turns.join(" >> ")} asks ${JSON.stringify(one.question)}`); };
+  const bad = [], see = async (...turns) => { const one = await run(...t.who, ...turns); if (one.move + one.sign + one.saved.join("")) bad.push(`${turns.join(" >> ")} counted ${one.move} ${one.sign} ${one.saved}`); else if (!["moveDay", "signed"].includes(one.question?.slot) || dayButtons(one).length) bad.push(`${turns.join(" >> ")} asks ${JSON.stringify(one.question)}`); };
   for (const word of t.words) for (const day of t.days) for (const event of [t.move, t.sign]) for (const text of [event(`${word}${t.sep}${day}`), event(`${word} ${day}`), event(`${day} ${word}`), `${event(day)}${t.sep}${word}`, `${word}${t.sep}${event(day)}`, `${event(day)}（${word}）`, `${event(day)}. ${word}`, `${event(day)}\n${word}`]) await see(text);
   for (const word of t.later) for (const day of t.days) { await see(t.move(day), word); await see(t.move(day), word, t.plan); await see(word, t.move(day), t.plan); await see(t.sign(t.days[1]), t.move(day), word, t.plan); }
   assert.deepEqual(bad.slice(0, 12), []);
@@ -44,18 +45,17 @@ test("festivals of the lunar year and lunar names of days are asked about too, a
   }
 });
 
-test("a list that the page gave before is still given, and the day of signing is asked for beside it", async () => {
+test("a list whose days were put in doubt is given once the buttons are answered, with the days of the buttons", async () => {
   const tail = (day) => ["I am a Korean citizen.", "I rent.", "Make my checklist.", `I move on ${day}.`], third = "Thursday, December 3, 2026", twentieth = "Sunday, December 20, 2026";
   for (const [day, date, ...turns] of [[third, "2026-12-03", "我12月20日搬家了", "不对，那是签约的日子，我3号搬的家"], [third, "2026-12-03", "我12月3日签了租约，12月20日搬家了", "我把两个日期说反了"], [twentieth, "2026-12-20", "我12月3日签了租约，12月20日搬家了", "合同是12月1日签的，不是3号"], [twentieth, "2026-12-20", "我12月3日签了租约，12月20日搬家了", "等一下", "我回来了"],
     [third, "2026-12-03", "Tôi chuyển nhà ngày 20 tháng 12.", "Nhầm rồi, đó là hôm ký hợp đồng. Tôi chuyển nhà ngày 3."], [third, "2026-12-03", "Tôi ký hợp đồng thuê nhà ngày 3 tháng 12 và chuyển nhà ngày 20 tháng 12.", "Tôi nói ngược hai ngày rồi."], [twentieth, "2026-12-20", "Tôi ký hợp đồng thuê nhà ngày 3 tháng 12 và chuyển nhà ngày 20 tháng 12.", "Tôi ký ngày 1 tháng 12 chứ không phải ngày 3."], [twentieth, "2026-12-20", "Tôi ký hợp đồng thuê nhà ngày 3 tháng 12 và chuyển nhà ngày 20 tháng 12.", "Chờ chút nhé.", "Tôi quay lại rồi."]]) {
-    const all = [...turns, ...tail(day)], one = await run(...all); assert.deepEqual(one.saved, [date, ""], all.join(" >> ")); assert.equal(one.question?.slot, "signed", all.join(" >> "));
-    assert.deepEqual((await run(...all, "I signed the lease on Tuesday, December 1, 2026.")).saved, [date, "2026-12-01"], all.join(" >> "));
+    const all = [...turns, ...tail(day)], one = await pressed(all, { move: date, sign: "2026-12-01" }); assert.equal(one.saved[0], date, all.join(" >> ")); assert.ok(one.asked.includes("signed") ? one.saved[1] === "2026-12-01" : one.saved[1] === "2026-12-03", `${all.join(" >> ")} ${one.saved}`);
   }
 });
 
 test("signing for a parcel, moving money, cleaning, a school or an internet line is no lease and no move", async () => {
   for (const text of ["Em ký nhận bưu phẩm ngày 20 tháng 12", "em ky nhan hang ngay 20/12", "Tôi ký hợp đồng lao động ngày 20 tháng 12", "ký giấy kết hôn ngày 20 tháng 12", "tôi đăng ký mạng ngày 20 tháng 12", "tôi đăng ký học tiếng Hàn ngày 20 tháng 12", "tôi chuyển trường ngày 20 tháng 12", "toi chuyen tien coc 21/12", "tôi chuyển khoản ngày 20 tháng 12", "tôi chuyển công ty ngày 20 tháng 12", "Ngày 20 tháng 12 tôi dọn nhà cho sạch, không chuyển đi", "tôi dọn dẹp ngày 20 tháng 12",
-    "12月20号签收快递", "我12月20号签收了包裹", "12月20号签的劳动合同", "签证12月20号到期", "12月20号签了手机合同", "12月20号搬东西", "12月20号公司搬办公室", "12月20號簽收包裹", "12月20号签到", "tôi ký tên ngày 20 tháng 12", "Em ký biên bản ngày 20 tháng 12 năm 2026", "我12月20号签字", "2026年12月20日签的"]) { const one = await run(text); assert.ok(!["moveDay", "signed", "whichDay"].includes(one.question?.slot), `${text} asks ${one.question?.slot}`); assert.equal(one.move + one.sign, "", text); }
+    "12月20号签收快递", "我12月20号签收了包裹", "12月20号签的劳动合同", "签证12月20号到期", "12月20号签了手机合同", "12月20号搬东西", "12月20号公司搬办公室", "12月20號簽收包裹", "12月20号签到", "tôi ký tên ngày 20 tháng 12", "Em ký biên bản ngày 20 tháng 12 năm 2026", "我12月20号签字", "2026年12月20日签的"]) { const one = await run(text); assert.deepEqual(dayButtons(one), [], text); assert.equal(one.move + one.sign, "", text); }
   for (const [text, sign] of [["Tôi ký hợp đồng thuê nhà ngày 20 tháng 12 năm 2026", "2026-12-20"], ["租房合同是2026年12月20日签的", "2026-12-20"]]) assert.equal((await run(text)).sign, sign, text);
 });
 
@@ -66,7 +66,8 @@ test("Vietnamese writes the day before the month", async () => {
   for (const text of ["05/12", "5.12", "5-12", "ngay 05/12", "05/12/2026"]) assert.equal((await run("Tôi là người Hàn Quốc", "Hạn khai báo chuyển nhà là khi nào?", text)).move, "2026-12-05", text);
 });
 
-test("a lease that is not signed yet leaves the day of the move, and takes back a day of signing that was told", async () => {
-  for (const turns of [["我是韩国公民", "我租房", "我还没签合同，12月20号搬家", "做清单"], ["我是韓國公民", "我租房", "12月20號搬進來，合約尚未簽", "做清單"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "chuyển nhà 20/12, tôi vẫn chưa ký hợp đồng", "lập danh sách"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "chuyển nhà 20/12", "chưa ký hợp đồng", "lập danh sách"]]) assert.deepEqual((await run(...turns)).saved, ["2026-12-20", ""], turns.join(" >> "));
-  for (const turns of [["我是韩国公民", "我租房", "12月1号签约", "12月16号搬家", "我还没签合同"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "ký hợp đồng 1/12", "chuyển nhà 16/12", "nhầm rồi, tôi chưa ký"]]) { const one = await run(...turns, "做清单"); assert.equal(one.sign + one.saved[1], "", turns.join(" >> ")); }
+test("a lease that is not signed yet: the button says so, the day of the move stays, and a day of signing told before is gone", async () => {
+  for (const turns of [["我是韩国公民", "我租房", "我还没签合同，12月20号搬家", "做清单"], ["我是韓國公民", "我租房", "12月20號搬進來，合約尚未簽", "做清單"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "chuyển nhà 20/12, tôi vẫn chưa ký hợp đồng", "lập danh sách"], ["我是韩国公民", "我租房", "12月1号签约", "12月20号搬家", "我还没签合同", "做清单"], ["Tôi là người Hàn Quốc", "Tôi thuê nhà", "ký hợp đồng 1/12", "chuyển nhà 20/12", "nhầm rồi, tôi chưa ký", "lập danh sách"]]) {
+    const one = await pressed(turns, { move: "2026-12-20", sign: "" }); assert.deepEqual(one.saved, ["2026-12-20", ""], turns.join(" >> ")); assert.ok(one.asked.includes("signed") && one.renting, turns.join(" >> "));
+  }
 });
