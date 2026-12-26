@@ -6,7 +6,7 @@ import { DESTINATION, clearLines } from "./site-actions.js";
 import { buttonIn, into, textOf } from "./tongue-speak.js";
 import { SAY, keepsList, noteNo, saidNo, visitor } from "./visitor.js";
 
-export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I look things up and answer with the checked facts in English.";
+export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish, and about moving in also in Chinese or Vietnamese. In another language I look things up and answer with the checked facts in English.";
 
 const READY = "Three agents are ready: front desk, waste desk and moving desk.";
 
