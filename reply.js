@@ -190,7 +190,7 @@ const stillThese = (move, sign, lang) => [
 ].filter(Boolean).join(" ");
 
 /** Which year was taken for the signing, and how to change it. */
-const assumedYear = ([taken, before], lang) => pick(lang, `You gave no year for the day you signed, so I took ${taken.slice(0, 4)}. If it was ${before.slice(0, 4)}, tell me.`, `계약한 해를 말씀하지 않아 ${taken.slice(0, 4)}년으로 계산했습니다. ${before.slice(0, 4)}년이면 알려 주세요.`, `No has dicho en qué año firmaste, así que he tomado ${taken.slice(0, 4)}. Si fue en ${before.slice(0, 4)}, dímelo.`);
+const assumedYear = ([taken, before], lang) => pick(lang, `You gave no year for the day you signed, so I took ${taken.slice(0, 4)}. If it was ${before.slice(0, 4)}, tell me.`, `계약한 해를 알려 주시지 않아 ${taken.slice(0, 4)}년으로 계산했습니다. ${before.slice(0, 4)}년이면 알려 주세요.`, `No has dicho en qué año firmaste, así que he tomado ${taken.slice(0, 4)}. Si fue en ${before.slice(0, 4)}, dímelo.`);
 
 /** The finished answer: { text, question, fixed, empty }. `fixed`: it needed no lookup and no change, so no agent has to be asked. */
 export function compose(given, facts, lang) {
@@ -200,7 +200,7 @@ export function compose(given, facts, lang) {
   let question = null, looked = false, years = null;
   const ask = (slot, text, options = [], years = null) => { if (question && slot !== question.slot && ["moveDay", "signed", "whichDay", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options, years }; };
   /** A signing day without its year, with the two years it can be. */
-  const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해는 언제인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
+  const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해가 몇 년인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
   const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed, years });

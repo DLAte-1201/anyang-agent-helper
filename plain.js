@@ -113,7 +113,7 @@ export function taskText(task, status, language) {
   const front = start && ko ? `${kind}(${day}) 기준${task.late ? "" : "으로"} 신고 ` : "", back = !start || ko ? "" : `, contado desde el día de la ${task.signed ? "firma" : "mudanza"}, ${day}`;
   if (task.due && task.late) lines.push(ko ? `${front}기한은 ${due}까지였습니다. 되도록 빨리 신고하세요.` : `El último día fue el ${due}${back}. Decláralo cuanto antes.`);
   else if (task.due) lines.push(ko ? `${front}기한은 ${due}까지입니다.` : `Hazlo a más tardar el ${due}${back}.`);
-  if (task.far) lines.push(ko ? "계약한 날이 오늘과 1년 넘게 떨어져 있어 신고 기한을 계산하지 않았습니다." : "Aquí no se calcula el último día, porque la firma está a más de un año de hoy.");
+  if (task.far) lines.push(ko ? "계약한 날이 오늘과 1년 넘게 차이가 나서 신고 기한을 계산하지 않았습니다." : "Aquí no se calcula el último día, porque la firma está a más de un año de hoy.");
   if (task.movedDate) lines.push(ko ? `${task.days}일째인 ${dateIn({ date: task.movedDate }, lang)}이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다.` : `El día ${task.days} es ${dateIn({ date: task.movedDate }, lang)}, que no es laborable, así que la ley pasa el último día al siguiente día laborable.`);
   return { text: (ko ? KOREAN_TASKS : TASKS_ES)[planned], due: lines.join(" ") };
 }
@@ -122,7 +122,7 @@ const IF_RENT = { en: "If you rent: ", ko: "세를 들어 산다면: ", es: "Si 
 /** Beside each last day that hangs on a day the visitor has disputed. */
 export const doubtMark = (lang) => pick(lang, "In question: the day this counts from.", "기준 날짜 확인 필요", "En duda: el día desde el que se cuenta.");
 /** What a list says that was saved from such a day. */
-export const stillCounts = (day, lang) => pick(lang, `Your checklist still counts from ${day}. Give me the right day and ask for the list again.`, `체크리스트는 아직 ${day} 기준입니다. 맞는 날짜를 알려 주시고 체크리스트를 다시 부탁해 주세요.`, `Tu lista todavía cuenta desde el ${day}. Dime el día correcto y pide la lista otra vez.`);
+export const stillCounts = (day, lang) => pick(lang, `Your checklist still counts from ${day}. Give me the right day and ask for the list again.`, `체크리스트는 아직 ${day} 기준입니다. 맞는 날짜를 알려 주시고 체크리스트를 다시 요청해 주세요.`, `Tu lista todavía cuenta desde el ${day}. Dime el día correcto y pide la lista otra vez.`);
 /** The lines at the top of the list, one for each disputed day that a last day on it hangs on. */
 export const doubtLines = ({ checklist, move }, lang) => checklist.filter((task) => task.doubt).map((task) => stillCounts(dateIn(task.signed || task.from || move.date, lang), lang));
 
