@@ -151,6 +151,8 @@ const VI_SMALL = /^(?:tôi|mình|là|của|đã|không|ở|muốn|có|và|vào|n
 const VI_SYLLABLE = /^(?:ngh?|nh|gh?|gi|kh|ph|qu|th|tr|ch|[bcdhklmnprstvx])?[aeiouy]{1,3}(?:ng|nh|ch|[cmnpt])?$/, NEUTRAL = /^(?:arc|f|visa|anyang|seoul|suwon|gunpo|app|email|ok|won|\d+)$/;
 /** Words that only stand in English or Spanish. "The ARC" is no thẻ ARC beside one of them. */
 const WEST = /^(?:i|my|me|mi|we|he|she|it|a|an|in|on|at|to|have|had|has|move|moves|moved|moving|rent|rents|rented|renting|lease|sign|signed|signing|is|are|was|were|and|with|where|when|what|how|which|who|does|did|will|would|january|february|march|april|may|june|july|august|september|october|november|december|cards?|foreigner|foreign|resident|korean|citizen|make|please|report|apartment|house|need|should|from|for|the|this|that|of|eat|ate|bring|lost|show|live|thanks|yes|room|unit|yesterday|today|tomorrow|sorry|wrong|dates?|soy|es|en|de|y|tengo|mudo|mude|firme|contrato|diciembre|enero|mudanza|cuando|donde|alquiler|vivo|tarjeta|hoy|ayer|el|los|las|una?|con|por|se|llamo|como|comi)$/;
+/** Of these, the ones that are Vietnamese as well: ạ, ý, để, con, mẹ, mì, tớ. In a chat that is Vietnamese already they are read so. */
+const BOTH = /^(?:an?|y|de|con|me|mi|to|he|se|may)$/;
 /**
  * "zh", "vi" or "" for the languages that are read elsewhere, decided by the sentence and not by a letter: a name, a dish or an address in an
  * English, Korean or Spanish chat changes nothing. `west`: the chat runs in one of those three and has not been in one of these two.
@@ -310,7 +312,7 @@ export function tonguesOf(messages) {
     const own = tongueOf(text, west && !ours); if (own) { ours = last = own; return own; }
     if ((text.match(/\p{L}/gu) || []).length < 3) return ours;
     // "Am lich nhe": short words without marks, and none of them English.
-    if (last === "vi" && !/[가-힣]/.test(text) && !KANA.test(text) && !bare(text).split(/[^a-z]+/).some((word) => WEST.test(word) && !VI_MORE.test(word)) && !buttonOf(text)) return last;
+    if (last === "vi" && !/[가-힣]/.test(text) && !KANA.test(text) && !bare(text).split(/[^a-z]+/).some((word) => WEST.test(word) && !VI_MORE.test(word) && !BOTH.test(word)) && !buttonOf(text)) return last;
     last = ""; west = true; return "";
   });
 }
