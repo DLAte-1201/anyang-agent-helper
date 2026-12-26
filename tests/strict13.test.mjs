@@ -37,6 +37,5 @@ test("the housing buttons answer their question in every language", async () => 
 test("30 fresh messages with both days: none wrong", async () => {
   const all = { right: 0, asked: 0, referred: 0, wrong: 0 }, bad = [];
   for (const line of readFileSync(new URL("fresh15-messages.txt", import.meta.url), "utf8").trim().split(/\r?\n/)) { const [, want, text] = line.split("\t"), turns = text.split(" || "), [mark, why] = grade(want, await say(...turns), turns.length > 1); all[mark]++; if (mark === "wrong") bad.push(`${text} | ${why}`); }
-  // Eight of the thirty tell the signing day without its year: since the seventeenth check that year is asked for.
-  if (process.env.COUNT) console.log(JSON.stringify(all)); assert.deepEqual(bad, []); assert.ok(all.right >= 19, JSON.stringify(all));
+  if (process.env.COUNT) console.log(JSON.stringify(all)); assert.deepEqual(bad, []); assert.ok(all.right >= 27, JSON.stringify(all));
 });

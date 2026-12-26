@@ -74,7 +74,7 @@ function wishedMove({ moveDate, weekday, status, home }) {
   if (words?.keepList && missingFor(words).length) return kept();
   const missing = words ? missingFor(words) : [status === "not_said" && "status", home === "not_said" && "home"].filter(Boolean);
   if (missing.length) return { ok: false, missing, field: missing.join() === "status,home" ? "statusAndHome" : missing.length > 1 ? "details" : missing[0], reason: `Nothing was planned. Ask the visitor ${missing.map((one) => ASK[one]).join(" and ")}.` };
-  const wanted = words ? { moveDate: words.dates[0], status: words.status, renting: words.home === "rents", signed: words.signed, past: words.past } : { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday };
+  const wanted = words ? { moveDate: words.dates[0], status: words.status, renting: words.home === "rents", signed: words.signed, past: words.past, ...(words.assumed ? { assumed: true } : null) } : { moveDate, status, renting: home === "rents", weekday: weekday === "not_said" ? null : weekday };
   const preview = desk.previewMove(wanted);
   const nextYear = words ? null : desk.nextYearIfPast(moveDate);
   if (!preview.ok) return nextYear ? { ...preview, reason: `Nothing was planned yet: ${moveDate} has passed. If the visitor did not name a year, they mean ${nextYear}. Call this again now with moveDate ${nextYear}.` } : preview;
@@ -93,7 +93,7 @@ async function planMove(args) {
   }
 }
 /** Everything a plan is made from and everything it writes. The page's form shows the same lines. */
-export const planLines = ({ move, checklist }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Lease signed on: ${move.signed ? `${day(move.signed)}${move.far ? ", more than a year from today, so the lease report gets no last day" : ""}` : "not given, so the lease report gets no last day"}`] : []), ...checklist.map(taskLine)];
+export const planLines = ({ move, checklist, assumed = false }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Lease signed on: ${move.signed ? `${day(move.signed)}${move.far ? ", more than a year from today, so the lease report gets no last day" : ""}${assumed ? `, this year taken because you named none` : ""}` : "not given, so the lease report gets no last day"}`] : []), ...checklist.map(taskLine)];
 /** Every line that a clearing takes away, with its day and office, and what the moving tasks were made from. */
 export const clearLines = (check) => (check.move ? [`Made for: ${planLines({ move: check.move, checklist: [] }).join("; ")}`, ...check.items] : check.items);
 

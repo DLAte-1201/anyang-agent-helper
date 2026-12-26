@@ -31,6 +31,8 @@ export const visitor = {
   dayAnswers: new Map(),
   /** Which messages stood behind our question for a day, whether they answered it or not. */
   dayAsked: new Map(),
+  /** The two years of a signing day when the last answer took this one. */
+  years: null,
   /** Which messages told the year of a signing day, as the sentence of its button. */
   yearAnswers: new Map(),
   /** A button of the question sent this message. */
@@ -689,9 +691,10 @@ const quiet = (part) => leavesDay(part) && !AMOUNT.test(part) && !movesDay(part)
  * its day stays open, or nothing. `clear`: the gate knows every word and each day stands with its own event. `days`: every day that stands there.
  */
 /** "2025", "작년이요", "last year": the answer to the question for the year. The same day with its year is one, too. Another day is none. */
-export function yearAnswer(at, years, lang, today) {
-  const text = visitor.messages[at], now = new Date(today).getUTCFullYear(), told = /^[^\d]{0,12}(20\d\d)[^\d]{0,8}$/.exec(text)?.[1] || (/^\s*(?:작년|지난해|last year|(?:el )?año pasado)[^\d]{0,8}$/iu.test(text) ? now - 1 : /^\s*(?:올해|금년|this year|este año)[^\d]{0,8}$/iu.test(text) ? now : 0);
+export function yearAnswer(at, years, lang, today, only = false) {
+  const text = visitor.messages[at], now = new Date(today).getUTCFullYear(), told = /^[^\d]{0,12}(20\d\d)[^\d]{0,8}$/.exec(text)?.[1] || (/^\s*(?:(?:yes|no|sorry|네|아니요?|아뇨|sí)[\s,.]+)*(?:(?:that|it) was |그건 ?|그거 ?|fue |era )?(?:in )?(?:작년|지난해|last year|(?:el )?año pasado)[^\d]{0,8}$/iu.test(text) ? now - 1 : /^\s*(?:(?:yes|no|sorry|네|아니요?|아뇨|sí)[\s,.]+)*(?:(?:that|it) was |그건 ?|그거 ?|fue |era )?(?:in )?(?:올해|금년|this year|este año)[^\d]{0,8}$/iu.test(text) ? now : 0);
   const day = years.find((date) => Number(date.slice(0, 4)) === Number(told)); if (day) { visitor.yearAnswers.set(at, SAY.signed(day, lang)); return; }
+  if (only) return;
   const { found } = daysAt(text, today); if (found.length === 1 && years.some((date) => date.slice(5) === found[0].date.slice(5))) visitor.dayAnswers.set(at, "signed");
 }
 const THIS_YEAR = /올해|\bthis year\b|(?<!\p{L})este año/iu;
@@ -740,6 +743,23 @@ function answeredDays(spoken, labels, today) {
     return { role: labels.slice(i + 1).some((one) => one[other] === date && one[role] !== date) ? "" : role, date };
   });
 }
+/** The year a message tells for the signing without a day: { year, alone }. `alone`: nothing else stands in it. `open`: a signing day without its year was told before, so "that was last year" speaks of it. */
+function signYearIn(text, today, open) {
+  const now = new Date(today).getUTCFullYear();
+  for (const { text: part } of partsOf(text)) {
+    const hit = /(?<!\d|[-./])(20\d\d)(?:년)?(?!\d|[-./]\d| ?년? ?\d{1,2} ?월)|작년|지난해|\blast year\b|(?<!\p{L})(?:el )?año pasado|올해|\bthis year\b|(?<!\p{L})este año/iu.exec(part); if (!hit || daysAt(part, today).found.length) continue;
+    const named = eventsNamed(part), rest = [...part.replace(hit[0], " ").replace(DISPUTES_ALL, " ").matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)].every(([word]) => OF_AN_EXCHANGE.test(word) || /^(?:already|back|year|ago|에|에요|이에요|예요|이요|요|en|fue)$/iu.test(word));
+    if (named.move || !(named.sign || (open && rest))) continue;
+    return { year: Number(hit[1]) || (/작년|지난해|last|pasado/i.test(hit[0]) ? now - 1 : now), alone: rest && partsOf(text).length === 1 };
+  }
+  return null;
+}
+/** A lease is signed some weeks before the move, or soon after it. A signing day without its year is one of this year when that puts it at most 120 days before the known moving day or 30 after it. Then nobody is asked, and the answer says which year was taken. */
+function yearByMove(sign, move) {
+  if (!sign.year || !move.sure) return sign;
+  const before = (Date.parse(move.sure) - Date.parse(sign.ask[0])) / DAY;
+  return before <= 120 && before >= -30 ? { sure: sign.ask[0], at: sign.at, newest: sign.newest, assumed: sign.ask } : sign;
+}
 /**
  * The one place where a day becomes one that is counted from. The messages are read in their order, and the last word on an event counts.
  * A message keeps the day of before only when it is proven to leave it alone (leavesDay). Every other message drops it first, for both
@@ -748,11 +768,14 @@ function answeredDays(spoken, labels, today) {
  * question. `loose` is what the reader makes of the chat, for a day that was never sure. `at`: the message the day stands in.
  */
 function oneDay(role, loose, spoken, today, labels = dayLabels(spoken, today)) {
-  const other = role === "move" ? "sign" : "move", answers = answeredDays(spoken, labels, today); let kept, at = -1, dropped = "", droppedAt = -1, doubted = -1, grave = false, offer = "", open = false;
-  const set = (date, i) => { kept = date; at = i; doubted = -1; offer = ""; open = role === "sign" && !!labels[i].yearless?.includes(date); }, drop = (i, own = true) => { offer = ""; if (kept) { dropped = kept; droppedAt = i; grave = false; } grave ||= own && !ofTheOther(spoken[i], role) && (disputesDay(spoken[i]) || labels[i].days.length > 0); if (kept !== undefined || marksNew(spoken[i], role)) doubted = i; if (kept !== undefined) kept = ""; };
+  const other = role === "move" ? "sign" : "move", answers = answeredDays(spoken, labels, today); let kept, at = -1, dropped = "", droppedAt = -1, doubted = -1, grave = false, offer = "", open = false, told = 0;
+  const set = (date, i) => { kept = date; at = i; doubted = -1; offer = ""; open = role === "sign" && !!labels[i].yearless?.includes(date); if (open && told) { kept = `${told}${date.slice(4)}`; open = false; } }, drop = (i, own = true) => { offer = ""; if (kept) { dropped = kept; droppedAt = i; grave = false; } grave ||= own && !ofTheOther(spoken[i], role) && (disputesDay(spoken[i]) || labels[i].days.length > 0); if (kept !== undefined || marksNew(spoken[i], role)) doubted = i; if (kept !== undefined) kept = ""; };
   for (const [i, text] of spoken.entries()) {
     const one = labels[i], answer = answers[i];
     if (one.button) { if (role in one) set(one[role], i); continue; }
+    // "I signed in 2025", "that was last year": the year alone. It belongs to the signing day that is told without one, before or after it.
+    const year = role === "sign" ? signYearIn(text, today, open) : null;
+    if (year) { told = year.year; if (kept && open) { set(`${told}${kept.slice(4)}`, i); open = false; continue; } if (year.alone) continue; }
     const disputes = DISPUTES.test(text);
     if (one.clear) {
       const before = kept; if (disputes) drop(i, role in one);
@@ -772,7 +795,7 @@ function oneDay(role, loose, spoken, today, labels = dayLabels(spoken, today)) {
   // Asked before the list was wanted does not count: the day is asked for once more when the list is made, and then no more.
   const asked = [...visitor.dayAsked].some(([place, slot]) => slot === (role === "move" ? "moveDay" : "signed") && place >= Math.max(doubted, open ? at + 1 : 0) && spoken.slice(0, place).some((text) => PLAN.test(text)));
   // "I signed on November 21": it can be the one of last year as well. The year is asked for before a last day is counted.
-  if (kept) return { ask: [kept, `${Number(kept.slice(0, 4)) - 1}${kept.slice(4)}`], year: true, lost: !asked, newest };
+  if (kept) return { ask: [kept, `${Number(kept.slice(0, 4)) - 1}${kept.slice(4)}`], year: true, lost: !asked, newest, at };
   const left = { ask: offer ? [offer] : plainlySaid(role, spoken, labels, answers, today), lost: !asked && ((kept === "" && doubted >= 0) || (kept === undefined && labels.some((one, i) => one.twin && eventsNamed(spoken[i])[role]))), dropped, droppedAt, doubted, still: grave ? "" : dropped, newest };
   if (kept === "" || loose.sure || loose.ask) return left;
   return role === "move" && labels.some((one) => one.days.length) && movesDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? left : { ...loose, newest };
@@ -860,7 +883,7 @@ function readAll(today) {
     }
     return {};
   };
-  const labels = dayLabels(spoken, today), move = oneDay("move", day("move"), spoken, today, labels), sign = oneDay("sign", day("sign"), spoken, today, labels), which = whichDay(spoken, labels, today), swapped = exchanged(spoken, move, sign, today), { notes, unsure, left } = notesIn(request, today), keepList = keepsList(every);
+  const labels = dayLabels(spoken, today), move = oneDay("move", day("move"), spoken, today, labels), sign = yearByMove(oneDay("sign", day("sign"), spoken, today, labels), move), which = whichDay(spoken, labels, today), swapped = exchanged(spoken, move, sign, today), { notes, unsure, left } = notesIn(request, today), keepList = keepsList(every);
   const going = spoken.some(leavesAnyang), city = spoken.reduce((city, text, i) => (SAY.town.en[1] === text || SAY.town.ko[1] === text || SAY.town.es[1] === text || NOT_HOME.test(text) && !cityIn(text) ? city || "another city" : cityIn(text) || (namesHome(text) || (i && /^\s*(?:yes|yeah|yep|yup|sí|si|네|넵|예|맞아요|맞습니다)(?!\p{L})/iu.test(text)) ? "" : city)), "");
   // Cancelling a pickup or a booking of the city is another matter.
   const unplan = !CLEARS.test(left) && languageOf(left) !== "other" && !/한전|한국전력|자동 ?(?:납부|이체)|외국인|체류|출입국|\bimmigration\b|inmigraci|수거|폐기물|\bpick ?up\b|\bcollection\b|\brecogida\b/i.test(left) ? UNPLAN.exec(left)?.[0] || "" : "";
@@ -873,7 +896,7 @@ function readAll(today) {
     before: texts[start - 1] || "", prior: texts.slice(0, start), wished: every.some((text) => PLAN.test(text) || CLEARS.test(text) || notesIn(text, today).notes.length > 0),
     language: languages[0] === "other" ? "other" : languages.at(-1), answerIn: texts.slice(start).map(wantedLanguage).findLast(Boolean) || "", away: Object.values(SAY.town).some((list) => list[1] === every.findLast((text) => Object.values(SAY.town).flat().includes(text))), last, request: left, whole: request, answers, all: texts.join("\n"),
     /** The one certain moving day, or the days to ask about. The same for the day of signing. */
-    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", newest: { move: move.newest || "", sign: sign.newest || "" }, droppedSign: sign.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, signLost: !sign.sure && !!sign.lost, signYear: !!sign.year, reopened: reopens(spoken, move, sign), whichDay: which, swapped, still: { move: move.sure ? "" : move.still || "", sign: sign.sure ? "" : sign.still || "" },
+    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", newest: { move: move.newest || "", sign: sign.newest || "" }, droppedSign: sign.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, signLost: !sign.sure && !!sign.lost, signYear: !!sign.year, assumed: sign.assumed || null, reopened: reopens(spoken, move, sign), whichDay: which, swapped, still: { move: move.sure ? "" : move.still || "", sign: sign.sure ? "" : sign.still || "" },
     /** Whether that day stands in an earlier message: then the answer shows it again before it counts from it. */
     dayPicked: !!move.sure && !!dayButton(spoken[move.at], today), signedPicked: !!sign.sure && !!dayButton(spoken[sign.at], today),
     dayBefore: !!move.sure && move.at < every.length - 1, signedBefore: !!sign.sure && sign.at < every.length - 1,

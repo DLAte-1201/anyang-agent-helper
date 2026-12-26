@@ -189,18 +189,21 @@ const stillThese = (move, sign, lang) => [
   sign && pick(lang, `Is ${SAY.day(sign, lang)} still the day you signed the lease?`, `계약한 날은 그대로 ${SAY.day(sign, lang)}인가요?`, `¿Sigue siendo el ${SAY.day(sign, lang)} el día de la firma?`),
 ].filter(Boolean).join(" ");
 
+/** Which year was taken for the signing, and how to change it. */
+const assumedYear = ([taken, before], lang) => pick(lang, `You gave no year for the day you signed, so I took ${taken.slice(0, 4)}. If it was ${before.slice(0, 4)}, tell me.`, `계약한 해를 말씀하지 않아 ${taken.slice(0, 4)}년으로 계산했습니다. ${before.slice(0, 4)}년이면 알려 주세요.`, `No has dicho en qué año firmaste, así que he tomado ${taken.slice(0, 4)}. Si fue en ${before.slice(0, 4)}, dímelo.`);
+
 /** The finished answer: { text, question, fixed, empty }. `fixed`: it needed no lookup and no change, so no agent has to be asked. */
 export function compose(given, facts, lang) {
   // An entry of a list that somebody wants gone is dealt with first: what is left of the message is read without it.
   const words = given.unplan ? { ...given, request: given.request.replace(given.unplan, " ").trim(), whole: given.whole.replace(given.unplan, " ").trim(), takesOff: true } : given;
   const parts = [], request = wantedIn(words.request, words.language === "es"), aside = request !== words.request;
-  let question = null, looked = false;
+  let question = null, looked = false, years = null;
   const ask = (slot, text, options = [], years = null) => { if (question && slot !== question.slot && ["moveDay", "signed", "whichDay", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options, years }; };
   /** A signing day without its year, with the two years it can be. */
   const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해는 언제인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
-  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed });
+  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed, years });
 
   const writes = facts.filter(({ status, result }) => ["cancelled", "unknown"].includes(status) || result?.removed || ["declined", "kept"].includes(result?.field) || (result?.checklist && !result.rules));
   if (words.language === "other") return foreign(words, facts, writes);
@@ -381,6 +384,8 @@ export function compose(given, facts, lang) {
   }
   // "Both days are incorrect": the two questions stand open again, one after the other.
   if (words.reopened && !question && !words.wantsPlan) { looked = true; if (words.reopened === "signed" && words.signYear) askYear(); else ask(words.reopened, askFor(words.reopened === "moveDay" ? ["moveDay", "signed"] : ["signed"], lang)); }
+  // This year was taken for a signing day that came without one: said where a last day was counted from it.
+  if (words.assumed && (writes.some(({ result }) => result?.move?.signed === words.signed) || parts.some((part) => part.includes(SAY.day(words.signed, "en").replace(/^\w+, (\w{3})\w*/, "$1")) || part.includes(words.signed.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1년 $2월 $3일")) || part.includes(SAY.day(words.signed, "es"))))) { years = words.assumed; parts.push(assumedYear(years, lang)); }
   // The two days are said to be exchanged: asked at once, also when nothing else was wanted.
   if (words.swapped && !question && words.newest.move === "?") { looked = true; ask("moveDay", askFor(["moveDay"], lang), [SAY.both(words.swapped.move, words.swapped.sign, lang)]); }
   // A list that was saved from a day the visitor has since disputed says so. It is theirs, and nothing changes it without them.

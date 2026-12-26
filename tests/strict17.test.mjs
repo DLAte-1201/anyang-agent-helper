@@ -46,19 +46,30 @@ test("both days said to be wrong opens both questions, in the same chat and over
   } finally { desk.storage = null; empty(); }
 });
 
-test("a signing day without its year is asked for before it is counted, and one press or word settles it", async () => {
-  setToday("2026-12-26"); const start = (day) => ["I am a Korean citizen.", "I rent.", `I signed the lease on ${day}.`, "I moved on December 20.", PLAN.en];
-  for (const [day, md] of [["November 21", "11-21"], ["December 25", "12-25"], ["December 26", "12-26"], ["December 3", "12-03"]]) {
-    empty(); const chat = start(day), { question, content } = await play(chat); assert.deepEqual([question.slot, question.options], ["signed", [SAY.signed(`2026-${md}`, "en"), SAY.signed(`2025-${md}`, "en")]], day); assert.match(content, /In which year did you sign the lease\?/); assert.equal(desk.move, null);
-    for (const [said, year] of [[question.options[0], 2026], [question.options[1], 2025], ["2025", 2025], ["last year", 2025], ["In 2026.", 2026], [`${day}, 2025`, 2025]]) { empty(); await play(chat); await goOn([...chat, said]); if (!desk.move) await goOn([...chat, said, PLAN.en]); assert.deepEqual([desk.move?.date.date, desk.move?.signed], ["2026-12-20", `${year}-${md}`], `${day} ${said}`); }
+const chat = (day, move = "I moved on December 20.") => ["I am a Korean citizen.", "I rent.", `I signed the lease on ${day}.`, move, PLAN.en], signed = () => [desk.move?.date.date, desk.move?.signed];
+test("a signing day without its year is this year's when it stands near the move, and the page says so before it saves", async () => {
+  setToday("2026-12-26");
+  // 120 days before the move and 30 after it are the limits. The three first ones are the days of the outside check.
+  for (const [day, date, move] of [["November 21", "2026-11-21"], ["December 25", "2026-12-25"], ["December 26", "2026-12-26"], ["December 3", "2026-12-03"], ["August 22", "2026-08-22"], ["December 20", "2026-12-20", "I moved on November 20."], ["December 20", "2026-12-20", "I move on January 9."]]) {
+    empty(); const { dialogs, content, question } = await play(chat(day, move)); assert.equal(question, null, day); assert.equal(desk.move?.signed, date, day);
+    assert.match(dialogs[0].items.join("\n"), /Lease signed on: \w+, \w+ \d+, 2026, this year taken because you named none/, day); assert.match(content, /so I took 2026\. If it was 2025, tell me/, day);
   }
-  const ko = ["저는 한국인이에요", "월세예요", "11월 21일에 계약했어요", "12월 20일에 이사했어요", PLAN.ko]; empty(); assert.deepEqual((await play(ko)).question.options, [SAY.signed("2026-11-21", "ko"), SAY.signed("2025-11-21", "ko")]); await goOn([...ko, "작년이요"]); assert.equal(desk.move?.signed, "2025-11-21");
-  // The year is told, by a number, a word or the weekday, or the day is still to come: nothing to ask.
-  for (const day of ["November 21, 2026", "2026-11-21", "Saturday, November 21"]) { empty(); await play(start(day)); assert.equal(desk.move?.signed, "2026-11-21", day); }
-  empty(); await play([...start("December 3").slice(0, 2), "I sign the lease on January 5.", "I move on January 9.", PLAN.en]); assert.equal(desk.move?.signed, "2027-01-05");
+  // The visitor who meant last year says it in a word, and the next list has it.
+  for (const word of ["It was 2025.", "2025", "last year", "That was last year."]) { empty(); const all = [...chat("November 21"), word, PLAN.en]; await play(all); assert.deepEqual(signed(), ["2026-12-20", "2025-11-21"], word); }
+  for (const [lang, all, note] of [["ko", ["저는 한국인이에요", "월세예요", "11월 21일에 계약했어요", "12월 20일에 이사했어요", PLAN.ko], /2026년으로 계산했습니다\. 2025년이면/], ["es", ["Soy ciudadano coreano.", "Vivo de alquiler.", "Firmé el contrato el 21 de noviembre.", "Me mudé el 20 de diciembre.", PLAN.es], /he tomado 2026\. Si fue en 2025/]]) { empty(); assert.match((await play(all)).content, note, lang); await goOn([...all, lang === "ko" ? "작년이요" : "el año pasado"]); await goOn([...all, lang === "ko" ? "작년이요" : "el año pasado", PLAN[lang]]); assert.equal(desk.move?.signed, "2025-11-21", lang); }
+});
+
+test("a year told anywhere for the signing wins, and without a fitting move the year is asked for", async () => {
+  setToday("2026-12-26");
+  for (const [all, date] of [[["I signed the lease in 2025.", "I signed the lease on November 21."], "2025-11-21"], [["I signed the lease on November 21.", "That was last year."], "2025-11-21"], [["The lease is from 2025.", "I signed on December 3."], "2025-12-03"], [["I signed on November 21, 2025."], "2025-11-21"], [["I signed the lease on Saturday, November 21."], "2026-11-21"]]) { empty(); const { content } = await play([...chat("x").slice(0, 2), ...all, "I moved on December 20.", PLAN.en]); assert.deepEqual(signed(), ["2026-12-20", date], all.join()); assert.doesNotMatch(content, /so I took/); }
+  // Further away than that, or a move of another year: one press or word settles it.
+  for (const [day, md, move, moved] of [["August 21", "08-21", undefined, "2026-12-20"], ["December 21", "12-21", "I moved on November 20.", "2026-11-20"], ["December 3", "12-03", "I moved on 2025-12-28.", "2025-12-28"]]) for (const [said, year] of [[0, 2026], [1, 2025], ["2025", 2025], ["In 2026.", 2026], [`${day}, 2025`, 2025]]) {
+    empty(); const all = chat(day, move), { question, content } = await play(all); assert.deepEqual([question?.slot, question?.options], ["signed", [SAY.signed(`2026-${md}`, "en"), SAY.signed(`2025-${md}`, "en")]], day); assert.match(content, /In which year did you sign the lease\?/); assert.equal(desk.move, null);
+    const word = question.options[said] || said; await goOn([...all, word]); if (!desk.move) await goOn([...all, word, PLAN.en]); assert.deepEqual(signed(), [moved, `${year}-${md}`], `${day} ${word}`);
+  }
+  // No moving day is known: no last day before the year is. With one beside it there is nothing to ask.
+  empty(); const alone = await play(["I signed the lease on November 21. When must I report the lease?"]); assert.equal(alone.question?.slot, "signed"); assert.doesNotMatch(alone.content, /Do it by|last day was/);
   // Another day behind the question is no year, and one who passes over it gets the list without that last day.
-  empty(); await play(start("December 3")); await goOn([...start("December 3"), "January 9"]); assert.notEqual(desk.move?.signed, "2027-01-09");
-  empty(); await play(start("December 3")); await goOn([...start("December 3"), PLAN.en]); assert.deepEqual([desk.move?.date.date, desk.move?.signed], ["2026-12-20", undefined]);
-  // Asked for the lease report alone: no last day before the year is known.
-  empty(); assert.doesNotMatch((await play(["I signed the lease on November 21. When must I report the lease?"])).content, /Do it by|last day was/);
+  empty(); await play(chat("August 21")); await goOn([...chat("August 21"), "January 9"]); assert.notEqual(desk.move?.signed, "2027-01-09");
+  empty(); await play(chat("August 21")); await goOn([...chat("August 21"), PLAN.en]); assert.deepEqual(signed(), ["2026-12-20", undefined]);
 });

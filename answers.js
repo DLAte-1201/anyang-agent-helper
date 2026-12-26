@@ -64,6 +64,8 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       const at = visitor.messages.length - 1;
       visitor.replies = new Set([...(visitor.replies || [])].filter((one) => one < at));
       if (visitor.question || visitor.sent) visitor.replies.add(at);
+      // The last answer took this year for a signing day: "it was 2025" puts it right.
+      if (visitor.years && !visitor.question?.years) yearAnswer(at, visitor.years, visitor.yearsLang, today(), true); visitor.years = null;
       visitor.asked = visitor.question?.slot || ""; if (["moveDay", "signed"].includes(visitor.asked)) { visitor.dayAsked.set(at, visitor.asked); const { years } = visitor.question; if (!years) visitor.dayAnswers.set(at, visitor.asked); else yearAnswer(at, years, visitor.question.lang, today()); } visitor.question = null; visitor.sent = false;
       // A no typed in words ends the wishes before it, as the button does.
       if (saidNo()) noteNo();
@@ -78,7 +80,7 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     const facts = () => [...turn.facts, ...results];
     const finish = (reply) => {
       const answer = compose(words, facts(), lang);
-      visitor.question = answer.question && { ...answer.question, lang };
+      visitor.question = answer.question && { ...answer.question, lang }; if (answer.years) { visitor.years = answer.years; visitor.yearsLang = lang; }
       if (answer.text.startsWith(scopeOf(lang))) (visitor.scoped ??= new Set()).add(lang);
       return done([answer.empty && turn.usedUp ? "" : answer.text, turn.usedUp].filter(Boolean).join("\n\n"), reply);
     };

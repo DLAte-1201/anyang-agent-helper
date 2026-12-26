@@ -403,7 +403,7 @@ export class Desk {
   }
 
   /** Checks a move and works out its tasks. It changes nothing. */
-  previewMove({ moveDate, status, renting, weekday = null, signed = "", past = false }) {
+  previewMove({ moveDate, status, renting, weekday = null, signed = "", past = false, assumed = false }) {
     const start = parseDate(moveDate);
     if (start === null) return refuse("Give the moving date as YYYY-MM-DD.", "moveDate");
     // A move the visitor says is behind them may be longer ago: they still have to report it.
@@ -423,7 +423,7 @@ export class Desk {
     const planned = this.moveTasks(status, renting, start, signed, far);
     const own = this.tasks.filter((task) => !task.id.startsWith("plan-"));
     if (own.length + planned.length > LONGEST) return refuse(`The checklist holds ${LONGEST} items. Remove some first.`, "moveDate");
-    return { ok: true, move: { date: dateFacts(start), status, renting, ...(signed && renting ? { signed, ...(far ? { far } : null) } : null) }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(), same: this.holds({ date: { date: dateFacts(start).date }, status, renting, signed: renting ? signed : "" }, planned), checklist: planned };
+    return { ok: true, ...(assumed && signed && renting ? { assumed } : null), move: { date: dateFacts(start), status, renting, ...(signed && renting ? { signed, ...(far ? { far } : null) } : null) }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(), same: this.holds({ date: { date: dateFacts(start).date }, status, renting, signed: renting ? signed : "" }, planned), checklist: planned };
   }
 
   planMove(wanted) {
