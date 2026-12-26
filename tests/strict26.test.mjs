@@ -25,3 +25,9 @@ test("the words of a son settle nothing: the home is asked, before the list and 
       const after = await run(who, move, home, plan, say, plan); assert.equal(after.saved[0], "2026-12-14"); assert.equal(desk.move.renting, was === "rents", say); assert.equal(after.question?.slot, "home", say);
     }
 });
+test("an opening question mark without a closing one is a question too", async () => {
+  for (const [who, move, plan] of [["我是韩国人", "我12月14日搬家", "帮我做清单"], ["Tôi là người Hàn Quốc", "Tôi chuyển nhà ngày 14 tháng 12", "Lập danh sách"]]) for (const say of ["¿Soy inquilino", "¿Soy inquilina", "¿Vivo de alquiler", "¿Vivo de alquiler. Gracias."]) {
+    const chat = [who, move, say, plan], one = await run(...chat); assert.deepEqual([one.question?.slot, one.dialogs.length, ...one.saved], ["home", 0, "", ""], chat.join(" >> "));
+    for (const home of ["rents", "owns"]) assert.equal((await pressed(chat, { home, move: "2026-12-14", sign: "" })).renting, home === "rents", chat.join(" >> "));
+  }
+});

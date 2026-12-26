@@ -375,10 +375,12 @@ export function fold(messages, today) {
       }
       last = one.parts.map(({ role }) => role).filter(Boolean); talked = true; continue;
     }
-    let read = tongues[i] ? readTongue(text, tongues[i], today, { talked, planned }) : readWest(text, today);
+    // "¿Soy inquilino": an opening mark alone is a question too.
+    const said = text.replace(/¿[^?？.!\n]*(?=$|[.!\n])/g, "$&?");
+    let read = tongues[i] ? readTongue(said, tongues[i], today, { talked, planned }) : readWest(said, today);
     // A message with a question mark anywhere in it never settles whether the home is rented. What the reader of the live page would take for it is asked with the button.
-    if (/[?？]/.test(text)) {
-      const tells = text.split(/(?<=[.!?？\n])/).some((said) => homeOf([said]) && !ASKS_WEST.test(said.trim().replace(/^¿/, "")));
+    if (/[?？]/.test(said)) {
+      const tells = said.split(/(?<=[.!?？\n])/).some((one) => homeOf([one]) && !ASKS_WEST.test(one.trim().replace(/^¿/, "")));
       if (tells && read.raw) read = { parts: [], doubts: new Set(), topics: new Set(), lunar: false };
       if (!read.raw) { const kept = read.parts.filter((part) => part.role !== "home" && (part.role || part.wish || !homeOf([part.text]))); if (tells || kept.length < read.parts.length) read = { ...read, parts: kept, doubts: new Set([...read.doubts, "home"]) }; }
     }
