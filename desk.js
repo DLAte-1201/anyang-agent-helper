@@ -383,7 +383,9 @@ export class Desk {
   /** The list as it stands today: once a last day has passed, its task says so. */
   current() {
     const { move } = this, planned = MOVE[move?.status]?.days && parseDate(move.date.date) !== null ? this.moveTasks(move.status, move.renting, parseDate(move.date.date), move.signed || "") : [];
-    return this.tasks.map((task) => ({ ...task, ...planned.find((one) => one.id === task.id), done: !!task.done }));
+    // A last day that hangs on a day the visitor has disputed says so.
+    const doubted = (task) => !!task.due && !!move?.doubt?.includes({ "plan-report": "move", "plan-lease-report": "sign" }[task.id]);
+    return this.tasks.map((task) => ({ ...task, ...planned.find((one) => one.id === task.id), done: !!task.done })).map(({ doubt, ...task }) => (doubted(task) ? { ...task, doubt: true } : task));
   }
 
   getPlan() {
@@ -422,12 +424,21 @@ export class Desk {
   planMove(wanted) {
     const plan = this.previewMove(wanted);
     if (!plan.ok) return plan;
-    if (plan.same) return { ok: true, unchanged: true, overdue: plan.overdue, ...this.receipt() };
+    if (plan.same) { for (const role of ["move", "sign"]) this.doubt(role, false); return { ok: true, unchanged: true, overdue: plan.overdue, ...this.receipt() }; }
     const same = !plan.replaces.length;
     this.move = plan.move;
     this.tasks = [...plan.checklist.map((task) => ({ ...task, done: same && !!this.tasks.find((one) => one.id === task.id)?.done })), ...this.tasks.filter((task) => !task.id.startsWith("plan-"))];
     this.changed();
     return { ok: true, move: { ...this.move }, overdue: plan.overdue, ...this.receipt() };
+  }
+
+  /** Marks the day of the move or of signing that the list was made from as in question, or as settled. The list itself, its days and its version stay. */
+  doubt(role, on) {
+    const old = this.move?.doubt || [], day = role === "move" ? this.move?.date?.date : this.move?.signed;
+    if (!day || old.includes(role) === on) return;
+    const { doubt, ...move } = this.move, next = on ? [...old, role] : old.filter((one) => one !== role);
+    this.move = { ...move, ...(next.length ? { doubt: next } : null) };
+    this.save();
   }
 
   /** Whether the list was made from just these inputs and still holds each of their tasks, so that nothing would change. */
@@ -526,6 +537,10 @@ export class Desk {
 
   changed() {
     this.version += 1;
+    this.save();
+  }
+
+  save() {
     try {
       this.storage?.setItem(KEY, JSON.stringify({ facts: 3, version: this.version, tasks: this.tasks, move: this.move }));
     } catch {

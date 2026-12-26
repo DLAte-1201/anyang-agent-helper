@@ -3,7 +3,7 @@
 // If something is missing or can be read in two ways, the answer ends with one question and its buttons.
 import { FEES, ITEMS, PAID, PHONES, SOURCES, STATIONS } from "./data.js";
 import { bagPrices, cancelDue, desk, elsewhere, koreanTown, otherNamed, otherTown, strangePlace, townOf, waterTown } from "./desk.js";
-import { about, askFor, bagText, byStatus, checklist, dayAgain, feeText, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, shortScope, topicsText, waste } from "./plain.js";
+import { about, askFor, bagText, byStatus, checklist, dayAgain, feeText, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, shortScope, stillCounts, topicsText, waste } from "./plain.js";
 import { missingFor, openNotes, readPlan } from "./site-actions.js";
 import { ITEMS_ES } from "./spanish.js";
 import { besideThings } from "./thing-gate.js";
@@ -370,7 +370,7 @@ export function compose(given, facts, lang) {
     }
   }
   // A list that was saved from a day the visitor has since disputed says so. It is theirs, and nothing changes it without them.
-  if (words.droppedDay && !words.dates.length && desk.move?.date.date === words.droppedDay && desk.tasks.some((task) => task.id.startsWith("plan-"))) parts.push(pick(lang, `Your checklist still counts from ${SAY.day(words.droppedDay, lang)}. Give me the right day and ask for the list again.`, `체크리스트는 아직 ${SAY.day(words.droppedDay, lang)} 기준입니다. 맞는 날짜를 알려 주시고 체크리스트를 다시 부탁해 주세요.`, `Tu lista todavía cuenta desde el ${SAY.day(words.droppedDay, lang)}. Dime el día correcto y pide la lista otra vez.`));
+  for (const [role, dropped, sure] of [["move", words.droppedDay, words.dates.length], ["sign", words.droppedSign, words.signed]]) if (dropped && !sure && desk.move?.doubt?.includes(role) && dropped === (role === "move" ? desk.move.date.date : desk.move.signed) && desk.tasks.some((task) => task.id === (role === "move" ? "plan-report" : "plan-lease-report"))) parts.push(stillCounts(SAY.day(dropped, lang), lang));
   if (table && !booked) parts.unshift(words.pending ? topicsText([words.pending], lang) : sideBySide(words, lang));
 
   if (filing) parts.push(noFacts(lang, true));

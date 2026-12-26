@@ -6,7 +6,7 @@ import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
 import { clearLines, planLines } from "./site-actions.js";
-import { refusalText, rideText, scopeOf, taskText, wasteText } from "./plain.js";
+import { doubtLines, doubtMark, refusalText, rideText, scopeOf, taskText, wasteText } from "./plain.js";
 import { languageOf } from "./visitor.js";
 
 const $ = (id) => document.getElementById(id);
@@ -86,7 +86,7 @@ function taskBody(task, status) {
   const local = taskLines(task, status);
   const day = local ? (local.due ? el("b", { className: "when" }, local.due) : null)
     : task.due ? el("time", { dateTime: task.due.date }, lang === "en" ? `${task.late ? "The last day was" : "By"} ${task.due.label}${countedFrom(task)}` : task.due.date) : task.when ? el("b", { className: "when" }, task.when) : null;
-  return [day, !local && task.note ? el("p", {}, task.note) : null, task.source ? el("p", {}, links([task.source, ...(task.more || [])])) : null];
+  return [day, task.doubt ? el("b", { className: "when error" }, doubtMark(lang)) : null, !local && task.note ? el("p", {}, task.note) : null, task.source ? el("p", {}, links([task.source, ...(task.more || [])])) : null];
 }
 
 function drawChecklist() {
@@ -121,7 +121,8 @@ function drawChecklist() {
     el("a", { href: url, download: "anyang-deadlines.ics" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   });
-  box.replaceChildren(el("ul", {}, ...rows), ...(dated(checklist).length ? [save, el("p", { className: "fine" }, word("calendarNote"))] : []), clear);
+  const doubts = doubtLines(desk.getPlan(), lang).map((line) => el("p", { className: "error" }, line));
+  box.replaceChildren(...doubts, el("ul", {}, ...rows), ...(dated(checklist).length ? [save, el("p", { className: "fine" }, word("calendarNote"))] : []), clear);
 }
 
 /** Tasks shown beside the list, without touching it. */

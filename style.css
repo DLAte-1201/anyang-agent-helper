@@ -76,6 +76,7 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--one); flex
 #checklist li label { display: flex; gap: 12px; font-weight: 500; }
 #checklist li time, #checklist li .when, #checklist li p { display: block; margin: 4px 0 0 32px; }
 #checklist li time, #checklist li .when { color: var(--one); font-weight: 700; }
+#checklist li .when.error { color: var(--stop); }
 #checklist li p { font-size: 15px; color: var(--soft); }
 #checklist li button { margin-left: 32px; font-size: 14px; }
 .dates ul { margin: 12px 0 8px; padding: 0 0 0 20px; }

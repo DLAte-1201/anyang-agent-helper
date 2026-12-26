@@ -677,12 +677,13 @@ function answeredDays(spoken, labels, today) {
  * question. `loose` is what the reader makes of the chat, for a day that was never sure. `at`: the message the day stands in.
  */
 function oneDay(role, loose, spoken, today, labels = dayLabels(spoken, today)) {
-  const other = role === "move" ? "sign" : "move", answers = answeredDays(spoken, labels, today); let kept, at = -1, dropped = "";
-  const set = (date, i) => { kept = date; at = i; }, drop = () => { if (kept) dropped = kept; if (kept !== undefined) kept = ""; };
+  const other = role === "move" ? "sign" : "move", answers = answeredDays(spoken, labels, today); let kept, at = -1, dropped = "", doubted = -1;
+  const set = (date, i) => { kept = date; at = i; doubted = -1; }, drop = () => { if (kept) dropped = kept; if (kept !== undefined) kept = ""; };
   for (const [i, text] of spoken.entries()) {
     const one = labels[i], answer = answers[i];
     if (one.button) { if (role in one) set(one[role], i); continue; }
     const disputes = DISPUTES.test(text);
+    if (doubtsDay(role, text, one, kept !== undefined)) doubted = i;
     if (one.clear) {
       const before = kept; if (disputes) drop();
       if (!(role in one)) continue;
@@ -693,10 +694,26 @@ function oneDay(role, loose, spoken, today, labels = dayLabels(spoken, today)) {
     } else if (answer) { if (disputes) drop(); if (answer.role === role) set(answer.date, i); }
     else if (one.days.length || !leavesDay(text)) drop();
   }
-  if (kept) return { sure: kept, at };
-  const guess = guessedDay(role, spoken, labels, today), open = { ask: guess ? [guess] : plainlySaid(role, spoken, labels, answers, today), dropped };
+  // What the newest message does to the day: it settles it, puts it in question, or says nothing of it.
+  const end = spoken.length - 1, newest = kept && at === end ? kept : doubted === end ? "?" : "";
+  if (kept) return { sure: kept, at, newest };
+  const guess = guessedDay(role, spoken, labels, today), open = { ask: guess ? [guess] : plainlySaid(role, spoken, labels, answers, today), dropped, newest };
   if (kept === "" || loose.sure || loose.ask) return open;
-  return role === "move" && labels.some((one) => one.days.length) && movesDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? open : loose;
+  return role === "move" && labels.some((one) => one.days.length) && movesDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? open : { ...loose, newest };
+}
+/** "No thanks", "아니요 괜찮아요": a no that takes nothing back. */
+const NO_THANKS = /^\s*(?:(?:no|nope|아니요?|아뇨|không|不|不用)[\s,.!]*)?(?:(?:many )?thanks?(?: you)?|that['’]?s all|that is all|괜찮아요?|괜찮습니다|됐어요|됐습니다|없어요|없습니다|고마워요?|고맙습니다|감사합니다|(?:muchas )?gracias|nada más|cảm ơn|不用了?|谢谢)[\s!.]*$/iu;
+const OF_A_DAY = /날|일자|리스트|목록|틀[렸려린]|잘못|\b(?:day|date|list|checklist|wrong|mistake)\b|(?<!\p{L})(?:día|fecha|lista)(?!\p{L})|日|号|ngày/iu;
+/**
+ * Whether a message puts the day of a saved list in question. When the chat holds that day, every message that is not proven to leave it
+ * alone does, but for a word of thanks, a ride between two stations, and an errand that names a thing and nothing of a day. In a new chat the list alone holds the
+ * day: then the message has to name a day or a piece of one, or dispute one, and must not speak of the other event only.
+ */
+function doubtsDay(role, text, one, held) {
+  if (one.button || !text.trim() || NO_THANKS.test(text) || (one.clear ? !DISPUTES.test(text) && !(role in one) : !one.days.length && leavesDay(text))) return false;
+  const day = (part) => PIECE.test(part) || LOOSE.test(part) || AMOUNT.test(part), named = eventsNamed(text), other = role === "move" ? "sign" : "move";
+  if (!one.days.length && !named.move && !named.sign && text.split(/(?<=[.?!;\n])\s+/).every((part) => leavesDay(part) || ((stationsIn(part).length === 2 || (mentions(part).length > 0 && (ERRANDS.test(part) || ABOUT_A_THING.test(part)))) && !day(part) && !OF_A_DAY.test(part)))) return false;
+  return held || ((named[role] || !named[other]) && (one.days.length > 0 || day(text) || (DISPUTES.test(text) && OF_A_DAY.test(text))));
 }
 /** "I moved on the 3rd" after "December 20": one number, one month in the chat, and a tense that allows it. It is asked, never counted from. */
 function guessedDay(role, spoken, labels, today) {
@@ -768,7 +785,7 @@ function readAll(today) {
     before: texts[start - 1] || "", prior: texts.slice(0, start), wished: every.some((text) => PLAN.test(text) || CLEARS.test(text) || notesIn(text, today).notes.length > 0),
     language: languages[0] === "other" ? "other" : languages.at(-1), answerIn: texts.slice(start).map(wantedLanguage).findLast(Boolean) || "", away: Object.values(SAY.town).some((list) => list[1] === every.findLast((text) => Object.values(SAY.town).flat().includes(text))), last, request: left, whole: request, answers, all: texts.join("\n"),
     /** The one certain moving day, or the days to ask about. The same for the day of signing. */
-    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, whichDay: which,
+    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", newest: { move: move.newest || "", sign: sign.newest || "" }, droppedSign: sign.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, whichDay: which,
     /** Whether that day stands in an earlier message: then the answer shows it again before it counts from it. */
     dayPicked: !!move.sure && !!dayButton(spoken[move.at], today), signedPicked: !!sign.sure && !!dayButton(spoken[sign.at], today),
     dayBefore: !!move.sure && move.at < every.length - 1, signedBefore: !!sign.sure && sign.at < every.length - 1,

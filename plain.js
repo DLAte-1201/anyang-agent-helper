@@ -118,14 +118,22 @@ export function taskText(task, status, language) {
 }
 
 const IF_RENT = { en: "If you rent: ", ko: "세를 들어 산다면: ", es: "Si vives de alquiler: " };
+/** Beside each last day that hangs on a day the visitor has disputed. */
+export const doubtMark = (lang) => pick(lang, "In question: the day this counts from.", "기준 날짜 확인 필요", "En duda: el día desde el que se cuenta.");
+/** What a list says that was saved from such a day. */
+export const stillCounts = (day, lang) => pick(lang, `Your checklist still counts from ${day}. Give me the right day and ask for the list again.`, `체크리스트는 아직 ${day} 기준입니다. 맞는 날짜를 알려 주시고 체크리스트를 다시 부탁해 주세요.`, `Tu lista todavía cuenta desde el ${day}. Dime el día correcto y pide la lista otra vez.`);
+/** The lines at the top of the list, one for each disputed day that a last day on it hangs on. */
+export const doubtLines = ({ checklist, move }, lang) => checklist.filter((task) => task.doubt).map((task) => stillCounts(dateIn(task.signed || task.from || move.date, lang), lang));
+
 export function checklist(result, lang, only = false) {
   if (!result.checklist.length) return pick(lang, "Your checklist is empty.", "체크리스트가 비어 있습니다.", "Tu lista está vacía.");
+  const marked = (task, line) => (task.doubt ? `${line} **${doubtMark(lang)}**` : line);
   const lines = result.checklist.map((task) => {
     const local = taskText(task, result.move?.status, lang), maybe = result.ifRent && TASK[task.id] ? IF_RENT[lang] : "";
-    if (local) return maybe + [local.text, local.due].filter(Boolean).join(" ");
+    if (local) return marked(task, maybe + [local.text, local.due].filter(Boolean).join(" "));
     const own = task.id.startsWith("own-") ? pick(lang, "Your own note: ", "직접 적은 항목: ", "Tu propia nota: ") : "";
     const due = task.due && task.late ? pick(lang, `The last day was ${task.due.label}${countedFrom(task)}.${/as soon as/.test(task.text) ? "" : " Do it as soon as you can."}`, `기한은 ${dateIn(task.due, lang)}까지였습니다.`, `El último día fue el ${dateIn(task.due, lang)}.`) : task.due ? pick(lang, `Do it by ${task.due.label}${countedFrom(task)}.`, `기한은 ${dateIn(task.due, lang)}까지입니다.`, `Hazlo a más tardar el ${dateIn(task.due, lang)}.`) : task.when ? stop(task.when) : "";
-    return maybe + own + [stop(task.text), due, task.note ? stop(task.note) : ""].filter(Boolean).join(" ");
+    return marked(task, maybe + own + [stop(task.text), due, task.note ? stop(task.note) : ""].filter(Boolean).join(" "));
   });
   const late = result.overdue ? pick(lang, "The deadline has already passed, so report as soon as you can.", "신고 기한이 이미 지났습니다. 되도록 빨리 신고하세요.", "El plazo ya ha pasado, así que declárala cuanto antes.") : "";
   const head = only ? pick(lang, "This is what the rules ask of you:", "해야 할 일은 다음과 같습니다.", "Esto es lo que te piden las normas:") : pick(lang, "This is on your checklist on the page:", "페이지의 체크리스트입니다.", "Esto está en tu lista de la página:");

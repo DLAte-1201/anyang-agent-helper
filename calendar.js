@@ -1,7 +1,7 @@
 // The checklist's last days as a calendar file (iCalendar, RFC 5545). Only days the rules set, one all-day entry each.
 // No alarm is put in: nobody asked for one. The visitor's own items stay out, since no rule gives their day.
 import { countedFrom } from "./desk.js";
-import { taskText } from "./plain.js";
+import { doubtMark, taskText } from "./plain.js";
 
 const WORDS = {
   en: { last: "Last day", source: "Official pages", note: "Worked out by Anyang Agent Helper from the days you gave. If your plans change, make the file again." },
@@ -41,7 +41,7 @@ export function calendarFile(tasks, status, lang = "en", now = Date.now()) {
     const about = local ? [local.text, local.due] : [`${task.text}.`, countedFrom(task) && `${words.last}: ${task.due.label}${countedFrom(task)}.`, task.note];
     const pages = [...new Set([task.source, ...(task.more || [])].map((one) => one.url))];
     return ["BEGIN:VEVENT", `UID:${task.id}-${task.due.date}@anyang-agent-helper`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${compact(task.due.date)}`, `DTEND;VALUE=DATE:${compact(dayAfter(task.due.date))}`,
-      `SUMMARY:${escape(`${words.last}: ${NAMES[task.id][lang]}`)}`, `DESCRIPTION:${escape([...about, words.note, `${words.source}:`, ...pages].filter(Boolean).join("\n"))}`, "TRANSP:TRANSPARENT", "END:VEVENT"];
+      `SUMMARY:${escape(`${words.last}: ${NAMES[task.id][lang]}${task.doubt ? ` (${doubtMark(lang).replace(/\.$/, "")})` : ""}`)}`, `DESCRIPTION:${escape([task.doubt && doubtMark(lang), ...about, words.note, `${words.source}:`, ...pages].filter(Boolean).join("\n"))}`, "TRANSP:TRANSPARENT", "END:VEVENT"];
   });
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Anyang Agent Helper//Checklist//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].map(fold).join("\r\n");
 }

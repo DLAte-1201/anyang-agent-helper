@@ -21,7 +21,35 @@ const TALK = {
     ways: [(x, e, o) => `Không, đó là ngày ${o}. Tôi ${e} ${x}`, (x, e) => `Không, tôi ${e} ${x}`, (x) => `Không phải, ${x}`, (x) => `Ý tôi là ${x}`, (x) => `Xin lỗi, ${x}`, (x, e) => `Tôi ${e} ${x}`, (x) => x, (x, e, o) => `Đó là ngày ${o}`, (x, e, o) => `ngày ${o}`, () => "sai ngày rồi", () => "Không", () => "tôi nhìn nhầm"], words: [["chuyển nhà", "ký hợp đồng"], ["ký hợp đồng", "chuyển nhà"]], lang: "en" },
 };
 const show = (date) => { const [y, m, d] = date.split("-").map(Number), short = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short" }); return new RegExp(`${y}년 ${m}월 ${d}일|\\b${short}[a-z]* ${d}, ${y}`); };
+/** Every last day on the list that was counted from the disputed day, `gone`, has to carry the mark, on the list and on the list read back after a reload. */
+const unmarked = (event, gone) => [desk, new Desk({ storage: desk.storage, now: desk.now })].flatMap((one) => one.current().filter((task) => task.id === (event ? "plan-lease-report" : "plan-report") && gone.includes(task.due?.date) && !task.doubt).map((task) => `${one === desk ? "list" : "reload"} ${task.due.date}`));
 const store = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) }; };
+
+/** The list is saved first and its day disputed after that. */
+export function markedList(nth, of) {
+  test(`no saved list shows an unmarked last day from a disputed day, part ${nth} of ${of}`, async () => {
+    setToday("2026-12-26"); let n = -1, played = 0; const bad = [];
+    for (const t of Object.values(TALK)) for (const event of [0, 1]) for (const [w, way] of t.ways.entries()) for (const [x, piece] of t.pieces.entries()) {
+      const [e, o] = t.words[event], text = way(piece, e, o); if (x && text === way(t.pieces[0], e, o)) continue;
+      n++; if (n % of !== nth - 1) continue; played++;
+      const old = event ? LEASE_OLD : OLD, right = event ? LEASE_TRUE : TRUE, gone = event ? [due(`${old}/30`)] : [due(`${old}/14`)], slot = event ? "signed" : "moveDay", id = event ? "plan-lease-report" : "plan-report";
+      const base = [t.who, t.rent, SAY.moveDay(OLD, t.lang), SAY.signed(LEASE_OLD, t.lang), t.plan], look = (spot) => bad.push(...unmarked(event, gone).map((one) => `${text} | ${spot}: ${one}`));
+      empty(); desk.storage = store(); await play(base); assert.ok(gone.includes(desk.current().find((task) => task.id === id)?.due?.date), "saved"); assert.ok(!desk.current().some((task) => task.doubt), "no mark before");
+      const kept = JSON.stringify(desk.tasks), version = desk.version, chat = [...base, text];
+      const { dialogs } = await goOn(chat); look("same chat"); if (!dialogs.length && (JSON.stringify(desk.tasks) !== kept || desk.version !== version)) bad.push(`${text} | the list was changed`);
+      chat.push(t.ask[event]); await goOn(chat); look("after a question");
+      // The old day given again takes the mark away.
+      const again = [...chat, SAY[slot](old, t.lang)]; await goOn(again); if (desk.current().find((task) => task.id === id)?.doubt) bad.push(`${text} | still marked after the old day was confirmed`);
+      // The same word, now in a new chat after a reload, with the list saved before; the right day; and a new list.
+      empty(); desk.storage = store(); await play(base); const fresh = [text]; await play(fresh); fresh.push(SAY[slot](right, t.lang)); await goOn(fresh); look("new chat, right day given, list not made again");
+      for (const more of [...(event ? [SAY.moveDay(OLD, t.lang)] : [SAY.signed(LEASE_OLD, t.lang)]), t.who, t.rent, t.plan]) { fresh.push(more); await goOn(fresh); }
+      const now = desk.current().find((task) => task.id === id); if (now?.doubt || gone.includes(now?.due?.date)) bad.push(`${text} | the new list ${now?.due?.date} ${now?.doubt || ""}`);
+    }
+    desk.storage = null; empty();
+    if (process.env.COUNT) console.log(JSON.stringify({ marked: played, bad: bad.length })); if (process.env.GAPS) console.log(bad.map((one) => `BAD ${one}`).join("\n"));
+    assert.deepEqual(bad.slice(0, 5), []);
+  });
+}
 
 export function lastWord(nth, of) {
   test(`no last day outlives the word that disputes its day, part ${nth} of ${of}`, async () => {

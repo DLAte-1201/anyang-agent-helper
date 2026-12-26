@@ -68,7 +68,10 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       // A no typed in words ends the wishes before it, as the button does.
       if (saidNo()) noteNo();
     }
-    const words = read(), lang = words?.answerIn || (["ko", "es"].includes(words?.language) ? words.language : "en");
+    const words = read();
+    // The newest message can put the day of a saved list in question, or settle it. Only the mark changes, never the list.
+    if (begins && words) for (const [role, day] of [["move", desk.move?.date?.date], ["sign", desk.move?.signed]]) { const verdict = words.newest[role]; if (day && verdict) desk.doubt(role, verdict !== day); }
+    const lang = words?.answerIn || (["ko", "es"].includes(words?.language) ? words.language : "en");
     // The whole line that says for whom an answer holds stands once in a visit and language, then a short one.
     if (words) words.scoped = !!visitor.scoped?.has(lang);
     const facts = () => [...turn.facts, ...results];
