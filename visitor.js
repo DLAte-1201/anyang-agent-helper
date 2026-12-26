@@ -665,13 +665,17 @@ function leavesDay(text) {
   // "When must I report my move and my lease": the second noun belongs to the request before it.
   return parts.every((part, i) => clauseLeaves(part.text) || (part.joined && i > 0 && REQUESTS.test(parts[i - 1].text) && !LISTS_IT.test(parts[i - 1].text) && /^(?:(?:the|my|our|la|el|mi) )?(?:move|lease|contract|mudanza|contrato)(?: report)?\??$/i.test(part.text)));
 }
+/** "My unit is 2025", "저는 2025호예요", "Piso 2025": the number of a home, and nothing else in the clause. */
+const HOME_NUMBER = /^\s*(?:(?:i live in|i'm in|i am in|it's|my|our|the|we live in|저는|우리는|저희는|우리 ?집은|집은|vivo en|estoy en|mi|el|la|nuestro|我住|我的|我家是?|tôi ở|nhà tôi(?: là)?)\s*)*(?:(?:(?:unit|room|apartment|flat|suite|apt\.?|house|door)(?: number| no\.?)?(?: is|:)?|(?:piso|apartamento|habitación|departamento|puerta|número)(?: es| número)?|房间号?是?|房号是?|(?:phòng|căn hộ)(?: số)?)\s*#?\d{1,5}(?:호)?|\d{1,5}(?:동 ?\d{1,5})?호(?:예요|이에요|입니다|에 살아요|에 삽니다|요)?|\d{1,5} ?(?:号房间?|室))[\s.!]*$/iu;
+/** "The lease number is 2025", "보증금은 2025만원이에요": a number or a sum of the lease, and nothing else in the clause. */
+const LEASE_TERMS = /^\s*(?:(?:the|my|our)\s+)?(?:(?:lease|contract|rent|deposit|monthly rent)(?: number| no\.?| deposit| price)?(?: is|:| costs)?(?: for)?(?: (?:unit|room|flat|apartment))?\s*[#₩]?\d[\d,]*(?: ?(?:won|krw|million won|dollars))?|(?:(?:el|la|mi) )?(?:contrato|alquiler|fianza|depósito|renta)(?: número)?(?: es)?(?: (?:de|por))?\s*₩?\d[\d.,]*(?: ?wones?)?|(?:보증금|월세|전세금?|계약 ?번호|계약금)(?:은|는|이|가)? ?\d[\d,]*(?:천|백|십)?(?:만|억)? ?원?(?:이에요|예요|입니다|이고요?|요)?)[\s.!]*$/iu;
 /**
  * One clause. With a word that disputes something it may speak only of the home, the status or a thing, in words the gate knows. Without
  * one it is made of known words and does not merely name one of the two events, or it is an errand or a detail of its own with no word
  * about days in it.
  */
 function clauseLeaves(text) {
-  if (OTHER_REPORT.test(text) || NO_THANKS.test(text)) return true;
+  if (OTHER_REPORT.test(text) || NO_THANKS.test(text) || HOME_NUMBER.test(text) || LEASE_TERMS.test(text)) return true;
   const named = eventsNamed(text), event = named.move || named.sign, home = !!homeOf([text]) || !!statusIn(text).kind || !!statusIn(text).mixed, things = mentions(text).length > 0;
   if (swapsAlone(text)) return false;
   if (DISPUTES.test(text)) return !event && !AMOUNT.test(text) && ((home && harmless(text.replace(DISPUTE_WORDS, " "))) || (!ONLY_NO.test(text.split(/[,，]/)[0]) && mentions(text.replace(DISPUTE_WORDS, " ")).length > 0 && harmless(besideNames(text.replace(DISPUTE_WORDS, " ")))));
@@ -690,10 +694,28 @@ const quiet = (part) => leavesDay(part) && !AMOUNT.test(part) && !movesDay(part)
  * What each message says of the two days: { move, sign, days, clear, button }. A role holds its day, "" when the message names the event and
  * its day stays open, or nothing. `clear`: the gate knows every word and each day stands with its own event. `days`: every day that stands there.
  */
-/** "2025", "작년이요", "last year": the answer to the question for the year. The same day with its year is one, too. Another day is none. */
+/** A year as a word of its own, with a Korean ending or without. "2025호", "2025동" and "2025-3" are none. */
+const YEAR_WORD = /^(20\d\d)(?:(?:년|年)(?:에|도|이요|요|이에요|예요|이었어요|이었습니다|입니다|이|은|이고|이라고|이야)?|요|이요|이에요|예요)?$/u;
+/** The words that may stand beside a year when it alone is told. */
+const BESIDE_YEAR = /^(?:yes|no|nope|sorry|oops|actually|oh|ah|it|that|was|in|the|year|of|not|but|rather|네|아니|아니요|아뇨|아|죄송해요|그건|그거|그게|말고|아니라|아니고|sí|perdón|fue|era|en|el|año|sino|是|不是|而是|là|năm|không|phải|mà)$/iu;
+/** And when the signing is named with it: "the lease is from 2025", "계약은 2025년이에요". */
+const BESIDE_SIGNING = /^(?:i|we|my|our|a|is|'s|from|on|to|back|signed|sign|signing|lease|contract|rental|제가|저는|저희|계약|계약은|계약을|계약도|계약일은|계약한|계약했어요|계약했습니다|계약했고|했어요|해는|건|날은|서명|서명은|서명한|서명했어요|임대차|임대차는|임대차계약은|전세|전세계약은|월세계약은|firmé|firmamos|firma|la|del?|es|contrato|alquiler|lo|签|签的|签了|合同|租约|我|的|ký|hợp|đồng|tôi)$/iu;
+/**
+ * The year a text tells for the signing, or 0. Every word of it has to be known here: a bare year, or a year with a word of the signing. A unit,
+ * a room, a street, a price or a phone beside it means that the number is no year, and any word unknown here means that nothing is changed.
+ */
+function yearTold(text, today, bare = true) {
+  const now = new Date(today).getUTCFullYear(); if (/[?？#$₩€]|\d[-–/.,:]\d|\d\s*[-–/]\s*\d/u.test(text)) return 0;
+  const plain = text.normalize("NFC").replace(/\blast year\b|작년(?:이요|이에요|요|에)?|지난해|(?<!\p{L})(?:el )?año pasado|去年|năm (?:ngoái|trước)/giu, ` ${now - 1} `).replace(/\bthis year\b|올해(?:예요|요|에)?|금년|(?<!\p{L})este año|今年|năm nay/giu, ` ${now} `).replace(/(不是|而是|是|合同|签的|签了|签|我|的)/gu, " $1 ").replace(/(20\d\d(?:년|年)?)(?:이|은)? ?(말고|아니라|아니고)/gu, "$1 $2").replace(/[’']s\b/g, " 's");
+  const words = plain.match(/'s|[\p{L}\p{M}\p{N}]+/gu) || [], years = words.filter((word) => YEAR_WORD.test(word)), rest = words.filter((word) => !YEAR_WORD.test(word)), signs = eventsNamed(plain).sign;
+  if (!years.length || years.length > 2 || eventsNamed(plain).move || !rest.every((word) => BESIDE_YEAR.test(word) || (signs && BESIDE_SIGNING.test(word))) || !(signs || bare)) return 0;
+  // "Not 2026 but 2025", "2026년 말고 2025년": the year that is denied goes.
+  const of = (word) => Number(YEAR_WORD.exec(word)[1]), left = words.flatMap((word, i) => (!YEAR_WORD.test(word) || /^(?:not|不是|phải)$/i.test(words[i - 1] || "") || (/^in$/i.test(words[i - 1] || "") && /^not$/i.test(words[i - 2] || "")) || (/^no$/i.test(words[i - 1] || "") && years.length === 2 && i < words.length - 1) || /^(?:말고|아니라|아니고)$/.test(words[i + 1] || "") ? [] : [of(word)]));
+  return left.length === 1 ? left[0] : 0;
+}
+/** The answer to the question for the year. The same day with its year is one, too. Another day is none. */
 export function yearAnswer(at, years, lang, today, only = false) {
-  const text = visitor.messages[at], now = new Date(today).getUTCFullYear(), told = /^[^\d]{0,12}(20\d\d)[^\d]{0,8}$/.exec(text)?.[1] || (/^\s*(?:(?:yes|no|sorry|네|아니요?|아뇨|sí)[\s,.]+)*(?:(?:that|it) was |그건 ?|그거 ?|fue |era )?(?:in )?(?:작년|지난해|last year|(?:el )?año pasado)[^\d]{0,8}$/iu.test(text) ? now - 1 : /^\s*(?:(?:yes|no|sorry|네|아니요?|아뇨|sí)[\s,.]+)*(?:(?:that|it) was |그건 ?|그거 ?|fue |era )?(?:in )?(?:올해|금년|this year|este año)[^\d]{0,8}$/iu.test(text) ? now : 0);
-  const day = years.find((date) => Number(date.slice(0, 4)) === Number(told)); if (day) { visitor.yearAnswers.set(at, SAY.signed(day, lang)); return; }
+  const text = visitor.messages[at], told = yearTold(text, today), day = told && years.find((date) => Number(date.slice(0, 4)) === told); if (day) { visitor.yearAnswers.set(at, SAY.signed(day, lang)); return; }
   if (only) return;
   const { found } = daysAt(text, today); if (found.length === 1 && years.some((date) => date.slice(5) === found[0].date.slice(5))) visitor.dayAnswers.set(at, "signed");
 }
@@ -745,13 +767,8 @@ function answeredDays(spoken, labels, today) {
 }
 /** The year a message tells for the signing without a day: { year, alone }. `alone`: nothing else stands in it. `open`: a signing day without its year was told before, so "that was last year" speaks of it. */
 function signYearIn(text, today, open) {
-  const now = new Date(today).getUTCFullYear();
-  for (const { text: part } of partsOf(text)) {
-    const hit = /(?<!\d|[-./])(20\d\d)(?:년)?(?!\d|[-./]\d| ?년? ?\d{1,2} ?월)|작년|지난해|\blast year\b|(?<!\p{L})(?:el )?año pasado|올해|\bthis year\b|(?<!\p{L})este año/iu.exec(part); if (!hit || daysAt(part, today).found.length) continue;
-    const named = eventsNamed(part), rest = [...part.replace(hit[0], " ").replace(DISPUTES_ALL, " ").matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)].every(([word]) => OF_AN_EXCHANGE.test(word) || /^(?:already|back|year|ago|에|에요|이에요|예요|이요|요|en|fue)$/iu.test(word));
-    if (named.move || !(named.sign || (open && rest))) continue;
-    return { year: Number(hit[1]) || (/작년|지난해|last|pasado/i.test(hit[0]) ? now - 1 : now), alone: rest && partsOf(text).length === 1 };
-  }
+  const whole = yearTold(text, today, open); if (whole) return { year: whole, alone: true };
+  for (const { text: part } of partsOf(text)) { const year = daysAt(part, today).found.length ? 0 : yearTold(part, today, false); if (year) return { year, alone: false }; }
   return null;
 }
 /** A lease is signed some weeks before the move, or soon after it. A signing day without its year is one of this year when that puts it at most 120 days before the known moving day or 30 after it. Then nobody is asked, and the answer says which year was taken. */
