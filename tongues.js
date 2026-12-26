@@ -118,7 +118,7 @@ const VI = [
   // A parcel, a job, money, a school, cleaning: no lease and no move.
   [/(?:da |se |vua |moi )?ky (?:nhan|gui|thi|nghi|ten nhan|so)|(?:da |se |vua |moi )?ky (?:giay )?ket hon|(?:da |se |vua |moi )?(?:ky (?:hop dong |hd )?|(?:hop dong|hd) )(?:lao dong|thu viec|lap(?: dat)?|mua|lam viec|viec lam|bao hiem|dien thoai|mang|internet|dich vu|vay|mua ban|di lam)/, kind("aside")],
   [/dang ky(?! (?:nguoi|ngoai|cu tru|thuong tru|tam tru|chuyen|dia chi|noi|cho|hop dong|khai|thay|viec))/, kind("aside")],
-  [/chuyen (?:tien|khoan|truong|lop|viec|cong ty|nganh|phat|may bay|tau|xe|bay|giao|hang|so|mang|kenh|bus)(?: \w+)?/, kind("aside")], [/don (?:dep|ve sinh|rac|phong|sach|hang)(?: nha)?|don nha (?:cho )?(?:sach|dep|cua)(?: se)?|khong chuyen(?: di| nha| dau)+/, kind("aside")],
+  [/chuyen (?:tien|khoan|truong|lop|viec|cong ty|nganh|phat|may bay|tau|xe|bay|giao|hang|so|mang|kenh|bus)(?: \w+)?/, kind("aside")], [/don (?:dep|ve sinh|rac|phong|sach|hang)(?: nha)?|don nha (?:cho )?(?:sach|dep|cua)(?: se)?/, kind("aside")], [/khong chuyen di/, kind("unknown")],
   [/(?:hay |xin |vui long |lam on )?(?:(?:lap|lam|tao|viet|gui|cho|dua|can|muon|soan) )?(?:(?:toi|minh|em) )?(?:(?:xin|mot|cai|ban|xem) )*(?:danh sach|checklist|bang viec can lam)(?: (?:chuyen nha|viec can lam|cac viec|can lam))?/, kind("plan")],
   [/(?:khai bao|bao cao|trinh bao|dang ky|bao|khai)(?: ve)? (?:hop dong|viec thue)(?: (?:thue|nha|thue nha|cho thue))?/, kind("report", "lease")], [/(?:khai bao|bao cao|trinh bao|dang ky|bao|thong bao|khai)(?: (?:viec|thay doi|doi))*(?: (?:chuyen nha|chuyen den|chuyen vao|chuyen cho o|cho o|dia chi|noi o|noi cu tru|cu tru))(?: moi)?|(?:thay )?doi (?:cho o|dia chi|noi o)|khai bao|trinh bao/, kind("report")],
   [/(?:han|thoi han|ky han)(?: (?:chot|cuoi cung|cuoi))?|(?:la |vao |den |truoc |tu )?(?:khi nao|bao gio|luc nao|ngay nao|ngay may|hom nao)|ngay cuoi(?: cung)?|(?:trong )?(?:bao lau|may ngay|bao nhieu ngay)|tre han|qua han|bi tre|bi muon|co (?:tre|muon)|(?:con )?kip(?: khong)?/, kind("when")],
@@ -220,15 +220,16 @@ function clauseInEnglish(pieces, context) {
 }
 
 /** A message in Chinese or Vietnamese as English sentences, or null when it is in another language or says nothing of moving in. */
-export function inEnglish(text, today, talked = false, planned = false, tongue = tongueOf(text), lunar = "") {
+export function inEnglish(text, today, talked = false, planned = false, tongue = tongueOf(text), lunar = "", told = new Set()) {
   if (!tongue) return null;
-  const kept = withoutOthers(text, tongue); if (!kept.trim()) return talked ? "Thank you." : null;
+  const kept = withoutOthers(text, tongue, told, today); if (!kept.trim()) return talked ? "Thank you." : null;
   const plain = tongue === "zh" ? simple(kept.normalize("NFKC")) : bare(kept), list = tongue === "zh" ? ZH : VI;
   const clauses = plain.split(tongue === "zh" ? /[，,。;；\n！!？?]+/ : /(?<!\d)[,;\n]+|,(?!\d)|[.!?]+(?=\s|$)|[;\n!?]+| (?:va|nhung|roi thi) /).map((one) => (one || "").trim()).filter(Boolean).map((one) => piecesOf(one, list, today));
   if (lunar) return lunarIn(clauses, lunar, talked, planned, { today });
   // "I signed for a parcel on the 9th": another matter, in a clause of its own. It says nothing of the move.
-  const foreign = (own) => own.some((one) => one.type === "aside") && !own.some((one) => (one.type === "event" && !one.weak) || ["no", "wrong", "swap", "both", "status", "home", "plan", "report", "odd"].includes(one.type));
-  if (talked && clauses.some(foreign)) { const rest = clauses.filter((own) => !foreign(own)); if (!rest.length) return "Thank you."; clauses.splice(0, clauses.length, ...rest); }
+  // It has to name a day of its own: beside the day that was told for the move, or without one, it can be meant to put that day right.
+  const foreign = (own) => own.some((one) => one.type === "aside") && own.some((one) => one.type === "day" && !told.has(monthDay(one.day, today))) && own.every((one) => ["aside", "fill", "unknown", "when", "unit"].includes(one.type) || (one.type === "event" && one.weak) || (one.type === "day" && !told.has(monthDay(one.day, today))));
+  if (talked && clauses.some(foreign) && clauses.every((own) => foreign(own) || !own.some((one) => ["no", "wrong", "sorry", "but", "before", "changed"].includes(one.type)))) { const rest = clauses.filter((own) => !foreign(own)); if (!rest.length) return "Thank you."; clauses.splice(0, clauses.length, ...rest); }
   const pieces = clauses.flat(), any = (type, value) => pieces.some((one) => one.type === type && (!value || one.value === value));
   // Thanks and a greeting say nothing of a day.
   if (pieces.length && pieces.every((one) => one.type === "fill") && /谢|cam on/.test(plain)) return "Thank you.";
@@ -275,13 +276,18 @@ export function tonguesOf(messages) {
   });
 }
 const plainOf = (text, tongue) => (tongue === "zh" ? simple(text.normalize("NFKC")) : bare(text)), typedOf = (text, tongue) => (tongue === "zh" ? simple(text.normalize("NFKC")) : text.normalize("NFC").toLowerCase());
+/** "December 20" for each way to write that day. */
+const monthDay = (day, today) => { const iso = day === "today" ? today : day === "yesterday" ? today - DAY : day === "tomorrow" ? today + DAY : /^\d/.test(day) ? Date.parse(day) : 0; if (!iso) return day.replace(/,.*/, ""); const date = new Date(iso); return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`; };
+const daysIn = (text, tongue, today) => piecesOf(plainOf(text, tongue), tongue === "zh" ? ZH : VI, today).filter((one) => one.type === "day").map((one) => monthDay(one.day, today));
+/** The days that each message of the chat finds told before it. */
+const toldBefore = (messages, tongues, today) => { const told = new Set(); return messages.map((text, i) => { const before = new Set(told), english = buttonOf(text) || (tongues[i] ? "" : text); for (const day of tongues[i] && !english ? daysIn(text, tongues[i], today) : [...english.matchAll(/\b([A-Z][a-z]{2,8} \d{1,2})\b/g)].map((one) => one[1])) told.add(day); return before; }); };
 /** The text without the clauses that give another thing its lunar day or its day: "my birthday is lunar 12/5". */
-function withoutOthers(text, tongue) {
-  return text.normalize("NFC").split(/([，,。;；\n！!？?]+|\. )/).filter((part) => { const plain = plainOf(part, tongue); return !(ITS_OWN[tongue].test(plain) && !SAME_DAY[tongue].test(plain) && (CALENDAR[tongue].test(typedOf(part, tongue)) || /\d|[一二三四五六七八九十]月/.test(plain))); }).join("");
+function withoutOthers(text, tongue, told, today) {
+  return text.normalize("NFC").split(/([，,。;；\n！!？?]+|\. )/).filter((part) => { const plain = plainOf(part, tongue); return !(!daysIn(part, tongue, today).some((day) => told.has(day)) && ITS_OWN[tongue].test(plain) && !SAME_DAY[tongue].test(plain) && (CALENDAR[tongue].test(typedOf(part, tongue)) || /\d|[一二三四五六七八九十]月/.test(plain))); }).join("");
 }
 /** For each message "word" when it speaks of the lunar calendar, "after" or "before" when another one of the chat does and it names a day, or "". */
 function lunarOf(messages, tongues, today) {
-  const own = messages.map((text, i) => (tongues[i] && !buttonOf(text) ? withoutOthers(text, tongues[i]) : "")), piecesIn = (i) => piecesOf(plainOf(own[i], tongues[i]), tongues[i] === "zh" ? ZH : VI, today);
+  const told = toldBefore(messages, tongues, today), own = messages.map((text, i) => (tongues[i] && !buttonOf(text) ? withoutOthers(text, tongues[i], told[i], today) : "")), piecesIn = (i) => piecesOf(plainOf(own[i], tongues[i]), tongues[i] === "zh" ? ZH : VI, today);
   const word = own.map((text, i) => { if (!text) return false; const typed = typedOf(text, tongues[i]); return CALENDAR[tongues[i]].test(typed) || (FEAST[tongues[i]].test(typed) && (piecesIn(i).some((one) => one.type === "event") || piecesIn(i).length < 5 && !/快乐|恭喜|chuc|vui/.test(plainOf(text, tongues[i])))); });
   const last = word.lastIndexOf(true), first = word.indexOf(true);
   return own.map((text, i) => (word[i] ? "word" : last < 0 || !text || SOLAR[tongues[i]].test(plainOf(text, tongues[i])) || !piecesIn(i).some((piece) => ["day", "piece", "odd"].includes(piece.type)) ? "" : i > first ? "after" : "before"));
@@ -292,8 +298,8 @@ export function waitsForSolar(messages, today) {
 }
 /** The messages of a chat as the readers get them: what stands in Chinese or Vietnamese as English, all others as they were typed. */
 export function heard(messages, today) {
-  let talked = false, planned = false; const tongues = tonguesOf(messages), lunar = lunarOf(messages, tongues, today);
-  return messages.map((text, i) => { const english = buttonOf(text) || inEnglish(text, today, talked, planned, tongues[i], lunar[i]); if (english) talked = true; if (!english || /\bMake my/.test(english)) planned = true; return english || text; });
+  let talked = false, planned = false; const tongues = tonguesOf(messages), lunar = lunarOf(messages, tongues, today), told = toldBefore(messages, tongues, today);
+  return messages.map((text, i) => { const english = buttonOf(text) || inEnglish(text, today, talked, planned, tongues[i], lunar[i], told[i]); if (english) talked = true; if (!english || /\bMake my/.test(english)) planned = true; return english || text; });
 }
 /** The language to answer in: "zh-Hans", "zh-Hant", "vi", or "" for those that the page writes itself. */
 export function answerTongue(messages) {

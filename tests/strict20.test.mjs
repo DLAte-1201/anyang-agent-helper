@@ -50,3 +50,8 @@ test("a signing day that was told and not understood is asked for beside the lis
     assert.ok(one.saved[1] || one.question?.slot === "signed", `${turns.join(" >> ")} ${one.saved} ${one.question?.slot}`);
   }
 });
+test("another matter named to put the day of the move right is no harmless remark", async () => {
+  for (const [lang, move, ...says] of [["vi", "Tôi chuyển nhà ngày 18 tháng 12", "Tôi không chuyển nhà hôm đó.", "tôi không chuyển đi", "hôm đó tôi dọn dẹp thôi", "ngày 18/12 tôi ký nhận bưu phẩm", "ngày 18 là chuyển trường", "đó là ngày chuyển trường", "thật ra tôi chuyển công ty", "18/12 là sinh nhật tôi", "không, 9/12 tôi ký nhận bưu kiện"], ["zh", "12月18号搬家", "那天是搬东西", "其实是搬公司", "18号是签收快递", "12月18号学校搬家", "只是搬东西", "是公司搬家", "12月18号是我生日", "那天是我农历生日", "不是，12月9号签收快递"]]) for (const say of says) {
+    const t = T[lang], one = await run(...t.who, move, say, t.plan); assert.equal(one.saved[0] + one.move, "", say);
+  }
+});
