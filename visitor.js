@@ -393,10 +393,18 @@ const UNDER_WAY = /(?:외국인 ?등록|등록증|거소 ?신고|거소증)(?:�
 const UNPLAN = /(?:(?!(?:랑|하고|와|과|(?<!신)고) )[^.,?!])*?(?:일정|예약|할 ?일|체크 ?리스트|목록|알림)[^.,?!]{0,14}(?:취소|지워|지우|빼|삭제)[가-힣]*|\b(?:cancel|remove|delete)\b[^.?!]{0,60}\b(?:schedule|appointment|reminder|list|calendar)\b|\b(?:cancel|quit|borr)\p{L}*[^.?!]{0,50}\b(?:cita|recordatorio|lista|agenda)\b/iu;
 /** "영어로 알려 주세요", "in English please": the language of the answer, when it is asked for. */
 const wantedLanguage = (text) => (/영어로|\bin english\b|\ben inglés\b/iu.test(text) ? "en" : /한국어로|\bin korean\b|\ben coreano\b/iu.test(text) ? "ko" : /스페인어로|\bin spanish\b|\ben español\b/iu.test(text) ? "es" : "");
+/** "I have not signed the lease yet", "no lease yet": the day of signing is open. It says nothing against renting. */
+const UNSIGNED = new RegExp([
+  String.raw`\b(?:(?:have|has|had|did|is|was)(?:n['’]?t| not)|not|never|no(?= (?:lease|tenancy|contract|rental)))\b(?:(?!\b(?:i|we)\b)[^.?!,;\d]){0,24}?\bsign(?:ed)?\b(?!-)(?:[^.?!,;]{0,14}?\b(?:lease|tenancy|(?:rental )?(?:contract|agreement))\b)?`,
+  String.raw`\b(?:do|have|did|is|has)(?:n['’]?t| not)\b(?:(?! yet\b)[^.?!,;]){0,14}?\b(?:lease|tenancy|(?:rental )?(?:contract|agreement))\b yet\b`, String.raw`\bno (?:lease|tenancy|contract|rental contract) yet\b`, String.raw`\b(?:still|yet) (?:have |got )?no (?:lease|tenancy|rental contract)\b`,
+  String.raw`(?<!\p{L})no(?!\p{L})[^.?!,;\d]{0,20}?(?<!\p{L})firm\p{L}+(?:[^.?!,;]{0,10}?\bcontrato\b(?: de alquiler)?)?`, String.raw`(?<!\p{L})(?:todavía|todavia|aún|aun)(?!\p{L}) (?:no tengo|sin)(?: el| un)? contrato(?: de alquiler)?`, String.raw`\bno tengo(?: el| un)? contrato(?: de alquiler)? (?:todavía|todavia|aún|aun)(?!\p{L})`, String.raw`\bcontrato(?: de alquiler)? sin firmar\b`,
+].join("|"), "giu"), UNSIGNED_KO = /(?:계약|서명)[가-힣]*[^.?!,]{0,10}(?:안 ?(?:했|햇|썼|맺)|못 ?(?:했|썼)|(?:하|쓰|맺)지 ?(?:않|못)|아직(?:이|요|$)|전이(?:에|다|야|라))|아직[^.?!,]{0,14}(?:계약|서명)[^.?!,]{0,10}(?:안 ?|못 ?|전이|없|(?:하|쓰)지)|계약[가-힣]* ?아직 ?없/u;
+const unsignedIn = (text) => text.search(UNSIGNED) >= 0 || (UNSIGNED_KO.test(text) && !/신고/.test(text));
 /** The newest thing the visitor said of their home, or null when they said nothing, denied it or said two things at once. "Not renting" is enough to leave the lease out. "I do not own it" does not say that they rent. */
 export function homeOf(texts) {
   const denied = new Set();
-  for (const text of texts.toReversed()) {
+  for (const typed of texts.toReversed()) {
+    const text = typed.replace(UNSIGNED, " ");
     // "임대차 신고는 필요없어", "no lease": the lease is out of the list, and of its preview.
     if (/임대차 ?(?:신고)?(?:는|은|를)? ?(?:필요 ?없(?!나|는지|죠)|빼|제외|말고|됐)|\bno (?:lease|tenancy)\b(?! (?:change|report))|\bwithout (?:a |the |any )?lease\b|\bsin (?:contrato|alquiler)\b/iu.test(text)) return "owns";
     const { yes, no } = claims(text, HOME);
@@ -913,6 +921,8 @@ function readAll(today) {
     before: texts[start - 1] || "", prior: texts.slice(0, start), wished: every.some((text) => PLAN.test(text) || CLEARS.test(text) || notesIn(text, today).notes.length > 0),
     language: languages[0] === "other" ? "other" : languages.at(-1), answerIn: texts.slice(start).map(wantedLanguage).findLast(Boolean) || "", away: Object.values(SAY.town).some((list) => list[1] === every.findLast((text) => Object.values(SAY.town).flat().includes(text))), last, request: left, whole: request, answers, all: texts.join("\n"),
     /** The one certain moving day, or the days to ask about. The same for the day of signing. */
+    /** Said in this chat that the lease is not signed yet, with no day of signing known: that day is asked for beside the list. */
+    unsigned: !sign.sure && spoken.some(unsignedIn),
     /** A chat in Chinese or Vietnamese: a day of signing in doubt is asked for beside the list and does not hold it up. */
     tongued: !!visitor.tongued, dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", newest: { move: move.newest || "", sign: sign.newest || "" }, droppedSign: sign.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, signLost: !sign.sure && !!sign.lost, signYear: !!sign.year, assumed: sign.assumed || null, reopened: reopens(spoken, move, sign), whichDay: which, swapped, still: { move: move.sure ? "" : move.still || "", sign: sign.sure ? "" : sign.still || "" },
     /** Whether that day stands in an earlier message: then the answer shows it again before it counts from it. */

@@ -382,8 +382,8 @@ export function compose(given, facts, lang) {
       }
     }
   }
-  // The list stands, and the day of signing that was in doubt is asked for beside it.
-  if (words.tongued && words.signLost && words.home === "rents" && !question && writes.some(({ result }) => result?.move && result.checklist && !result.preview)) { const { sign } = words.still; ask("signed", sign ? stillThese("", sign, lang) : askFor(["signed"], lang), sign ? [SAY.signed(sign, lang)] : (words.askSigned || []).map((day) => SAY.signed(day, lang))); }
+  // The list stands, and the day of signing that was in doubt or is still to come is asked for beside it.
+  if ((words.unsigned || words.tongued && words.signLost) && words.home === "rents" && !question && writes.some(({ result }) => result?.move && result.checklist && !result.preview)) { const { sign } = words.still; ask("signed", sign ? stillThese("", sign, lang) : askFor(["signed"], lang), sign ? [SAY.signed(sign, lang)] : (words.askSigned || []).map((day) => SAY.signed(day, lang))); }
   // "Both days are incorrect": the two questions stand open again, one after the other.
   if (words.reopened && !question && !words.wantsPlan) { looked = true; if (words.reopened === "signed" && words.signYear) askYear(); else ask(words.reopened, askFor(words.reopened === "moveDay" ? ["moveDay", "signed"] : ["signed"], lang)); }
   // This year was taken for a signing day that came without one: said where a last day was counted from it.
