@@ -16,7 +16,7 @@ for (const [name, given, word, wrong, press, right] of [
   setToday("2026-12-26"); empty(); desk.storage = store();
   try {
     const chat = [...BEGIN, given, word], [y, m, d] = wrong.split("-").map(Number), shown = new RegExp(`${["Jan", "Dec"][m === 1 ? 0 : 1]}\\w* ${d}, ${y}`);
-    let reply = await play(chat); assert.equal(reply.question.slot, "moveDay"); assert.deepEqual(reply.question.options, [press]); assert.doesNotMatch(reply.content, shown);
+    let reply = await play(chat); assert.equal(reply.question.slot, "moveDay"); assert.deepEqual(reply.question.options, []); assert.doesNotMatch(reply.content, shown);
     for (const more of ["I rent.", "Make my checklist."]) { chat.push(more); reply = await goOn(chat); assert.doesNotMatch(reply.content + JSON.stringify(reply.dialogs), shown, more); assert.equal(saved(), undefined, more); }
     chat.push(press); reply = await goOn(chat);
     for (let k = 0; k < 3 && !saved(); k++) { chat.push(reply.question?.slot === "signed" ? "I signed the lease on December 1, 2026." : "Make my checklist."); reply = await goOn(chat); }

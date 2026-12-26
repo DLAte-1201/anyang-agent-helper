@@ -183,6 +183,12 @@ const SPECIAL = [
 /** An office, a number, a price or a booking of Anyang. */
 const ANYANG_FACT = /031-\d{3,4}-\d{4}|1544-3002|1599-0903|15990903|anyang\.go\.kr|auc\.or\.kr|\d (?:won|wones)\b|\d원/;
 
+/** A remark the page did not understand dropped the days given before. It asks whether they still hold, and one press puts them back. */
+const stillThese = (move, sign, lang) => [
+  move && pick(lang, `Is ${SAY.day(move, lang)} still the day you move in?`, `이사하는 날은 그대로 ${SAY.day(move, lang)}인가요?`, `¿Sigue siendo el ${SAY.day(move, lang)} el día de la mudanza?`),
+  sign && pick(lang, `Is ${SAY.day(sign, lang)} still the day you signed the lease?`, `계약한 날은 그대로 ${SAY.day(sign, lang)}인가요?`, `¿Sigue siendo el ${SAY.day(sign, lang)} el día de la firma?`),
+].filter(Boolean).join(" ");
+
 /** The finished answer: { text, question, fixed, empty }. `fixed`: it needed no lookup and no change, so no agent has to be asked. */
 export function compose(given, facts, lang) {
   // An entry of a list that somebody wants gone is dealt with first: what is left of the message is read without it.
@@ -365,10 +371,13 @@ export function compose(given, facts, lang) {
         const missing = words.pending && !words.wantsPlan ? [] : leaseOnly ? [!words.signed && "signed"].filter(Boolean) : words.wantsPlan ? missingFor(words) : [!words.dates.length && (words.askDay || (BY_WHEN.test(request) && !mixed)) && "moveDay", words.askSigned && asksLease && "signed", !words.status && !mixed && "status"].filter(Boolean);
         const slot = missing[0];
         if (words.whichDay) ask("whichDay", pick(lang, `Is ${SAY.day(words.whichDay, lang)} the day you move in, or the day you signed the lease?`, `${SAY.day(words.whichDay, lang)}은 이사하는 날인가요, 계약서에 서명한 날인가요?`, `¿El ${SAY.day(words.whichDay, lang)} es el día en que te mudas o el día en que firmaste el contrato?`), [SAY.moveDay(words.whichDay, lang), SAY.signed(words.whichDay, lang)]);
-        else if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang)) : SAY[slot][lang]);
+        else if ((slot === "moveDay" || slot === "signed") && words.still[slot === "signed" ? "sign" : "move"]) { const { move, sign } = words.still, both = slot === "moveDay" && move && sign; ask(slot, stillThese(slot === "moveDay" ? move : "", both || slot === "signed" ? sign : "", lang), [both ? SAY.both(move, sign, lang) : SAY[slot](slot === "signed" ? sign : move, lang)]); }
+        else if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? (words.swapped ? [SAY.both(words.swapped.move, words.swapped.sign, lang)] : ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang))) : SAY[slot][lang]);
       }
     }
   }
+  // The two days are said to be exchanged: asked at once, also when nothing else was wanted.
+  if (words.swapped && !question && words.newest.move === "?") { looked = true; ask("moveDay", askFor(["moveDay"], lang), [SAY.both(words.swapped.move, words.swapped.sign, lang)]); }
   // A list that was saved from a day the visitor has since disputed says so. It is theirs, and nothing changes it without them.
   for (const [role, dropped, sure] of [["move", words.droppedDay, words.dates.length], ["sign", words.droppedSign, words.signed]]) if (dropped && !sure && desk.move?.doubt?.includes(role) && dropped === (role === "move" ? desk.move.date.date : desk.move.signed) && desk.tasks.some((task) => task.id === (role === "move" ? "plan-report" : "plan-lease-report"))) parts.push(stillCounts(SAY.day(dropped, lang), lang));
   if (table && !booked) parts.unshift(words.pending ? topicsText([words.pending], lang) : sideBySide(words, lang));

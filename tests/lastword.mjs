@@ -9,8 +9,8 @@ import { due } from "./grade.mjs";
 import { empty, goOn, play, setToday } from "./play.mjs";
 
 // The four last days are all different, so that each shows which day it was counted from.
-const OLD = "2026-12-20", TRUE = "2026-12-03", LEASE_OLD = "2026-12-08", LEASE_TRUE = "2026-11-24";
-const TALK = {
+export const OLD = "2026-12-20", TRUE = "2026-12-03", LEASE_OLD = "2026-12-08", LEASE_TRUE = "2026-11-24";
+export const TALK = {
   en: { who: "I am a Korean citizen.", ask: ["When must I report my move?", "When must I report the lease?"], day: { "2026-12-20": "December 20", "2026-12-08": "December 8" }, say: [(d) => `I moved on ${d}.`, (d) => `I signed the lease on ${d}.`], pieces: ["the 3rd", "3rd", "the third", "on the 3", "last Thursday", "two days earlier", "the week before", "early in the month", "the day before"], rent: "I rent.", plan: "Make my checklist.",
     ways: [(x, e, o) => `No, the ${o}. I ${e} on ${x}`, (x, e) => `No, I ${e} on ${x}`, (x) => `I mean ${x}`, (x) => `I meant ${x}`, (x, e, o) => `That was the ${o}, I ${e} ${x}`, (x) => `Not that, ${x}`, (x) => `Sorry, ${x}`, (x) => `${x}, not the 20th`, (x, e) => `Actually I ${e} ${x}`, (x, e) => `I ${e} on ${x}`, (x) => x, (x, e, o) => `It's the ${o} day`, (x, e, o) => `the ${o} day`, () => "wrong day", () => "No", () => "scrap that one, I misread the paper", (x, e, o) => `my wife says that is the ${o}`], words: [["moved", "lease"], ["signed", "move"]], lang: "en" },
   ko: { who: "저는 한국인이에요", ask: ["전입신고 언제까지예요", "임대차신고 언제까지예요"], day: { "2026-12-20": "12월 20일", "2026-12-08": "12월 8일" }, say: [(d) => `${d}에 이사했어요`, (d) => `${d}에 계약했어요`], pieces: ["3일", "삼일", "초사흘", "지난주 목요일", "이틀 전", "그 전날", "일주일 먼저", "월초", "3일쯤"], rent: "월세예요", plan: "체크리스트를 만들어 주세요.",
@@ -23,7 +23,7 @@ const TALK = {
 const show = (date) => { const [y, m, d] = date.split("-").map(Number), short = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short" }); return new RegExp(`${y}년 ${m}월 ${d}일|\\b${short}[a-z]* ${d}, ${y}`); };
 /** Every last day on the list that was counted from the disputed day, `gone`, has to carry the mark, on the list and on the list read back after a reload. */
 const unmarked = (event, gone) => [desk, new Desk({ storage: desk.storage, now: desk.now })].flatMap((one) => one.current().filter((task) => task.id === (event ? "plan-lease-report" : "plan-report") && gone.includes(task.due?.date) && !task.doubt).map((task) => `${one === desk ? "list" : "reload"} ${task.due.date}`));
-const store = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) }; };
+export const store = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) }; };
 
 /** The list is saved first and its day disputed after that. */
 export function markedList(nth, of) {

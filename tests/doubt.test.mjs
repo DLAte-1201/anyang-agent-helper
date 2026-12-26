@@ -54,6 +54,16 @@ test("after a reload the old day confirmed, or a new list, still takes the mark 
   } finally { end(); }
 });
 
+test("the mark comes from the same decision that drops the days, in the same chat and in a new one", async () => {
+  try {
+    for (const word of ["I got the dates backwards.", "I got the dates backwards. Make my checklist.", "I never moved.", "I moved on the 20th."]) {
+      let chat = await begin(); chat.push(word); await goOn(chat, { answer: false }); assert.ok(marked().includes("plan-report"), word); assert.ok(marked(reload()).includes("plan-report"), word);
+      chat.push("I moved on the 20th."); await goOn(chat, { answer: false }); assert.ok(marked().includes("plan-report"), `${word} and a day without a month`);
+      await begin(); await play([word], { answer: false }); assert.ok(marked().includes("plan-report"), `${word} in a new chat`);
+    }
+  } finally { end(); }
+});
+
 test("another errand or a word of thanks puts no mark on the list", async () => {
   try {
     for (const word of ["How do I throw away a sofa, not a chair?", "No thanks", "No, thank you!", "아니요 괜찮아요", "No, gracias", "How much is a desk?", "How do I get from Anyang to Beomgye?", "When must I report the lease?", "고마워요"]) { const chat = await begin(); chat.push(word); await goOn(chat); assert.deepEqual(marked(), [], word); }
