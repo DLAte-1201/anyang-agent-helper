@@ -15,6 +15,7 @@ test("the last day and the day it was counted from never change places", () => {
   const line = "Report your new address. Do it by Mon, Jan 4, 2027, counted from your moving day, Sun, Dec 20, 2026.";
   assert.equal(into(line, "zh-Hans", undefined, MADE), "Report your new address. 【E.by last_day=2027年1月4日（星期一） day=2026年12月20日（星期日）】");
   assert.equal(into(line, "vi", undefined, MADE), "Report your new address. <E.by last_day=Thứ hai, ngày 4 tháng 1 năm 2027 day=Chủ nhật, ngày 20 tháng 12 năm 2026>");
+  assert.equal(into("The last day was Mon, Dec 21, 2026, counted from your moving day, Fri, Dec 4, 2026", "vi", undefined, MADE), "<K.was last_day=Thứ hai, ngày 21 tháng 12 năm 2026 day=Thứ sáu, ngày 4 tháng 12 năm 2026>");
   assert.equal(into(line, "en"), line); assert.equal(into(line, ""), line);
 });
 test("the window before saving: who, home, days", () => {

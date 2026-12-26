@@ -18,7 +18,8 @@ function patterns(texts, groups) {
   const store = compiled.get(texts) || compiled.set(texts, new Map()).get(texts);
   if (!store.has(groups)) store.set(groups, Object.entries(texts).filter(([key]) => groups.includes(key[0])).sort((a, b) => b[1][0].length - a[1][0].length).map(([key, [english]]) => {
     const slots = [], source = english.split(/(\{[^}]+\})/).map((part) => { if (!/^\{/.test(part)) return escaped(part); slots.push(part.slice(1, -1)); return `(${SLOT[slots.at(-1)] || "[^\\n]+?"})`; }).join("") + (/\}$/.test(english) && !SLOT[slots.at(-1)] ? "$" : "");
-    return { key, slots, source, open: /[.?!:*]\s*$/.test(english) ? "" : "(\\.(?=\\s|$))?", ends: /\w$/.test(english), begins: /^\w/.test(english) };
+    // A row of the list carries the same sentence without its full stop.
+    return { key, slots, source: source.replace(/\\\.$/, "(?:\\.|$)"), open: /[.?!:*]\s*$/.test(english) ? "" : "(\\.(?=\\s|$))?", ends: /\w$/.test(english), begins: /^\w/.test(english) };
   }));
   return store.get(groups);
 }
