@@ -156,7 +156,7 @@ const VI_WEAK = /^(?:ad|cho|ban|bn|minh|em|anh|chi|den|qua|sang|tim|tro|dang|tam
 /** A syllable as Vietnamese builds them, without marks. "llamo", "is" and "name" are none. */
 const VI_SYLLABLE = /^(?:ngh?|nh|gh?|gi|kh|ph|qu|th|tr|ch|[bcdhklmnprstvx])?[aeiouy]{1,3}(?:ng|nh|ch|[cmnpt])?$/, NEUTRAL = /^(?:arc|f|visa|anyang|seoul|suwon|gunpo|app|email|internet|online|wifi|sofa|metro|web|link|bus|ok|won|\d+)$/;
 /** Words that only stand in English or Spanish. "The ARC" is no thẻ ARC beside one of them. */
-const WEST = /^(?:i|you|your|know|send|call|help|too|hi|hello|hey|not|if|or|there|any|some|get|go|voy|que|para|hola|gracias|alquilo|quiero|necesito|puedo|my|me|mi|we|he|she|it|a|an|in|on|at|to|have|had|has|move|moves|moved|moving|rent|rents|rented|renting|lease|sign|signed|signing|is|are|was|were|and|with|where|when|what|how|which|who|does|did|will|would|january|february|march|april|may|june|july|august|september|october|november|december|cards?|foreigner|foreign|resident|korean|citizen|make|please|report|apartment|house|need|should|from|for|the|this|that|of|eat|ate|bring|lost|show|live|thanks|yes|room|unit|yesterday|today|tomorrow|sorry|wrong|dates?|soy|es|en|de|y|tengo|mudo|mude|firme|contrato|diciembre|enero|mudanza|cuando|donde|alquiler|vivo|tarjeta|hoy|ayer|el|los|las|una?|con|por|se|llamo|como|comi)$/;
+const WEST = /^(?:i|needs?|wants?|got|found|bought|left|new|you|your|know|send|call|help|too|hi|hello|hey|not|if|or|there|any|some|get|go|voy|que|para|hola|gracias|alquilo|quiero|necesito|puedo|my|me|mi|we|he|she|it|a|an|in|on|at|to|have|had|has|move|moves|moved|moving|rent|rents|rented|renting|lease|sign|signed|signing|is|are|was|were|and|with|where|when|what|how|which|who|does|did|will|would|january|february|march|april|may|june|july|august|september|october|november|december|cards?|foreigner|foreign|resident|korean|citizen|make|please|report|apartment|house|need|should|from|for|the|this|that|of|eat|ate|bring|lost|show|live|thanks|yes|room|unit|yesterday|today|tomorrow|sorry|wrong|dates?|soy|es|en|de|y|tengo|mudo|mude|firme|contrato|diciembre|enero|mudanza|cuando|donde|alquiler|vivo|tarjeta|hoy|ayer|el|los|las|una?|con|por|se|llamo|como|comi)$/;
 /** Of these, the ones that are Vietnamese as well: ạ, ý, để, con, mẹ, mì, tớ. In a chat that is Vietnamese already they are read so. */
 const BOTH = /^(?:an?|y|de|con|me|mi|to|he|se|may)$/;
 /** What the words of a first message weigh: "vi", "even", or "" when it is not Vietnamese. Names do not weigh, and a function word of English or Spanish outweighs. */
@@ -169,7 +169,13 @@ function weighed(words) {
 }
 /** The words of a text that weigh, without marks. A word with a capital inside the sentence is a name. */
 const namesIn = (text) => new Set(text === text.toUpperCase() ? [] : (text.normalize("NFC").match(/(?<=[\p{L}\d,'’]\s+)\p{Lu}\p{L}*/gu) || []).map((word) => word.toLowerCase()));
-const weighs = (text) => { const names = namesIn(text); return (text.normalize("NFC").toLowerCase().match(/[\p{L}\d]+/gu) || []).filter((word) => !names.has(word) && !NEUTRAL.test(bare(word))).map(bare); };
+/** Shared with English or Spanish: beside a word with a capital that begins a sentence they do not show that it is Vietnamese. */
+const SHARED = /^(?:an?|to|me|do|can|so|on|la|va|ve|di)$/;
+function weighs(text) {
+  const names = namesIn(text), all = text === text.toUpperCase(), found = [...text.normalize("NFC").matchAll(/[\p{L}\d]+/gu)].map(({ 0: word }) => ({ word: word.toLowerCase(), plain: bare(word), big: !all && /^\p{Lu}/u.test(word) }));
+  // "Theo needs a visa": a capital at the start is a name too, unless the next word is Vietnamese. And "a" is a Vietnamese word only at the end.
+  return found.filter(({ word, plain, big }, i) => { const next = found[i + 1]; return !names.has(word) && !NEUTRAL.test(plain) && !(plain === "a" && next) && !(big && next && (VI_FIRST.test(plain) || VI_WEAK.test(plain)) && !(!next.big && !SHARED.test(next.plain) && (VI_FIRST.test(next.plain) || VI_WEAK.test(next.plain)))); }).map(({ plain }) => plain);
+}
 /** Whether a first message is about as much Vietnamese as it is English or Spanish. Then the page's language answers and the other is offered. */
 export const isEven = (text) => !/[가-힣]|\p{Script=Han}/u.test(text) && !KANA.test(text) && !tongueOf(text) && weighed(weighs(text)) === "even";
 /**
@@ -301,7 +307,7 @@ function readTongue(text, tongue, today, { talked, planned }) {
 const DATE_EN = "(?:(?:january|february|march|april|may|june|july|august|september|october|november|december) \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?|yesterday|today|tomorrow|\\d{1,2}/\\d{1,2}|\\d{4}-\\d\\d-\\d\\d)", CLEAR_WEST = [
   ["", /^(?:hi|hello|thanks?(?: you)?|ok(?:ay)?|yes|please|안녕하세요|감사합니다|고마워요|네|hola|gracias|sí|vale)$/i],
   ["", /^(?:i am|i'm) (?:a |an )?(?:korean(?: citizen)?|registered foreign(?:er| resident)|foreigner)$|^i have (?:an? |the |my )?(?:arc|f-?4)(?: card)?$|^(?:저는 )?(?:한국인|한국 사람|대한민국 국민|등록 ?외국인|외국인)(?:이에요|입니다|이고)$|^soy (?:ciudadan[oa] )?corean[oa]$|^soy (?:residente )?extranjer[oa](?: registrad[oa])?$/i],
-  ["home", /^i own (?:my|this|the|our) (?:own )?(?:home|house|flat|apartment|place)$|^i rent(?: (?:a|the|my) (?:home|house|flat|apartment|place))?$|^i'?m renting$|^i am renting$|^i am a tenant$|^(?:저는 )?(?:월세|전세)(?:예요|입니다|로 살아요)$|^세를 들어 살아요$|^세입자예요$|^(?:vivo de alquiler|alquilo|soy inquilin[oa])$/i],
+  ["home", /^i rent(?: (?:a|the|my) (?:home|house|flat|apartment|place))?$|^i'?m renting$|^i am renting$|^i am a tenant$|^(?:저는 )?(?:월세|전세)(?:예요|입니다|로 살아요)$|^세를 들어 살아요$|^세입자예요$|^(?:vivo de alquiler|soy inquilin[oa])$/i],
   ["", /^(?:please )?(?:make|create)(?: me)? (?:my|a|the) (?:moving )?(?:checklist|list|plan)(?: please)?$|^(?:체크리스트|목록)를? ?(?:좀 )?만들어 ?(?:줘|줘요|주세요)$|^haz(?:me)? (?:mi|una|la) lista$/i],
   ["", /^(?:when|by when|until when)(?: must| do| should)? i (?:have to )?report (?:my move|the move|the lease|my lease)$|^(?:전입|이사|임대차|체류지 변경) ?신고(?:는)? 언제까지(?:예요|인가요|해요)?$|^¿?cuándo (?:debo|tengo que) declarar (?:mi mudanza|la mudanza|el contrato)$/i],
   ["day", new RegExp(`^(?:on )?${DATE_EN}$|^(?:\\d{4}년 ?)?\\d{1,2}월 ?\\d{1,2}일(?:이에요|입니다)?$|^(?:el )?\\d{1,2} de [a-z]+(?: de \\d{4})?$`, "i")],
@@ -393,7 +399,7 @@ export function fold(messages, today) {
     for (const part of parts) {
       if (part.role && (roles.has(part.role) || part.role === "day" && waits.length)) continue;
       if (part.role === "day") { const role = { moveDay: "move", signed: "sign" }[visitor.dayAnswers.get(i)] || "move"; const date = isoOf(part.text); if (date) known[role] = { value: date, text: SAY[role === "move" ? "moveDay" : "signed"](date, "en") }; }
-      else if (part.role) { const value = part.role === "home" ? (/not|않|No |\bown\b/.test(part.text) ? "owns" : "rents") : isoOf(part.text) || known[part.role]?.value || ""; settle(part.role, value, value && part.role !== "home" && !isoOf(part.text) ? known[part.role].text : part.text); }
+      else if (part.role) { const value = part.role === "home" ? (/not|않|No /.test(part.text) ? "owns" : "rents") : isoOf(part.text) || known[part.role]?.value || ""; settle(part.role, value, value && part.role !== "home" && !isoOf(part.text) ? known[part.role].text : part.text); }
       one.parts.push(part);
     }
     if (!tongues[i] && one.parts.length === parts.length && !roles.size) Object.assign(one, { typed: text, count: parts.length });

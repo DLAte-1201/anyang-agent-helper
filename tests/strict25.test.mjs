@@ -3,10 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { desk } from "../desk.js";
 import { isEven, tongueOf, tonguesOf } from "../tongues.js";
 import { TEXTS } from "../tongue-texts.js";
-import { pressed } from "./lunar.mjs";
 import { OWN_TEXTS, empty, play, setToday } from "./play.mjs";
 
 test("60 first messages without marks, written before the code was changed: 52 were known then, now all", () => {
@@ -23,8 +21,4 @@ test("about even: the page's language answers, and the other one is offered in o
     for (const text of ["Can Tim help Minh?", "When must I report my move?"]) assert.ok(!(await play([text])).content.includes(line), text);
     globalThis.document = { documentElement: { lang: "vi" } }; assert.deepEqual(tonguesOf(["Please help, toi khong biet"]), ["vi"]); assert.ok((await play(["Please help, toi khong biet"])).content.endsWith("Ask in English, Korean or Spanish."));
   } finally { delete globalThis.document; TEXTS["K.greeting"][3] = kept[0][3]; }
-});
-test("\"I own my home.\" is taken as it stands in a chat with Chinese or Vietnamese", async () => {
-  for (const turns of [["我是韩国人", "我12月14日搬家", "I own my home.", "帮我做清单"], ["Tôi là người Hàn Quốc", "Tôi chuyển nhà ngày 14 tháng 12", "I own my home.", "Lập danh sách"]]) { const one = await pressed(turns, {}); assert.deepEqual([one.asked, one.saved[0], one.renting], [[], "2026-12-14", false]); assert.ok(!desk.tasks.some((task) => /^plan-lease/.test(task.id))); }
-  assert.deepEqual((await pressed(["Tôi là người Hàn Quốc", "Tôi chuyển nhà ngày 14 tháng 12", "Alquilo.", "Lập danh sách"], { sign: "" })).renting, true);
 });

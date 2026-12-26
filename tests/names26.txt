@@ -1,0 +1,61 @@
+# The extra name probes of the twenty-sixth outside reading: 40 in English, 20 in Spanish. Not one is Vietnamese.
+Viet needs a visa.
+Viet needs a map.
+Viet left a sofa.
+Viet has a sofa.
+Viet bought a sofa.
+Viet needs a day pass.
+Theo needs a day pass.
+Theo needs a visa.
+Theo needs a bus pass.
+Theo needs a map.
+Theo bought a sofa.
+Theo left a sofa.
+Gio needs a visa.
+Gio left a sofa.
+Gio needs a day pass.
+Viet needs a new visa.
+Viet wants a sofa.
+Viet wants a visa.
+Viet wants a new sofa.
+Viet needs a bed.
+Viet needs an ID.
+Viet moved in today.
+Viet and I rent a flat.
+Viet lost a key.
+Viet found a key.
+Viet found a flat.
+Viet got a job.
+Viet got a new job.
+Viet got a visa.
+Viet signed a lease.
+Viet needs a translator.
+Viet needs a permit.
+Theo got a visa.
+Theo got a home.
+Theo found a house.
+Theo bought a bed.
+Theo needs a new bed.
+Theo needs a new sofa.
+Theo needs a new visa.
+Theo signed a contract.
+¿Viet va a Seoul?
+¿Viet va a Anyang?
+¿Viet va a casa?
+¿Viet va a alquilar?
+¿Viet va a firmar?
+¿Viet va a la oficina?
+¿Viet va a la cita?
+¿Gio va a la cita?
+¿Gio va a venir?
+¿Gio va a firmar?
+¿Theo va a firmar?
+¿Theo va a la cita?
+¿Theo va a casa?
+¿Va Viet a casa?
+¿Va Gio a la cita?
+¿Va Theo a firmar?
+¿Theo ya firmó?
+¿Theo se va a mudar?
+¿Gio va con su madre?
+¿Gio va solo?
