@@ -8,13 +8,14 @@ import { SAY, keepsList, noteNo, saidNo, visitor } from "./visitor.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish, and about moving in also in Chinese or Vietnamese. In another language I look things up and answer with the checked facts in English.";
 
+const OFFLINE = "The helper could not load. The tools on this page still work.";
 const READY = "Three agents are ready: front desk, waste desk and moving desk.";
 
 /** What the dialog says before an action that cannot be undone, or why the site refuses it. */
 export function question(item) {
   if (item.action !== "clear_checklist") return null;
-  if (saidNo()) return { refusal: "You said no, so nothing on your checklist is changed for this message." };
-  if (keepsList()) return { refusal: "You said not to change the checklist, so nothing was deleted." };
+  if (saidNo()) return { refusal: into("You said no, so nothing on your checklist is changed for this message.", visitor.tongue) };
+  if (keepsList()) return { refusal: into("You said not to change the checklist, so nothing was deleted.", visitor.tongue) };
   const check = desk.checkClear(item.arguments?.expectedVersion);
   if (!check.ok) return { refusal: check.reason };
   return { title: "Delete your whole checklist?", items: clearLines(check), note: `This cannot be undone. ${DESTINATION.replace("Goes to", "Deletes from")} List version: ${item.arguments.expectedVersion}.`, yes: "Delete it", no: "Keep it" };
@@ -114,6 +115,8 @@ function hideStartersAfterFirstMessage() {
 
 async function start() {
   const status = document.querySelector("#assistant-status");
+  let say = status.textContent.trim(); const tell = () => { status.textContent = into(say, document.documentElement.lang); };
+  new MutationObserver(tell).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); tell();
   const base = new URL("./", import.meta.url).href;
   try {
     keepKeysForThisVisit();
@@ -134,14 +137,15 @@ async function start() {
     engine.onActionConfirm = (items) => review(items, fallback);
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     // The first words follow the page's language until the visitor has written.
-    const greet = () => { if (first && !document.querySelector("#ns-msgs .ns-msg.user")) first.textContent = textOf("K.greeting", document.documentElement.lang) === textOf("K.greeting", "") ? GREETING : textOf("K.greeting", document.documentElement.lang); status.textContent = into(READY, document.documentElement.lang); };
+    const greet = () => { if (first && !document.querySelector("#ns-msgs .ns-msg.user")) first.textContent = textOf("K.greeting", document.documentElement.lang) === textOf("K.greeting", "") ? GREETING : textOf("K.greeting", document.documentElement.lang); say = READY; tell(); };
     new MutationObserver(greet).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     greet();
     const manifest = await (await fetch(new URL("agent-manifest.json", base))).json();
     addStarters(manifest.networks[0].sample_queries);
     hideStartersAfterFirstMessage();
   } catch (error) {
-    status.textContent = "The helper could not load. The tools on this page still work.";
+    // From here on the line follows the page's language with these words.
+    say = OFFLINE; tell();
     console.error("Agent runtime did not start", error);
   }
 }

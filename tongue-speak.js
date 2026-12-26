@@ -4,8 +4,8 @@ import { TEXTS } from "./tongue-texts.js";
 
 const PLACE = { "zh-Hans": 1, "zh-Hant": 2, vi: 3 }, CODES = Object.keys(PLACE);
 const DATE = "(?:Mon|Tues?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?, [A-Z][a-z]+ \\d{1,2}, \\d{4}";
-const SLOT = { day: DATE, "last day": DATE, year: "\\d{4}", "year before": "\\d{4}", n: "\\d+" };
-const WEEK = { zh: "日一二三四五六", vi: ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"] };
+const SLOT = { day: DATE, "last day": DATE, year: "\\d{4}", "year before": "\\d{4}", n: "\\d+", version: "\\d+" };
+const WEEK = { zh: "日一二三四五六", vi: ["chủ nhật", "thứ hai", "thứ ba", "thứ tư", "thứ năm", "thứ sáu", "thứ bảy"] };
 /** "Sunday, December 20, 2026" as the reader writes a day. */
 function dayIn(label, tongue) {
   const time = new Date(`${label.replace(/^\w+, /, "")} UTC`), [year, month, date, week] = [time.getUTCFullYear(), time.getUTCMonth() + 1, time.getUTCDate(), time.getUTCDay()];
@@ -39,6 +39,8 @@ function parts(value, tongue, texts) {
 /** One text of the page in the reader's language. `groups`: whose sentences may stand in it. */
 export function into(text, tongue, groups = "ABCDEFGHIJK", texts = TEXTS) {
   if (!PLACE[tongue] || !text) return text;
+  // "Made for: Moving day: …; You are …; Lease signed on: …": three lines of the window in one.
+  if (text.startsWith("Made for: ") && texts["K.clear.madeFor"]?.[PLACE[tongue]]) return texts["K.clear.madeFor"][PLACE[tongue]] + text.slice(10).split("; ").map((one) => into(one, tongue, groups, texts)).join(tongue === "vi" ? "; " : "；");
   const kept = [], keep = (value) => `\uE000${kept.push(value) - 1}\uE001`;
   const whole = Object.keys(texts).find((key) => texts[key][0].trim() === text.trim() && groups.includes(key[0])); if (whole && texts[whole][PLACE[tongue]]) return texts[whole][PLACE[tongue]];
   let left = text;
@@ -51,6 +53,8 @@ export function into(text, tongue, groups = "ABCDEFGHIJK", texts = TEXTS) {
   }
   if (texts["C.sources"]?.[PLACE[tongue]]) left = left.replace(/^Source:/gm, () => keep(texts["C.sources"][PLACE[tongue]]));
   while (/\uE000/.test(left)) left = left.replace(/\uE000(\d+)\uE001/g, (all, at) => kept[at]);
+  // A weekday is written small inside a Vietnamese sentence and large where one begins.
+  if (tongue === "vi") left = left.replace(/(^|[.!?:]\s+|\n)(chủ nhật|thứ (?:hai|ba|tư|năm|sáu|bảy))(?=, ngày)/g, (all, lead, day) => (/:\s+$/.test(lead) ? all : lead + day[0].toUpperCase() + day.slice(1)));
   return tongue === "vi" ? left : left.replace(/([。！？：]) +(?=[^\s\x00-\x7f*])/g, "$1");
 }
 
@@ -66,10 +70,23 @@ export function dress(root, tongue) {
 /** The sentences of buttons that were shown, and what each stands for. */
 const spoken = new Map();
 export const buttonIn = (sentence, tongue, texts = TEXTS) => { if (!PLACE[tongue]) return sentence; const said = into(sentence, tongue, "B", texts); if (said !== sentence) spoken.set(said.trim(), sentence); return said; };
-/** The English sentence of a pressed button, or "". */
+/** The day in a sentence of ours as the English label, when its weekday fits it: "" for any other wording. */
+function labelOf(own, tongue) {
+  const [, y, m, d] = tongue === "vi" ? (([all, day, month, year]) => [all, year, month, day])(/ngày (\d+) tháng (\d+) năm (\d+)/.exec(own) || []) : /(\d+)年(\d+)月(\d+)日/.exec(own) || []; if (!y) return "";
+  const time = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d))), label = `${time.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, ${time.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}`;
+  return dayIn(label, tongue).toLowerCase() === own.toLowerCase() ? label : "";
+}
+const SAYS = ["B.say.move", "B.say.sign"];
+/** The English sentence of a pressed button, or "". One with a day is read by its fixed words, so that it holds after a reload as well. */
 export function buttonOf(text) {
-  if (spoken.has(text.trim())) return spoken.get(text.trim());
-  const key = Object.keys(TEXTS).find((one) => /^B\.(?:status|home|town|fine)/.test(one) && TEXTS[one].slice(1).includes(text.trim())); return key ? TEXTS[key][0] : "";
+  const typed = text.trim(); if (spoken.has(typed)) return spoken.get(typed);
+  const key = Object.keys(TEXTS).find((one) => /^B\.(?:status|home|town|fine)/.test(one) && TEXTS[one].slice(1).includes(typed)); if (key) return TEXTS[key][0];
+  if (/[\p{Script=Han}]|ngày \d/u.test(typed)) for (const tongue of CODES) for (const keys of [[SAYS[0]], [SAYS[1]], SAYS]) {
+    if (keys.some((one) => !TEXTS[one][PLACE[tongue]])) continue;
+    const match = new RegExp(`^${keys.map((one) => TEXTS[one][PLACE[tongue]].split("{day}").map(escaped).join("(.+?)")).join("\\s*")}$`, "u").exec(typed), labels = match?.slice(1).map((day) => labelOf(day, tongue)) || [];
+    if (labels.length === keys.length && labels.every(Boolean)) return keys.map((one, i) => TEXTS[one][0].replace("{day}", labels[i])).join(" ");
+  }
+  return "";
 }
 
 const TRADITIONAL = /^zh\b.*\b(?:TW|HK|MO|Hant)\b/i;

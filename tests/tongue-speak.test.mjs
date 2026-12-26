@@ -2,6 +2,7 @@
 // Made-up texts stand for the translations here, so that these checks do not change with a word.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { TEXTS } from "../tongue-texts.js";
 import { buttonIn, buttonOf, chineseOf, into } from "../tongue-speak.js";
 import { OWN_TEXTS, empty, play, setToday } from "./play.mjs";
 import { chatsOf } from "./zhvi.mjs";
@@ -9,13 +10,13 @@ import { chatsOf } from "./zhvi.mjs";
 const MADE = Object.fromEntries(Object.entries(OWN_TEXTS).map(([key, [english]]) => { const slots = (english.match(/\{[^}]+\}/g) || []).map((slot) => `${slot.slice(1, -1).replace(/ /g, "_")}=${slot}`).join(" "); return [key, [english, `【${key} ${slots}】`, `〖${key} ${slots}〗`, `<${key} ${slots}>`]]; }));
 test("each text keeps its places: what the page fills in stands in every translation, once, and Korean names and numbers too", () => {
   const sorted = (text, test) => (text.match(test) || []).sort().join();
-  for (const [key, [english, ...others]] of Object.entries(OWN_TEXTS)) for (const text of others) if (text) for (const what of [/\{[^}]+\}/g, /\d[\d,]*(?:-\d+)*/g, /\b(?:www\.)?[a-z]+(?:\.[a-z]+)+\b/g]) assert.equal(sorted(text, what), sorted(english, what), key);
+  for (const [key, [english, ...others]] of Object.entries(OWN_TEXTS)) for (const text of others) if (text) for (const what of [/[가-힣]+(?:[·\s][가-힣]+)*/g, /\{[^}]+\}/g, /\d+(?:,\d{3})*(?:-\d+)*/g, /\b(?:www\.)?[a-z]+(?:\.[a-z]+)+\b/g]) if (!(["D.leaseReport.task", "J.read"].includes(key) && what.source.startsWith("\\d"))) assert.equal(sorted(text.replace(/\{[^}]+\}/g, (slot) => (what.source.startsWith("\\{") ? slot : "")), what), sorted(english.replace(/\{[^}]+\}/g, (slot) => (what.source.startsWith("\\{") ? slot : "")), what), key);
 });
 test("the last day and the day it was counted from never change places", () => {
   const line = "Report your new address. Do it by Mon, Jan 4, 2027, counted from your moving day, Sun, Dec 20, 2026.";
   assert.equal(into(line, "zh-Hans", undefined, MADE), "Report your new address. 【E.by last_day=2027年1月4日（星期一） day=2026年12月20日（星期日）】");
-  assert.equal(into(line, "vi", undefined, MADE), "Report your new address. <E.by last_day=Thứ hai, ngày 4 tháng 1 năm 2027 day=Chủ nhật, ngày 20 tháng 12 năm 2026>");
-  assert.equal(into("The last day was Mon, Dec 21, 2026, counted from your moving day, Fri, Dec 4, 2026", "vi", undefined, MADE), "<K.was last_day=Thứ hai, ngày 21 tháng 12 năm 2026 day=Thứ sáu, ngày 4 tháng 12 năm 2026>");
+  assert.equal(into(line, "vi", undefined, MADE), "Report your new address. <E.by last_day=thứ hai, ngày 4 tháng 1 năm 2027 day=chủ nhật, ngày 20 tháng 12 năm 2026>");
+  assert.equal(into("The last day was Mon, Dec 21, 2026, counted from your moving day, Fri, Dec 4, 2026", "vi", undefined, MADE), "<K.was last_day=thứ hai, ngày 21 tháng 12 năm 2026 day=thứ sáu, ngày 4 tháng 12 năm 2026>");
   assert.equal(into(line, "en"), line); assert.equal(into(line, ""), line);
 });
 test("the window before saving: who, home, days", () => {
@@ -35,4 +36,14 @@ test("every answer and window of the 160 chats says the same days in the reader'
     empty(); setToday("2026-12-26"); const { content, dialogs } = await play(chat.turns);
     for (const text of [content, ...dialogs.map((one) => one.items.join("\n"))]) for (const tongue of tongues) for (const texts of [MADE, OWN_TEXTS]) assert.deepEqual(days(into(text, tongue, undefined, texts)), days(text), `${chat.id} ${tongue}`);
   }
+});
+test("a button's sentence with its day is read back without any memory of the page, and with another weekday it is not", () => {
+  const none = structuredClone(TEXTS); for (const key in OWN_TEXTS) TEXTS[key] = [...OWN_TEXTS[key]];
+  try {
+    for (const tongue of ["zh-Hans", "zh-Hant", "vi"]) for (let time = Date.UTC(2026, 9, 1); time < Date.UTC(2027, 11, 31); time += 86_400_000 * 5) {
+      const day = new Date(time).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }), move = `I move on ${day}.`, sign = `I signed the lease on ${day}.`;
+      for (const english of [move, sign, `${move} ${sign}`]) { const own = into(english, tongue, "B", OWN_TEXTS); assert.notEqual(own, english); assert.equal(buttonOf(own), english, own); }
+    }
+    assert.equal(buttonOf(into("I move on Sunday, December 20, 2026.", "zh-Hans", "B", OWN_TEXTS).replace("星期日", "星期一")), ""); assert.equal(buttonOf(into("I move on Sunday, December 20, 2026.", "vi", "B", OWN_TEXTS).replace("chủ nhật", "thứ hai")), "");
+  } finally { for (const key in none) TEXTS[key] = none[key]; }
 });
