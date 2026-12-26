@@ -1,0 +1,77 @@
+// Puts the page's own English sentences into Chinese or Vietnamese, sentence by sentence and by key. Nothing is translated here: what has no
+// entry in tongue-texts.js stays in English, with its days. A pressed button is read back as the English sentence that it stands for.
+import { TEXTS } from "./tongue-texts.js";
+
+const PLACE = { "zh-Hans": 1, "zh-Hant": 2, vi: 3 }, CODES = Object.keys(PLACE);
+const DATE = "(?:Mon|Tues?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?, [A-Z][a-z]+ \\d{1,2}, \\d{4}";
+const SLOT = { day: DATE, "last day": DATE, year: "\\d{4}", "year before": "\\d{4}", n: "\\d+" };
+const WEEK = { zh: "日一二三四五六", vi: ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"] };
+/** "Sunday, December 20, 2026" as the reader writes a day. */
+function dayIn(label, tongue) {
+  const time = new Date(`${label.replace(/^\w+, /, "")} UTC`), [year, month, date, week] = [time.getUTCFullYear(), time.getUTCMonth() + 1, time.getUTCDate(), time.getUTCDay()];
+  return tongue === "vi" ? `${WEEK.vi[week]}, ngày ${date} tháng ${month} năm ${year}` : `${year}年${month}月${date}日（星期${WEEK.zh[week]}）`;
+}
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const compiled = new Map();
+/** The patterns of one group of keys, the longest sentence first. */
+function patterns(texts, groups) {
+  const store = compiled.get(texts) || compiled.set(texts, new Map()).get(texts);
+  if (!store.has(groups)) store.set(groups, Object.entries(texts).filter(([key]) => groups.includes(key[0])).sort((a, b) => b[1][0].length - a[1][0].length).map(([key, [english]]) => {
+    const slots = [], source = english.split(/(\{[^}]+\})/).map((part) => { if (!/^\{/.test(part)) return escaped(part); slots.push(part.slice(1, -1)); return `(${SLOT[slots.at(-1)] || "[^\\n]+?"})`; }).join("") + (/\}$/.test(english) && !SLOT[slots.at(-1)] ? "$" : "");
+    return { key, slots, source, open: /[.?!:*]\s*$/.test(english) ? "" : "(\\.(?=\\s|$))?", ends: /\w$/.test(english), begins: /^\w/.test(english) };
+  }));
+  return store.get(groups);
+}
+/** Fragments that mean something only inside a sentence or as the whole of a label. */
+const INNER = /^(?:A\.ask\.|H\.(?:citizen|foreigner|overseas|renting|notRenting)$)/;
+function filled(one, match, tongue, texts) {
+  let text = texts[one.key][PLACE[tongue]]; if (!text) return null;
+  one.slots.forEach((slot, i) => { const value = match[i + 1]; text = text.replace(`{${slot}}`, () => (SLOT[slot] === DATE ? dayIn(value, tongue) : SLOT[slot] ? value : parts(value, tongue, texts))); });
+  return text;
+}
+/** What stands in {what}, {task} or {status}: a list of our own fragments, each looked up on its own. */
+function parts(value, tongue, texts) {
+  const key = Object.keys(texts).find((one) => texts[one][0] === value); if (key && texts[key][PLACE[tongue]]) return texts[key][PLACE[tongue]];
+  if (value.includes(", and ")) return value.split(", and ").map((one) => parts(one, tongue, texts)).join(texts["A.ask.and"]?.[PLACE[tongue]] || ", and ");
+  return into(value, tongue, "ABCDEFGHIJK", texts);
+}
+/** One text of the page in the reader's language. `groups`: whose sentences may stand in it. */
+export function into(text, tongue, groups = "ABCDEFGHIJK", texts = TEXTS) {
+  if (!PLACE[tongue] || !text) return text;
+  const kept = [], keep = (value) => `\uE000${kept.push(value) - 1}\uE001`;
+  const whole = Object.keys(texts).find((key) => texts[key][0].trim() === text.trim() && groups.includes(key[0])); if (whole && texts[whole][PLACE[tongue]]) return texts[whole][PLACE[tongue]];
+  let left = text;
+  for (const one of patterns(texts, groups)) {
+    if (INNER.test(one.key) || /^[IJ]/.test(one.key)) continue;
+    left = left.replace(new RegExp(`${one.begins ? "(?<![\\w])" : ""}${one.source}${one.open}${one.ends ? "(?!\\w)" : ""}`, "gm"), (...match) => {
+      const value = filled(one, match, tongue, texts); if (value === null) return match[0];
+      return keep(value + (one.open && match[one.slots.length + 1] ? (tongue === "vi" ? "." : "。") : ""));
+    });
+  }
+  if (texts["C.sources"]?.[PLACE[tongue]]) left = left.replace(/^Source:/gm, () => keep(texts["C.sources"][PLACE[tongue]]));
+  while (/\uE000/.test(left)) left = left.replace(/\uE000(\d+)\uE001/g, (all, at) => kept[at]);
+  return tongue === "vi" ? left : left.replace(/([。！？：]) +(?=[^\s\x00-\x7f*])/g, "$1");
+}
+
+/** One text by its key, or the English one. */
+export const textOf = (key, tongue, texts = TEXTS) => texts[key][PLACE[tongue] || 0] || texts[key][0];
+
+/** Puts every text of a drawn part of the page into the reader's language. Korean words and links to the sources stay. */
+export function dress(root, tongue) {
+  if (!PLACE[tongue] || !root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), found = []; while (walker.nextNode()) if (!walker.currentNode.parentElement.closest("[lang=ko]")) found.push(walker.currentNode);
+  for (const node of found) { const own = into(node.data, tongue); if (own !== node.data) node.data = own; }
+}
+/** The sentences of buttons that were shown, and what each stands for. */
+const spoken = new Map();
+export const buttonIn = (sentence, tongue, texts = TEXTS) => { if (!PLACE[tongue]) return sentence; const said = into(sentence, tongue, "B", texts); if (said !== sentence) spoken.set(said.trim(), sentence); return said; };
+/** The English sentence of a pressed button, or "". */
+export function buttonOf(text) {
+  if (spoken.has(text.trim())) return spoken.get(text.trim());
+  const key = Object.keys(TEXTS).find((one) => /^B\.(?:status|home|town|fine)/.test(one) && TEXTS[one].slice(1).includes(text.trim())); return key ? TEXTS[key][0] : "";
+}
+
+const TRADITIONAL = /^zh\b.*\b(?:TW|HK|MO|Hant)\b/i;
+/** "zh-Hans" or "zh-Hant": traditional when the reader types it or the browser asks for it. */
+export const chineseOf = (typed = false, wanted = globalThis.navigator?.languages || []) => (typed || [...wanted].some((one) => TRADITIONAL.test(one)) ? "zh-Hant" : "zh-Hans");
+export const isTongue = (code) => CODES.includes(code);

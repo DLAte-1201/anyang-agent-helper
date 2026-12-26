@@ -36,8 +36,19 @@ test("a sentence of another language is left as it was typed", () => {
   assert.equal(tongueOf("我搬家了"), "zh"); assert.equal(tongueOf("引っ越しました"), "");
 });
 
+test("40 more, written after the first 120 had been run: 25 right, 15 asked and 0 wrong at their first run", async () => {
+  const count = { right: 0, asked: 0 };
+  for (const chat of chatsOf("zhvi-fresh.txt")) { const { mark: verdict, why } = await mark(chat); assert.notEqual(verdict, "wrong", `${chat.id} ${why}`); count[verdict]++; }
+  assert.ok(count.right >= 25, JSON.stringify(count));
+});
 for (const lang of ["zh", "vi"]) test(`${lang}: 60 chats, no wrong day, status, home or list`, async () => {
   const count = { right: 0, asked: 0 };
   for (const chat of chatsOf(lang)) { const { mark: verdict, why } = await mark(chat); assert.notEqual(verdict, "wrong", `${chat.id} ${why}`); count[verdict]++; }
   assert.ok(count.right >= 33, `${lang} ${JSON.stringify(count)}`);
+});
+
+test("two reports in one question: a bare day after it is no signing day, and 4/12 alone keeps the language of the chat", () => {
+  for (const [who, ask] of [["我是韩国公民", "搬家和租赁申报到几号？"], ["Tôi là người Hàn Quốc", "Hạn khai báo chuyển nhà và hợp đồng thuê là khi nào?"]]) assert.deepEqual([readOf(who, ask, "2026-12-20").sign], [""], ask);
+  assert.deepEqual(heard(["Tôi chuyển nhà", "4/12"], Date.parse("2026-12-26"))[1].includes("April"), false);
+  assert.deepEqual(heard(["搬家", "12/4"], Date.parse("2026-12-26"))[1], "December 4.");
 });

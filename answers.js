@@ -1,5 +1,6 @@
 // Around the unchanged runtime: the agents choose desks and carry out changes, the page writes the answer, and links and lists work.
-import { heard } from "./tongues.js";
+import { into } from "./tongue-speak.js";
+import { answerTongue, heard } from "./tongues.js";
 import { desk } from "./desk.js";
 import { scopeOf } from "./plain.js";
 import { compose, openWrites } from "./reply.js";
@@ -59,7 +60,8 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
 
     const begins = messages.every((message) => message.role === "user");
     if (begins) turn = { facts: [], usedUp: "" };
-    visitor.messages = heard(call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content)), today());
+    const typed = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
+    visitor.messages = heard(typed, today()); visitor.tongue = answerTongue(typed);
     if (begins) {
       if (visitor.messages.length === 1) { visitor.scoped = null; visitor.dayAnswers.clear(); visitor.dayAsked.clear(); visitor.yearAnswers.clear(); }
       const at = visitor.messages.length - 1;
@@ -81,9 +83,10 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     const facts = () => [...turn.facts, ...results];
     const finish = (reply) => {
       const answer = compose(words, facts(), lang);
-      visitor.question = answer.question && { ...answer.question, lang }; if (answer.years) { visitor.years = answer.years; visitor.yearsLang = lang; }
+      const tongue = lang === "en" ? visitor.tongue : "";
+      visitor.question = answer.question && { ...answer.question, lang, tongue }; if (answer.years) { visitor.years = answer.years; visitor.yearsLang = lang; }
       if (answer.text.startsWith(scopeOf(lang))) (visitor.scoped ??= new Set()).add(lang);
-      return done([answer.empty && turn.usedUp ? "" : answer.text, turn.usedUp].filter(Boolean).join("\n\n"), reply);
+      return done([answer.empty && turn.usedUp ? "" : into(answer.text, tongue), turn.usedUp].filter(Boolean).join("\n\n"), reply);
     };
     // A question that only fixed words answer needs no agent.
     if (!facts().length && compose(words, [], lang).fixed) return finish();

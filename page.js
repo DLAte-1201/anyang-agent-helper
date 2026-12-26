@@ -7,6 +7,7 @@ import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
 import { clearLines, planLines } from "./site-actions.js";
 import { doubtLines, doubtMark, refusalText, rideText, scopeOf, taskText, wasteText } from "./plain.js";
+import { chineseOf, dress, into, textOf } from "./tongue-speak.js";
 import { languageOf } from "./visitor.js";
 
 const $ = (id) => document.getElementById(id);
@@ -19,10 +20,11 @@ function el(tag, props = {}, ...children) {
 const ko = (text, className = "") => el("span", { lang: "ko", className }, text);
 
 
-let lang = "en";
-const word = (key, n, own = lang) => (PAGE[own][key] || PAGE.en[key]).replace("{n}", n);
+// `tongue`: Chinese or Vietnamese. Then `lang` is "en", and the English that was drawn is put into that language.
+let lang = "en", tongue = "";
+const word = (key, n, own = lang) => into(PAGE[own][key] || PAGE.en[key], own === "en" ? tongue : "").replace("{n}", n);
 /** The official pages. Their titles are ours and in English, so elsewhere the address says whose page it is. */
-const links = (sources, own = lang) => el("span", { className: "src" }, ...[...new Map(sources.map((source) => [source.url, source])).values()].map((source) => el("a", { href: source.url, target: "_blank", rel: "noopener" }, own === "en" ? source.title : `${own === "ko" ? "공식 안내" : "Página oficial"}: ${new URL(source.url).host}`)));
+const links = (sources, own = lang) => el("span", { className: "src" }, ...[...new Map(sources.map((source) => [source.url, source])).values()].map((source) => el("a", { href: source.url, target: "_blank", rel: "noopener" }, own === "en" ? (tongue ? `${textOf("K.source", tongue)}: ${new URL(source.url).host}` : source.title) : `${own === "ko" ? "공식 안내" : "Página oficial"}: ${new URL(source.url).host}`)));
 const taskLines = (task, status) => taskText(task, status, lang);
 let lastWaste = null;
 
@@ -109,7 +111,7 @@ function drawChecklist() {
   clear.addEventListener("click", () => {
     for (let shown = null; ;) {
       const check = desk.checkClear(version); if (!check.ok) return;
-      const lines = clearLines(check).map((text) => `- ${text}`).join("\n");
+      const lines = clearLines(check).map((text) => `- ${into(text, tongue)}`).join("\n");
       if (lines === shown) return void desk.clearTasks(version);
       if (!window.confirm(`${word("sureClear", checklist.length)}\n\n${lines}`)) return;
       shown = lines;
@@ -123,6 +125,7 @@ function drawChecklist() {
   });
   const doubts = doubtLines(desk.getPlan(), lang).map((line) => el("p", { className: "error" }, line));
   box.replaceChildren(...doubts, el("ul", {}, ...rows), ...(dated(checklist).length ? [save, el("p", { className: "fine" }, word("calendarNote"))] : []), clear);
+  dress(box, tongue);
 }
 
 /** Tasks shown beside the list, without touching it. */
@@ -132,11 +135,11 @@ let redrawDates = () => {}, redrawLease = () => {};
 /** Puts the whole page in one language. English is what index.html holds. */
 const english = new Map();
 function speak(next) {
-  lang = next;
-  document.documentElement.lang = next;
+  tongue = next === "zh" ? chineseOf() : next === "vi" ? "vi" : ""; lang = tongue ? "en" : next;
+  document.documentElement.lang = tongue || next;
   for (const node of document.querySelectorAll("[data-t]")) {
     if (!english.has(node)) english.set(node, node.textContent);
-    node.textContent = PAGE[next][node.dataset.t] || english.get(node);
+    node.textContent = PAGE[lang][node.dataset.t] || (tongue ? textOf(`J.${node.dataset.t}`, tongue) : english.get(node));
   }
   for (const button of $("langs").children) button.setAttribute("aria-pressed", String(button.dataset.lang === next));
   $("waste-item").placeholder = word("placeholder");
@@ -180,7 +183,7 @@ function start() {
   $("move-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const wanted = wish();
-    const lines = (tasks) => tasks.map((text) => `- ${text}`).join("\n");
+    const lines = (tasks) => tasks.map((text) => `- ${into(text, tongue)}`).join("\n");
     for (let shown = null; ;) {
       const preview = desk.previewMove(wanted), text = preview.ok && preview.replaces.length && !preview.same ? `${word("replace")}\n\n${word("goes")}:\n${lines(preview.replaces)}\n\n${word("comes")}:\n${lines(planLines(preview))}` : "";
       if (!text || text === shown) break;
@@ -189,22 +192,23 @@ function start() {
     }
     const result = desk.planMove(wanted);
     redrawDates = () => {}; $("move-dates").replaceChildren();
-    $("move-error").textContent = result.ok ? (result.overdue ? word("late") : "") : refusalText(result, lang);
+    $("move-error").textContent = result.ok ? (result.overdue ? word("late") : "") : into(refusalText(result, lang), tongue);
   });
   $("move-renting").addEventListener("change", () => { $("move-signed-label").hidden = !$("move-renting").checked; });
   $("move-only").addEventListener("click", () => {
     const wanted = wish();
     redrawDates = () => {
       const result = desk.previewMove(wanted);
-      $("move-error").textContent = result.ok ? "" : refusalText(result, lang);
+      $("move-error").textContent = result.ok ? "" : into(refusalText(result, lang), tongue);
       $("move-dates").replaceChildren(...(result.ok ? shown(result.checklist, wanted.status, result.overdue ? word("late") : "", word("noChange")) : []));
+      dress($("move-dates"), tongue);
     };
     redrawDates();
   });
   $("lease-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const signed = $("lease-signed").value;
-    redrawLease = () => $("lease-result").replaceChildren(...shown([desk.leaseTask(signed)], "", signed ? "" : word("signFirst")));
+    redrawLease = () => $("lease-result").replaceChildren(...shown([desk.leaseTask(signed)], "", signed ? "" : word("signFirst"))) || dress($("lease-result"), tongue);
     redrawLease();
   });
   $("task-form").addEventListener("submit", (event) => {
@@ -226,7 +230,7 @@ function start() {
   drawChecklist();
   drawRide();
   drawWaste(desk.findDisposal("sofa"));
-  if (/^#(?:ko|es)$/.test(location.hash)) speak(location.hash.slice(1));
+  if (/^#(?:ko|es|zh|vi)$/.test(location.hash)) speak(location.hash.slice(1));
 }
 
 start();

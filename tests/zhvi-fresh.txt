@@ -1,0 +1,41 @@
+# Written after the first run of the 120 chats, before being run once. Same form.
+a1 | 2026-12-22 | - | F | - | n | 你好，我拿的是外国人登录证，22号，也就是12月22号搬进来的，请问最晚几号去申报？
+a2 | ? | - | F | - | n | 我有登录证，中介说12月20号搬，后来房东让我晚点，搬家申报几号截止
+a3 | 2026-12-21 | - | C | - | n | 我入了韩国籍，12月21日刚搬完家，迁入申报截止到哪天
+a4 | ? | 2026-12-01 | F | r | y | 外国人登录证持有，租的公寓 || 12月1号签约，搬家还没定 || 帮我列个清单
+a5 | 2026-12-23 | 2026-12-10 | F | r | y | 我租房子住，有外国人登录证。签约日12月10日，入住日12月23日，请给我做一个清单
+a6 | ? | - | F | - | n | 有登录证。我妈12月20号搬过来跟我住，要申报吗
+a7 | ? | - | - | - | n | 快递12月20号到，搬家申报要几天内
+a8 | 2027-01-02 | - | C | - | n | 韩国公民，明年1月2日搬家，申报期限？
+a9 | ? | ? | F | r | y | 登录外国人，租房 || 12月20号 || 不对，那天是签约 || 做清单
+a10 | ? | - | F | - | n | 我是登录外国人，房东说我可以12月20号搬家，但我还没决定，申报什么时候
+a11 | ? | - | O | - | n | 我有F-4居所证，12月20号到25号之间搬家，几号前申报
+a12 | 2026-12-20 | ? | F | r | y | 登录外国人，租房 || 合同是12月10号到明年12月9号 || 12月20号搬家 || 做清单
+a13 | ? | ? | F | r | n | 登录外国人，租房，12月4号交了定金，12月20号交尾款，租赁申报什么时候
+a14 | 2026-12-19 | - | F | - | n | 本人持外國人登錄證，已於12月19日遷入安養，請問申報期限？
+a15 | ? | - | C | - | n | 我和老公都是韩国人，老公12月18号先搬，我下个月搬，申报几号
+a16 | ? | - | F | - | n | 登录外国人，去年12月20号搬过一次，这次还没搬，申报期限
+a17 | 2026-12-20 | 2026-12-04 | F | r | y | 登录外国人，租房 || 签合同12月4号，搬家12月20号 || 谢谢 || 做清单
+a18 | ? | ? | F | r | y | 登录外国人，租房 || 签合同12月4号，搬家12月20号 || 合同取消了 || 做清单
+a19 | ? | ? | F | r | y | 登录外国人，租房 || 签合同12月4号，搬家12月20号 || 搬家推迟了 || 做清单
+a20 | ? | ? | F | r | y | 登录外国人，租房 || 签合同12月4号，搬家12月20号 || 其实不是我搬，是我弟弟搬 || 做清单
+b1 | 2026-12-22 | - | F | - | n | Chào bạn, mình có thẻ người nước ngoài, mình dọn vào ngày 22/12 rồi, hạn chót khai báo là ngày mấy ạ?
+b2 | ? | - | F | - | n | Tôi có thẻ ARC, chủ nhà bảo ngày 20 tháng 12 dọn vào nhưng tôi chưa dọn, hạn khai báo khi nào
+b3 | 2026-12-21 | - | C | - | n | Tôi có quốc tịch Hàn Quốc, vừa chuyển nhà ngày 21 tháng 12, khai báo đến ngày nào
+b4 | ? | 2026-12-18 | F | r | y | thẻ ARC, đang thuê phòng || ký hợp đồng 18/12, chưa biết ngày chuyển || làm danh sách
+b5 | 2026-12-23 | 2026-12-15 | F | r | y | Tôi thuê nhà, có thẻ ARC. Ngày ký hợp đồng: 15/12, ngày chuyển nhà: 23/12. Lập danh sách giúp tôi
+b6 | ? | - | F | - | n | Tôi có thẻ ARC. Mẹ tôi chuyển đến ở với tôi ngày 20 tháng 12, có phải khai báo không
+b7 | ? | - | - | - | n | Hàng giao ngày 20 tháng 12, khai báo chuyển nhà trong mấy ngày
+b8 | 2027-01-15 | - | C | - | n | Công dân Hàn Quốc, tôi sẽ chuyển nhà ngày 15 tháng 1 năm 2027, hạn khai báo?
+b9 | ? | ? | F | r | y | thẻ ARC, thuê nhà || ngày 20 tháng 12 || không, đó là ngày ký hợp đồng || lập danh sách
+b10 | ? | - | F | - | n | Tôi có thẻ ARC, có thể chuyển nhà ngày 20 tháng 12 nhưng chưa quyết định, hạn khai báo
+b11 | ? | - | O | - | n | Tôi có thẻ F-4, chuyển nhà từ ngày 20 đến 25 tháng 12, hạn khai báo ngày nào
+b12 | 2026-12-20 | ? | F | r | y | thẻ ARC, thuê nhà || hợp đồng từ 15/12/2026 đến 14/12/2027 || chuyển nhà 20/12 || lập danh sách
+b13 | ? | ? | F | r | n | thẻ ARC, thuê nhà, đặt cọc ngày 4 tháng 12, trả nốt ngày 20 tháng 12, khai báo hợp đồng khi nào
+b14 | 2026-12-19 | - | F | - | n | em co the nguoi nuoc ngoai, em chuyen den anyang hom 19/12 roi a, han khai bao la hom nao
+b15 | ? | - | C | - | n | vợ chồng tôi là người Hàn Quốc, chồng chuyển ngày 18 tháng 12, tôi tháng sau mới chuyển, hạn khai báo
+b16 | ? | - | F | - | n | thẻ ARC, năm ngoái chuyển nhà ngày 20 tháng 12, lần này chưa chuyển, hạn khai báo
+b17 | 2026-12-20 | 2026-12-14 | F | r | y | thẻ ARC, thuê nhà || ký hợp đồng 14/12, chuyển nhà 20/12 || cảm ơn bạn || lập danh sách
+b18 | ? | ? | F | r | y | thẻ ARC, thuê nhà || ký hợp đồng 14/12, chuyển nhà 20/12 || hợp đồng bị hủy rồi || lập danh sách
+b19 | ? | ? | F | r | y | thẻ ARC, thuê nhà || ký hợp đồng 14/12, chuyển nhà 20/12 || chuyển nhà bị hoãn rồi || lập danh sách
+b20 | ? | ? | F | r | y | thẻ ARC, thuê nhà || ký hợp đồng 14/12, chuyển nhà 20/12 || thật ra em trai tôi chuyển chứ không phải tôi || lập danh sách

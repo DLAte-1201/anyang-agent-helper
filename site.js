@@ -3,9 +3,12 @@ import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { DESTINATION, clearLines } from "./site-actions.js";
+import { buttonIn, into, textOf } from "./tongue-speak.js";
 import { SAY, keepsList, noteNo, saidNo, visitor } from "./visitor.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish. In another language I look things up and answer with the checked facts in English.";
+
+const READY = "Three agents are ready: front desk, waste desk and moving desk.";
 
 /** What the dialog says before an action that cannot be undone, or why the site refuses it. */
 export function question(item) {
@@ -19,17 +22,19 @@ export function question(item) {
 
 /** Shows the dialog and resolves to true only when the visitor presses the yes button. */
 function ask(content) {
+  // The window speaks as the visitor does.
+  const own = (text) => into(text || "", visitor.tongue);
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
-    const title = Object.assign(document.createElement("h2"), { textContent: content.title, tabIndex: -1, autofocus: true, id: "ask-title" });
+    const title = Object.assign(document.createElement("h2"), { textContent: own(content.title), tabIndex: -1, autofocus: true, id: "ask-title" });
     dialog.setAttribute("aria-labelledby", "ask-title");
     // Tells a test, and nobody else, that the visitor's own words asked for this.
     dialog.dataset.asked = String(!!content.asked);
     const list = document.createElement("ul");
-    for (const text of content.items) list.append(Object.assign(document.createElement("li"), { textContent: text }));
-    const note = Object.assign(document.createElement("p"), { textContent: content.note || "" });
-    const yes = Object.assign(document.createElement("button"), { textContent: content.yes });
-    const no = Object.assign(document.createElement("button"), { textContent: content.no, className: "quiet" });
+    for (const text of content.items) list.append(Object.assign(document.createElement("li"), { textContent: own(text) }));
+    const note = Object.assign(document.createElement("p"), { textContent: own(content.note) });
+    const yes = Object.assign(document.createElement("button"), { textContent: own(content.yes) });
+    const no = Object.assign(document.createElement("button"), { textContent: own(content.no), className: "quiet" });
     yes.addEventListener("click", () => dialog.close("yes"));
     no.addEventListener("click", () => dialog.close("no"));
     dialog.addEventListener("close", () => {
@@ -76,13 +81,13 @@ function showQuestion(box) {
   if (old && old.question === wanted && old.previousElementSibling === last) return;
   old?.remove();
   if (!wanted || (!wanted.options.length && !SAY[wanted.slot]?.call)) return;
-  const row = Object.assign(document.createElement("div"), { className: "choices starters", question: wanted }), { lang = "en" } = wanted;
+  const row = Object.assign(document.createElement("div"), { className: "choices starters", question: wanted }), { lang = "en", tongue = "" } = wanted;
   const answer = (text) => { visitor.question = null; visitor.sent = true; row.remove(); send(text); };
-  for (const text of wanted.options) { const button = Object.assign(document.createElement("button"), { type: "button", textContent: text }); button.addEventListener("click", () => answer(text)); row.append(button); }
+  for (const text of wanted.options) { const button = Object.assign(document.createElement("button"), { type: "button", textContent: buttonIn(text, tongue) }); button.addEventListener("click", () => answer(button.textContent)); row.append(button); }
   if (typeof SAY[wanted.slot] === "function") {
-    const [name, go] = PICK_DAY[lang], label = Object.assign(document.createElement("label"), { textContent: `${name} ` }), day = Object.assign(document.createElement("input"), { type: "date" });
+    const [name, go] = PICK_DAY[lang].map((one) => into(one, tongue, "B")), label = Object.assign(document.createElement("label"), { textContent: `${name} ` }), day = Object.assign(document.createElement("input"), { type: "date" });
     const button = Object.assign(document.createElement("button"), { type: "button", textContent: go });
-    button.addEventListener("click", () => { if (day.value) answer(SAY[wanted.slot](day.value, lang)); else day.focus(); });
+    button.addEventListener("click", () => { if (day.value) answer(buttonIn(SAY[wanted.slot](day.value, lang), tongue)); else day.focus(); });
     label.append(day); row.append(label, button);
   }
   last.after(row);
@@ -128,8 +133,10 @@ async function start() {
     const fallback = engine.onActionConfirm;
     engine.onActionConfirm = (items) => review(items, fallback);
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
-    if (first) first.textContent = GREETING;
-    status.textContent = "Three agents are ready: front desk, waste desk and moving desk.";
+    // The first words follow the page's language until the visitor has written.
+    const greet = () => { if (first && !document.querySelector("#ns-msgs .ns-msg.user")) first.textContent = textOf("K.greeting", document.documentElement.lang) === textOf("K.greeting", "") ? GREETING : textOf("K.greeting", document.documentElement.lang); status.textContent = into(READY, document.documentElement.lang); };
+    new MutationObserver(greet).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    greet();
     const manifest = await (await fetch(new URL("agent-manifest.json", base))).json();
     addStarters(manifest.networks[0].sample_queries);
     hideStartersAfterFirstMessage();

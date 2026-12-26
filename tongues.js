@@ -2,6 +2,8 @@
 // readers of visitor.js and day-gate.js know, so that every rule for a day holds in these languages too. Whatever is not known goes along as
 // a word that nobody knows, and then the page asks. Nothing is guessed here: this file translates, it does not decide.
 
+import { buttonOf, chineseOf, isTongue } from "./tongue-speak.js";
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], DAY = 86_400_000;
 /** Stands for every word that is not known. */
 const UNKNOWN = "xxqz";
@@ -14,8 +16,8 @@ const iso = (time) => ({ day: new Date(time).toISOString().slice(0, 10) });
 const ofMonth = (today, more, d) => { const now = new Date(today), time = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + more, d); return new Date(time).getUTCDate() === d ? iso(time) : { odd: true }; };
 
 // ---- Chinese. Traditional letters are read as the simplified ones.
-const TRAD = "國錄簽號遷報間請給單幫賃戶買進過這個說講錯對兩後來時麼證養陽剛幾為還沒機換話約訂寫記樓東區萬應該辦處變電裡裏於與並當實點無們嗎舊錢歷曆農臘確認補註冊聽從開關長遠齊門顛寄張總邊兒嗎韓現歸讓謝見",
-  SIMP = "国录签号迁报间请给单帮赁户买进过这个说讲错对两后来时么证养阳刚几为还没机换话约订写记楼东区万应该办处变电里里于与并当实点无们吗旧钱历历农腊确认补注册听从开关长远齐门颠寄张总边儿吗韩现归让谢见";
+const TRAD = "國錄簽號遷報間請給單幫賃戶買進過這個說講錯對兩後來時麼證養陽剛幾為還沒機換話約訂寫記樓東區萬應該辦處變電裡裏於與並當實點無們嗎舊錢歷曆農臘確認補註冊會學體廢傢丟臺灣將費價腦視燈櫃壞書紙鐵鐘週禮離業務員標護資險師銀網線歸綠舖樣讀誰聽從開關長遠齊門顛寄張總邊兒嗎韓現歸讓謝見",
+  SIMP = "国录签号迁报间请给单帮赁户买进过这个说讲错对两后来时么证养阳刚几为还没机换话约订写记楼东区万应该办处变电里里于与并当实点无们吗旧钱历历农腊确认补注册会学体废家丢台湾将费价脑视灯柜坏书纸铁钟周礼离业务员标护资险师银网线归绿铺样读谁听从开关长远齐门颠寄张总边儿吗韩现归让谢见";
 const simple = (text) => [...text].map((letter) => { const at = TRAD.indexOf(letter); return at < 0 ? letter : SIMP[at]; }).join("");
 export const isTraditional = (text) => [...text].some((letter) => { const at = TRAD.indexOf(letter); return at >= 0 && TRAD[at] !== SIMP[at]; });
 const HAN = "一二三四五六七八九", hanNumber = (word) => { if (/^\d+$/.test(word)) return Number(word); const w = word.replace(/^初/, "").replace(/廿/, "二十").replace(/卅/, "三十"), at = w.indexOf("十"); return at < 0 ? HAN.indexOf(w) + 1 : (at ? HAN.indexOf(w[0]) + 1 : 1) * 10 + (w[at + 1] ? HAN.indexOf(w[at + 1]) + 1 : 0); };
@@ -45,13 +47,13 @@ const ZH = [
   // The list. A no before it is read below.
   [/(?:请|麻烦)?(?:帮我|给我|替我|为我)?(?:做|列|写|弄|拟|准备|生成|制作|给|要|发|出)?(?:一)?(?:个|份|张|下)?(?:我的)?(?:搬家|入住|迁入)?(?:的)?(?:清单|待办事项|待办|列表|核对表)(?:给我|吧|一下)?/, kind("plan")],
   // Reports and their questions.
-  [/(?:住宅)?(?:租赁|租房|租约|合同|月租|全租)(?:合同)?的?(?:申报|申告|备案|登记)/, kind("report", "lease")], [/(?:迁入|转入|搬家|住址|地址|居所|住处|滞留地|入住)(?:变更|更改|变动)?的?(?:申报|申告|登记|备案)|(?:变更|更改|更换|换|改|申报|申告|登记)(?:一下)?(?:住址|地址|居所|滞留地|住处)|(?:申报|申告)/, kind("report")],
-  [/(?:最后|截止|最晚|最迟)的?(?:期限|日期|日子|日|一天|时间)?|期限|截止|(?:(?:什么|啥)时候|何时|哪(?:一)?天|几月几号|几号)(?:之前|以前|前|为止)?|几天(?:内|之内|以内)?|多久|多少天|到(?:哪|几|什么)(?:一)?(?:天|号|时候)|晚了|迟了|过期了?|来得及/, kind("when")],
+  [/(?:住宅)?(?:租赁|租房|租约|合同|月租|全租)(?:合同)?的?(?:申报|申告|备案|登记)/, kind("report", "lease")], [/(?:迁入|转入|搬家|住址|地址|居所|住处|滞留地|入住)(?:变更|更改|变动)?的?(?:申报|申告|登记|备案)|(?:变更|更改|更换|换|改|申报|申告|登记)(?:一下)?(?:新的?)?(?:住址|地址|居所|滞留地|住处)|(?:申报|申告)/, kind("report")],
+  [/(?:最后|截止|最晚|最迟)的?(?:期限|日期|日子|日|一天|时间)?|期限|截止|(?:(?:什么|啥)时候|何时|哪(?:一)?天|几月几号|几号)(?:之前|以前|前|为止)?|(?:之后|以后|后)?(?:几天|多久|多少天)(?:内|之内|以内)?|到(?:哪|几|什么)(?:一)?(?:天|号|时候)|晚了|迟了|过期了?|来得及/, kind("when")],
   // Who somebody is.
   [/(?:外国人)?(?:登录证|登陆证|居留证|身份证|卡)(?:还|都|仍)?(?:没|未)(?:有)?(?:下来|办好|办下来|拿到|到|出来|发|收到)|(?:还没|没|未|尚未)(?:有)?(?:办|拿到|收到|领到?|申请)(?:好)?(?:外国人)?(?:登录证|登陆证|居留证)/, kind("pending")],
   [/(?:还)?(?:没有?|未|尚未)(?:做过?|办过?)?(?:外国人)?(?:登录|登陆|注册)(?!证)|游客|来旅游的?|观光客|短期签证/, kind("visitor")],
   [/(?:持有?|有|拿)?(?:着)?(?:在外同胞)?(?:F-?4)(?:签证)?(?:的)?(?:国内)?(?:居所)?(?:申报)?(?:证|卡)|国内居所申报证|居所证/i, kind("status", "overseas")],
-  [/(?:持有?|有|拿)?(?:着)?(?:外国人)?(?:登录证|登陆证|居留证|ARC)(?:卡)?|(?:已)?(?:登录|登陆|注册)(?:的|了的)?外国人/i, kind("status", "foreigner")], [/外国人/, kind("status", "alien")],
+  [/(?:持有?|有|拿)?(?:着|的是)?(?:外国人)?(?:登录证|登陆证|居留证|ARC)(?:卡)?(?:持有)?|(?:已)?(?:登录|登陆|注册|登记)(?:的|了的)?外国人/i, kind("status", "foreigner")], [/外国人/, kind("status", "alien")],
   [/(?:大韩民国|韩国)(?:的)?(?:公民|国民|国籍|籍|人)/, kind("status", "citizen")], [/(?:中国|台湾|香港|越南|美国|日本|朝鲜族|蒙古|俄罗斯|泰国|菲律宾|印尼|印度)(?:人|籍|国籍)?/, kind("fill")],
   // How somebody lives.
   [/(?:不是|不)租(?:的)?(?:房子?|屋)?(?:的|住)?|(?:房子|房屋|家|屋子)?(?:是)?(?:我|我们)?(?:自己|本人)(?:的(?:房子?|房产|屋)|(?:购)?买(?:的|了)(?:房子?|房产|屋)?)|(?:房子|房屋|家)是(?:我|我们)?自己的|自有(?:住)?房|(?:我|我们)?(?:自己)?买(?:了|的)(?:房子?|屋)|我是(?:业主|房主)/, kind("home", "owns")],
@@ -181,29 +183,50 @@ function clauseInEnglish(pieces, context) {
   } else if (has("wrong") && kinds.length === 1) out.push(kinds[0] === "sign" ? "The lease date is wrong." : "The moving date is wrong.");
   else if (has("wrong") || (free && !ask && !events.length && !out.length)) out.push(context.more ? "" : has("unknown") || free ? "No, that is not right." : "The date is wrong.");
   else if (events.length && !ask && !out.length) out.push(kinds.map((one) => (one === "sign" ? "I signed the lease." : "I moved.")).join(" "));
-  if (ask) { const lease = all("report").some((one) => one.value === "lease") || (!all("report").some((one) => one.value !== "lease" && /迁入|转入|搬|住址|地址|居所|滞留|chuyen|dia chi|cho o|noi o/.test(one.said)) && context.signs && !context.moves); if (has("report") || context.dated || events.length) out.push(lease ? "When must I report the lease?" : "When must I report my move?"); }
+  if (ask) { const lease = all("report").some((one) => one.value === "lease") || (!all("report").some((one) => one.value !== "lease" && /迁入|转入|搬|住址|地址|居所|滞留|chuyen|dia chi|cho o|noi o/.test(one.said)) && context.signs && !context.moves); if (has("report") || context.dated || events.length) {
+    // "The move and the lease report, until when": two reports. A day told after that belongs to neither for certain.
+    const both = lease && (events.some((one) => one.value === "move") || all("report").some((one) => one.value !== "lease"));
+    out.push(both ? "When must I report my move and the lease?" : lease || (!has("report") && kinds.join() === "sign") ? "When must I report the lease?" : "When must I report my move?");
+    } }
   return { out: out.filter(Boolean), strong: pieces.some((one) => !["fill", "unknown", "when", "no", "vague", "ahead", "sorry", "wrong", "before", "but", "shift", "loose"].includes(one.type)), leads: (has("wrong") || has("sorry") || (free && !days.length && !bits.length)) && !events.length && !out.some((one) => !/^(?:No, that|The date is)/.test(one)) };
 }
 
 /** A message in Chinese or Vietnamese as English sentences, or null when it is in another language or says nothing of moving in. */
-export function inEnglish(text, today, talked = false, planned = false) {
-  const tongue = tongueOf(text); if (!tongue) return null;
+export function inEnglish(text, today, talked = false, planned = false, tongue = tongueOf(text)) {
+  if (!tongue) return null;
   const plain = tongue === "zh" ? simple(text.normalize("NFKC")) : bare(text), list = tongue === "zh" ? ZH : VI;
   const clauses = plain.split(tongue === "zh" ? /[，,。;；\n！!？?]+/ : /(?<!\d)[,;\n]+|,(?!\d)|[.!?]+(?=\s|$)|[;\n!?]+| (?:va|nhung|roi thi) /).map((one) => (one || "").trim()).filter(Boolean).map((one) => piecesOf(one, list, today));
   const pieces = clauses.flat(), any = (type, value) => pieces.some((one) => one.type === type && (!value || one.value === value));
+  // Thanks and a greeting say nothing of a day.
+  if (pieces.length && pieces.every((one) => one.type === "fill") && /谢|cam on/.test(plain)) return "Thank you.";
   const base = { signs: any("event", "sign"), moves: any("event", "move"), dated: any("day") || any("event") || talked, today, planned,
     // "I am not Korean, I have the card": who somebody is says more than who they are not.
     named: clauses.some((own) => own.some((one, i) => one.type === "status" && own.slice(0, i).findLast((other) => other.type !== "fill")?.type !== "no")) }, out = []; let strong = false, lead = false;
   for (const [i, own] of clauses.entries()) {
+    // "Not 2026, it is 2025."
+    const next = clauses[i + 1], year = (one) => one?.find((piece) => piece.type === "year")?.value, only = (one, ...types) => one?.every((piece) => ["fill", "year", "but", ...types].includes(piece.type));
+    if (year(own) && year(next) && only(own, "no") && own.some((one) => one.type === "no") && only(next)) { out.push(`Not ${year(own)} but ${year(next)}.`); strong = true; clauses.splice(i + 1, 1); continue; }
     const later = clauses.slice(i + 1).some((next) => next.some((one) => one.type === "event" || one.type === "day")), made = clauseInEnglish(own, { ...base, lead, more: later });
     strong ||= made.strong || (talked && ["wrong", "swap", "both", "no", "year", "shift", "loose"].some((type) => own.some((one) => one.type === type)));
     if (made.leads && later) { lead = true; continue; } lead = false; out.push(...made.out);
   }
+  // "I moved, how is the water bill settled": the move is named in passing, and the question is about another thing.
+  if (!talked && any("unknown") && !["day", "piece", "year", "status", "home", "plan", "report", "pending", "visitor", "shift", "loose", "odd"].some((type) => any(type))) return null;
   return strong ? [...new Set(out)].join(" ") || null : null;
 }
 
+const PAGE_LANGUAGE = () => globalThis.document?.documentElement?.lang || "";
+/** The language of each message. One without words of its own, as "4/12", belongs to the language before it: there it means another day. */
+export function tonguesOf(messages) {
+  let last = isTongue(PAGE_LANGUAGE()) ? PAGE_LANGUAGE().slice(0, 2) : "";
+  return messages.map((text) => { const own = tongueOf(text); if (own || (text.match(/\p{L}/gu) || []).length > 2) last = own; return last; });
+}
 /** The messages of a chat as the readers get them: what stands in Chinese or Vietnamese as English, all others as they were typed. */
 export function heard(messages, today) {
-  let talked = false, planned = false;
-  return messages.map((text) => { const english = inEnglish(text, today, talked, planned); if (english) talked = true; if (!english || /\bMake my/.test(english)) planned = true; return english || text; });
+  let talked = false, planned = false; const tongues = tonguesOf(messages);
+  return messages.map((text, i) => { const english = buttonOf(text) || inEnglish(text, today, talked, planned, tongues[i]); if (english) talked = true; if (!english || /\bMake my/.test(english)) planned = true; return english || text; });
+}
+/** The language to answer in: "zh-Hans", "zh-Hant", "vi", or "" for those that the page writes itself. */
+export function answerTongue(messages) {
+  const last = tonguesOf(messages).at(-1); return last === "zh" ? chineseOf(messages.some(isTraditional)) : last || "";
 }

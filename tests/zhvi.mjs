@@ -6,7 +6,7 @@ import { said, visitor } from "../visitor.js";
 import { heard } from "../tongues.js";
 import { empty, play, setToday } from "./play.mjs";
 
-export const chatsOf = (lang) => readFileSync(new URL(`${lang}-chats.txt`, import.meta.url), "utf8").trim().split(/\r?\n/).filter((line) => !line.startsWith("#")).map((line) => { const [id, move, sign, status, home, list, ...turns] = line.split(" | "); return { id, move, sign, status, home, list, turns: turns.join(" | ").split(" || ") }; });
+export const chatsOf = (lang) => readFileSync(new URL(lang.endsWith(".txt") ? lang : `${lang}-chats.txt`, import.meta.url), "utf8").trim().split(/\r?\n/).filter((line) => !line.startsWith("#")).map((line) => { const [id, move, sign, status, home, list, ...turns] = line.split(" | "); return { id, move, sign, status, home, list, turns: turns.join(" | ").split(" || ") }; });
 const STATUS = { C: "citizen", F: "foreigner", O: "overseas", V: "visitor" }, HOME = { r: "rents", o: "owns" };
 /** { mark, why, read }: "right" when each day that is told is known at the end, "asked" when one is not, "wrong" as above. */
 export async function mark(chat) {

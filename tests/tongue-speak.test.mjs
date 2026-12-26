@@ -1,0 +1,37 @@
+// The texts for Chinese and Vietnamese readers: put in by key, every day with its own number, and a pressed button means its English sentence.
+// Made-up texts stand for the translations here, so that these checks do not change with a word.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { buttonIn, buttonOf, chineseOf, into } from "../tongue-speak.js";
+import { OWN_TEXTS, empty, play, setToday } from "./play.mjs";
+import { chatsOf } from "./zhvi.mjs";
+
+const MADE = Object.fromEntries(Object.entries(OWN_TEXTS).map(([key, [english]]) => { const slots = (english.match(/\{[^}]+\}/g) || []).map((slot) => `${slot.slice(1, -1).replace(/ /g, "_")}=${slot}`).join(" "); return [key, [english, `【${key} ${slots}】`, `〖${key} ${slots}〗`, `<${key} ${slots}>`]]; }));
+test("each text keeps its places: what the page fills in stands in every translation, once, and Korean names and numbers too", () => {
+  const sorted = (text, test) => (text.match(test) || []).sort().join();
+  for (const [key, [english, ...others]] of Object.entries(OWN_TEXTS)) for (const text of others) if (text) for (const what of [/\{[^}]+\}/g, /\d[\d,]*(?:-\d+)*/g, /\b(?:www\.)?[a-z]+(?:\.[a-z]+)+\b/g]) assert.equal(sorted(text, what), sorted(english, what), key);
+});
+test("the last day and the day it was counted from never change places", () => {
+  const line = "Report your new address. Do it by Mon, Jan 4, 2027, counted from your moving day, Sun, Dec 20, 2026.";
+  assert.equal(into(line, "zh-Hans", undefined, MADE), "Report your new address. 【E.by last_day=2027年1月4日（星期一） day=2026年12月20日（星期日）】");
+  assert.equal(into(line, "vi", undefined, MADE), "Report your new address. <E.by last_day=Thứ hai, ngày 4 tháng 1 năm 2027 day=Chủ nhật, ngày 20 tháng 12 năm 2026>");
+  assert.equal(into(line, "en"), line); assert.equal(into(line, ""), line);
+});
+test("the window before saving: who, home, days", () => {
+  assert.equal(into("You are a registered foreign resident, renting", "zh-Hant", undefined, MADE), "〖H.who status=〖H.foreigner 〗 home=〖H.renting 〗〗");
+  assert.equal(into("Please tell me the day you move in, and whether you are renting.", "vi", undefined, MADE), "<A.ask what=<A.ask.moveDay ><A.ask.and ><A.ask.home >>");
+});
+test("a pressed button is read as the English sentence", () => {
+  const english = "I move on Sunday, December 20, 2026. I signed the lease on Friday, December 4, 2026.", button = buttonIn(english, "zh-Hans", MADE);
+  assert.notEqual(button, english); assert.equal(buttonOf(button), english); assert.equal(buttonOf("我搬家了"), "");
+});
+test("traditional letters by the browser or by what was typed", () => {
+  assert.equal(chineseOf(false, ["zh-TW", "en"]), "zh-Hant"); assert.equal(chineseOf(false, ["zh-HK"]), "zh-Hant"); assert.equal(chineseOf(false, ["zh-CN"]), "zh-Hans"); assert.equal(chineseOf(false, ["en", "zh-Hant-TW"]), "zh-Hant"); assert.equal(chineseOf(true, ["zh-CN"]), "zh-Hant"); assert.equal(chineseOf(false, []), "zh-Hans");
+});
+test("every answer and window of the 160 chats says the same days in the reader's language as in English", async () => {
+  const days = (text) => [...text.matchAll(/([A-Z][a-z]{2})[a-z]* (\d{1,2}), (20\d\d)|(20\d\d)年(\d+)月(\d+)日|ngày (\d+) tháng (\d+) năm (20\d\d)/g)].map((m) => (m[1] ? [m[3], "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1]) / 3 + 1, m[2]] : m[4] ? m.slice(4, 7) : [m[9], m[8], m[7]]).map(Number).join("-")).sort();
+  for (const [name, tongues] of [["zh", ["zh-Hans", "zh-Hant"]], ["vi", ["vi"]], ["zhvi-fresh.txt", ["zh-Hans", "vi"]]]) for (const chat of chatsOf(name)) {
+    empty(); setToday("2026-12-26"); const { content, dialogs } = await play(chat.turns);
+    for (const text of [content, ...dialogs.map((one) => one.items.join("\n"))]) for (const tongue of tongues) for (const texts of [MADE, OWN_TEXTS]) assert.deepEqual(days(into(text, tongue, undefined, texts)), days(text), `${chat.id} ${tongue}`);
+  }
+});
