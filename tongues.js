@@ -25,8 +25,8 @@ export const isTraditional = (text) => [...text].some((letter) => { const at = T
  * where it is plainly a part of another word ("âm thanh", 农业, "chúng ta") it does not. `FEAST`: days of the lunar year, beside a move only.
  */
 const CALENDAR = {
-  zh: /阴(?!天|雨|凉|影|暗|沉|间|险|森)|农(?!业|民|场|村|产|协|药|大|家|田|贸|行|夫|活|地|工)|旧(?:的)?历|黄历|皇历|(?:中国|传统|华人|越南)的?(?:日历|历)|老历|夏历|古历|腊|正月|冬月|初[一二三四五六七八九十]|廿/,
-  vi: /(?<!\p{L})(?:(?:âm|am)(?!\p{L})(?! (?:thanh|nhạc|nhac)(?!\p{L}))|[âa]\.? ?l(?!\p{L})|â(?!\p{L})|(?:nông|nong) (?:lịch|lich)|(?:lịch|lich) (?:việt|viet|cũ|cu|trung|tàu|tau|của|cua|trăng|trang|vạn|van)(?!\p{L})|(?:cổ|co) (?:truyền|truyen)|(?:truyền|truyen) (?:thống|thong)|(?:tháng|thang) (?:chạp|chap|giêng|gieng)|(?:rằm|ram)(?!\p{L}))|(?<!\p{L})(?<!(?:chúng|chung|người|nguoi) )ta(?!\p{L})/u,
+  zh: /阴(?!天|雨|凉|影|暗|沉|间|险|森)|不(?:是|按|用|算)?(?:按|用)?(?:阳|公|新|国|西)历|(?<![阳公新国西经学病简履来日])历(?!史|经|年|届|任|来|时)|农(?!业|民(?!历)|场|村|产|协|药|大|家|田|贸|行|夫|活|地|工)|旧(?:的)?历|黄历|皇历|(?:中国|传统|华人|越南)的?(?:日历|历)|老历|夏历|古历|腊|正月|冬月|初[一二三四五六七八九十]|廿/,
+  vi: /(?<!\p{L})(?:(?:âm|am)(?!\p{L})(?! (?:thanh|nhạc|nhac)(?!\p{L}))|[âa]\.? ?l(?!\p{L})|â(?!\p{L})|(?:nông|nong) (?:lịch|lich)|(?:không|khong)(?: (?:phải|phai|tính|tinh|theo|là|la|ngày|ngay))* (?:(?:lịch|lich) )?(?:dương|duong|tây|tay)(?!\p{L})|(?:lịch|lich)(?!\p{L})(?! (?:dương|duong|tây|tay|trình|trinh|hẹn|hen|làm|lam|học|hoc|sử|su|sự|chuyển|chuyen|thu|nhà|nha))(?<!(?:dương|duong|du|lý|ly) (?:lịch|lich))|(?:lịch|lich) (?:việt|viet|cũ|cu|trung|tàu|tau|của|cua|trăng|trang|vạn|van)(?!\p{L})|(?:cổ|co) (?:truyền|truyen)|(?:truyền|truyen) (?:thống|thong)|(?:tháng|thang) (?:chạp|chap|giêng|gieng)|(?:rằm|ram)(?!\p{L}))|(?<!\p{L})(?<!(?:chúng|chung|người|nguoi) )ta(?!\p{L})/u,
 };
 const FEAST = { zh: /春节|过年|过完年|除夕|大年|元宵|端午|中秋|新年(?!快乐)/, vi: /(?<!\p{L})(?:tết|tet|giao thừa|giao thua|nguyên đán|nguyen dan)(?!\p{L})/u }, SOLAR = { zh: /阳历|公历|新历|国历|西历/, vi: /\b(?:duong lich|lich duong|lich tay)\b/ };
 /** What has a lunar day of its own: a birthday, a day of remembrance, the new year. Said of the move as well ("that day is my birthday"), it is not clear. */
