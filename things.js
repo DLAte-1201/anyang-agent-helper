@@ -212,7 +212,7 @@ export function wordsBeside(text, spanish = null) {
   return [...left.matchAll(/[\p{L}\p{N}\u0001]+(?:['’][\p{L}]+)?/gu)].map((match) => match[0].replace(/^\u0001+/, "").replace(/\u0001+$/, "")).filter(Boolean);
 }
 /** A message in the one spelling all names are looked for in. */
-const readable = (text) => fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
+const readable = (text) => fold(String(text ?? "").toLowerCase()).replace(/쇼파/g, "소파").replace(/어프라이트/g, "업라이트").replace(/(싱글|더블|퀸|킹) ?매트(?!리스|랑|하고|와)/g, "$1 매트리스").replace(/(?<![가-힣])(안방|작은방|큰방|화장실)? ?방문(?=(?:을|이|도)? ?(?:버리|버려|버릴|폐기|떼|떼어|하나|한 ?짝|두 ?짝))/g, (hit) => hit.slice(0, -2) + "문짝").replace(/[일이삼사오육]인(?=용|[ ]?소파)/g, (hit) => `${"일이삼사오육".indexOf(hit[0]) + 1}인`);
 /** The things a text names, in its order. Each: id, fee (with sure or the rows to choose from), either (two kinds under one word), count. */
 export function mentions(text, spanish = null) {
   const plain = readable(text);

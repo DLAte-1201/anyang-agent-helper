@@ -32,11 +32,11 @@ test("a word the white list does not know, beside the day or anywhere else, mean
 test("the button settles the day, a later doubt opens it again, and a day kept is shown before it is used", async () => {
   const wrong = "한국인 전입신고 기한 2026-12-29 이사 정정 2026-12-09", pressed = await say(wrong, "이사하는 날은 2026년 12월 9일 수요일이에요."); assert.match(pressed.content, /12월 23일/); assert.doesNotMatch(pressed.content, /1월 12일/);
   for (const more of ["아 이틀 먼저였어요", "날짜 틀렸어요", "아니 10일이요"]) { const again = await say(wrong, "이사하는 날은 2026년 12월 9일 수요일이에요.", more, "전입신고 언제까지예요"); assert.doesNotMatch(again.content, LAST, more); assert.equal(again.question?.slot, "moveDay", more); }
-  assert.match((await say("12월 20일에 이사했어요 전입신고 언제까지", "저는 대한민국 국민이에요.")).content, /앞에서 알려 주신 이사하는 날: 2026년 12월 20일[^]*2026년 12월 20일[^\n]*기한은 2027년 1월 4일/);
+  assert.match((await say("12월 20일에 이사했어요 전입신고 언제까지", "저는 대한민국 국민이에요.")).content, /입력하신 이사일: 2026년 12월 20일[^]*이사일\(2026년 12월 20일\(일\)\) 기준으로 신고 기한은 2027년 1월 4일/);
   assert.match((await say("I moved on December 20. When must I report?", "I am a Korean citizen.")).content, /You told me earlier when you move: Sunday, December 20, 2026/);
 });
 test("every last day names the day it was counted from in the same sentence", async () => {
-  for (const [text, both] of [["한국인 12월 20일에 이사했어요 전입신고 언제까지예요", /2026년 12월 20일[^.\n]*기한은 2027년 1월 4일/], ["월세 계약 12월 5일에 했어요 임대차신고 언제까지예요", /2026년 12월 5일[^.\n]*기한은 2027년 1월 4일/], ["I am Korean. I moved on December 20. When is the last day to report?", /Do it by Mon, Jan 4, 2027, counted from your moving day, Sun, Dec 20, 2026\./], ["I signed my lease on December 5. When is the last day to report it?", /Do it by Mon, Jan 4, 2027, counted from the day you signed, Sat, Dec 5, 2026\./], ["Soy coreana. Me mudé el 20 de diciembre. ¿Hasta cuándo declaro?", /4 de enero de 2027, contado desde el día de la mudanza, domingo, 20 de diciembre de 2026/]]) assert.match((await say(text)).content, both, text);
+  for (const [text, both] of [["한국인 12월 20일에 이사했어요 전입신고 언제까지예요", /2026년 12월 20일[^.\n]*기한은 2027년 1월 4일/], ["월세 계약 12월 5일에 했어요 임대차신고 언제까지예요", /계약일\(2026년 12월 5일\(토\)\) 기준으로 신고 기한은 2027년 1월 4일/], ["I am Korean. I moved on December 20. When is the last day to report?", /Do it by Mon, Jan 4, 2027, counted from your moving day, Sun, Dec 20, 2026\./], ["I signed my lease on December 5. When is the last day to report it?", /Do it by Mon, Jan 4, 2027, counted from the day you signed, Sat, Dec 5, 2026\./], ["Soy coreana. Me mudé el 20 de diciembre. ¿Hasta cuándo declaro?", /4 de enero de 2027, contado desde el día de la mudanza, domingo, 20 de diciembre de 2026/]]) assert.match((await say(text)).content, both, text);
   setToday("2026-12-26"); for (const signed of ["", "2026-12-05"]) for (const task of desk.previewMove({ moveDate: "2026-12-20", status: "citizen", renting: true, signed }).checklist) if (task.due) assert.ok(task.from || task.signed, task.id);
 });
 test("sacks and bags by the city's table, https://www.anyang.go.kr/main/contents.do?key=4993", async () => {
@@ -58,4 +58,23 @@ test("150 fresh messages, 60 of them with odd days: none wrong", async () => {
   for (const line of readFileSync(new URL("fresh12-messages.txt", import.meta.url), "utf8").trim().split(/\r?\n/)) { const [, want, text] = line.split("\t"), turns = text.split(" || "), [mark, why] = grade(want, await say(...turns), turns.length > 1); all[mark]++; if (mark === "wrong") bad.push(`${text} | ${why}`); }
   if (process.env.COUNT) console.log(JSON.stringify(all));
   assert.deepEqual(bad, []); assert.ok(all.right >= 85, JSON.stringify(all));
+});
+test("the Korean line names the right kind of day, and says typed or picked as it was", async () => {
+  for (const [text, line] of [["외국인등록증 있어요 12월 20일에 이사했어요 신고 언제까지예요", "체류지를 옮긴 날(2026년 12월 20일(일)) 기준으로 신고 기한은 2027년 1월 4일"], ["국내거소신고증 있어요 12월 20일에 이사했어요 신고 언제까지예요", "거소를 옮긴 날(2026년 12월 20일(일)) 기준으로 신고 기한은 2027년 1월 4일"]]) { const { content } = await say(text); assert.ok(content.includes(line), text); assert.doesNotMatch(content, /이사일\(/); }
+  const { content } = await say("이사하는 날은 2026년 12월 20일 일요일이에요.", "저는 대한민국 국민이에요.", "전입신고 언제까지예요"); assert.match(content, /고르신 이사일: 2026년 12월 20일/); assert.doesNotMatch(content, /입력하신/);
+});
+// Where a day is moved, put right or counted, the bare day never stands alone on a button.
+const MOVED = [
+  ["한국인 12월 21일보다 두 주 이르게 이사했어요 전입신고 언제까지", "12월 7일", "두 주 이르게"], ["한국인 12월 23일에서 삼 주 당겨 이사 전입신고 언제까지", "12월 2일", "삼 주 당겨"], ["한국인 12월 21일에 이사했어요 전입신고 언제까지 || 아 일주일 빨랐어요", "12월 14일", "일주일 빨랐"], ["I have a residence card. Planned Dec 23, brought forward by seven days. Deadline for reporting my move?", "December 16", "brought forward by seven days"],
+  ["I am Korean. I moved the day after December 9. Last day to report?", "December 10", "the day after"], ["I hold an ARC. Moved three weeks ahead of January 2. Last day to report?", "December 12, 2026", "three weeks ahead of"], ["I am Korean. I moved on December 20. When must I report? || Sorry, make that ten days earlier.", "December 10", "ten days earlier"], ["Soy coreana. Me mudé una semana antes del 23 de diciembre. ¿Último día para declararlo?", "16 de diciembre", "una semana antes"],
+  ["한국인 12월 20일에서 며칠 당겨 이사 전입신고 언제까지", ""], ["한국인 12월 20일 이사가 미뤄졌어요 전입신고 언제까지", ""], ["한국인 12월 20일에서 일주일 당겼다가 이틀 미뤄 이사 전입신고 언제까지", ""], ["한국인 12월 20일 이사 날짜 틀렸어요 전입신고 언제까지", ""], ["한국인 12월 20일에서 이틀쯤 먼저 이사 전입신고 언제까지", ""], ["월세 계약 12월 20일에 했어요 임대차신고 언제까지예요 || 다시 보니 한 달 전이네요", ""], ["I am Korean. I moved two or three days after December 9. Last day to report?", ""], ["I am Korean. December 20 was postponed. When do I report my move?", ""], ["한국인 12월 9일에 이사 열흘 전에 계약 전입신고 언제까지", ""],
+];
+test("a moved day: the worked-out day with the visitor's words beside the bare one, or only the date box", async () => {
+  for (const [text, day, words] of MOVED) { const { content, question } = await say(...text.split(" || ")); assert.ok(["moveDay", "signed"].includes(question?.slot), text); assert.doesNotMatch(content, LAST, text); if (!day) { assert.deepEqual(question.options, [], text); continue; } assert.equal(question.options.length, 2, text); const at = question.options.findIndex((one) => one.includes(day)); assert.ok(at >= 0, `${text} ${question.options}`); assert.ok(question.labels[at].includes(words) && question.labels[at].includes(day), text); assert.ok(!question.labels[1 - at].includes(words), text); }
+});
+test("a new message that moves its own day takes no day from the messages before it", async () => {
+  const first = ["외국인등록증 있어요 전입신고 언제까지", "이사하는 날은 2026년 12월 16일 수요일이에요."];
+  const open = await say(...first, "12월 20일에서 며칠 당겨 이사 전입신고 언제까지"); assert.equal(open.question?.slot, "moveDay"); assert.deepEqual(open.question.options, []);
+  const moved = await say(...first, "12월 20일에서 일주일 당겨 이사 전입신고 언제까지"); assert.equal(moved.question.options.length, 2); assert.match(moved.question.labels[0], /12월 13일[^]*일주일 당겨/); assert.match(moved.question.labels[1], /12월 20일/);
+  assert.match((await say(...first, "전입신고 언제까지예요")).content, /고르신 체류지를 옮긴 날: 2026년 12월 16일/);
 });

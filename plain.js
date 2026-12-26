@@ -17,7 +17,7 @@ const spanishDate = ({ date }) => { const [year, month, day] = date.split("-").m
 export const dateIn = (day, lang) => (lang === "ko" ? koreanDate(day) : lang === "es" ? spanishDate(day) : day.label);
 
 const PROOF = "그 집에 산다는 것을 보여 주는 서류(임대차계약서, 공공요금 영수증, 숙소제공확인서 등)";
-const LATE_KO = "이 기한 안에는 하이코리아(www.hikorea.go.kr)에서 온라인으로도 신고할 수 있습니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다.";
+const LATE_KO = "이 기한 안에 하이코리아(www.hikorea.go.kr)에서 온라인으로도 신고할 수 있습니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다.";
 const LATE_TASK_KO = "되도록 빨리 관할 출입국·외국인관서에 새 주소를 신고하세요. 기한이 지나 행정복지센터와 시청에서는 이 신고를 받지 않습니다.";
 const KOREAN_TASKS = {
   citizen: "새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다.",
@@ -100,6 +100,7 @@ export function sourcesOf(sources, lang) {
 const sourcesFor = (one) => [one.source, ...(one.more || [])];
 const TASK = { "plan-lease": "lease", "plan-lease-report": "leaseReport" };
 
+const dayKind = (signed, status) => (signed ? "계약일" : { foreigner: "체류지를 옮긴 날", overseas: "거소를 옮긴 날" }[status] || "이사일");
 /** One task in Korean or Spanish: what to do, and the last day with how it was counted. null for the visitor's own item. */
 export function taskText(task, status, language) {
   const lang = codeOf(language), planned = TASK[task.id] || (task.id === "plan-report" ? (task.late && status !== "citizen" ? `${status}Late` : status) : "");
@@ -107,7 +108,9 @@ export function taskText(task, status, language) {
   const due = task.due && dateIn(task.due, lang), ko = lang === "ko";
   // The day a last day was counted from stands in the same sentence, so that a wrong one is seen at once.
   const start = task.signed || task.from, day = start && dateIn(start, lang), lines = [];
-  const front = !start ? "" : ko ? `${task.signed ? "계약한 날인" : "이사하는 날인"} ${day}부터 세어 ` : "", back = !start || ko ? "" : `, contado desde el día de la ${task.signed ? "firma" : "mudanza"}, ${day}`;
+  // The lease counts from the contract, the report of a card holder from the change of the registered address, a citizen's from the move.
+  const kind = dayKind(!!task.signed, status);
+  const front = start && ko ? `${kind}(${day}) 기준${task.late ? "" : "으로"} 신고 ` : "", back = !start || ko ? "" : `, contado desde el día de la ${task.signed ? "firma" : "mudanza"}, ${day}`;
   if (task.due && task.late) lines.push(ko ? `${front}기한은 ${due}까지였습니다. 되도록 빨리 신고하세요.` : `El último día fue el ${due}${back}. Decláralo cuanto antes.`);
   else if (task.due) lines.push(ko ? `${front}기한은 ${due}까지입니다.` : `Hazlo a más tardar el ${due}${back}.`);
   if (task.movedDate) lines.push(ko ? `${task.days}일째인 ${dateIn({ date: task.movedDate }, lang)}이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다.` : `El día ${task.days} es ${dateIn({ date: task.movedDate }, lang)}, que no es laborable, así que la ley pasa el último día al siguiente día laborable.`);
@@ -130,7 +133,7 @@ export function checklist(result, lang, only = false) {
 }
 
 /** The day kept from an earlier message, shown again before anything is counted from it. */
-export const dayAgain = (role, date, lang) => pick(lang, `You told me earlier when you ${role === "sign" ? "signed the lease" : "move"}: ${date}.`, `앞에서 알려 주신 ${role === "sign" ? "계약한 날" : "이사하는 날"}: ${date}.`, `El día de la ${role === "sign" ? "firma" : "mudanza"} que diste antes: ${date}.`);
+export const dayAgain = (role, date, lang, picked = false, status = "") => pick(lang, `You told me earlier when you ${role === "sign" ? "signed the lease" : "move"}: ${date}.`, `${picked ? "고르신" : "입력하신"} ${dayKind(role === "sign", status)}: ${date}`, `El día de la ${role === "sign" ? "firma" : "mudanza"} que diste antes: ${date}.`);
 
 /** The rules for the visitor's own case, or for every case when they have not said which it is. */
 export function rules({ rules: { citizen, foreigner, overseas, leaseReport, lease }, leaseCase }, lang, words) {
@@ -226,8 +229,8 @@ const WHOSE = {
     citizen: ["Korean citizen (대한민국 국민)", "Where: the community center (행정복지센터) of the new neighborhood or gov.kr. With: the ID card. Late without a good reason: a fine (과태료) of up to 50,000 won."],
     none: "**Card not issued yet, run out or lost, or no registration:** this site has no last day and no fine for that. The Immigration Contact Center answers: 1345." },
   ko: { head: "**이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다.", days: (n) => `이사한 날부터 ${n}일 안`, last: (move, due, late) => ` ${move} 이사라면 마지막 날은 ${due}${late ? "이었습니다" : "입니다"}.`, rest: "마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다.",
-    foreigner: ["등록외국인(외국인등록증)", "신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서이고, 기한 안에는 하이코리아(www.hikorea.go.kr)에서 온라인으로도 됩니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다."],
-    overseas: ["국내거소신고를 한 F-4(국내거소신고증)", "신고하는 곳은 새 주소의 행정복지센터나 시청, 또는 관할 출입국·외국인관서이고, 기한 안에는 하이코리아(www.hikorea.go.kr)에서 온라인으로도 됩니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다."],
+    foreigner: ["등록외국인(외국인등록증)", "새 주소의 행정복지센터, 시청, 또는 관할 출입국·외국인관서에서 신고할 수 있습니다. 기한 안에는 하이코리아(www.hikorea.go.kr)에서 온라인 신고도 가능합니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다."],
+    overseas: ["국내거소신고를 한 F-4(국내거소신고증)", "새 주소의 행정복지센터, 시청, 또는 관할 출입국·외국인관서에서 신고할 수 있습니다. 기한 안에는 하이코리아(www.hikorea.go.kr)에서 온라인 신고도 가능합니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다."],
     citizen: ["대한민국 국민", "신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다."],
     none: "**카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다." },
   es: { head: "**Quién declara la mudanza y hasta cuándo.** Depende de la tarjeta de cada persona que se muda. Estas son las normas, una al lado de otra.", days: (n) => `${n} días desde la mudanza`, last: (move, due, late) => ` Para una mudanza el ${move}, el último día ${late ? "fue" : "es"} el ${due}.`, rest: "Un último día en sábado, domingo o festivo pasa al siguiente día laborable.",
@@ -256,7 +259,7 @@ export const scopeOf = (language) => SCOPE[codeOf(language)];
 
 const BAGS = {
   en: { general: "Standard city bag (일반용 종량제봉투)", food: "Food waste bag (음식물용)", reuse: "Reusable shopping bag that is a city bag (재사용 종량제봉투)", workshop: "Bag for home workshops (가내공업용)", sack: "Non-burnable waste sack (불연성마대)", won: (price) => `${price.toLocaleString("en-US")} won`, no: (size, near, kind) => `A ${size} L ${kind === "sack" ? "sack" : "bag"} is not sold. The next sizes: ${near}.`, head: "**What one city bag costs.**", all: "All sizes" },
-  ko: { general: "일반용 종량제봉투", food: "음식물용 봉투", reuse: "재사용 종량제봉투", workshop: "가내공업용 봉투", sack: "불연성마대", won: (price) => `${price.toLocaleString("en-US")}원`, no: (size, near, kind) => `${size}L ${kind === "sack" ? "마대" : "봉투"}는 팔지 않습니다. 가까운 크기는 ${near}입니다.`, head: "**종량제봉투 한 장 값.**", all: "전체 크기" },
+  ko: { general: "일반용 종량제봉투", food: "음식물용 봉투", reuse: "재사용 종량제봉투", workshop: "가내공업용 봉투", sack: "불연성 마대", won: (price) => `${price.toLocaleString("en-US")}원`, no: (size, near, kind) => `${size}L ${kind === "sack" ? "마대는 판매하지" : "봉투는 팔지"} 않습니다. 가까운 크기는 ${near}입니다.`, head: "**종량제봉투 한 장 값.**", all: "전체 크기" },
   es: { general: "Bolsa oficial normal (일반용 종량제봉투)", food: "Bolsa para restos de comida (음식물용)", reuse: "Bolsa de compra reutilizable que vale como bolsa oficial (재사용 종량제봉투)", workshop: "Bolsa para talleres en casa (가내공업용)", sack: "Saco para residuos no combustibles (불연성마대)", won: (price) => `${price.toLocaleString("en-US")} wones`, no: (size, near, kind) => `No se vende ${kind === "sack" ? "ningún saco" : "ninguna bolsa"} de ${size} L. Los tamaños más cercanos: ${near}.`, head: "**Lo que cuesta una bolsa oficial.**", all: "Todos los tamaños" },
 };
 export function bagText(tables, language) {

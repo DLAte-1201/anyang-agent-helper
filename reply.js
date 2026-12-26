@@ -93,6 +93,12 @@ const BUTTONS = new Map(["en", "ko", "es"].flatMap((lang) => [
   ...FEES.map((fee) => [askThing(fee.en, lang), { id: ITEMS.find((item) => fee.words.some((word) => item.words.includes(word)))?.id, said: fee[lang], fee: { sure: true, lines: [fee] }, count: null, from: 0, to: 0 }]),
 ]));
 
+/** A worked-out day carries the visitor's own words for the move on its button: "December 16, a week earlier". The sentence it sends stays the plain one. */
+function dayLabels(slot, words, lang) {
+  const said = words.dayWords?.[slot], days = slot === "signed" ? words.askSigned : words.askDay; if (!said || !days) return null;
+  return days.map((day) => (said[day] ? `${SAY.day(day, lang)}${lang === "ko" ? ` (${said[day]})` : `, ${said[day]}`}` : SAY.day(day, lang)));
+}
+
 /** Whether the visitor's words ask for a change that the page can make for certain and that has not been made. */
 export function openWrites(words, facts) {
   if (!words || words.language === "other" || facts.some(({ status, result }) => status === "cancelled" || status === "unknown" || ["declined", "kept"].includes(result?.field))) return [];
@@ -171,10 +177,10 @@ export function compose(given, facts, lang) {
   const words = given.unplan ? { ...given, request: given.request.replace(given.unplan, " ").trim(), whole: given.whole.replace(given.unplan, " ").trim(), takesOff: true } : given;
   const parts = [], request = wantedIn(words.request, words.language === "es"), aside = request !== words.request;
   let question = null, looked = false;
-  const ask = (slot, text, options = []) => { if (question && slot !== question.slot && ["moveDay", "signed", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options }; };
+  const ask = (slot, text, options = [], labels = null) => { if (question && slot !== question.slot && ["moveDay", "signed", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options, labels }; };
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
-  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options }, fixed });
+  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.labels ? { labels: question.labels } : null) }, fixed });
 
   const writes = facts.filter(({ status, result }) => ["cancelled", "unknown"].includes(status) || result?.removed || ["declined", "kept"].includes(result?.field) || (result?.checklist && !result.rules));
   if (words.language === "other") return foreign(words, facts, writes);
@@ -332,15 +338,15 @@ export function compose(given, facts, lang) {
     if (homeAway && !(words.town.city && !words.city && throws)) refuseTown(homeAway);
     else {
       const leaseOnly = asksLease && !asksMove && !words.wantsPlan, own = { ...words, leaseOnly }, plan = readPlan();
-      if (!wrote && !leaseOnly && words.dayBefore && (words.mixed || words.status)) parts.push(dayAgain("move", SAY.day(words.dates[0], lang), lang));
-      if (!wrote && words.signedBefore && (asksLease || words.home !== "owns") && plan.leaseCase) parts.push(dayAgain("sign", SAY.day(words.signed, lang), lang));
+      if (!wrote && !leaseOnly && words.dayBefore && (words.mixed || words.status)) parts.push(dayAgain("move", SAY.day(words.dates[0], lang), lang, words.dayPicked, words.mixed ? "" : words.status));
+      if (!wrote && words.signedBefore && (asksLease || words.home !== "owns") && plan.leaseCase) parts.push(dayAgain("sign", SAY.day(words.signed, lang), lang, words.signedPicked));
       const mixed = words.mixed && !leaseOnly, lost = mixed && words.status === "visitor";
       if (mixed) { table = true; if (!wrote && (asksLease || (words.wantsPlan && words.home === "rents"))) parts.push(rules(plan, lang, { ...own, leaseOnly: true })); }
       else if (!wrote) parts.push(!leaseOnly && plan.yourCase ? checklist(plan.yourCase, lang, true) : rules(plan, lang, own));
       if (!wrote && !lost) {
         const missing = words.pending && !words.wantsPlan ? [] : leaseOnly ? [!words.signed && "signed"].filter(Boolean) : words.wantsPlan ? missingFor(words) : [!words.dates.length && (words.askDay || (BY_WHEN.test(request) && !mixed)) && "moveDay", words.askSigned && asksLease && "signed", !words.status && !mixed && "status"].filter(Boolean);
         const slot = missing[0];
-        if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang)) : SAY[slot][lang]);
+        if (slot) ask(slot, askFor(missing, lang), slot === "moveDay" || slot === "signed" ? ((slot === "signed" ? words.askSigned : words.askDay) || []).map((day) => SAY[slot](day, lang)) : SAY[slot][lang], dayLabels(slot, words, lang));
       }
     }
   }
