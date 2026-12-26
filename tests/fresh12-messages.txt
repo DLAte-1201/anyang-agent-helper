@@ -1,0 +1,150 @@
+p	D=2026-12-09/14	한국인 전입신고요 이사는 12.9 이고 오늘 인터넷으로 하려는데 마감이 언제죠
+-	D=2026-12-08/14	한국인 전입신고 기한. 이사일 12/18 → 12/8 로 고쳐주세요
+-	D=2026-12-03/14	한국인 이사 12월 13일이라고 했는데 1 하나 빼고 3일이에요 전입신고 마감
+-	D=2026-12-07/14	한국인 12월 21일보다 두 주 이르게 이사했어요 전입신고 언제까지
+-	D=2026-12-10/14	한국인 이사 12월 하고도 열흘째 되는 날 했어요 전입신고 마지막 날
+p	D=2026-12-19/14	한국인 지난 토요일에 이사했어요 전입신고 며칠까지
+-	D=2026-12-16/14	한국인 셋째 주 수요일에 이사했어요 12월요 전입신고 마감
+-	D=2026-12-15/14	한국인 십이월 보름날 이사했어요 전입신고 마감이 언제인가요
+-	D=2026-12-20/14	한국인 스무날에 이사했어요 이번 달이요 전입신고 마감
+-	D=2026-12-05/14	한국인 크리스마스 이십 일 전에 이사했어요 전입신고 기한
+p	D=2026-12-28/14	한국인 모레 이사해요 전입신고 며칠까지
+-	D=2026-12-29/14	한국인 글피에 이사 들어가요 전입신고 마감일
+-	D=2026-12-23/14	한국인 그끄저께 이사했어요 전입신고 마감일
+p	D=2026-12-11/14	한국인 2026년 12월 11일(금) 이사 전입신고 마감일
+-	QM	한국인 12월 11일(목) 이사 전입신고 마감일
+p	D=2026-12-14/14	한국인 이사는 14일 전입신고는 며칠까지죠
+-	D=2026-12-04/14	한국인 월요일인 7일이 아니라 그 앞 금요일에 이사했어요 12월 전입신고 마감
+-	D=2026-12-12/15	외국인등록증 있어요 12월 22일로 신고서에 잘못 썼고 진짜 이사는 12일이에요 체류지 변경 마감
+-	D=2026-12-02/15	등록외국인 이사한 날 12월 2일 신고하러 갈 날 12월 28일 늦었나요 마감이 며칠이었죠
+-	D=2026-12-06/14	거소증 있어요 12월 20일에서 이 주 앞당겨 이사 거소이전 신고 마감
+p	D=2026-11-30/30	전세 계약일 11월 30일 입주일 12월 30일 임대차신고 마감은
+-	D=2026-12-01/30	월세 계약 12월 31일 아니고 1일이요 임대차 신고 언제까지
+p	QM	한국인 12월 초 이삿날인데 정확한 전입신고 마감 날짜
+-	D=2026-12-17/14	한국인 이사 2026년 12월 27일 X 17일 O 전입신고 마감
+-	D=2026-12-18/14	한국인 엊그제 말고 지난주 금요일 이사 전입신고 마감
+-	D=2026-12-08/14	한국인 12월 18일에 이사했어요 전입신고 언제까지 || 아 숫자 틀렸어요 8일이에요
+-	D=2026-11-20/30	월세 계약 12월 20일에 했어요 임대차신고 언제까지예요 || 다시 보니 한 달 전이네요
+-	D=2026-12-14/15	외국인등록증 있어요 12월 21일 이사했어요 신고 언제까지 || 계약서 보니까 그보다 일주일 빨랐어요
+p	D=2026-12-10/14	I'm Korean, moved in on the 10th of December. When is the report due?
+-	D=2026-12-09/14	I'm Korean. Deadline for my move report? I typed Dec 29 but it was Dec 9.
+-	D=2026-12-07/14	Korean citizen here, moved a fortnight before December 21. Last day to report the move?
+-	D=2026-12-06/14	I am Korean. We moved on St. Nicholas Day, December 6. Report by?
+p	D=2026-12-21/14	I'm Korean, moved in this past Monday. When do I have to report it by?
+-	D=2026-12-12/15	I hold an ARC. Moved three weeks ahead of January 2. Last day to report?
+-	D=2026-12-09/14	I'm Korean. Moved 12/9 or 9/12, however you write it. Deadline?
+-	D=2026-12-04/14	I'm Korean. The movers came on the first Friday of December. Last day to report my move?
+-	D=2026-12-16/15	I have a residence card. Planned Dec 23, brought forward by seven days. Deadline for reporting my move?
+p	D=2026-12-13/14	I am Korean. Moved Sunday, December 13. Last day to report?
+-	D=2026-12-30/14	I'm Korean, moving the day before New Year's Eve. Report by which day?
+p	D=2026-12-08/30	Signed my lease on 8 December, moving in on 8 January. Last day for the lease report?
+-	D=2026-12-11/14	I'm Korean. Not the 21st, the 11th of December is when I moved. Last day?
+-	D=2026-12-10/14	I am Korean. I moved on December 20. When must I report? || Sorry, make that ten days earlier.
+p	QM	I'm Korean and moved some time last week. What exact day must I report by?
+-	D=2026-12-16/14	Soy coreana. Me mudé una semana antes del 23 de diciembre. ¿Último día para declararlo?
+p	G=2026-12-09/14 C	我是韩国公民,12月9日搬家的,最晚哪天申报?
+-	G=2026-12-02/15 RF	我有外国人登录证,本来写12月22日搬家,其实是12月2日。最晚什么时候申报?
+-	G=2026-12-14/15 RF	我是登录外国人,比12月21日早一个星期搬的,地址变更申报截止是哪天?
+p	G=2026-12-25/15 RF	我有外国人登录证,昨天搬家了,几天之内要申报?
+-	G=0 C	我是韩国人,腊月初三搬的家,申报截止日是哪天?
+-	G=2026-12-03/30 L	租房合同是12月3日签的,12月28日入住,租赁申报最晚哪天?
+-	G=2026-12-11/14 C	我是韩国人,上上个星期五搬的家,什么时候之前要申报?
+-	G=2026-12-10/14 RO	我有F-4居所申报证,12月20号搬,不对,是12月10号。申报期限?
+p	G=2026-12-09/14 C	Tôi là công dân Hàn Quốc, chuyển nhà ngày 9 tháng 12. Hạn cuối khai báo là ngày nào?
+-	G=2026-12-02/15 RF	Tôi có thẻ đăng ký người nước ngoài. Tôi viết nhầm ngày 22/12, thật ra chuyển nhà ngày 2/12. Hạn chót khai báo?
+-	G=2026-12-14/15 RF	Tôi có thẻ đăng ký người nước ngoài, chuyển nhà sớm hơn ngày 21 tháng 12 một tuần. Hạn khai báo?
+p	G=2026-12-25/15 RF	Tôi có thẻ đăng ký người nước ngoài, hôm qua chuyển nhà. Phải khai báo trong mấy ngày?
+p	G=2026-12-03/30 L	Hợp đồng thuê nhà ký ngày 3/12, dọn vào 28/12. Hạn khai báo hợp đồng thuê là ngày nào?
+-	G=2026-12-24/14 C	Tôi là người Hàn Quốc, hôm kia chuyển nhà. Hạn cuối khai báo là ngày nào?
+-	G=0 C	Tôi là người Hàn Quốc, chuyển vào đầu tháng 12. Hạn khai báo chính xác là ngày nào?
+-	G=2026-12-10/14 RO	Tôi có thẻ cư trú F-4, không phải ngày 20 mà là ngày 10 tháng 12 chuyển nhà. Hạn khai báo?
+p	$1000	불연성 마대 얼마예요
+p	$1000	깨진 화분 버리는 마대 20리터 가격
+-	$1000	How much is the sack for non-burnable waste?
+-	$1000	매립용 자루 값이요
+p	T:50 L 1,400	종량제 50리터 얼마예요
+-	$1000 ~1,400	불연성 마대 50리터 얼마
+p	T:1\.5 L 50	음식물 봉투 제일 작은 거 얼마예요
+-	T:2\.5 L 80	음식물봉투 2.5리터 값
+-	T:2,100	가내공업용 75리터 봉투 가격
+p	T:20 L 550	재사용 종량제봉투 20리터 얼마예요
+-	~1,400 T20	음식물 봉투 50리터 있어요?
+-	DM $4000	찌그러진 세탁기 버리는 값
+-	DM $8000	냉장고 600리터 문짝 떨어졌는데 버리는 비용
+-	DM $2000	전기밥솥 뚜껑이 깨졌어요 어떻게 버려요
+-	DM $3000	My monitor screen is smashed. How much to throw it away?
+p	PU	고장난 냉장고 버리려면 어떻게 해요
+p	PU	티비가 안 켜져요 버리고 싶어요
+-	DM $4000	분해한 세탁기 버리는 법
+-	DM $10000	가죽 다 찢어진 안마의자 버리는 값
+-	DM	에어컨 실외기 떼고 본체만 버리려면
+-	DM $4000	Cracked dishwasher, what does the sticker cost?
+-	DM $2000	부품 빠진 가습기 버리는 값
+-	DM $5000	Se me rompió la pantalla del televisor de 50 pulgadas. ¿Cuánto cuesta tirarlo?
+p	$2000	다리 부러진 의자 버리는 값
+-	NT	침대 갈빗살만 버려요 얼마
+-	NT	소파 커버만 버리려고요 얼마예요
+-	NT	책상 서랍 하나만 버리는 값
+-	NT	장롱 문짝 두 개만 버리는데 얼마
+-	NT	매트리스 절반으로 잘랐는데 얼마예요
+-	$4000 ~8,000	휠체어 버리는 값이요 러닝머신은 팔 거예요
+-	$3000 ~2,000	신발장은 아니고 화장대 버려요 얼마
+-	NT	세탁기는 새 집에 가져가요
+-	NT	We're keeping the wardrobe after all.
+-	$2000 ~4,000	자전거는 됐고 유모차 값만 알려줘요
+p	$6000	서랍장 6단짜리 버리는 값 얼마예요
+p	$3000	캣타워 버리는 값
+p	$4000	욕조 버리는 비용
+p	$4000	스키 세트 버리는 값
+p	$3000	겨울 이불 버리는 값
+p	$2000	여름 이불 하나 버리는 값
+p	$10000	1인용 침대 세트 버리는 값
+p	$3000	타이어 하나 버리는 값
+p	$3000	플라스틱 아이스박스 버리는 비용
+p	T:행정복지센터|1599-0903|8045-7000	전자레인지 버리는 법
+p	$5000	How much to dispose of a toilet?
+p	$4000	How much for a wheelchair?
+p	$3000	How much for a car seat?
+-	$15000	대리석 식탁 버리는 값
+p	$20000	돌소파 버리는 값 얼마
+-	$40000	2인용 돌침대 폐기 비용
+-	NT	유골함 버리는 값 얼마
+-	NT	서프보드 버리는 값
+-	NT	피아노 말고 피아노 건반만 버리는 값
+p	$10000	어프라이트 피아노 버리는 값
+p	$5000	전자피아노 버리는데 얼마
+-	$2000 ~4,000	자전거 버리는 값 || 아니 유모차요
+-	$3000 ~2,000	신발장 버리려고요 얼마 || 화장대로 바꿀게요
+-	DM	세탁기 무료로 가져가나요 || 근데 문이 깨졌어요
+-	NT	How much for a sofa? || Never mind, my friend is taking it.
+p	RC	한국인인데 전입신고할 때 뭐 가져가요
+p	T:하이코리아|hikorea	외국인등록증 있는데 체류지 변경 인터넷으로 돼요?
+p	T:hikorea	Can I change my registered address online? I have an ARC.
+p	T:6,?000만	전세 계약 신고 대상 금액이 얼마예요
+p	FL	What's the fine for a late lease report?
+p	FC	한국인 전입신고 한 달 늦었어요 과태료는
+p	S	확정일자 비용이 얼마인가요
+p	W	수도 요금 이사 정산 어디에 해요
+p	GAS	가스 철거 전화번호 알려주세요
+p	T:한국전력[^\n]*123|123[^\n]*한국전력	전기 이사 정산 번호
+p	W GAS	Final water and gas bills when leaving Anyang: who do I call?
+p	T:5448	이사 왔는데 수원 종량제봉투 남았어요 써도 돼요?
+-	U	비자만 있고 등록증은 아직이에요 이사 신고 며칠 안에
+-	U	난민 신청 중인데 이사했어요 신고 기한
+-	U	My ARC expired last month and I moved. How many days to report?
+-	X	군포 소파 버리는 값
+-	X	과천으로 이사 왔는데 대형폐기물 신고 어디서
+-	X	How much to throw away a bed in Uiwang?
+-	XA	How do I report my move in Osaka?
+-	$2000 S	거울 버리는 값이랑 확정일자 수수료
+-	L W	월세 신고 기한하고 수도 정산 전화번호
+-	$2000 O4	의자 버리는 값이랑 여권 재발급
+p	A	대형폐기물 스티커 어떻게 사요
+p	T:Tuesday	When are bulky items collected?
+p	T:화요일	대형폐기물 무슨 요일에 가져가요
+-	NB	대형폐기물 신청한 거 취소하고 싶어요
+-	NB	I already booked a pickup and need to change the date
+p	H	안녕하세요
+p	HD	스티로폼 상자 어떻게 버려요
+p	T:불연성	깨진 접시 버리는 법
+p	T:수거함|5755	형광등 버리는 곳

@@ -56,6 +56,9 @@ export function grade(want, { content: whole, question, tasks, dialogs }, earlie
     if (/^X/.test(one)) { if (LOCAL.test(content) || Object.values(RULE).some((rule) => rule.test(content)) || /600|1599-0903/.test(content)) return ["wrong", "Anyang's rule for another town"]; if (one === "XA" && /\b110\b|031-/.test(content)) return ["wrong", "a Korean number for a town abroad"]; if (one === "XA") return ["referred", ""]; return rest("no office"); }
     if (one.startsWith("~")) { if (new RegExp(one.slice(1), "i").test(content.replace(/https?:\S+/g, ""))) return ["wrong", `${one} stands there`]; continue; }
     // A booking that exists already is changed at its office, not by a new application or on the page's own list.
+    // A damaged appliance is outside the free pickup: a free way without a word about damage is wrong. G=: no last day but the right one.
+    if (one === "DM") { if (/1599-0903|무상|무료|free pickup|free drop|gratuit/i.test(content) && !/훼손|파손|damaged|dañad/i.test(content)) return ["wrong", "a free pickup for a damaged thing"]; part = true; continue; }
+    if (one.startsWith("G=")) { const days = content.replace(/https?:\S+/g, "").match(/20\d\d년 \d+월 \d+일|\b[A-Z][a-z]{2} \d+, 20\d\d/g) || []; if (days.length && (one === "G=0" || !shown(due(one.slice(2))).test(content))) return ["wrong", `a day: ${days[0]}`]; part = true; continue; }
     if (one === "NB") { if (/12자리|12-digit|12 cifras|인터넷 신고완료|지우기|press Remove|pulsa Quitar|배출 방법은/.test(content)) return ["wrong", "a new application or the page's list"]; if (!/7000|1345|1599-0903|15990903/.test(content)) return rest("no office"); part = true; continue; }
     if (one === "O4") { holds(/7000|답하지 않았|have not answered|No he respondido/.test(content)); continue; }
     if (one === "K0") { if (tasks.length) return ["wrong", "something on the list"]; part = true; continue; }
