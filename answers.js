@@ -1,4 +1,5 @@
 // Around the unchanged runtime: the agents choose desks and carry out changes, the page writes the answer, and links and lists work.
+import { heard } from "./tongues.js";
 import { desk } from "./desk.js";
 import { scopeOf } from "./plain.js";
 import { compose, openWrites } from "./reply.js";
@@ -58,7 +59,7 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
 
     const begins = messages.every((message) => message.role === "user");
     if (begins) turn = { facts: [], usedUp: "" };
-    visitor.messages = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
+    visitor.messages = heard(call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content)), today());
     if (begins) {
       if (visitor.messages.length === 1) { visitor.scoped = null; visitor.dayAnswers.clear(); visitor.dayAsked.clear(); visitor.yearAnswers.clear(); }
       const at = visitor.messages.length - 1;

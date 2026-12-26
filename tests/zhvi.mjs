@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { desk } from "../desk.js";
 import { said, visitor } from "../visitor.js";
+import { heard } from "../tongues.js";
 import { empty, play, setToday } from "./play.mjs";
 
 export const chatsOf = (lang) => readFileSync(new URL(`${lang}-chats.txt`, import.meta.url), "utf8").trim().split(/\r?\n/).filter((line) => !line.startsWith("#")).map((line) => { const [id, move, sign, status, home, list, ...turns] = line.split(" | "); return { id, move, sign, status, home, list, turns: turns.join(" | ").split(" || ") }; });
@@ -11,7 +12,7 @@ const STATUS = { C: "citizen", F: "foreigner", O: "overseas", V: "visitor" }, HO
 export async function mark(chat) {
   setToday("2026-12-26"); empty(); const { dialogs, content, question } = await play(chat.turns);
   // What the page has read is looked at once more, with the chat as it stands at the end.
-  visitor.messages = [...chat.turns]; const words = said(desk.today()); visitor.messages = null;
+  visitor.messages = heard(chat.turns, desk.today()); const words = said(desk.today()); visitor.messages = null;
   const read = { move: words.dates[0] || "", sign: words.signed || "", status: words.status || "", home: words.home || "" }, wrong = [], open = [];
   for (const role of ["move", "sign"]) for (const [spot, day] of [["read", read[role]], ["saved", desk.move ? (role === "move" ? desk.move.date.date : desk.move.signed || "") : ""]]) { const meant = chat[role]; if (day && day !== meant) wrong.push(`${role} ${spot} ${day}`); if (spot === "read" && /^2/.test(meant) && !day) open.push(role); }
   if (read.status && STATUS[chat.status] !== read.status) wrong.push(`status ${read.status}`); if (read.home && chat.home !== "-" && HOME[chat.home] !== read.home) wrong.push(`home ${read.home}`);
