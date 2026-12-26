@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { TEXTS } from "../tongue-texts.js";
 import { buttonIn, buttonOf, chineseOf, into } from "../tongue-speak.js";
 import { OWN_TEXTS, empty, play, setToday } from "./play.mjs";
+import { heard } from "../tongues.js";
 import { chatsOf } from "./zhvi.mjs";
 
 const MADE = Object.fromEntries(Object.entries(OWN_TEXTS).map(([key, [english]]) => { const slots = (english.match(/\{[^}]+\}/g) || []).map((slot) => `${slot.slice(1, -1).replace(/ /g, "_")}=${slot}`).join(" "); return [key, [english, `【${key} ${slots}】`, `〖${key} ${slots}〗`, `<${key} ${slots}>`]]; }));
@@ -46,4 +47,12 @@ test("a button's sentence with its day is read back without any memory of the pa
     }
     assert.equal(buttonOf(into("I move on Sunday, December 20, 2026.", "zh-Hans", "B", OWN_TEXTS).replace("星期日", "星期一")), ""); assert.equal(buttonOf(into("I move on Sunday, December 20, 2026.", "vi", "B", OWN_TEXTS).replace("chủ nhật", "thứ hai")), "");
   } finally { for (const key in none) TEXTS[key] = none[key]; }
+});
+test("the page's own sentences on status and home are understood when they are typed as well, and the example of the page asks for the day", () => {
+  const T = OWN_TEXTS, read = (text) => heard([text], Date.parse("2026-12-26"))[0];
+  for (const at of [1, 2, 3]) {
+    const end = at === 3 ? "." : "。", join = (...keys) => keys.map((key) => T[key][at]).map((one) => (/[.。]$/.test(one) ? one : one + end)).join(at === 3 ? " " : "");
+    assert.equal(read(join("B.status.2", "B.home.1", "J.make")), "I am a registered foreign resident. I rent. Make my checklist.");
+    assert.match(read(join("B.status.1", "B.home.2", "J.make")), /^I am a Korean citizen\. I do not rent\. Make my checklist\.$/); assert.match(read(join("B.status.3", "J.make")), /^I have an F-4 card\. Make my checklist\.$/);
+  }
 });

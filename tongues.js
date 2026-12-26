@@ -16,8 +16,8 @@ const iso = (time) => ({ day: new Date(time).toISOString().slice(0, 10) });
 const ofMonth = (today, more, d) => { const now = new Date(today), time = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + more, d); return new Date(time).getUTCDate() === d ? iso(time) : { odd: true }; };
 
 // ---- Chinese. Traditional letters are read as the simplified ones.
-const TRAD = "節繳補臨聖誕陰國錄簽號遷報間請給單幫賃戶買進過這個說講錯對兩後來時麼證養陽剛幾為還沒機換話約訂寫記樓東區萬應該辦處變電裡裏於與並當實點無們嗎舊錢歷曆農臘確認補註冊會學體廢傢丟臺灣將費價腦視燈櫃壞書紙鐵鐘週禮離業務員標護資險師銀網線歸綠舖樣讀誰聽從開關長遠齊門顛寄張總邊兒嗎韓現歸讓謝見",
-  SIMP = "节缴补临圣诞阴国录签号迁报间请给单帮赁户买进过这个说讲错对两后来时么证养阳刚几为还没机换话约订写记楼东区万应该办处变电里里于与并当实点无们吗旧钱历历农腊确认补注册会学体废家丢台湾将费价脑视灯柜坏书纸铁钟周礼离业务员标护资险师银网线归绿铺样读谁听从开关长远齐门颠寄张总边儿吗韩现归让谢见";
+const TRAD = "內節繳補臨聖誕陰國錄簽號遷報間請給單幫賃戶買進過這個說講錯對兩後來時麼證養陽剛幾為還沒機換話約訂寫記樓東區萬應該辦處變電裡裏於與並當實點無們嗎舊錢歷曆農臘確認補註冊會學體廢傢丟臺灣將費價腦視燈櫃壞書紙鐵鐘週禮離業務員標護資險師銀網線歸綠舖樣讀誰聽從開關長遠齊門顛寄張總邊兒嗎韓現歸讓謝見",
+  SIMP = "内节缴补临圣诞阴国录签号迁报间请给单帮赁户买进过这个说讲错对两后来时么证养阳刚几为还没机换话约订写记楼东区万应该办处变电里里于与并当实点无们吗旧钱历历农腊确认补注册会学体废家丢台湾将费价脑视灯柜坏书纸铁钟周礼离业务员标护资险师银网线归绿铺样读谁听从开关长远齐门颠寄张总边儿吗韩现归让谢见";
 const simple = (text) => [...text].map((letter) => { const at = TRAD.indexOf(letter); return at < 0 ? letter : SIMP[at]; }).join("");
 export const isTraditional = (text) => [...text].some((letter) => { const at = TRAD.indexOf(letter); return at >= 0 && TRAD[at] !== SIMP[at]; });
 /**
@@ -131,13 +131,14 @@ const VI = [
   [/(?:the )?(?:arc|(?:dang ky )?(?:nguoi nuoc ngoai|ngoai kieu|ngoai quoc))(?: cua (?:toi|minh))? (?:van )?chua (?:co|xong|nhan|ra|lam|duoc)|(?:van )?chua (?:co|nhan|lay|lam|duoc)(?: duoc)?(?: the)? (?:arc|the|nguoi nuoc ngoai|ngoai kieu)/, kind("pending")],
   [/(?:van )?chua (?:tung )?dang ky(?: (?:nguoi nuoc ngoai|cu tru))?|khong (?:co )?dang ky|khach du lich|du khach|di du lich/, kind("visitor")],
   [/(?:co |cam |giu )?(?:the |visa |the visa |the cu tru |the cu tru visa )(?:cu tru )?f-?4(?: cu tru)?/, (m) => (/visa/.test(m[0]) && !/the/.test(m[0]) ? { type: "odd" } : { type: "status", value: "overseas" })],
-  [/(?:co |cam |giu )?(?:the |bi )(?:dang ky |cu tru |cu tru cua |chung minh )*(?:nguoi nuoc ngoai|ngoai kieu|ngoai quoc|arc)|(?:nguoi nuoc ngoai|ngoai kieu)(?: (?:da|co))+ dang ky|(?:co )?arc/, kind("status", "foreigner")], [/(?:nguoi )?(?:nuoc ngoai|ngoai quoc)|ngoai kieu/, kind("status", "alien")],
+  [/(?:co |cam |giu )?the khai bao (?:noi )?cu tru trong nuoc(?:,? ?\(?(?:visa )?f-?4\)?)?/, kind("status", "overseas")],
+  [/(?:co |cam |giu )?(?:the |bi )(?:dang ky |cu tru |cu tru cua |chung minh )*(?:nguoi nuoc ngoai|ngoai kieu|ngoai quoc|arc)|(?:nguoi nuoc ngoai|ngoai kieu)(?: (?:da|co))+ dang ky(?: cu tru)?|(?:co )?arc/, kind("status", "foreigner")], [/(?:nguoi )?(?:nuoc ngoai|ngoai quoc)|ngoai kieu/, kind("status", "alien")],
   [/(?:nguoi|cong dan|quoc tich|quoc dan|dan)(?: nuoc)? han(?: quoc)?(?! lan)/, kind("status", "citizen")], [/(?:nguoi|cong dan|quoc tich) (?:viet(?: nam)?|trung(?: quoc)?|my|nhat(?: ban)?|thai(?: lan)?|philippines|nga|mong co|dai loan)/, kind("fill")],
   [/(?:tien )?(?:dat )?(?:coc|thue|thue nha|nha) [\d.,]+ ?(?:trieu|nghin|ngan|k)?(?: ?won)?(?: ?\/ ?thang| (?:mot|moi|hang) thang)?|tien (?:thue|nha)(?: nha)? (?:dong|tra|nop) (?:vao )?ngay \d{1,2} (?:hang|moi) thang/, kind("fill")],
   [/(?:hop dong |hd )?(?:van |con )?chua ky(?: (?:hop dong|hd|gi ca|gi|dau|thue|nha))*/, kind("unsigned")], [/(?:hop dong|hd) thue(?: nha)? (?:van |con )?chua ky/, kind("unsigned")],
-  [/khong(?: phai)?(?: (?:la|di|o))? thue(?: nha)?|(?:nha |can ho )(?:cua |rieng cua )?(?:chinh )?(?:toi |minh )?(?:da |tu )?(?:mua|so huu)|nha rieng(?: cua (?:toi|minh))?|(?:toi|minh|em) la chu nha|(?:toi |minh )?(?:da|moi|tu) mua nha/, kind("home", "owns")],
+  [/khong(?: phai)?(?: (?:la|di|o))? thue(?: nha)?(?: de o)?|(?:nha |can ho )(?:cua |rieng cua )?(?:chinh )?(?:toi |minh )?(?:da |tu )?(?:mua|so huu)|nha rieng(?: cua (?:toi|minh))?|(?:toi|minh|em) la chu nha|(?:toi |minh )?(?:da|moi|tu) mua nha/, kind("home", "owns")],
   [/(?:ngay |hom |lan )?(?:da |se |vua |moi )?ky(?: (?:ket|ten))?(?: (?:hop dong|hd))?(?: (?:thue|cho thue|nha|phong|can ho))*|(?:ngay )?(?:hop dong|hd)(?: (?:thue|cho thue|nha|phong|can ho))*/, (m) => ({ type: "event", value: "sign", ahead: /\bse\b/.test(m[0]), past: /\b(?:da|vua|moi)\b/.test(m[0]) })],
-  [/(?:dang )?(?:o |di |nha |song )?thue(?: (?:nha|phong|can ho|tro))?|nguoi thue(?: nha)?|o tro/, kind("home", "rents")],
+  [/(?:dang )?(?:o |di |nha |song )?thue(?: (?:nha|phong|can ho|tro))?(?: de o)?|nguoi thue(?: nha)?|o tro/, kind("home", "rents")],
   [/(?:van )?chua (?:chuyen|don|doi nha)(?: (?:nha|den|vao|di))?/, kind("notyet")],
   [/(?:ngay |hom |lan )?(?:da |se |vua |moi |sap )?(?:(?:chuyen|don)(?: (?:nha|den|vao|vo|toi|ve|qua|sang))+(?: moi)?(?: o)?|doi nha|vao o|chuyen(?! doi| khoan)|don(?! gian| gia| vi))(?: nha)?/, (m) => ({ type: "event", value: "move", ahead: /\b(?:se|sap)\b/.test(m[0]), past: /\b(?:da|vua|moi)\b/.test(m[0]) })],
   [/(?:ca )?hai ngay(?: (?:nay|do|kia|tren))?(?: (?:deu|cung))? (?:sai|nham|khong dung)(?: (?:ca|roi|het))*/, kind("both")],

@@ -192,4 +192,5 @@ export const TEXTS = {
   "K.saidKeep": ["You said not to change the checklist, so nothing was deleted.", "您说过不要改动清单，所以没有删除任何内容。", "你說過不要更動清單，所以沒有刪除任何內容。", "Bạn đã nói không thay đổi danh sách, nên không có gì bị xóa."],
   "K.offline": ["The helper could not load. The tools on this page still work.", "助手无法加载。本页面上的工具仍可使用。", "小幫手無法載入。本頁面上的工具仍可使用。", "Không tải được trợ lý. Các công cụ trên trang này vẫn dùng được."],
   "K.connecting": ["Connecting the helper… The tools on this page work without it.", "正在连接助手… 不连接也可以使用本页面上的工具。", "正在連接小幫手… 不連接也可以使用本頁面上的工具。", "Đang kết nối trợ lý… Các công cụ trên trang này vẫn dùng được khi chưa kết nối."],
+  "J.inKorean": ["(Korean)", "（韩语）", "（韓文）", "(tiếng Hàn)"],
 };

@@ -3,7 +3,7 @@ import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
 import { DESTINATION, clearLines } from "./site-actions.js";
-import { buttonIn, into, textOf } from "./tongue-speak.js";
+import { buttonIn, into, isTongue, textOf } from "./tongue-speak.js";
 import { SAY, keepsList, noteNo, saidNo, visitor } from "./visitor.js";
 
 export const GREETING = "Tell me what you are throwing away, where you are going, or when you are moving in. Ask in English, Korean or Spanish, and about moving in also in Chinese or Vietnamese. In another language I look things up and answer with the checked facts in English.";
@@ -94,14 +94,17 @@ function showQuestion(box) {
   last.after(row);
 }
 
+/** On the page in Chinese or Vietnamese one example in that language stands in place of the others, made of sentences the page knows. */
+const ownStarter = (tongue) => (isTongue(tongue) ? ["B.status.2", "B.home.1", "J.make"].map((key) => textOf(key, tongue)).map((one) => (/[.。]$/.test(one) ? one : one + (tongue === "vi" ? "." : "。"))).join(tongue === "vi" ? " " : "") : "");
 function addStarters(queries) {
-  const box = document.querySelector("#starters");
-  for (const text of queries) {
+  const box = document.querySelector("#starters"), choose = () => { const own = ownStarter(document.documentElement.lang), used = box.hidden && box.childElementCount > 0; box.replaceChildren(); fill(own ? [own] : queries); box.hidden = used; };
+  const fill = (list) => { for (const text of list) {
     const button = Object.assign(document.createElement("button"), { type: "button", textContent: text });
     button.addEventListener("click", () => { send(text); box.hidden = true; });
     box.append(button);
-  }
-  box.hidden = false;
+  } };
+  choose(); box.hidden = false;
+  new MutationObserver(choose).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 }
 
 /** The examples have done their job once the visitor has asked something. */
