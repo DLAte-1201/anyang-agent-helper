@@ -609,6 +609,12 @@ const OTHER_REPORT = /^\s*(?:(?:그럼|그러면|그리고|또|and|what about|ho
 const ABOUT_A_THING = /버릴|배출|내놓|비용|가격|수수료|\b(?:dispos\w*|discard|get rid|recycl\w*|collect\w*|fees?|prices?|costs?|much)\b|(?<!\p{L})(?:desech\p{L}*|recicl\p{L}*|cuánto|precio|tarifa)(?!\p{L})/iu;
 /** The two days exchanged: "backwards", "the other way round", "바뀌었어요", "반대로", "거꾸로". It leads to a question, never to an exchange of our own. */
 const SWAPS = /\bbackwards?\b|\bswap\w*|\bswitch\w*|\brevers\w*|\bthe (?:other|wrong) way (?:a?round|about)\b|\bvice versa\b|\bmixed (?:them |it |the \w+ |the two \w+ |up)|\bexchang\w*|반대|거꾸로|뒤바[뀌뀐꿔꼈]|(?<!주소가? ?|주소도 ?|집이? ?|번호가? ?|이름이? ?)바(?:뀌었|뀐|뀜|꿔 ?(?:말|적|썼|쓴|넣))|(?<!\p{L})(?:al revés|cambiad[ao]s|invertid[ao]s|confundí)(?!\p{L})/iu;
+/** The words that may stand beside such a word when it is the two days that were exchanged. Any other word is an object of its own: "I switched phones". */
+const OF_AN_EXCHANGE = /^(?:i|i'm|i've|we|you|my|our|the|a|an|got|get|had|have|has|put|gave|wrote|said|told|typed|entered|was|were|is|are|am|be|been|it|its|it's|they|they're|them|these|those|this|that|both|two|2|all|in|to|of|for|with|and|or|other|each|around|just|think|must|may|might|oh|ah|oops|no|sorry|actually|yes|wait|please|by|mistake|accidentally|completely|totally|order|up|dates?|days?|lease|contract|signing|signed|sign|moving|moved|move|when|first|제가|내가|저|저는|나|나는|아|앗|아니|아니요|죄송해요|죄송합니다|미안해요|사실|실은|두|둘|둘이|둘을|둘 ?다|개|개를|개가|개의|서로|완전히|다|순서|순서가|순서를|그게|그거|이게|것|거|같아요|같습니다|했어요|했네요|했습니다|말|말을|말했[가-힣]*|적었[가-힣]*|썼[가-힣]*|봤[가-힣]*|알았[가-힣]*|넣었[가-힣]*|예요|이에요|네요|(?:두)?(?:날짜|일자|날)(?:가|를|이|을|는|은|도)?|(?:계약|이사|서명|입주|임대차)(?:일|날|한|날짜)?(?:과|와|이랑|랑|하고|이|가|을|를|은|는)?|yo|he|puse|dije|di|las?|los|el|me|se|es|está|están|son|fechas?|días?|dos|firma|mudanza|contrato|y|de|perdón)$/iu;
+/** Whether a text says that the two days were exchanged, in one of its clauses and with no other object in it. */
+const exchanges = (text) => partsOf(text).some((part) => SWAPS.test(part.text) && [...part.text.replace(new RegExp(`(?:${SWAPS.source})[가-힣]*`, "giu"), " ").replace(/’/g, "'").matchAll(/[\p{L}\p{N}]+(?:'[\p{L}]+)*/gu)].every(([word]) => OF_AN_EXCHANGE.test(word)));
+/** A change of some other thing: "I switched phones", "휴대폰을 바꿨어요". */
+const CHANGES = /\b(?:swap|switch|revers|exchang|chang)\w*|(?:뒤)?바[뀌뀐뀜꿔꿨꾼꼈][가-힣]*|반대[가-힣]*|거꾸로|(?<!\p{L})cambi\p{L}*/giu;
 /** Words about days or about the list. An errand with one of them in it may speak of the kept day. */
 const OF_DAYS = /날짜|일자|\b(?:days?|dates?)\b|(?<!\p{L})(?:días?|fechas?)(?!\p{L})/iu;
 const LISTS_IT = /체크 ?리스트|목록|\b(?:check ?)?lists?\b|\bplan\b|(?<!\p{L})lista(?!\p{L})/iu;
@@ -629,8 +635,8 @@ function partsOf(text) {
   return parts;
 }
 const harmless = (text) => allHarmless(text.replace(FILLERS, " "));
-/** A clause without the things it names and the words that belong to a thing. */
-const besideNames = (text) => mentions(text).filter((one) => one.to > one.from).toSorted((a, b) => b.from - a.from).reduce((left, one) => `${left.slice(0, one.from)} ${left.slice(one.to)}`, text).replace(THING_WORDS, " ").replace(/(?<=\s)(?:은|는|이|가|을|를|도|랑|하고|요|이요)(?=\s|$)/gu, " ");
+/** A clause without the things it names and the words that belong to a thing. Only the name goes: "misread" in "I misread papers" stays. */
+const besideNames = (text) => mentions(text).filter((one) => one.to > one.from).map((one) => { const at = text.slice(one.from, one.to).toLowerCase().lastIndexOf(String(one.said).toLowerCase()); return at < 0 ? one : { from: one.from + at, to: one.from + at + String(one.said).length }; }).toSorted((a, b) => b.from - a.from).reduce((left, one) => `${left.slice(0, one.from)} ${left.slice(one.to)}`, text).replace(THING_WORDS, " ").replace(/(?<=\s)(?:은|는|이|가|을|를|도|랑|하고|요|이요)(?=\s|$)/gu, " ");
 /**
  * Whether a message is proven to leave the kept days alone. Anything else drops them, and this is the only place that decides it. Every
  * clause has to be proven by itself: an errand the page knows excuses its own clause and none beside it.
@@ -651,7 +657,7 @@ function leavesDay(text) {
 function clauseLeaves(text) {
   if (OTHER_REPORT.test(text) || NO_THANKS.test(text)) return true;
   const named = eventsNamed(text), event = named.move || named.sign, home = !!homeOf([text]) || !!statusIn(text).kind || !!statusIn(text).mixed, things = mentions(text).length > 0;
-  if (SWAPS.test(text)) return false;
+  if (exchanges(text)) return false;
   if (DISPUTES.test(text)) return !event && !AMOUNT.test(text) && ((home && harmless(text.replace(DISPUTE_WORDS, " "))) || (!ONLY_NO.test(text.split(/[,，]/)[0]) && mentions(text.replace(DISPUTE_WORDS, " ")).length > 0 && harmless(besideNames(text.replace(DISPUTE_WORDS, " ")))));
   if (event && !REQUESTS.test(text) && !ERRANDS.test(text)) return false;
   if (harmless(text)) return true;
@@ -722,7 +728,7 @@ function answeredDays(spoken, labels, today) {
  */
 function oneDay(role, loose, spoken, today, labels = dayLabels(spoken, today)) {
   const other = role === "move" ? "sign" : "move", answers = answeredDays(spoken, labels, today); let kept, at = -1, dropped = "", droppedAt = -1, doubted = -1, grave = false, offer = "";
-  const set = (date, i) => { kept = date; at = i; doubted = -1; offer = ""; }, drop = (i, own = true) => { offer = ""; if (kept) { dropped = kept; droppedAt = i; grave = false; } grave ||= own && (disputesDay(spoken[i]) || labels[i].days.length > 0); if (kept !== undefined) kept = ""; doubted = i; };
+  const set = (date, i) => { kept = date; at = i; doubted = -1; offer = ""; }, drop = (i, own = true) => { offer = ""; if (kept) { dropped = kept; droppedAt = i; grave = false; } grave ||= own && !ofTheOther(spoken[i], role) && (disputesDay(spoken[i]) || labels[i].days.length > 0); if (kept !== undefined || marksNew(spoken[i], role)) doubted = i; if (kept !== undefined) kept = ""; };
   for (const [i, text] of spoken.entries()) {
     const one = labels[i], answer = answers[i];
     if (one.button) { if (role in one) set(one[role], i); continue; }
@@ -742,8 +748,9 @@ function oneDay(role, loose, spoken, today, labels = dayLabels(spoken, today)) {
   // What the newest message does to the day: it settles it, puts it in question, or says nothing of it.
   const end = spoken.length - 1, newest = kept && at === end ? kept : doubted === end ? "?" : "";
   if (kept) return { sure: kept, at, newest };
-  const asked = [...visitor.dayAnswers].some(([place, slot]) => slot === (role === "move" ? "moveDay" : "signed") && place >= doubted);
-  const open = { ask: offer ? [offer] : plainlySaid(role, spoken, labels, answers, today), lost: kept === "" && doubted >= 0 && !asked, dropped, droppedAt, doubted, still: grave ? "" : dropped, newest };
+  // Asked before the list was wanted does not count: the day is asked for once more when the list is made, and then no more.
+  const asked = [...visitor.dayAnswers].some(([place, slot]) => slot === (role === "move" ? "moveDay" : "signed") && place >= doubted && spoken.slice(0, place).some((text) => PLAN.test(text)));
+  const open = { ask: offer ? [offer] : plainlySaid(role, spoken, labels, answers, today), lost: !asked && ((kept === "" && doubted >= 0) || (kept === undefined && labels.some((one, i) => one.twin && eventsNamed(spoken[i])[role]))), dropped, droppedAt, doubted, still: grave ? "" : dropped, newest };
   if (kept === "" || loose.sure || loose.ask) return open;
   return role === "move" && labels.some((one) => one.days.length) && movesDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? open : { ...loose, newest };
 }
@@ -766,13 +773,30 @@ function whichDay(spoken, labels, today) {
 }
 /** Whether a message that drops the days speaks of them. One that is only not understood does not, and the page asks whether the day of before still holds. */
 function disputesDay(text) {
-  const named = eventsNamed(text), plain = text.replace(ASKS_DAY, " ");
-  return named.move || named.sign || [SWAPS, DISPUTES, PUTS_RIGHT, OF_DAYS, AMOUNT, PIECE, LOOSE].some((one) => one.test(plain));
+  const named = eventsNamed(text), other = text.replace(ASKS_DAY, " "), plain = exchanges(text) || OF_DAYS.test(other) ? other : other.replace(CHANGES, " ");
+  return named.move || named.sign || exchanges(text) || [DISPUTES, PUTS_RIGHT, OF_DAYS, AMOUNT, PIECE, LOOSE].some((one) => one.test(plain));
+}
+/** "No, I moved on the 20th": it tells the day of one event and says nothing of the other, whose day is offered back. "That was the move" is none of these. */
+function ofTheOther(text, role) {
+  const named = eventsNamed(text), other = role === "move" ? "sign" : "move";
+  return named[other] && !named[role] && !exchanges(text) && !/그건|그거|그게|그 ?날|이건|\b(?:that|it|this)\b|(?<!\p{L})(?:es[eoa]|fue|era)(?!\p{L})/iu.test(text) && [PIECE, LOOSE, AMOUNT].some((one) => one.test(text));
+}
+/**
+ * Whether a message in a new chat puts the day of a list saved before in question. There the days were not spoken of, so it takes a clause
+ * that disputes a day or an event, says that they were exchanged, or names this event without being understood.
+ */
+function marksNew(text, role) {
+  const other = role === "move" ? "sign" : "move";
+  return partsOf(text).some(({ text: part }) => {
+    const plain = part.replace(ASKS_DAY, " "), piece = PIECE.test(plain) || LOOSE.test(plain); if (clauseLeaves(part) && !piece) return false;
+    const named = eventsNamed(part), event = named.move || named.sign, disputes = DISPUTES.test(part) || PUTS_RIGHT.test(part.replace(OF_DAYS, " "));
+    return exchanges(part) || (disputes && (event || piece || OF_DAYS.test(plain))) || (named[role] || (event && !named[other]));
+  });
 }
 /** "I got the dates backwards": both days fell with the last word on them, and that word says they were exchanged. The exchanged pair is asked for. A lease is not signed on a day to come. */
 function exchanged(spoken, move, sign, today) {
   const at = move.droppedAt ?? -1;
-  return at >= 0 && sign.droppedAt === at && move.doubted === at && sign.doubted === at && SWAPS.test(spoken[at]) && move.dropped !== sign.dropped && Date.parse(move.dropped) <= today ? { move: sign.dropped, sign: move.dropped } : null;
+  return at >= 0 && sign.droppedAt === at && move.doubted === at && sign.doubted === at && exchanges(spoken[at]) && move.dropped !== sign.dropped && Date.parse(move.dropped) <= today ? { move: sign.dropped, sign: move.dropped } : null;
 }
 let read = { key: "", words: null };
 /** Everything the checks need, read from the visitor's words. null when there is no chat turn. */

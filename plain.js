@@ -113,6 +113,7 @@ export function taskText(task, status, language) {
   const front = start && ko ? `${kind}(${day}) 기준${task.late ? "" : "으로"} 신고 ` : "", back = !start || ko ? "" : `, contado desde el día de la ${task.signed ? "firma" : "mudanza"}, ${day}`;
   if (task.due && task.late) lines.push(ko ? `${front}기한은 ${due}까지였습니다. 되도록 빨리 신고하세요.` : `El último día fue el ${due}${back}. Decláralo cuanto antes.`);
   else if (task.due) lines.push(ko ? `${front}기한은 ${due}까지입니다.` : `Hazlo a más tardar el ${due}${back}.`);
+  if (task.far) lines.push(ko ? "계약한 날이 오늘과 1년 넘게 떨어져 있어 신고 기한을 계산하지 않았습니다." : "Aquí no se calcula el último día, porque la firma está a más de un año de hoy.");
   if (task.movedDate) lines.push(ko ? `${task.days}일째인 ${dateIn({ date: task.movedDate }, lang)}이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다.` : `El día ${task.days} es ${dateIn({ date: task.movedDate }, lang)}, que no es laborable, así que la ley pasa el último día al siguiente día laborable.`);
   return { text: (ko ? KOREAN_TASKS : TASKS_ES)[planned], due: lines.join(" ") };
 }

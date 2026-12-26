@@ -37,7 +37,9 @@ test("the holiday list is the official one for the whole span, and no day is wor
   // Every day the page accepts, in every month of the contest and a year after it.
   for (const today of ["2026-12-25", "2027-01-18", "2027-11-30"]) { const own = new Desk({ now: at(today) }); for (let more = -365; more <= 365; more++) { const day = new Date(Date.parse(today) + more * 86_400_000).toISOString().slice(0, 10), plan = own.previewMove({ moveDate: day, status: "foreigner", renting: true, signed: day, past: true }); assert.ok(plan.ok && plan.checklist[1].due, day); } }
   assert.equal(new Desk({ now: at("2028-12-20") }).previewMove({ moveDate: "2028-12-25", status: "citizen", renting: false }).ok, false);
-  assert.equal(new Desk({ now }).previewMove({ moveDate: "2027-01-08", status: "citizen", renting: true, signed: "2020-01-01" }).field, "signed");
+  // A lease from long ago gets no last day and does not keep the list of the move away.
+  const old = new Desk({ now }).previewMove({ moveDate: "2027-01-08", status: "citizen", renting: true, signed: "2020-01-01" }); assert.deepEqual([old.ok, old.checklist[0].due.date, old.checklist[1].due, old.checklist[1].far], [true, "2027-01-22", null, true]);
+  assert.equal(new Desk({ now }).previewMove({ moveDate: "2027-01-08", status: "citizen", renting: true, signed: "2026-02-30" }).field, "signed");
 });
 test("a list left open is read with today's date, also when it is loaded and exported", () => {
   let now = at("2026-12-25"); const box = new Map(), storage = { getItem: (key) => box.get(key) ?? null, setItem: (key, value) => box.set(key, value) }, own = new Desk({ storage, now: () => now() });

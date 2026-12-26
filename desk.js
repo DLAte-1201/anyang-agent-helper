@@ -236,6 +236,9 @@ export const countedFrom = (task) => (task.signed ? `, counted from the day you 
 /** One task as every preview shows it: what, where and by when. */
 export const taskLine = (task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}${countedFrom(task)}` : ""}`;
 
+/** Why the lease report of a list has no last day although the day of signing is known. */
+export const FAR_LEASE = "No last day is worked out here, because the day you signed is more than a year from today.";
+
 export class Desk {
   constructor({ storage = null, now = () => Date.now() } = {}) {
     this.storage = storage;
@@ -382,7 +385,7 @@ export class Desk {
 
   /** The list as it stands today: once a last day has passed, its task says so. */
   current() {
-    const { move } = this, planned = MOVE[move?.status]?.days && parseDate(move.date.date) !== null ? this.moveTasks(move.status, move.renting, parseDate(move.date.date), move.signed || "") : [];
+    const { move } = this, planned = MOVE[move?.status]?.days && parseDate(move.date.date) !== null ? this.moveTasks(move.status, move.renting, parseDate(move.date.date), move.signed || "", !!move.far) : [];
     // A last day that hangs on a day the visitor has disputed says so.
     const doubted = (task) => !!task.due && !!move?.doubt?.includes({ "plan-report": "move", "plan-lease-report": "sign" }[task.id]);
     return this.tasks.map((task) => ({ ...task, ...planned.find((one) => one.id === task.id), done: !!task.done })).map(({ doubt, ...task }) => (doubted(task) ? { ...task, doubt: true } : task));
@@ -413,12 +416,14 @@ export class Desk {
     }
     if (!Object.hasOwn(MOVE, status) || !MOVE[status].days) return refuse("Say whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and a domestic residence card (F-4).", "status");
     if (typeof renting !== "boolean") return refuse("Say whether you are renting.", "renting");
-    if (signed && (parseDate(signed) === null || Math.abs(parseDate(signed) - this.today()) > 365 * DAY)) return refuse("Give the day you signed as YYYY-MM-DD, at most one year from today.", "signed");
+    if (signed && parseDate(signed) === null) return refuse("Give the day you signed as YYYY-MM-DD.", "signed");
     if (!lastDay(start, MOVE[status].days)) return refuse("I have no holiday list for that time, so I give no last day.", "moveDate");
-    const planned = this.moveTasks(status, renting, start, signed);
+    // A lease signed longer ago, or later, than a year keeps its day and gets no last day. The list of the move does not wait for it.
+    const far = !!signed && Math.abs(parseDate(signed) - this.today()) > 365 * DAY;
+    const planned = this.moveTasks(status, renting, start, signed, far);
     const own = this.tasks.filter((task) => !task.id.startsWith("plan-"));
     if (own.length + planned.length > LONGEST) return refuse(`The checklist holds ${LONGEST} items. Remove some first.`, "moveDate");
-    return { ok: true, move: { date: dateFacts(start), status, renting, ...(signed && renting ? { signed } : null) }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(), same: this.holds({ date: { date: dateFacts(start).date }, status, renting, signed: renting ? signed : "" }, planned), checklist: planned };
+    return { ok: true, move: { date: dateFacts(start), status, renting, ...(signed && renting ? { signed, ...(far ? { far } : null) } : null) }, overdue: Date.parse(planned[0].due.date) < this.today(), replaces: this.replacedBy(), same: this.holds({ date: { date: dateFacts(start).date }, status, renting, signed: renting ? signed : "" }, planned), checklist: planned };
   }
 
   planMove(wanted) {
@@ -464,7 +469,7 @@ export class Desk {
   }
 
   /** The moving tasks. The report hangs on the moving day, the lease report on the day of signing, the stamp on the day of the report. */
-  moveTasks(status, renting, start, signed = "") {
+  moveTasks(status, renting, start, signed = "", far = false) {
     const last = lastDay(start, MOVE[status].days);
     if (!last) return [];
     const { date, label, moved, movedDate } = last;
@@ -476,7 +481,7 @@ export class Desk {
     // The guide of the Ministry of Justice: a foreign resident's late report is taken by the immigration office only.
     report.late = Date.parse(date) < this.today();
     if (MOVE[status].lateTask && report.late) Object.assign(report, { text: MOVE[status].lateTask, note: MOVE[status].lateBring, more: [...report.more, { ...SOURCES.late }] });
-    return [report, ...(renting ? [this.leaseTask(signed), taskOf("plan-lease", MOVE.lease, null)] : [])];
+    return [report, ...(renting ? [far ? { ...taskOf("plan-lease-report", MOVE.leaseReport, null), when: FAR_LEASE, far } : this.leaseTask(signed), taskOf("plan-lease", MOVE.lease, null)] : [])];
   }
 
   /** The same day one year later, when a date is too long ago to plan and that later day is not. */

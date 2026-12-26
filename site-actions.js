@@ -93,7 +93,7 @@ async function planMove(args) {
   }
 }
 /** Everything a plan is made from and everything it writes. The page's form shows the same lines. */
-export const planLines = ({ move, checklist }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Lease signed on: ${move.signed ? day(move.signed) : "not given, so the lease report gets no last day"}`] : []), ...checklist.map(taskLine)];
+export const planLines = ({ move, checklist }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Lease signed on: ${move.signed ? `${day(move.signed)}${move.far ? ", more than a year from today, so the lease report gets no last day" : ""}` : "not given, so the lease report gets no last day"}`] : []), ...checklist.map(taskLine)];
 /** Every line that a clearing takes away, with its day and office, and what the moving tasks were made from. */
 export const clearLines = (check) => (check.move ? [`Made for: ${planLines({ move: check.move, checklist: [] }).join("; ")}`, ...check.items] : check.items);
 
