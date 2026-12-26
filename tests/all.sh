@@ -5,4 +5,4 @@ export -f one
 { for i in 1 2 3 4; do echo "one blocks-$i env COUNT=1 SHARD=$i/4 node --test tests/blocks.test.mjs"; done
   for f in $(ls tests/*.test.mjs | grep -v blocks) router/test/*.test.mjs; do echo "one $(echo $f | tr / _) env COUNT=1 node --test $f"; done; } | xargs -P ${JOBS:-4} -d '\n' -I{} bash -c '{}'
 grep -hE '^(# )?\{"' /tmp/anyang-run/*.txt
-! grep -hE -A14 '^\s*(✖|not ok)|AssertionError' /tmp/anyang-run/*.txt | cut -c1-420 | head -150
+bad=$(grep -hE -A14 '^\s*(✖|not ok)|AssertionError' /tmp/anyang-run/*.txt | cut -c1-420 | head -150); echo "$bad"; [ -z "$bad" ]

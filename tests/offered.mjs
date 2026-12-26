@@ -19,6 +19,9 @@ const EVENT = new Map([
   ["외국인등록증 아직 안 나왔어요. 1월 9일 이사하고 월세예요. 목록 만들어줘", "2027-01-09"],
   ["Soy ciudadano coreano y no vivo de alquiler. Me mudo el 12 de enero. Haz mi lista.", "2027-01-12"],
   ["I'm a registered foreigner, I bought the flat. Moving in January 15. Make a checklist.", "2027-01-15"],
+  // A correction that gives the number alone: the one month of the chat makes it a question, never a day that is counted from.
+  ["12월23일 이사 전입신고 마감은? || 이사일은 3일로 바꿔줘요", "2026-12-03"],
+  ["12월 2일 계약 임대차 신고 마감 || 전입신고는요 || 이사는 20일", "2026-12-20"],
 ]);
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 /** All messages, each chat also cut after each of its turns. */

@@ -592,10 +592,30 @@ const BARE_DAY = /(?<!\d|월 ?)\d{1,2}일(?! ?(?:전|뒤|후|안|이내|내|동�
 /** A word that takes something back or puts it right. */
 const PUTS_RIGHT = /아니|아닌|아녜|틀[렸려린]|잘못|정정|수정|고쳐|고칠|바꿔|바꿀|바뀌|변경|취소|말고|착각|오타|다시|실은|사실|그날|날짜|헷갈|미뤄|밀려|당겨|\b(?:wrong|mistake\w*|correct\w*|actually|sorry|not|chang\w*|typo|no|wait|instead|oops|rather|earlier|later|date|day)\b|n['’]t\b|(?<!\p{L})(?:mal|equivoc\p{L}*|realidad|perdón|mejor dicho|cambi\p{L}*|día|fecha)(?!\p{L})/iu;
 const ERRANDS = /수도|가스|전기|공과금|버리|버려|수거|폐기|확정|과태료|벌금|봉투|마대|지하철|체크 ?리스트|목록|\b(?:water|gas|electric\w*|throw|pick ?up|stamp|fines?|penalty|bags?|sack|subway|station|check ?list|list|plan)\b|\b(?:agua|luz|tirar|sello|multas?|bolsas?|metro|lista|plan)\b/iu;
-/** Whether a message after the day leaves that day alone: a button, only known words, or an errand or detail of its own with nothing that could move the day. */
-const leavesDay = (text) => FIXED.has(text.trim()) || allHarmless(text) || (!AMOUNT.test(text) && !PUTS_RIGHT.test(text) && (ERRANDS.test(text) || mentions(text).length > 0 || !!statusIn(text).kind || !!homeOf([text])))
-  // "No, I own it", "I'm not Korean, I have an ARC": the no beside a home or a status is about that, not about the day.
-  || (!AMOUNT.test(text) && (!!homeOf([text]) || !!statusIn(text).kind || !!statusIn(text).mixed) && !PUTS_RIGHT.test(text.replace(/\b(?:no|not)\b|n['’]t\b|아니[가-힣]*/giu, " ")));
+/** A piece of a day that nobody can finish from here: "the 3rd", "3일", "20号", "ngày 3", "on Friday", "last month". It names a day, and the page has not understood it. */
+const PIECE = new RegExp(`${BARE_DAY.source}|\\b\\d{1,2}(?:st|nd|rd|th)\\b|\\b(?:on|the|el|día) \\d{1,2}\\b(?! ?(?:won|cm|kg|l|m|liters?|seat))|(?<!\\d)\\d{1,2} ?[号號日]|[一二三四五六七八九十廿]+[号號日]|\\d{1,2} ?月|ngày|tháng|hôm|\\bthe (?:first|second|third|(?:four|fif|six|seven|eigh|nin|ten|eleven|twelf|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twentie|thirtie)th|twenty-?\\w+|thirty-?first)\\b|(?:월|화|수|목|금|토|일)요일|\\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\\b|星期|周[一二三四五六日天]|昨天|前天|今天|明天|后天|초하루|보름|그믐|그날|그때|그 ?(?:전|다음|주|달)|(?<![가-힣])(?:삼|사|오|육|칠|팔|구|십[일이삼사오육칠팔구]?|이십[일이삼사오육칠팔구]?|삼십일?)일(?=[은에이도요 ,.]|$)`, "iu");
+/** A word that denies, corrects or renames what was said before. */
+const DISPUTES = /아니|아녜|아닌|아닙|말고|말구|그건|그거|그게|이건|이거 ?말|틀[렸려린]|잘못|정정|수정|고쳐|착각|헷갈|오타|실은|사실|다시 ?보니|취소|바꿔|바뀌|변경해|\b(?:no|nope|nah|not|never|neither|wrong|mistake\w*|actually|sorry|oops|wait|instead|rather|typo|i mean\w*|i meant|scratch|hold on|that(?:['’]s| is| was)|it(?:['’]s| was)|correct(?:ion|ed)?|chang\w*)\b|n['’]t\b|(?<!\p{L})(?:no|perdón|realidad|digo|dicho|es[eoa]|equivoc\p{L}*|error|sino)(?!\p{L})|不|没|沒|那|错|錯|而是|搞混|không|nhầm|sai|đó|ý tôi|xin lỗi|chứ/iu;
+const DISPUTE_WORDS = /아니[가-힣]*|아닌[가-힣]*|\b(?:no|nope|nah|not|sorry|actually|it['’]s|that['’]s)\b|n['’]t\b|(?<!\p{L})(?:no|perdón)(?!\p{L})/giu;
+/** Words of a request. "임대차신고는요?" asks for the other report, "계약일이요" says what the day before was. */
+const REQUESTS = /신고|기한|마감|언제|며칠|몇 ?일|서류|준비물|확정 ?일|체크 ?리스트|목록|계획|알려|어디|어떻게|얼마|[?？]|\b(?:report|register|deadline|when|last day|how|what|where|list|plan|stamp|paperwork|due|tell)\b|(?<!\p{L})(?:declar\p{L}*|plazo|cuándo|cuándo|cómo|qué|dónde|lista|sello)(?!\p{L})/iu;
+/** Nothing but the name of a report, asked about: "전입신고는요?", "And the lease report?". The whole message, so that "전입신고한 날이에요" is none. */
+const OTHER_REPORT = /^\s*(?:(?:그럼|그러면|그리고|또|and|what about|how about|y|¿y)\s+)*(?:(?:전입|이사|임대차|주택임대차|전월세|체류지 ?변경|거소 ?이전) ?신고(?:는|도)?(?:요)?|(?:the |my |la |el )?(?:move(?:-in)?|moving|lease) report)\s*[?？.]*\s*$/iu;
+/** What is asked about a thing. A thing that is only mentioned, "I misread the paper", is no errand. */
+const ABOUT_A_THING = /버릴|배출|내놓|비용|가격|수수료|\b(?:dispos\w*|discard|get rid|recycl\w*|collect\w*|fees?|prices?|costs?|much)\b|(?<!\p{L})(?:desech\p{L}*|recicl\p{L}*|cuánto|precio|tarifa)(?!\p{L})/iu;
+/**
+ * Whether a message is proven to leave the kept days alone. Anything else drops them. It has no piece of a day and no amount of time in it.
+ * With a word that disputes something it may speak only of the home or the status, in words the gate knows. Without one it is a button, a
+ * message of known words that does not merely name one of the two events, or an errand or a detail of its own.
+ */
+function leavesDay(text) {
+  if (FIXED.has(text.trim()) || OTHER_REPORT.test(text)) return true;
+  const plain = text.replace(ASKS_DAY, " "), named = eventsNamed(text), event = named.move || named.sign;
+  if (PIECE.test(plain) || LOOSE.test(plain)) return false;
+  if (DISPUTES.test(text)) return !event && !AMOUNT.test(text) && (!!homeOf([text]) || !!statusIn(text).kind || !!statusIn(text).mixed) && allHarmless(text.replace(DISPUTE_WORDS, " "));
+  if (event && !REQUESTS.test(text) && !ERRANDS.test(text)) return false;
+  return allHarmless(text) || (!AMOUNT.test(text) && !PUTS_RIGHT.test(text) && (ERRANDS.test(text) || (mentions(text).length > 0 && (REQUESTS.test(text) || ABOUT_A_THING.test(text) || !/\s/.test(text.trim()))) || (!event && (!!statusIn(text).kind || !!statusIn(text).mixed || !!homeOf([text])))));
+}
 /** "그건", "That is": points at the one day named before. */
 const POINTS_BACK = /^\s*(?:(?:아니요?|아|no|oh|sorry)[\s,]+)?(?:그건|그거는|그날은|그 날은|그게|이건|that(?: is|['’]s| was)|it(?: is|['’]s| was)|es[ea] (?:es|era|fue))(?=\s)/iu;
 const quiet = (part) => leavesDay(part) && !AMOUNT.test(part) && !movesDay(part) && !LOOSE.test(part.replace(ASKS_DAY, " "));
@@ -610,6 +630,7 @@ function dayLabels(spoken, today) {
     const before = labels.flatMap((one) => one.days), last = labels.findLast((one) => one.days.length)?.days || [], written = (date) => { const [, m, d] = date.split("-").map(Number); return /[가-힣]/.test(given) ? `${m}월 ${d}일` : /\b(?:es[ea]|fue|era)\b/i.test(given) ? `${d} de ${MESES[m - 1]}` : `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1]} ${d}`; };
     // "그건 계약일이고", "20일은 계약일이고": the day that was named in full before.
     let text = last.length === 1 ? given.replace(POINTS_BACK, (hit) => (/[가-힣]/.test(hit) ? `${written(last[0])}은` : `${written(last[0])} is`)) : given;
+    text = text.replace(/^\s*(?:(?:아니(?:요|오|야|에요)?|아|no|nope|sorry|oops|actually|perdón)[\s,.!]+)+(?=\S)/iu, "");
     text = text.replace(new RegExp(`(?<!달 ?)${BARE_DAY.source}`, "giu"), (hit) => { const same = [...new Set(before.filter((date) => Number(date.slice(8)) === Number(/\d+/.exec(hit)[0])))]; return same.length === 1 ? written(same[0]) : hit; });
     const { found, bad, moved, text: left } = daysAt(text, today), days = [...new Set(found.map((one) => one.date))], bareIn = (part) => BARE_DAY.test(daysAt(part, today).text), open = BARE_DAY.test(left), one = { days, clear: false, twin: found.some((day) => day.twin) };
     labels.push(one);
@@ -633,8 +654,6 @@ function dayLabels(spoken, today) {
   }
   return labels;
 }
-/** Whose day a message can be about that is not clear: the event it names alone, or both. One that counts, moves or puts right a day can mean either. */
-const touches = (role, text) => { const named = eventsNamed(text); return named.move === named.sign || named[role] || movesDay(text) || AMOUNT.test(text.replace(/\d{1,2}월 ?\d{1,2}일/g, " ")); };
 /** A day with no event beside it, in answer to our question or not. */
 const bareDay = (text, label, today) => !label.clear && !label.twin && label.days.length === 1 && ["move", "sign"].every((role) => certainDay(text, label.days[0], role, { bare: true, today }));
 /** The bare day at `i` can be either: both events are spoken of and neither has a day yet. */
@@ -651,24 +670,46 @@ function answeredDays(spoken, labels, today) {
   });
 }
 /**
- * The one place where a day becomes one that is counted from. `loose` is what the reader made of the chat. It stays certain only when the
- * gate knows the message word by word and the message names this event, when the visitor pressed its button, or when they answered our
- * question with it and nothing says that it is the day of the other event. A day of the other event is none of this one, wherever it stands.
- * Otherwise the day is asked for: see plainlySaid. `at`: the message it stands in.
+ * The one place where a day becomes one that is counted from. The messages are read in their order, and the last word on an event counts.
+ * A message keeps the day of before only when it is proven to leave it alone (leavesDay). Every other message drops it first, for both
+ * events, and puts back only what it says fully and surely: a pressed button, an answer to our question, or a day that stands with its own
+ * event among words the gate knows. A day of the other event is none of this one, wherever it stands. So a reading that fails leads to a
+ * question. `loose` is what the reader makes of the chat, for a day that was never sure. `at`: the message the day stands in.
  */
 function oneDay(role, loose, spoken, today, labels = dayLabels(spoken, today)) {
-  const other = role === "move" ? "sign" : "move", answers = answeredDays(spoken, labels, today);
-  const found = labels.map((one, i) => (one.clear ? (one[role] ? [one[role]] : []) : answers[i] ? (answers[i].role === role ? [answers[i].date] : []) : touches(role, spoken[i]) ? one.days : []));
-  // A day settles when it was pressed, answers our question, or stands in a sentence that says which day is which.
-  const settled = labels.findLastIndex((one, i) => found[i].length === 1 && (one.button || answers[i]?.role === role || (one.clear && (visitor.dayAnswers.has(i) || other in one))));
-  const later = (from) => spoken.slice(from + 1).every((text, k) => { const i = from + 1 + k, one = labels[i]; return one.clear ? !(role in one) || one[role] === found[from][0] : answers[i] ? answers[i].role !== role : (!one.days.length && leavesDay(text)) || (!touches(role, text) && !one.days.includes(found[from][0])); });
-  const open = () => ({ ask: plainlySaid(role, spoken, labels, answers, today) });
-  if (settled >= 0) return later(settled) ? { sure: found[settled][0], at: settled } : open();
-  const at = found.findIndex((days) => days.length), stated = at >= 0 && labels[at].clear ? labels[at][role] : "";
-  if (!loose.sure && !loose.ask && !stated) return role === "move" && found.some((days) => days.length) && movesDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? open() : labels.some((one) => one[role] === "") ? open() : loose;
-  if (stated && (loose.sure === stated || !loose.ask || labels.some((one) => one[other])) && found.filter((days) => days.length).length === 1 && spoken.every((text, i) => labels[i].clear || [...text.matchAll(new RegExp(BARE_DAY.source, "giu"))].every((hit) => sameMonth(stated, Number(/\d+/.exec(hit[0])[0])) === stated)) && !spoken.slice(0, at).some((text, i) => !labels[i].clear && !answers[i] && AMOUNT.test(text)) && later(at)) return { sure: stated, at };
-  return open();
+  const other = role === "move" ? "sign" : "move", answers = answeredDays(spoken, labels, today); let kept, at = -1, dropped = "";
+  const set = (date, i) => { kept = date; at = i; }, drop = () => { if (kept) dropped = kept; if (kept !== undefined) kept = ""; };
+  for (const [i, text] of spoken.entries()) {
+    const one = labels[i], answer = answers[i];
+    if (one.button) { if (role in one) set(one[role], i); continue; }
+    const disputes = DISPUTES.test(text);
+    if (one.clear) {
+      const before = kept; if (disputes) drop();
+      if (!(role in one)) continue;
+      if (!one[role]) { drop(); kept = ""; continue; }
+      const settles = disputes || visitor.dayAnswers.has(i) || other in one;
+      // A second day for the same event with nothing that corrects the first, and a first day after an amount of time nobody could place: asked.
+      if (!settles && ((before && before !== one[role]) || (before === undefined && spoken.slice(0, i).some((past, k) => !labels[k].clear && !answers[k] && AMOUNT.test(past))) || (!labels.some((label) => label[other]) && loose.ask && loose.sure !== one[role]))) { drop(); kept = ""; } else set(one[role], i);
+    } else if (answer) { if (disputes) drop(); if (answer.role === role) set(answer.date, i); }
+    else if (one.days.length || !leavesDay(text)) drop();
+  }
+  if (kept) return { sure: kept, at };
+  const guess = guessedDay(role, spoken, labels, today), open = { ask: guess ? [guess] : plainlySaid(role, spoken, labels, answers, today), dropped };
+  if (kept === "" || loose.sure || loose.ask) return open;
+  return role === "move" && labels.some((one) => one.days.length) && movesDay(spoken.join(". ")) && !spoken.some((text) => rolesIn(text).some((one) => one.role === "sign")) ? open : loose;
 }
+/** "I moved on the 3rd" after "December 20": one number, one month in the chat, and a tense that allows it. It is asked, never counted from. */
+function guessedDay(role, spoken, labels, today) {
+  const i = spoken.findLastIndex((text, k) => !labels[k].button && !leavesDay(text)); if (i < 0 || labels[i].clear || labels[i].days.length) return "";
+  const pieces = clausesOf(spoken[i]).map(([a, b]) => spoken[i].slice(a, b)).flatMap((part) => [...part.matchAll(/(?<!\d|월 ?|月)(\d{1,2})(?= ?(?:일|号|號|日|st\b|nd\b|rd\b|th\b))|\bel (?:día )?(\d{1,2})\b|ngày (?:mùng |mồng )?(\d{1,2})/giu)].map((hit) => ({ part, day: Number(hit[1] || hit[2] || hit[3]) })));
+  if (pieces.length !== 1 || AMOUNT.test(spoken[i].replace(/\d{1,2} ?일/g, " ")) || movesDay(spoken[i]) || DENIES_PART.test(pieces[0].part)) return "";
+  const named = eventsNamed(pieces[0].part), asked = visitor.dayAnswers.get(i) === { move: "moveDay", sign: "signed" }[role], other = role === "move" ? "sign" : "move";
+  if (named[other] || !(named[role] || asked)) return "";
+  const months = [...new Set(labels.slice(0, i + 1).flatMap((one) => one.days).map((date) => date.slice(0, 7)))]; if (months.length !== 1) return "";
+  const date = sameMonth(`${months[0]}-01`, pieces[0].day), time = Date.parse(date || ""), { part } = pieces[0];
+  return date && !(BEHIND.test(part) && time > today) && !(AHEAD.test(part) && !BEHIND.test(part) && time < today) ? date : "";
+}
+const DENIES_PART = /말고|아니|\bnot\b|n['’]t\b|不是|không phải/iu;
 /**
  * The day that may stand on a button: the one day of the whole chat, written plainly as the day of the event, in a sentence that the gate
  * knows word by word, with no other sentence that counts, moves, puts right or names a day. Anything else gives no button: the page asks
@@ -727,7 +768,7 @@ function readAll(today) {
     before: texts[start - 1] || "", prior: texts.slice(0, start), wished: every.some((text) => PLAN.test(text) || CLEARS.test(text) || notesIn(text, today).notes.length > 0),
     language: languages[0] === "other" ? "other" : languages.at(-1), answerIn: texts.slice(start).map(wantedLanguage).findLast(Boolean) || "", away: Object.values(SAY.town).some((list) => list[1] === every.findLast((text) => Object.values(SAY.town).flat().includes(text))), last, request: left, whole: request, answers, all: texts.join("\n"),
     /** The one certain moving day, or the days to ask about. The same for the day of signing. */
-    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, signed: sign.sure || "", askSigned: sign.ask || null, whichDay: which,
+    dates: move.sure ? [move.sure] : [], askDay: move.ask || null, droppedDay: move.dropped || "", signed: sign.sure || "", askSigned: sign.ask || null, whichDay: which,
     /** Whether that day stands in an earlier message: then the answer shows it again before it counts from it. */
     dayPicked: !!move.sure && !!dayButton(spoken[move.at], today), signedPicked: !!sign.sure && !!dayButton(spoken[sign.at], today),
     dayBefore: !!move.sure && move.at < every.length - 1, signedBefore: !!sign.sure && sign.at < every.length - 1,
