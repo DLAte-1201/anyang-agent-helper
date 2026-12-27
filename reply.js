@@ -7,7 +7,7 @@ import { besideThings } from "./thing-gate.js";
 import { TOWNS } from "./towns.js";
 import { certainDay } from "./day-gate.js";
 import { doubtful, keyOf, mentions, setAside, withoutWhole } from "./things.js";
-import { SAY, daysNamed, stationsIn, statusIn } from "./visitor.js";
+import { SAY, daysNamed, stationsIn, statusIn, visitor } from "./visitor.js";
 
 const THROWS = /폐기|\bthrow|\bdispos|\bdiscard|\bget rid\b|\bput\b[^.?!]{0,40}\bout\b|\brecycl|\btrash\b|\bwaste\b|\bcollect|\bpick(?:ed)? ?up\b|\btake\b[^.?!]{0,30}\baway\b|\bwhich (?:bin|bag)|\bsort\b|버리|버려|버릴|배출|내놓|내놔|내다|수거|분리|\btoss|\bdump|\btir(?:o|ar|e)|\bdesech|\bdeshac|\brecicl|\bbotar/i;
 const PRICES = /비용|(?<![가-힣])값|버리는 ?값|가격|딱지|스티커 ?값|\bhow much\b|\bfees?\b|\bprices?\b|\bcosts?\b|수수료|얼마|요금|\bcu[aá]nto (?:cuesta|vale|es)|\btarifa|\bprecio/i;
@@ -48,6 +48,8 @@ function bagsAsked(given) {
 const CANCEL_WORDS = /^(?:(?:합의 ?)?(?:해제|취소|파기)(?:가|를|는|됐어요|되었어요|됐는데요?|됐고|했어요|했는데|확정|확정됐어요|확정됐는데|신고|신고는|신고를|된|한|일|일은)?|확정(?:됐어요|됐는데요?|됐고|된|일|일은)?|신고한|신고했던|신고된|계약(?:이|을|은)?|became|final|finally|cancel(?:l?ed|lation)?|reported|report|that|had|been|the|anul(?:ó|ado|ación|amos)|definitiv[ao]|declaramos|declarado|fue|se|lo|que)$/iu;
 const CANCELLED = /해제|해지|취소|파기|\bcancel|\bterminat|\brescind|(?<!\p{L})anul/iu, SHOP = /상가|점포|가게|사무실|\bshops?\b|\bstore\b|\boffices? (?:lease|space)\b|\bcommercial\b|\bbusiness (?:premises|lease)\b|\blocal(?:es)? comercial|\btienda\b|\boficina\b/i;
 
+const SIGNED_KO = /^\s*(?:저는 |전 |제가 )?(?:집 ?|방 ?|전세 ?|월세 ?)?[\d년월일.\s-]*(?:에|날)? ?(?:집 ?|방 ?|전세 ?|월세 ?)?계약(?:을)? ?(?:했|하였|함)[가-힣]*[\s.!~]*$/u;
+const RIDE_WORDS = /地[铁鐵]|捷[运運]|[火电電列]车|[火電列]車|车站|車站|駅|t[àa]u(?: đi[ệe]n| dien| h[ỏo]a| hoa| ng[ầa]m| ngam)?(?!\p{L})|(?<!\p{L})(?:ga|bahn|[us]-?bahn|zug|bahnhof|métro|metro|train|subway|treno|trem|метро|поезд\p{L}*|станци\p{L}*)(?!\p{L})/iu;
 const CARD_NAMES = /국내 ?거소 ?신고증|거소신고증|국내거소증|거소증|외국인 ?등록증|외국인 ?등록|등록 ?외국인|\bdomestic residence (?:card|report)|\bresidence card|\balien registration(?: card)?|\bregistered foreign\w*(?: resident)?|\bforeign registration card|\bextranjer[oa]s? registrad[oa]s?|\btarjeta de residencia(?: nacional)?|\bregistrad[oa]s?\b/giu;
 const MONEY = /얼마|비용|돈|공짜|무료|면제|수수료|요금|내야|내나|\bfree\b|\bexempt|\bwaive|\bpay\b|\bcosts?\b|\bfees?\b|\bhow much\b|\bprice|\bcu[aá]nto|\bcuesta|\bgratis|\bexent|\bpagu?[aeo]|\bcobra/i;
 const BULKY = /이사 ?쓰레기|(?:쓰레기|폐기물) ?스티커|대형 ?(?:폐기물|쓰레기)|폐가구|큰 ?(?:쓰레기|가구)|\bbulky (?:waste|items?|trash|garbage)|\blarge item (?:sticker|waste)|\b(?:residuos|muebles|objetos) (?:voluminosos|grandes)/i;
@@ -204,7 +206,8 @@ export function compose(given, facts, lang) {
   const dropped = later.length > 0 && !named.length;
   const throws = !booked && !(instead("waste") && (!list.length || special.some((one) => one.id === "medicine"))) && !(dropped && !nothing) && (nothing || !words.unplan && UNLISTED.test(request) || !((gas || power) && !things.length) && !(bagAsk && !things.length) && !ride && (!fine || (things.length > 0 && /폐기|버리|버릴|수수료|\bthrow|\bdispos|\btirar/i.test(request) && errandsIn(request).size > 1)) && !words.takesOff && (!bags || things.length > 0) && !(stamp && !things.length) && (bulky || whole || THROWS.test(request) || (PRICES.test(request) && things.length > 0)) || (things.length > 0 && !words.takesOff && !MOVES.test(request) && !LEASES.test(request) && !ride && !fine && !words.wantsPlan && !bags));
   const online = stamp && ONLINE.test(request);
-  const lease = LEASES.test(bareRequest), move = MOVES.test(bareRequest) || (words.request === words.last && !lease && (words.status || words.mixed) && FILES.test(bareRequest) && !OUTSIDE.test(request) && !OTHER_THING.test(request) && Object.keys(statusIn(request)).length > 0), bare = !booked && !gas && !power && !bagAsk && !cancelled && !shop && !throws && !fine && !ride && !water && !bags && !cards;
+  const signs = !!words.signed && !/[?？]/.test(request) && !FILES.test(request), tellsMove = signs && words.dates.length > 0 && words.answers.some((text) => MOVES.test(text) && !/[?？]/.test(text) && daysNamed(text, desk.today()).length > 0);
+  const lease = LEASES.test(bareRequest) || (signs && SIGNED_KO.test(request)), move = MOVES.test(bareRequest) || (tellsMove && (lease || SIGNED_KO.test(request))) || (words.request === words.last && !lease && (words.status || words.mixed) && FILES.test(bareRequest) && !OUTSIDE.test(request) && !OTHER_THING.test(request) && Object.keys(statusIn(request)).length > 0), bare = !booked && !gas && !power && !bagAsk && !cancelled && !shop && !throws && !fine && !ride && !water && !bags && !cards;
   const stampFee = stamp && MONEY.test(request);
   const asksMove = !instead("move") && !(instead("waste") && !FILES.test(bareRequest)) && move && !booked && !ride && (fine || cards ? BY_WHEN.test(request) && !/^[^.?!]*$/.test(request.trim()) || words.wantsPlan : FILES.test(bareRequest) && (!throws && !water && !gas && !power && !bagAsk && !bags || BY_WHEN.test(request) || /\breport|신고|\bdeclar|paperwork|서류/i.test(bareRequest) && !lease && !(bulky)) || (bare && !OUTSIDE.test(request) && !stampFee && !online)) || (stampFee && /전입/.test(request) && !SETTLED_MOVE.test(request));
   const asksLease = lease && !cancelled && !shop && !fine && !(stampFee && !FILES.test(bareRequest)) && !(online && !stampFee && !/\breport|\bfiled?\b|\bregister|신고|\bdeclar|\bregistrar|landlord|집주인|임대인|casero/i.test(bareRequest)) && !(words.wantsPlan && move);
@@ -362,7 +365,8 @@ function foreign(words, facts, writes) {
     const notice = items.length > 0 && wasteNotice(desk.today(), "en"); if (notice) parts.push(`${notice.text}\n${notice.source.url}`);
     if (!found.length && facts.some(({ result }) => result?.field === "item")) parts.push(noEntry("", "en"));
     if (facts.some(({ result }) => result?.rules || result?.field === "language" || result?.missing)) parts.push(rules(desk.getPlan(), "en", { home: null }), "To work out your own last day, use the form “Moving in?” on this page.");
-    if (facts.some(({ result }) => result?.rides)) parts.push(...facts.filter(({ result }) => result?.rides).map(({ result }) => route(result, "en")));
+    const heard = [visitor.typed?.at(-1), words.whole, ...words.answers].filter(Boolean).join("\n");
+    if (facts.some(({ result }) => result?.rides) && (RIDE_WORDS.test(heard) || RIDES.test(heard) || stationsIn(heard).length === 2)) parts.push(...facts.filter(({ result }) => result?.rides).map(({ result }) => route(result, "en")));
     if (facts.some(({ result }) => result?.field === "text")) parts.push(say("note", "en"));
   }
   const text = parts.filter(Boolean);
