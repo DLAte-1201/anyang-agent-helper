@@ -154,14 +154,14 @@ const stillThese = (move, sign, lang) => [
   sign && pick(lang, `Is ${SAY.day(sign, lang)} still the day you signed the lease?`, `계약한 날은 그대로 ${SAY.day(sign, lang)}인가요?`, `¿Sigue siendo el ${SAY.day(sign, lang)} el día de la firma?`),
 ].filter(Boolean).join(" ");
 
-const assumedYear = ([taken, before], lang) => pick(lang, `You gave no year for the day you signed, so I took ${taken.slice(0, 4)}. If it was ${before.slice(0, 4)}, tell me.`, `계약한 해를 알려 주시지 않아 ${taken.slice(0, 4)}년으로 계산했습니다. ${before.slice(0, 4)}년이면 알려 주세요.`, `No has dicho en qué año firmaste, así que he tomado ${taken.slice(0, 4)}. Si fue en ${before.slice(0, 4)}, dímelo.`);
+const assumedYear = ([taken, before], lang) => pick(lang, `You gave no year for the day you signed, so I took ${taken.slice(0, 4)}. If it was ${before.slice(0, 4)}, tell me.`, `계약한 해를 말씀해 주지 않으셔서 ${taken.slice(0, 4)}년으로 계산했어요. ${before.slice(0, 4)}년이면 알려 주세요.`, `No has dicho en qué año firmaste, así que he tomado ${taken.slice(0, 4)}. Si fue en ${before.slice(0, 4)}, dímelo.`);
 
 export function compose(given, facts, lang) {
   const words = given.unplan ? { ...given, request: given.request.replace(given.unplan, " ").trim(), whole: given.whole.replace(given.unplan, " ").trim(), takesOff: true } : given;
   const parts = [], request = wantedIn(words.request, words.language === "es"), aside = request !== words.request;
   let question = null, looked = false, years = null;
   const ask = (slot, text, options = [], years = null) => { if (question && slot !== question.slot && ["moveDay", "signed", "whichDay", "status"].includes(slot)) parts.push(text); question ??= { slot, text, options, years }; };
-  const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해가 몇 년인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
+  const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해는 언제인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
   const uncollected = () => { const notice = !words.city && !words.town.city && (RUBBISH.test(words.whole) || WASTE_PAGES.some((id) => parts.some((part) => part?.includes(SOURCES[id].url)))) && wasteNotice(desk.today(), lang); return notice ? `${notice.text}\n${notice.source.url}` : ""; };
   const done = (fixed = false) => ({ text: scoped([...new Set([...parts, uncollected(), question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed, years });

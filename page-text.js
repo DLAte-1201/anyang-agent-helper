@@ -4,10 +4,10 @@ export const PAGE = {
     ask: "도우미에게 물어보기", behind: "어떤 에이전트가 일하는지 보기", privacy: "보내신 내용은 이 사이트가 비용을 내는 Cloudflare의 AI 모델로 갑니다. 본인의 키를 넣으면 고르신 AI 회사로 갑니다. 주민등록번호나 주소는 쓰지 마세요. 에이전트가 목록을 바꾸기 전에 바뀔 내용을 먼저 보여 드리고 동의를 기다립니다.",
     waste: "무엇을 버리시나요?", wasteLabel: "버릴 물건", look: "찾아보기", wasteNote: "한국어, 영어, 스페인어 이름을 압니다. 다른 언어는 도우미에게 물어보세요.",
     ride: "어디로 가시나요?", rideNote: "안양과 바로 옆의 8개 역입니다. 금정역은 군포에 있습니다.", from: "출발", to: "도착",
-    move: "이사하시나요?", moveDay: "이사하는 날", youAre: "나는", foreigner: "등록외국인", overseas: "외국국적동포(F-4, 국내거소신고증)", citizen: "대한민국 국민", renting: "세를 들어 삽니다", signedDay: "임대차 계약일(알면)",
+    move: "이사하시나요?", moveDay: "이사하는 날", youAre: "나는", foreigner: "등록외국인", overseas: "외국국적동포(F-4, 국내거소신고증)", citizen: "대한민국 국민", renting: "세를 들어 삽니다", signedDay: "임대차 계약일(아는 경우)",
     make: "내 체크리스트 만들기", only: "기한만 보기", lease: "임대차계약을 신고해야 하나요?", leaseNote: "이사하는 날이나 나중에 서명한 날이 아니라 계약일부터 셉니다.", leaseButton: "신고 기한 보기", ownLabel: "직접 적는 항목", add: "추가",
     foot: "안양시 공식 사이트가 아닙니다. 안양시 콜센터:", inKorean: "(한국어)", sources: "답의 출처", read: "2026년 12월 22일, 24일, 25일, 26일, 27일에 확인했습니다.",
-    empty: "체크리스트가 비어 있습니다. 이 브라우저에만 저장됩니다.", remove: "지우기", clear: "목록 전체 지우기", calendar: "기한을 달력 파일로 저장", calendarNote: "법으로 정한 마지막 날만 들어갑니다. 알림은 넣지 않습니다.", sureClear: "항목 {n}개를 모두 지울까요? 되돌릴 수 없습니다.", other: "혹시 이것인가요?", or: " 또는 ", late: "기한이 지났습니다. 되도록 빨리 신고하세요.", replace: "체크리스트의 이사 항목을 바꿀까요? 직접 적은 항목은 그대로 둡니다.", goes: "없어짐", comes: "새로 들어감", noChange: "체크리스트는 바뀌지 않았습니다.", signFirst: "임대차 계약일을 넣으면 마지막 날을 계산합니다.", stops: "{n}개 역", placeholder: "소파, 냉장고, 우유팩", ownPlaceholder: "직접 적기",
+    empty: "체크리스트가 비어 있습니다. 이 브라우저에만 저장됩니다.", remove: "지우기", clear: "목록 전체 지우기", calendar: "기한을 달력 파일로 저장", calendarNote: "법으로 정한 마지막 날만 들어갑니다. 알림은 넣지 않습니다.", sureClear: "항목 {n}개를 모두 지울까요? 되돌릴 수 없습니다.", other: "혹시 이것인가요?", or: " 또는 ", late: "기한이 지났습니다. 되도록 빨리 신고하세요.", replace: "체크리스트의 이사 항목을 바꿀까요? 직접 적은 항목은 그대로 둡니다.", goes: "없어짐", comes: "새로 들어감", noChange: "체크리스트는 바뀌지 않았습니다.", signFirst: "임대차 계약일을 입력하면 마지막 날을 계산합니다.", stops: "{n}개 역", placeholder: "소파, 냉장고, 우유팩", ownPlaceholder: "직접 적기",
   },
   es: {
     title: "Tus trámites en Anyang, en palabras sencillas.", lead: "Pregunta en español, inglés o coreano. Las respuestas sobre basura y mudanza vienen de páginas oficiales coreanas, con las palabras que tienes que escribir o decir.",
