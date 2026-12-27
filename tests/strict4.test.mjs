@@ -68,7 +68,7 @@ test("the lease report's last day moves on from a day off, in the answer and in 
 });
 test("the move report with the lease counts as the lease report, in three languages", () => {
   const plan = [ok(fresh().getPlan())];
-  assert.match(plainAnswer(plan), /within those 30 days and hand in the lease or the lease report form with it, that counts/); assert.match(plainAnswer(plan, "ko"), /30일 안에 행정복지센터에서 전입신고를 하면서/); assert.match(plainAnswer(plan, "es"), /dentro de esos 30 días y entregas con ella el contrato/);
+  assert.match(plainAnswer(plan), /within those 30 days and hand in the lease with it, that counts/); assert.match(plainAnswer(plan, "ko"), /30일 안에 행정복지센터에서 전입신고를 하면서/); assert.match(plainAnswer(plan, "es"), /dentro de esos 30 días y entregas con ella el contrato/);
 });
 test("late foreign residents go to the immigration office only, late citizens to the center", () => {
   for (const status of ["foreigner", "overseas"]) {
@@ -167,7 +167,7 @@ test("each thing asked for is answered or named, also when the message is about 
   const lease = { chat: async () => ({ content: "Done.", toolCalls: [], finishReason: "stop" }) };
   groundAnswers(lease, { today: () => TODAY });
   const reply = await lease.chat({ messages: [{ role: "system" }, { role: "user", content: "By when do I report my lease?" }], tools: tools("waste_desk", "moving_desk") }); visitor.messages = null;
-  assert.match(reply.content, /within 30 days of signing[^]*the day you signed the lease\.$/);
+  assert.match(reply.content, /within 30 days of the contract date[^]*the contract date of your lease \(계약일, usually the day you signed\)\.$/);
 });
 test("the modal can is no can, and two joined things are two answers", () => {
   assert.equal(fresh().findDisposal("What can I recycle?").ok, false); assert.equal(fresh().findDisposal("drink can").matches[0].id, "can");

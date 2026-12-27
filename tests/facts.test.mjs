@@ -107,9 +107,9 @@ test("the lease stamp: what it protects, from when, and what it costs", () => {
   assert.match(stamp.note, /600 won, plus 100 won for every 4 sheets beyond the first 4/);
   assert.match(stamp.note, /ahead of later creditors, not of earlier ones\. That starts the day after you have both moved in and reported the move, if you have the stamp by then\. It does not promise the whole deposit back/);
 });
-test("the lease report: who, within 30 days of signing, and that it brings the stamp", () => {
+test("the lease report: who, within 30 days of the contract date, and that it brings the stamp", () => {
   const report = plan("2027-01-04", "citizen").find((task) => task.id === "plan-lease-report");
-  assert.match(report.text, /over 60 million won or the monthly rent over 300,000 won/); assert.match(report.when, /within 30 days of signing/); assert.match(report.note, /the fixed-date stamp comes by itself/);
+  assert.match(report.text, /over 60 million won or the monthly rent over 300,000 won/); assert.match(report.when, /within 30 days of the contract date \(계약일\)/); assert.match(report.note, /the fixed-date stamp comes by itself/);
   assert.equal(plan("2027-01-04", "citizen", false).length, 1);
 });
 test("stations outside the city are named as such, and every source is a known page", () => {

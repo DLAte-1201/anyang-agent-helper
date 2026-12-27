@@ -20,12 +20,12 @@ const PROOF = "그 집에 산다는 것을 보여 주는 서류(임대차계약�
 const LATE_KO = "이 기한 안에 하이코리아(www.hikorea.go.kr)에서 온라인으로도 신고할 수 있습니다. 기한이 지나면 행정복지센터가 아니라 관할 출입국·외국인관서에서만 신고를 받습니다.";
 const LATE_TASK_KO = "되도록 빨리 관할 출입국·외국인관서에 새 주소를 신고하세요. 기한이 지나 행정복지센터, 구청, 시청에서는 이 신고를 받지 않습니다.";
 const KOREAN_TASKS = {
-  citizen: "새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다.",
+  citizen: "새 동네 행정복지센터나 정부24에서 전입신고를 하세요. 센터에 갈 때는 본인 신분증과 함께 전입하는 사람의 신분증을 가져가세요. 배우자, 부모, 자녀는 본인 신분증만 있으면 됩니다. 신고서에는 신고인이, 세대주가 따로 있으면 세대주도 서명하거나 도장을 찍습니다. 안양시 안내에는 아직 세대주 신분증과 도장을 가져오라고 되어 있으니, 세대주가 함께 못 가면 먼저 031-8045-7000에 물어보세요. 정부24에서는 간편인증이나 공동인증서로 로그인합니다. 수수료는 없습니다. 재외국민이나 해외체류자로 등록된 사람은 정부24로 신고할 수 없으니 새 동네 행정복지센터를 방문하세요.",
   foreigner: `새 주소의 행정복지센터, 구청, 시청 또는 관할 출입국·외국인관서에 새 주소를 신고하세요. 외국인등록증, 여권, ${PROOF}를 가져가세요. 수수료는 없습니다. 국내거소신고증(F-4)을 가진 외국국적동포는 기한이 15일이 아니라 14일입니다. ${LATE_KO}`,
   foreignerLate: `${LATE_TASK_KO} 외국인등록증, 여권, ${PROOF}를 가져가세요.`,
   overseasLate: `${LATE_TASK_KO} 국내거소신고증, 여권, ${PROOF}를 가져가세요.`,
   overseas: `새 거소의 행정복지센터, 구청, 시청 또는 관할 출입국·외국인관서에 국내거소 이전을 신고하세요. 국내거소신고증, 여권, ${PROOF}를 가져가세요. 수수료는 없습니다. ${LATE_KO}`,
-  leaseReport: "보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 계약한 날부터 30일 안에 주택임대차신고를 하세요. 임대인과 임차인이 함께 하는 신고이고, 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서나 임대차신고서를 함께 내면 임대차신고도 한 것으로 봅니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다.",
+  leaseReport: "보증금이 6천만 원을 넘거나 월세가 30만 원을 넘으면 임대차 계약일부터 30일 안에 주택임대차신고를 하세요. 서명을 나중에 했어도 계약일부터 셉니다. 임대인과 임차인이 함께 하는 신고이고, 한쪽이 국가나 공공기관이면 그 기관이 신고합니다. 서명한 계약서를 첨부하면 한 사람만 해도 됩니다. 그 집의 행정복지센터나 rtms.molit.go.kr에서 합니다. 계약서를 첨부하면 확정일자가 자동으로 나옵니다. 그 30일 안에 행정복지센터에서 전입신고를 하면서 임대차계약서를 함께 내면 임대차신고도 한 것으로 봅니다. 계약서를 쓰지 않은 경우에만 임대차신고서를 대신 낼 수 있습니다. 금액이 그대로인 갱신 계약은 신고하지 않습니다.",
   lease: "늦어도 전입신고를 하는 날까지 임대차계약서에 확정일자를 받으세요. 임대차신고로 이미 받았다면 다시 받지 않아도 됩니다. 임대인과 임차인이 서명하거나 도장을 찍은 계약서 원본이 필요합니다. 수수료는 600원이고, 계약서가 4장을 넘으면 초과 4장마다 100원을 더 냅니다. 국민기초생활보장 수급자 등은 수수료를 면제받을 수 있으니 센터에 물어보세요. 집이 경매되면 나중에 생긴 채권보다 보증금을 먼저 받을 수 있습니다. 먼저 생긴 채권보다 앞서지는 않으며, 보증금 전액을 보장하지도 않습니다. 이 효력은 이사와 전입신고를 모두 마친 다음 날부터 생깁니다(그때까지 확정일자를 받은 경우).",
 };
 const REFUSED = {
@@ -34,9 +34,9 @@ const REFUSED = {
   es: { moveDate: "No he podido planear esa fecha. Dime el día en que te mudas, con el año.", text: "No he añadido nada. Escribe en un solo mensaje, con tus palabras, qué poner en tu lista.", other: "No se ha podido hacer. No ha cambiado nada." },
 };
 const DETAILS = {
-  en: { moveDay: "the day you move in", status: "whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether you are renting", signed: "the day you signed the lease" },
-  ko: { moveDay: "이사하는 날", status: "대한민국 국민인지, 등록외국인인지, 국내거소신고를 한 외국국적동포(F-4)인지", home: "세를 들어 사는지", signed: "계약서에 서명한 날" },
-  es: { moveDay: "qué día te mudas", status: "si tienes la nacionalidad coreana, si eres residente extranjero registrado o si eres coreano con nacionalidad extranjera y tarjeta F-4", home: "si vives de alquiler", signed: "qué día firmaste el contrato" },
+  en: { moveDay: "the day you move in", status: "whether you are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether you are renting", signed: "the contract date of your lease (계약일, usually the day you signed)" },
+  ko: { moveDay: "이사하는 날", status: "대한민국 국민인지, 등록외국인인지, 국내거소신고를 한 외국국적동포(F-4)인지", home: "세를 들어 사는지", signed: "임대차 계약일" },
+  es: { moveDay: "qué día te mudas", status: "si tienes la nacionalidad coreana, si eres residente extranjero registrado o si eres coreano con nacionalidad extranjera y tarjeta F-4", home: "si vives de alquiler", signed: "la fecha del contrato de alquiler (계약일, normalmente el día de la firma)" },
 };
 /** One short question for what the visitor has not said. */
 export function askFor(missing, language) {
@@ -112,10 +112,10 @@ export function taskText(task, status, language) {
   const start = task.signed || task.from, day = start && dateIn(start, lang), lines = [];
   // The lease counts from the contract, the report of a card holder from the change of the registered address, a citizen's from the move.
   const kind = dayKind(!!task.signed, status);
-  const front = start && ko ? `${kind}(${day}) 기준${task.late ? "" : "으로"} 신고 ` : "", back = !start || ko ? "" : `, contado desde el día de la ${task.signed ? "firma" : "mudanza"}, ${day}`;
+  const front = start && ko ? `${kind}(${day}) 기준${task.late ? "" : "으로"} 신고 ` : "", back = !start || ko ? "" : `, contado desde ${task.signed ? "la fecha del contrato" : "el día de la mudanza"}, ${day}`;
   if (task.due && task.late) lines.push(ko ? `${front}기한은 ${due}까지였습니다. 되도록 빨리 신고하세요.` : `El último día fue el ${due}${back}. Decláralo cuanto antes.`);
   else if (task.due) lines.push(ko ? `${front}기한은 ${due}까지입니다.` : `Hazlo a más tardar el ${due}${back}.`);
-  if (task.far) lines.push(ko ? "계약한 날이 오늘과 1년 넘게 차이가 나서 신고 기한을 계산하지 않았습니다." : "Aquí no se calcula el último día, porque la firma está a más de un año de hoy.");
+  if (task.far) lines.push(ko ? "계약한 날이 오늘과 1년 넘게 차이가 나서 신고 기한을 계산하지 않았습니다." : "Aquí no se calcula el último día, porque la fecha del contrato está a más de un año de hoy.");
   if (task.movedDate) lines.push(ko ? `${task.days}일째인 ${dateIn({ date: task.movedDate }, lang)}이 쉬는 날이라 법에 따라 다음 근무일로 넘어갑니다.` : `El día ${task.days} es ${dateIn({ date: task.movedDate }, lang)}, que no es laborable, así que la ley pasa el último día al siguiente día laborable.`);
   return { text: (ko ? KOREAN_TASKS : TASKS_ES)[planned], due: lines.join(" ") };
 }
@@ -237,17 +237,17 @@ const WHOSE = {
   en: { head: "**Who reports a move, and by when.** It goes by the card of each person who moves. These are the rules side by side.", days: (n) => `${n} days from the move`, last: (move, due, late) => ` For a move on ${move} the last day ${late ? "was" : "is"} ${due}.`, rest: "A last day on a Saturday, a Sunday or a public holiday moves to the next working day.",
     foreigner: ["Registered foreign resident (외국인등록증)", "Where: the community center, the district office (구청) or city hall of the new address, its immigration office, or online at www.hikorea.go.kr within the term. With: the residence card, the passport and a paper that shows the address. Late: a criminal fine (벌금) of up to 1,000,000 won is possible, and only the immigration office takes the report."],
     overseas: ["F-4 with a domestic residence card (국내거소신고증)", "Where: the community center, the district office (구청) or city hall of the new address, its immigration office, or online at www.hikorea.go.kr within the term. With: the domestic residence card, the passport and a paper that shows the address. Late: a fine (과태료) of up to 2,000,000 won is possible, and only the immigration office takes the report."],
-    citizen: ["Korean citizen (대한민국 국민)", "Where: the community center (행정복지센터) of the new neighborhood or gov.kr. With: the ID card. Late without a good reason: a fine (과태료) of up to 50,000 won."],
+    citizen: ["Korean citizen (대한민국 국민)", "Where: the community center (행정복지센터) of the new neighborhood or gov.kr. A Korean registered as living or staying abroad (재외국민, 해외체류자) has to go to the center. With: the ID card. Late without a good reason: a fine (과태료) of up to 50,000 won."],
     none: "**Card not issued yet, run out or lost, or no registration:** this site has no last day and no fine for that. The Immigration Contact Center answers: 1345." },
   ko: { head: "**이사 신고는 누가 언제까지 하나요.** 이사하는 사람이 가진 자격에 따라 다릅니다. 자격별 규정은 다음과 같습니다.", days: (n) => `이사한 날부터 ${n}일 안`, last: (move, due, late) => ` ${move} 이사라면 마지막 날은 ${due}${late ? "이었습니다" : "입니다"}.`, rest: "마지막 날이 토요일, 일요일, 공휴일이면 다음 근무일까지입니다.",
     foreigner: ["등록외국인(외국인등록증)", "새 주소의 행정복지센터, 구청, 시청 또는 관할 출입국·외국인관서에서 신고할 수 있습니다. 기한 안에는 하이코리아(www.hikorea.go.kr)에서 온라인 신고도 가능합니다. 외국인등록증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 100만원 이하의 벌금에 처해질 수 있고, 출입국·외국인관서에서만 신고를 받습니다."],
     overseas: ["국내거소신고를 한 F-4(국내거소신고증)", "새 주소의 행정복지센터, 구청, 시청 또는 관할 출입국·외국인관서에서 신고할 수 있습니다. 기한 안에는 하이코리아(www.hikorea.go.kr)에서 온라인 신고도 가능합니다. 국내거소신고증, 여권, 주소를 보여 주는 서류를 가져갑니다. 늦으면 200만원 이하의 과태료가 나올 수 있고, 출입국·외국인관서에서만 신고를 받습니다."],
-    citizen: ["대한민국 국민", "신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다."],
+    citizen: ["대한민국 국민", "신고하는 곳은 새 동네 행정복지센터나 정부24입니다. 재외국민과 해외체류자는 행정복지센터를 방문해야 합니다. 신분증을 가져갑니다. 정당한 사유 없이 늦으면 5만원 이하의 과태료가 나올 수 있습니다."],
     none: "**카드가 아직 안 나왔거나 만료·분실된 경우, 등록을 하지 않은 경우:** 이 사이트에는 그 경우의 기한과 벌금이 없습니다. 외국인종합안내센터 1345에서 알려 줍니다." },
   es: { head: "**Quién declara la mudanza y hasta cuándo.** Depende de la tarjeta de cada persona que se muda. Estas son las normas, una al lado de otra.", days: (n) => `${n} días desde la mudanza`, last: (move, due, late) => ` Para una mudanza el ${move}, el último día ${late ? "fue" : "es"} el ${due}.`, rest: "Un último día en sábado, domingo o festivo pasa al siguiente día laborable.",
     foreigner: ["Residente extranjero registrado (외국인등록증)", "Dónde: el centro comunitario, la oficina del distrito (구청) o el ayuntamiento de la nueva dirección, su oficina de inmigración o, dentro del plazo, en línea en www.hikorea.go.kr. Con: la tarjeta de residencia, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa penal (벌금) de hasta 1,000,000 wones, y solo la oficina de inmigración acepta la declaración."],
     overseas: ["F-4 con tarjeta de residencia nacional (국내거소신고증)", "Dónde: el centro comunitario, la oficina del distrito (구청) o el ayuntamiento de la nueva dirección, su oficina de inmigración o, dentro del plazo, en línea en www.hikorea.go.kr. Con: la tarjeta de residencia nacional, el pasaporte y un documento que muestre la dirección. Tarde: puede haber una multa (과태료) de hasta 2,000,000 wones, y solo la oficina de inmigración acepta la declaración."],
-    citizen: ["Nacionalidad coreana (대한민국 국민)", "Dónde: el centro comunitario (행정복지센터) del nuevo barrio o gov.kr. Con: el documento de identidad. Tarde sin causa justificada: una multa (과태료) de hasta 50,000 wones."],
+    citizen: ["Nacionalidad coreana (대한민국 국민)", "Dónde: el centro comunitario (행정복지센터) del nuevo barrio o gov.kr. Un coreano registrado como residente o ausente en el extranjero (재외국민, 해외체류자) tiene que ir al centro. Con: el documento de identidad. Tarde sin causa justificada: una multa (과태료) de hasta 50,000 wones."],
     none: "**Tarjeta aún no emitida, caducada o perdida, o sin registro:** este sitio no tiene plazo ni multa para ese caso. Lo dice el centro de atención de inmigración: 1345." },
 };
 /** The rules by status, for a message with more than one person or status, or an uncertain one. Nobody in it is told which is theirs. `plans`: the moving plan of each status when the day is known. */

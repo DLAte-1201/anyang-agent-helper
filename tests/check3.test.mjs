@@ -143,9 +143,9 @@ test("a missing detail is one short question, never a guess", async () => {
   const open = await during([`I'm a Korean citizen and I moved on ${later(-3)}. By when do I report it?`], true, () => act("get_move_plan", {}));
   assert.match(plainAnswer([ok(open.result)]), /If you rent: Report the lease/);
 });
-test("the lease report is counted from signing", () => {
+test("the lease report is counted from the contract date", () => {
   const [, lease] = fresh().previewMove({ moveDate: "2027-01-29", status: "citizen", renting: true, signed: "2027-01-07" }).checklist;
-  assert.equal(lease.due.date, "2027-02-10"); assert.match(lease.note, /Counted from the day you signed, Thu, Jan 7, 2027, not from the move\. Day 30 is Sat, Feb 6, 2027, a day off/);
+  assert.equal(lease.due.date, "2027-02-10"); assert.match(lease.note, /Counted from the contract date, Thu, Jan 7, 2027, not from the move\. Day 30 is Sat, Feb 6, 2027, a day off/);
   assert.equal(fresh().previewMove({ moveDate: "2027-01-29", status: "citizen", renting: true }).checklist[1].due, null);
   const text = plainAnswer([ok({ ...fresh().getPlan(), leaseCase: fresh().leaseTask("2027-01-07") })], "en", { ...read("I signed the lease on January 7, 2027. Do I have to report the lease?"), leaseOnly: true });
   assert.match(text, /Do it by Wed, Feb 10, 2027/); assert.doesNotMatch(text, /Korean citizens have/);

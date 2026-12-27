@@ -232,12 +232,12 @@ export function dateFacts(time) {
 const taskOf = (id, one, due) => ({ id, text: one.task, note: one.bring, when: one.when || "", due, moved: "", movedDate: "", done: false, source: { ...SOURCES[one.source] }, more: (one.also || []).map((name) => ({ ...SOURCES[name] })) });
 
 /** The day a last day was counted from, for the same sentence. "" for a day the visitor set. */
-export const countedFrom = (task) => (task.signed ? `, counted from the day you signed, ${task.signed.label}` : task.from ? `, counted from your moving day, ${task.from.label}` : "");
+export const countedFrom = (task) => (task.signed ? `, counted from the contract date, ${task.signed.label}` : task.from ? `, counted from your moving day, ${task.from.label}` : "");
 /** One task as every preview shows it: what, where and by when. */
 export const taskLine = (task) => `${task.text}${task.due ? `, ${task.late ? "last day was" : "by"} ${task.due.label}${countedFrom(task)}` : ""}`;
 
 /** Why the lease report of a list has no last day although the day of signing is known. */
-export const FAR_LEASE = "No last day is worked out here, because the day you signed is more than a year from today.";
+export const FAR_LEASE = "No last day is worked out here, because the contract date is more than a year from today.";
 
 export class Desk {
   constructor({ storage = null, now = () => Date.now() } = {}) {
@@ -465,7 +465,7 @@ export class Desk {
     if (!last) return taskOf("plan-lease-report", MOVE.leaseReport, null);
     const { date, label, moved, movedDate } = last;
     const off = moved ? ` Day ${MOVE.leaseReport.days} is ${moved}, a day off, so the last day moves to the next working day.` : "";
-    return { ...taskOf("plan-lease-report", MOVE.leaseReport, { date, label }), late: Date.parse(date) < this.today(), days: MOVE.leaseReport.days, moved, movedDate, signed: dateFacts(start), note: `Counted from the day you signed, ${dateFacts(start).label}, not from the move.${off} ${MOVE.leaseReport.bring}` };
+    return { ...taskOf("plan-lease-report", MOVE.leaseReport, { date, label }), late: Date.parse(date) < this.today(), days: MOVE.leaseReport.days, moved, movedDate, signed: dateFacts(start), note: `Counted from the contract date, ${dateFacts(start).label}, not from the move.${off} ${MOVE.leaseReport.bring}` };
   }
 
   /** The moving tasks. The report hangs on the moving day, the lease report on the day of signing, the stamp on the day of the report. */

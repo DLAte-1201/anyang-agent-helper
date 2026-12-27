@@ -65,7 +65,7 @@
     <label><span data-t="moveDay">Moving day</span> <input id="move-date" type="date" required></label>
     <label><span data-t="youAre">You are</span> <select id="move-status"><option value="foreigner" data-t="foreigner">a registered foreign resident</option><option value="overseas" data-t="overseas">a foreign-national Korean (F-4 card)</option><option value="citizen" data-t="citizen">a Korean citizen</option></select></label>
     <label class="check"><input id="move-renting" type="checkbox" checked> <span data-t="renting">I am renting</span></label>
-    <label id="move-signed-label"><span data-t="signedDay">Lease signed on (if you know)</span> <input id="move-signed" type="date"></label>
+    <label id="move-signed-label"><span data-t="signedDay">Contract date of the lease, 계약일 (if you know)</span> <input id="move-signed" type="date"></label>
     <button data-t="make">Make my checklist</button>
     <button type="button" id="move-only" class="quiet" data-t="only">Only show me the dates</button>
   </form>
@@ -81,9 +81,9 @@
 
 <section aria-labelledby="lease-heading">
   <h2 id="lease-heading" data-t="lease">Do you have to report your lease?</h2>
-  <p class="fine" data-t="leaseNote">Counted from the day you signed, not from the day you move.</p>
+  <p class="fine" data-t="leaseNote">Counted from the contract date (계약일), usually the day you signed, not from the day you move.</p>
   <form id="lease-form" class="move">
-    <label><span data-t="signedDay">Lease signed on (if you know)</span> <input id="lease-signed" type="date"></label>
+    <label><span data-t="signedDay">Contract date of the lease, 계약일 (if you know)</span> <input id="lease-signed" type="date"></label>
     <button data-t="leaseButton">Show me the deadline</button>
   </form>
   <div id="lease-result" class="dates" aria-live="polite"></div>
@@ -93,7 +93,7 @@
 
 <footer>
   <p><span data-t="foot">Not an official city site. City call center:</span> <a href="tel:03180457000">031-8045-7000</a> <span data-t="inKorean">(Korean)</span></p>
-  <details><summary data-t="sources">Where the answers come from</summary><ul id="sources"></ul><p data-t="read">Read on 22, 24, 25 and 26 December 2026.</p></details>
+  <details><summary data-t="sources">Where the answers come from</summary><ul id="sources"></ul><p data-t="read">Read on 22, 24, 25, 26 and 27 December 2026.</p></details>
   <p>For other agents: <a href="agent-manifest.json">agent-manifest.json</a>, <a href="anyang_helper.network.json">agent network</a>, <a href="actions.json">actions</a>, <a href="https://github.com/DLAte-1201/anyang-agent-helper">source code</a>.</p>
 </footer>
 </body>

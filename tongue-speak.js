@@ -39,7 +39,7 @@ function parts(value, tongue, texts, depth) {
 /** One text of the page in the reader's language. `groups`: whose sentences may stand in it. `depth`: a sentence inside another one has marks of its own for what is done. */
 export function into(text, tongue, groups = "ABCDEFGHIJK", texts = TEXTS, depth = 0) {
   if (!PLACE[tongue] || !text) return text;
-  // "Made for: Moving day: …; You are …; Lease signed on: …": three lines of the window in one.
+  // "Made for: Moving day: …; You are …; Contract date of the lease: …": three lines of the window in one.
   if (text.startsWith("Made for: ") && texts["K.clear.madeFor"]?.[PLACE[tongue]]) return texts["K.clear.madeFor"][PLACE[tongue]] + text.slice(10).split("; ").map((one) => into(one, tongue, groups, texts)).join(tongue === "vi" ? "; " : "；");
   const [begin, end] = [0, 1].map((one) => String.fromCharCode(0xe000 + 2 * depth + one)), marked = new RegExp(`${begin}(\\d+)${end}`, "g"), kept = [], keep = (value) => `${begin}${kept.push(value) - 1}${end}`;
   const whole = Object.keys(texts).find((key) => texts[key][0].trim() === text.trim() && groups.includes(key[0])); if (whole && texts[whole][PLACE[tongue]]) return texts[whole][PLACE[tongue]];

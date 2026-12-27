@@ -68,7 +68,7 @@ test("two days, or a weekday that does not fit, are asked back, and the date box
 });
 test("each changed plan shows its preview with every input, and the same plan again asks nothing", async () => {
   setToday("2026-12-25"); empty(); const ask = (more) => { const [move, signed] = more.split(". "); return play([SAY.signed(signed.includes("7,") ? "2027-01-07" : "2027-01-08", "en"), `I am Korean. I rent. ${move}. Make a checklist.`]); };
-  const first = await ask("I move January 9. I signed the lease on January 7, 2027."); assert.match(first.dialogs[0].items.join("\n"), /Moving day: Sat, Jan 9[^]*Lease signed on: Thu, Jan 7/);
+  const first = await ask("I move January 9. I signed the lease on January 7, 2027."); assert.match(first.dialogs[0].items.join("\n"), /Moving day: Sat, Jan 9[^]*Contract date of the lease: Thu, Jan 7/);
   for (const more of ["I move January 10. I signed the lease on January 7, 2027.", "I move January 11. I signed the lease on January 7, 2027.", "I move January 11. I signed the lease on January 8, 2027."]) assert.equal((await ask(more)).dialogs.length, 1, more);
   const old = await play("I am Korean. I signed my lease on January 7. When do I report the lease?"); assert.equal(old.question.slot, "signed"); assert.deepEqual(old.question.options, []);
   const { version } = desk, again = await ask("I move January 11. I signed the lease on January 8, 2027."); assert.equal(again.dialogs.length, 0); assert.equal(desk.version, version);

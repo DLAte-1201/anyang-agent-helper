@@ -52,7 +52,7 @@ test("a signing day without its year is this year's when it stands near the move
   // 120 days before the move and 30 after it are the limits. The three first ones are the days of the outside check.
   for (const [day, date, move] of [["November 21", "2026-11-21"], ["December 25", "2026-12-25"], ["December 26", "2026-12-26"], ["December 3", "2026-12-03"], ["August 22", "2026-08-22"], ["December 20", "2026-12-20", "I moved on November 20."], ["December 20", "2026-12-20", "I move on January 9."]]) {
     empty(); const { dialogs, content, question } = await play(chat(day, move)); assert.equal(question, null, day); assert.equal(desk.move?.signed, date, day);
-    assert.match(dialogs[0].items.join("\n"), /Lease signed on: \w+, \w+ \d+, 2026, this year taken because you named none/, day); assert.match(content, /so I took 2026\. If it was 2025, tell me/, day);
+    assert.match(dialogs[0].items.join("\n"), /Contract date of the lease: \w+, \w+ \d+, 2026, this year taken because you named none/, day); assert.match(content, /so I took 2026\. If it was 2025, tell me/, day);
   }
   // The visitor who meant last year says it in a word, and the next list has it.
   for (const word of ["It was 2025.", "2025", "last year", "That was last year."]) { empty(); const all = [...chat("November 21"), word, PLAN.en]; await play(all); assert.deepEqual(signed(), ["2026-12-20", "2025-11-21"], word); }
