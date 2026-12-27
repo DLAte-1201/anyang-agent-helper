@@ -129,7 +129,6 @@ function drawChecklist() {
 const shown = (tasks, status, ...more) => [el("ul", {}, ...tasks.map((task) => el("li", {}, el("b", {}, taskLines(task, status)?.text || task.text), ...taskBody(task, status)))), ...more.filter(Boolean).map((line) => el("p", { className: "fine" }, line))];
 let redrawDates = () => {}, redrawLease = () => {};
 
-/** The days without collection, above the waste box, until they are over. */
 function drawNotice() {
   const notice = wasteNotice(desk.today(), lang), box = $("waste-notice"); box.hidden = !notice;
   box.replaceChildren(...(notice ? [`${notice.text} `, links([notice.source])] : []));

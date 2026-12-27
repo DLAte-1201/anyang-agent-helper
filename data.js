@@ -419,7 +419,6 @@ export const MOVE = {
     city: "전세금을 변제받기 위해서는 전입신고 시 확정일자를 받으셔야 합니다" },
 };
 
-/** Days on which the city collects no household waste, and the last day on which that is said. Another notice goes in here with its own days. */
 export const NO_COLLECTION = { from: "2026-12-27", until: "2027-01-03", source: "newyear",
   en: "Do not put out household waste from Thursday, December 31, 2026, to Saturday, January 2, 2027. What is put out then is not collected. You can put it out again on Sunday, January 3, after sunset.",
   ko: "2026년 12월 31일(목)부터 2027년 1월 2일(토)까지는 생활쓰레기를 내놓지 마세요. 이 기간에 내놓은 쓰레기는 수거하지 않습니다. 1월 3일(일) 해가 진 뒤부터 다시 내놓을 수 있습니다.",
