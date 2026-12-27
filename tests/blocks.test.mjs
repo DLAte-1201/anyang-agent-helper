@@ -14,7 +14,7 @@ const spell = (date, lang, year = false) => { const [y, m, d] = date.split("-").
 
 const p2 = (n) => String(n).padStart(2, "0"), SHORT = EN.map((one) => one.slice(0, 3));
 const daysOf = (text) => new Set([...[...text.matchAll(/\b([A-Z][a-z]{2}) (\d{1,2}), (20\d\d)/g)].map((m) => `${m[3]}-${p2(SHORT.indexOf(m[1]) + 1)}-${p2(m[2])}`), ...[...text.matchAll(/(20\d\d)년 (\d{1,2})월 (\d{1,2})일/g)].map((m) => `${m[1]}-${p2(m[2])}-${p2(m[3])}`), ...[...text.matchAll(/(\d{1,2}) de ([a-z]+) de (20\d\d)/g)].map((m) => `${m[3]}-${p2(ES.indexOf(m[2]) + 1)}-${p2(m[1])}`)].filter((date) => date !== "2026-12-25" || !/read December 25|25일 확인|leída el 25/.test(text)));
-const sumsOf = (text) => new Set([...[...text.matchAll(/(\d{1,3}(?:,\d{3})+|\d{3,})(?= ?(?:won|원|to \d))/g)].map((m) => Number(m[1].replaceAll(",", ""))), ...[...text.matchAll(/(\d+)만 ?원/g)].map((m) => m[1] * 10000)]);
+const sumsOf = (text) => new Set([...[...text.matchAll(/(\d{1,3}(?:,\d{3})+|\d{3,})(?= ?(?:won|de won|원|to \d))/g)].map((m) => Number(m[1].replaceAll(",", ""))), ...[...text.matchAll(/(\d+)만 ?원/g)].map((m) => m[1] * 10000)]);
 const DOUBT = /I cannot tell for certain which line|어느 줄에 해당하는지 확실하지 않습니다|No puedo saber con seguridad qué línea/, REFERS = /031-8045-7000|\b110\b|\b1345\b/;
 
 const PEOPLE = {

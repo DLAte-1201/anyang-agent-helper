@@ -147,7 +147,7 @@ const SPECIAL = [
   ["movewaste", "waste", (text) => (/이사[^.?!]{0,14}(?:쓰레기|폐기물)|(?:쓰레기|폐기물)[^.?!]{0,10}이사/u.test(text) && !/봉투|스티커|딱지|대형|폐기물 ?신고/.test(text)) || /\bmoving(?:[- ]out)? (?:rubbish|trash|garbage|waste|junk)\b|\b(?:rubbish|trash|garbage|waste|junk) from (?:my|the|our) move\b|\bbasura de (?:la|mi) mudanza\b/iu.test(text)],
 ];
 const RUBBISH = /\b(?:trash|garbage|rubbish|household waste)\b|쓰레기|종량제|\bbasura\b|垃圾|(?<!\p{L})rác(?!\p{L})/iu, WASTE_PAGES = ["bulky", "sorting", "pickup", "bags", "oldbags", "fees", "fees2", "fees3", "fees4"];
-const ANYANG_FACT = /031-\d{3,4}-\d{4}|1544-3002|1599-0903|15990903|anyang\.go\.kr|auc\.or\.kr|\d (?:won|wones)\b|\d원/;
+const ANYANG_FACT = /031-\d{3,4}-\d{4}|1544-3002|1599-0903|15990903|anyang\.go\.kr|auc\.or\.kr|\d (?:won|(?:de )?wones)\b|\d원/;
 
 const stillThese = (move, sign, lang) => [
   move && pick(lang, `Is ${SAY.day(move, lang)} still the day you move in?`, `이사하는 날은 그대로 ${SAY.day(move, lang)}인가요?`, `¿Sigue siendo el ${SAY.day(move, lang)} el día de la mudanza?`),

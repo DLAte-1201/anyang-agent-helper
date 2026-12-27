@@ -6,7 +6,7 @@ import { desk } from "../desk.js";
 import { taskText } from "../plain.js";
 import { into } from "../tongue-speak.js";
 import { TASKS_ES } from "../spanish.js";
-import { OWN_TEXTS, empty, setToday } from "./play.mjs";
+import { OWN_TEXTS, empty, play, setToday } from "./play.mjs";
 
 const lease = { en: `${MOVE.leaseReport.when}. ${MOVE.leaseReport.bring}`, ko: taskText({ id: "plan-lease-report" }, "", "ko").text, es: TASKS_ES.leaseReport }, citizen = { en: MOVE.citizen.bring, ko: taskText({ id: "plan-report" }, "citizen", "ko").text, es: TASKS_ES.citizen };
 test("the written lease goes in with the move; the report form only where none was written", () => {
@@ -26,4 +26,7 @@ test("a Korean registered as living or staying abroad goes to the center", () =>
 test("a television of 31 inches or more is taken singly, a smaller one among five", () => { for (const lang of ["en", "ko", "es"]) assert.match(TOPICS.movewaste[lang], /31[^]*30[^]*(?:five|5개|cinco)/); });
 test("Chinese and Vietnamese carry the same corrections", () => {
   for (const tongue of ["zh-Hans", "zh-Hant", "vi"]) { const text = into(MOVE.leaseReport.bring, tongue, undefined, OWN_TEXTS); assert.match(text, /书面合同|書面契約|bằng văn bản/); assert.match(text, /公共机构|公共機構|cơ quan công/); assert.match(into(MOVE.leaseReport.when, tongue, undefined, OWN_TEXTS), /계약일/); assert.match(into(MOVE.citizen.bring, tongue, undefined, OWN_TEXTS), /재외국민/); }
+});
+test("a sum of a million in Spanish still counts as one of Anyang", async () => {
+  setToday("2026-12-26"); empty(); const { content } = await play(["Soy extranjero registrado. ¿Qué multa hay si declaro tarde la mudanza?"]); assert.match(content, /1,000,000 de wones/); assert.match(content, /^\*\*(?:Para casas y cosas en Anyang|Solo para Anyang)/);
 });
