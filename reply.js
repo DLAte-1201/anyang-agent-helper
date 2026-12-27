@@ -3,7 +3,7 @@
 // If something is missing or can be read in two ways, the answer ends with one question and its buttons.
 import { FEES, ITEMS, PAID, PHONES, SOURCES, STATIONS } from "./data.js";
 import { bagPrices, cancelDue, desk, elsewhere, koreanTown, otherNamed, otherTown, strangePlace, townOf, waterTown } from "./desk.js";
-import { about, askFor, bagText, byStatus, checklist, dayAgain, feeText, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, shortScope, stillCounts, topicsText, waste } from "./plain.js";
+import { about, askFor, bagText, byStatus, checklist, dayAgain, feeText, noEntry, noFacts, pick, plainAnswer, refusalText, route, rules, scopeOf, shortScope, stillCounts, topicsText, waste, wasteNotice } from "./plain.js";
 import { missingFor, openNotes, readPlan } from "./site-actions.js";
 import { ITEMS_ES } from "./spanish.js";
 import { besideThings } from "./thing-gate.js";
@@ -181,6 +181,7 @@ const SPECIAL = [
   ["movewaste", "waste", (text) => (/이사[^.?!]{0,14}(?:쓰레기|폐기물)|(?:쓰레기|폐기물)[^.?!]{0,10}이사/u.test(text) && !/봉투|스티커|딱지|대형|폐기물 ?신고/.test(text)) || /\bmoving(?:[- ]out)? (?:rubbish|trash|garbage|waste|junk)\b|\b(?:rubbish|trash|garbage|waste|junk) from (?:my|the|our) move\b|\bbasura de (?:la|mi) mudanza\b/iu.test(text)],
 ];
 /** An office, a number, a price or a booking of Anyang. */
+const RUBBISH = /\b(?:trash|garbage|rubbish|household waste)\b|쓰레기|종량제|\bbasura\b|垃圾|(?<!\p{L})rác(?!\p{L})/iu, WASTE_PAGES = ["bulky", "sorting", "pickup", "bags", "oldbags", "fees", "fees2", "fees3", "fees4"];
 const ANYANG_FACT = /031-\d{3,4}-\d{4}|1544-3002|1599-0903|15990903|anyang\.go\.kr|auc\.or\.kr|\d (?:won|wones)\b|\d원/;
 
 /** A remark the page did not understand dropped the days given before. It asks whether they still hold, and one press puts them back. */
@@ -203,7 +204,9 @@ export function compose(given, facts, lang) {
   const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해가 몇 년인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
-  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed, years });
+  /** Beside an answer about waste, and beside a question for its days: the days without collection. */
+  const uncollected = () => { const notice = !words.city && !words.town.city && (RUBBISH.test(words.whole) || WASTE_PAGES.some((id) => parts.some((part) => part?.includes(SOURCES[id].url)))) && wasteNotice(desk.today(), lang); return notice ? `${notice.text}\n${notice.source.url}` : ""; };
+  const done = (fixed = false) => ({ text: scoped([...new Set([...parts, uncollected(), question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed, years });
 
   const writes = facts.filter(({ status, result }) => ["cancelled", "unknown"].includes(status) || result?.removed || ["declined", "kept"].includes(result?.field) || (result?.checklist && !result.rules));
   if (words.language === "other") return foreign(words, facts, writes);
@@ -431,6 +434,7 @@ function foreign(words, facts, writes) {
     const found = facts.filter(({ result }) => result?.matches).flatMap(({ result }) => (result.every ? result.matches : result.matches.slice(0, 1)));
     const items = found.filter((one, i) => found.findIndex((other) => other.id === one.id && other.fee?.lines[0].en === one.fee?.lines[0].en) === i).map((one) => ({ ...one, fee: one.fee && { ...one.fee, sure: false } }));
     parts.push(plainAnswer(writes, "en"), ...items.map((one) => waste(one, "en")));
+    const notice = items.length > 0 && wasteNotice(desk.today(), "en"); if (notice) parts.push(`${notice.text}\n${notice.source.url}`);
     if (!found.length && facts.some(({ result }) => result?.field === "item")) parts.push(noEntry("", "en"));
     if (facts.some(({ result }) => result?.rules || result?.field === "language" || result?.missing)) parts.push(rules(desk.getPlan(), "en", { home: null }), "To work out your own last day, use the form “Moving in?” on this page.");
     if (facts.some(({ result }) => result?.rides)) parts.push(...facts.filter(({ result }) => result?.rides).map(({ result }) => route(result, "en")));

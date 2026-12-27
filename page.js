@@ -6,7 +6,7 @@ import { calendarFile, dated } from "./calendar.js";
 import { PAGE } from "./page-text.js";
 import { ITEMS_ES } from "./spanish.js";
 import { clearLines, planLines } from "./site-actions.js";
-import { doubtLines, doubtMark, refusalText, rideText, scopeOf, taskText, wasteText } from "./plain.js";
+import { doubtLines, doubtMark, refusalText, rideText, scopeOf, taskText, wasteNotice, wasteText } from "./plain.js";
 import { chineseOf, dress, into, textOf } from "./tongue-speak.js";
 import { languageOf } from "./visitor.js";
 
@@ -132,6 +132,13 @@ function drawChecklist() {
 const shown = (tasks, status, ...more) => [el("ul", {}, ...tasks.map((task) => el("li", {}, el("b", {}, taskLines(task, status)?.text || task.text), ...taskBody(task, status)))), ...more.filter(Boolean).map((line) => el("p", { className: "fine" }, line))];
 let redrawDates = () => {}, redrawLease = () => {};
 
+/** The days without collection, above the waste box, until they are over. */
+function drawNotice() {
+  const notice = wasteNotice(desk.today(), lang), box = $("waste-notice"); box.hidden = !notice;
+  box.replaceChildren(...(notice ? [`${into(notice.text, tongue)} `, links([notice.source])] : []));
+}
+document.addEventListener("visibilitychange", drawNotice);
+
 /** Puts the whole page in one language. English is what index.html holds. */
 const english = new Map();
 function speak(next) {
@@ -145,7 +152,7 @@ function speak(next) {
   $("waste-item").placeholder = word("placeholder");
   $("task-text").placeholder = word("ownPlaceholder");
   $("move-error").textContent = "";
-  drawChecklist(); drawRide(); redrawDates(); redrawLease();
+  drawNotice(); drawChecklist(); drawRide(); redrawDates(); redrawLease();
   if (lastWaste) drawWaste(lastWaste[0]);
 }
 
