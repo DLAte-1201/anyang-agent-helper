@@ -1,6 +1,6 @@
 // Writes the site's facts as text, in English, Korean or Spanish. No model has a word in it.
 
-import { ITEMS, MOVE, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
+import { ITEMS, MOVE, NO_COLLECTION, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
 import { countedFrom, koreanTown } from "./desk.js";
 import { ITEMS_ES, TASKS_ES, WAYS_ES } from "./spanish.js";
 
@@ -68,6 +68,8 @@ export function wasteText(item, language) {
   return { name: item.en, way: item.way.en, steps: item.steps, extra: [feeText(item.fee, "en"), item.not, item.tip].filter(Boolean) };
 }
 
+/** The line about days without collection: { text, source }, or null when none are near. `today`: desk.today(). */
+export const wasteNotice = (today, lang) => { const day = new Date(today).toISOString().slice(0, 10), { from, until, source } = NO_COLLECTION; return day >= from && day <= until ? { text: NO_COLLECTION[codeOf(lang)], source: SOURCES[source] } : null; };
 export function waste(item, lang) {
   const { name, way, steps, extra } = wasteText(item, lang), thing = item.fee?.sure ? item.fee.lines[0][lang] : "";
   const head = lang === "ko" ? `**${thing || name}**의 배출 방법은 ${way}입니다.` : name === way ? `**${name}**` : `**${thing ? thing.replace(/^./, (letter) => letter.toUpperCase()) : name}**: ${stop(way)}`;

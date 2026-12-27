@@ -47,6 +47,7 @@ export const SOURCES = {
   oilypaper: { title: "Seoul City: paper with food or oil on it is not recycled", url: "https://mediahub.seoul.go.kr/archives/1286161" },
   gascompany: { title: "Samchully: requests for moves, 1544-3002", url: "https://sabo.samchully.co.kr/201808/life05.php" },
   stampwaiver: { title: "Decree to the Housing Lease Protection Act, Article 7: the stamp's fee can be waived", url: "https://www.law.go.kr/법령/주택임대차보호법시행령/제7조" },
+  newyear: { title: "Anyang City: household waste around the new year 2027", url: "https://www.anyang.go.kr/main/selectBbsNttView.do?bbsNo=62&key=259&nttNo=466167" },
   oldbags: { title: "Anyang City: city bags, sticker for new residents", url: "https://www.anyang.go.kr/main/contents.do?key=4993" },
 };
 
@@ -417,6 +418,12 @@ export const MOVE = {
     bring: "Bring the original lease, signed or sealed by you and the landlord, and 600 won, plus 100 won for every 4 sheets beyond the first 4. The fee can be waived for some people, such as those on basic livelihood support: ask the center. If the home is auctioned, the stamp puts your deposit ahead of later creditors, not of earlier ones. That starts the day after you have both moved in and reported the move, if you have the stamp by then. It does not promise the whole deposit back.",
     city: "전세금을 변제받기 위해서는 전입신고 시 확정일자를 받으셔야 합니다" },
 };
+
+/** Days on which the city collects no household waste, and the last day on which that is said. Another notice goes in here with its own days. */
+export const NO_COLLECTION = { from: "2026-12-27", until: "2027-01-03", source: "newyear",
+  en: "Do not put out household waste from Thursday, December 31, 2026, to Saturday, January 2, 2027. What is put out then is not collected. You can put it out again on Sunday, January 3, after sunset.",
+  ko: "2026년 12월 31일(목)부터 2027년 1월 2일(토)까지는 생활쓰레기를 내놓지 마세요. 이 기간에 내놓은 쓰레기는 수거하지 않습니다. 1월 3일(일) 해가 진 뒤부터 다시 내놓을 수 있습니다.",
+  es: "No saques la basura doméstica desde el jueves 31 de diciembre de 2026 hasta el sábado 2 de enero de 2027. Lo que se saque esos días no se recoge. Puedes volver a sacarla el domingo 3 de enero, después de la puesta de sol." };
 
 /**
  * Public holidays with their substitute days. Sundays are not listed. The decree as amended on 30 April 2026 counts
