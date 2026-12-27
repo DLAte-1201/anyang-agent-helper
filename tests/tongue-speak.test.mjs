@@ -1,5 +1,3 @@
-// The texts for Chinese and Vietnamese readers: put in by key, every day with its own number, and a pressed button means its English sentence.
-// Made-up texts stand for the translations here, so that these checks do not change with a word.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { TEXTS } from "../tongue-texts.js";
@@ -11,7 +9,7 @@ import { chatsOf } from "./zhvi.mjs";
 const MADE = Object.fromEntries(Object.entries(OWN_TEXTS).map(([key, [english]]) => { const slots = (english.match(/\{[^}]+\}/g) || []).map((slot) => `${slot.slice(1, -1).replace(/ /g, "_")}=${slot}`).join(" "); return [key, [english, `【${key} ${slots}】`, `〖${key} ${slots}〗`, `<${key} ${slots}>`]]; }));
 test("each text keeps its places: what the page fills in stands in every translation, once, and Korean names and numbers too", () => {
   const sorted = (text, test) => (text.match(test) || []).sort().join();
-  for (const [key, [english, ...others]] of Object.entries(OWN_TEXTS)) for (const text of others) if (text && key !== "K.newyear" /* its months are words in English; newyear.test.mjs reads its days */) for (const what of [/[가-힣]+(?:[·\s][가-힣]+)*/g, /\{[^}]+\}/g, /\d+(?:,\d{3})*(?:-\d+)*/g, /\b(?:www\.)?[a-z]+(?:\.[a-z]+)+\b/g]) if (!(["D.leaseReport.task", "J.read"].includes(key) && what.source.startsWith("\\d"))) assert.equal(sorted(text.replace(/\{[^}]+\}/g, (slot) => (what.source.startsWith("\\{") ? slot : "")), what), sorted(english.replace(/\{[^}]+\}/g, (slot) => (what.source.startsWith("\\{") ? slot : "")), what), key);
+  for (const [key, [english, ...others]] of Object.entries(OWN_TEXTS)) for (const text of others) if (text && key !== "K.newyear" ) for (const what of [/[가-힣]+(?:[·\s][가-힣]+)*/g, /\{[^}]+\}/g, /\d+(?:,\d{3})*(?:-\d+)*/g, /\b(?:www\.)?[a-z]+(?:\.[a-z]+)+\b/g]) if (!(["D.leaseReport.task", "J.read"].includes(key) && what.source.startsWith("\\d"))) assert.equal(sorted(text.replace(/\{[^}]+\}/g, (slot) => (what.source.startsWith("\\{") ? slot : "")), what), sorted(english.replace(/\{[^}]+\}/g, (slot) => (what.source.startsWith("\\{") ? slot : "")), what), key);
 });
 test("the last day and the day it was counted from never change places", () => {
   const line = "Report your new address. Do it by Mon, Jan 4, 2027, counted from your moving day, Sun, Dec 20, 2026.";

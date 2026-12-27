@@ -1,5 +1,3 @@
-// The twenty-fourth outside reading. In a chat with Chinese or Vietnamese in it a message with a question mark never settles whether the home is rented.
-// And the first words of a newcomer, typed in Vietnamese without marks as on a telephone, are answered in Vietnamese.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -22,7 +20,6 @@ test("nor does it change a list that is saved as not rented", async () => {
   for (const say of ASKED) { await pressed(["我是韩国人", "房子是我自己的", "我12月14日搬家", "帮我做清单", say, "帮我做清单"].slice(0, 4), { home: "owns", move: "2026-12-14" }); assert.equal(desk.move.renting, false); const one = await run("我是韩国人", "房子是我自己的", "我12月14日搬家", "帮我做清单", say, "帮我做清单"); assert.equal(desk.move.renting, false, say); assert.equal(one.question?.slot, "home", say); }
 });
 
-/** The sentences of the report, then 60 typed as on a telephone. */
 const REPORT = ["xin chao", "Xin chào", "chao ban", "minh moi den Anyang", "moi den Anyang", "tim nha tro", "dang ky tam tru", "bao doi dia chi the nao?", "em moi sang han", "lan dau den Anyang", "minh moi nhan chia khoa", "moi qua han", "cach bo ghe sofa o day?", "moi den day, di tau the nao?", "chao anh chi, em moi qua", "minh can bao voi ai?", "toi moi den Anyang"];
 const PHONE = ["chao ad", "xin chao moi nguoi", "chao admin cho em hoi", "alo cho hoi voi", "ad oi cho em hoi", "mn oi cho minh hoi", "cho e hoi chut", "minh hoi ti dc ko", "em moi qua han quoc", "em moi sang dc 2 ngay", "moi sang han can lam gi", "e vua qua han", "minh vua den anyang hom qua", "moi chuyen den anyang", "vua chuyen nha xong", "toi moi chuyen toi day", "minh sap chuyen nha", "em tim phong tro", "tim phong o anyang", "minh dang tim nha", "can thue phong", "thue nha can giay to gi", "thue phong xong lam gi", "ky hop dong xong lam gi", "hop dong thue nha bao o dau",
   "dang ky dia chi o dau", "dang ky dia chi moi", "dk tam tru o dau", "doi dia chi o dau", "doi dia chi the ntn", "khai bao dia chi", "khai bao chuyen nha the nao", "bao chuyen nha o dau z", "di dau de bao dia chi", "lam the arc o dau", "the nguoi nuoc ngoai lam o dau", "khi nao phai khai bao", "bao nhieu ngay phai khai bao", "phai lam gi khi moi den", "lam sao de dang ky", "em can lam gi truoc", "cho minh hoi cach vut rac", "vut rac o dau", "bo ghe cu o dau", "rac do an bo dau", "mua tui rac o dau", "di tau den seoul the nao", "minh ko biet tieng han", "co ai noi tieng viet ko", "noi tieng viet dc ko", "giup minh voi", "giup em voi a", "em la du hoc sinh moi qua", "minh la nguoi viet", "vo chong em moi den", "nha minh moi chuyen den anyang", "toi muon hoi ve nha", "toi can giup do", "minh nhan nha hom nay", "em nhan phong roi"];

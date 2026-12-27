@@ -23,7 +23,6 @@ export function question(item) {
 
 /** Shows the dialog and resolves to true only when the visitor presses the yes button. */
 function ask(content) {
-  // The window speaks as the visitor does.
   const own = (text) => into(text || "", visitor.tongue);
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
@@ -94,7 +93,6 @@ function showQuestion(box) {
   last.after(row);
 }
 
-/** On the page in Chinese or Vietnamese one example in that language stands in place of the others, made of sentences the page knows. */
 const ownStarter = (tongue) => (isTongue(tongue) ? ["B.status.2", "B.home.1", "J.make"].map((key) => textOf(key, tongue)).map((one) => (/[.。]$/.test(one) ? one : one + (tongue === "vi" ? "." : "。"))).join(tongue === "vi" ? " " : "") : "");
 function addStarters(queries) {
   const box = document.querySelector("#starters"), choose = () => { const own = ownStarter(document.documentElement.lang), used = box.hidden && box.childElementCount > 0; box.replaceChildren(); fill(own ? [own] : queries); box.hidden = used; };
@@ -139,7 +137,6 @@ async function start() {
     const fallback = engine.onActionConfirm;
     engine.onActionConfirm = (items) => review(items, fallback);
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
-    // The first words follow the page's language until the visitor has written.
     const greet = () => { if (first && !document.querySelector("#ns-msgs .ns-msg.user")) first.textContent = textOf("K.greeting", document.documentElement.lang) === textOf("K.greeting", "") ? GREETING : textOf("K.greeting", document.documentElement.lang); say = READY; tell(); };
     new MutationObserver(greet).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     greet();
@@ -147,7 +144,6 @@ async function start() {
     addStarters(manifest.networks[0].sample_queries);
     hideStartersAfterFirstMessage();
   } catch (error) {
-    // From here on the line follows the page's language with these words.
     say = OFFLINE; tell();
     console.error("Agent runtime did not start", error);
   }

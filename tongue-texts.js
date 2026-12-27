@@ -1,5 +1,3 @@
-// Every sentence of the page that a Chinese or Vietnamese reader meets: [English, simplified, traditional, Vietnamese]. An empty place is
-// shown in English. Words in {braces} are filled in by tongue-speak.js.
 export const TEXTS = {
   "A.ask": ["Please tell me {what}.", "请告诉我{what}。", "請告訴我{what}。", "Vui lòng cho tôi biết {what}."],
   "A.ask.and": [", and ", "，以及", "，以及", ", và "],

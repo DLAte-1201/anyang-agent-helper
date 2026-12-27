@@ -1,5 +1,3 @@
-// The twenty-second outside reading: his chats in Chinese, Vietnamese and mixed with another language, and what the buttons do. The sentences of doubt
-// put together by a script are in denied.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { desk } from "../desk.js";

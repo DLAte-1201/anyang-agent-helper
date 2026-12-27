@@ -20,7 +20,6 @@ function el(tag, props = {}, ...children) {
 const ko = (text, className = "") => el("span", { lang: "ko", className }, text);
 
 
-// `tongue`: Chinese or Vietnamese. Then `lang` is "en", and the English that was drawn is put into that language.
 let lang = "en", tongue = "";
 const word = (key, n, own = lang) => into(PAGE[own][key] || PAGE.en[key], own === "en" ? tongue : "").replace("{n}", n);
 /** The official pages. Their titles are ours and in English, so elsewhere the address says whose page it is. */
@@ -132,7 +131,6 @@ function drawChecklist() {
 const shown = (tasks, status, ...more) => [el("ul", {}, ...tasks.map((task) => el("li", {}, el("b", {}, taskLines(task, status)?.text || task.text), ...taskBody(task, status)))), ...more.filter(Boolean).map((line) => el("p", { className: "fine" }, line))];
 let redrawDates = () => {}, redrawLease = () => {};
 
-/** The days without collection, above the waste box, until they are over. */
 function drawNotice() {
   const notice = wasteNotice(desk.today(), lang), box = $("waste-notice"); box.hidden = !notice;
   box.replaceChildren(...(notice ? [`${into(notice.text, tongue)} `, links([notice.source])] : []));

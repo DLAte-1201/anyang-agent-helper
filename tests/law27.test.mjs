@@ -1,4 +1,3 @@
-// Five answers put right on December 27, 2026, each read at its official page that day.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MOVE, TOPICS } from "../data.js";

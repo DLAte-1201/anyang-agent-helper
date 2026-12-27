@@ -1,4 +1,3 @@
-// 契約 is the word of Taiwan and Hong Kong for a contract, and the page's own there. A clear signing with it counts, and nothing else about it does.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { desk } from "../desk.js";

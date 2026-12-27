@@ -3,7 +3,6 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 "IBM Plex Sans KR", system-ui, sans-serif; }
-/* Chinese letters come from one font of their own kind. The Korean font lacks many of them, and then single letters stood out. */
 :root:lang(zh-Hans) { --han: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif; }
 :root:lang(zh-Hant) { --han: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif; }
 :root:lang(zh) body, :root:lang(zh) #agent-app { font-family: var(--han); --ns-font: var(--han); }

@@ -1,5 +1,3 @@
-// The twentieth outside reading. The rule for the lunar calendar is turned round: in Chinese and Vietnamese every word that can mean it leads
-// to the question, unless it clearly belongs to another thing. The sentences put together by a script are in lunar.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { desk } from "../desk.js";
@@ -11,7 +9,6 @@ test("a lunar word beside a birthday or another day: the page keeps nothing by i
     ["vi", "Tôi chuyển nhà ngày 18 tháng 12", "Sinh nhật tôi là 5/12 âm lịch"], ["vi", "Tôi chuyển nhà ngày 18 tháng 12, sinh nhật tôi là ngày 5 tháng 12 âm lịch"], ["vi", "toi chuyen nha 18/12", "sinh nhat toi tinh theo am lich"], ["vi", "Tôi chuyển nhà ngày 18 tháng 12", "ngày giỗ bà là 3/12 âm"], ["vi", "Tôi chuyển nhà ngày 18 tháng 12", "Chúng ta cảm ơn"]]) {
     const t = T[lang], open = await run(...t.who, ...turns, t.plan), one = await pressed([...t.who, ...turns, t.plan], { move: "2026-12-18", sign: "" }); assert.equal(open.saved[0], /Chúng ta/.test(turns.join()) ? "2026-12-18" : "", turns.join(" >> ")); assert.equal(one.saved[0], "2026-12-18", turns.join(" >> "));
   }
-  // Not clear whose day it is: asked.
   for (const [lang, ...turns] of [["zh", "12月18号搬家，那天是我生日，农历的"], ["zh", "我生日那天搬家，农历12月5号"], ["zh", "12月18号搬家", "跟我生日一样，是农历"], ["vi", "Tôi chuyển nhà ngày 18 tháng 12, đúng sinh nhật tôi, âm lịch"], ["vi", "Sinh nhật tôi chuyển nhà 18/12 âm lịch"]]) { const t = T[lang], one = await run(...t.who, ...turns, t.plan); assert.equal(one.saved[0] + one.move, "", turns.join(" >> ")); }
 });
 test("a contract that is no lease, told first: no lease report and no question for a day of signing, but what any other matter gets", async () => {

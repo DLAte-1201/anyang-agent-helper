@@ -1,5 +1,3 @@
-// The twenty-sixth outside reading. A name at the start of a sentence says nothing of the language. And in a chat with Chinese or Vietnamese a home that
-// is owned is asked about, however plainly somebody seems to say it in another language: the words can be a son's.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -14,7 +12,7 @@ test("a name that begins an English or Spanish sentence switches nothing and off
 test("a capital at the start of a Vietnamese sentence takes nothing away", () => {
   const all = ["Toi moi den Anyang", "Toi can thue nha", "Toi co the ARC", "Xin chao", "Theo luat thi phai lam gi", "Viet Nam gui tien ve the nao", "Gio nao mo cua", "Xe buyt o dau", "Em moi qua han", "Minh o tro gan ga", "Cho em hoi chut", "Dang ky tam tru o dau", "Mua the xe buyt o dau", "May gio mo cua vay", "Nha moi cua em o anyang", "Tim nha tro", "Co can hen truoc ko", "Di xe buyt the nao", "Can mang theo gi?", "Do rac luc may gio", "Toi khong biet tieng han", "Bao nhieu ngay phai khai bao"];
   assert.deepEqual(all.filter((text) => tongueOf(text) !== "vi"), []);
-  const first = readFileSync(new URL("first25-openings.txt", import.meta.url), "utf8").trim().split(/\r?\n/).filter((line) => !line.startsWith("#")).map((text) => text[0].toUpperCase() + text.slice(1)); // "Làm ơn" loses its first word, since "on" is English as well.
+  const first = readFileSync(new URL("first25-openings.txt", import.meta.url), "utf8").trim().split(/\r?\n/).filter((line) => !line.startsWith("#")).map((text) => text[0].toUpperCase() + text.slice(1));
   assert.deepEqual(first.filter((text) => tongueOf(text) !== "vi"), ["Lam on cho hoi chut"]);
 });
 test("the words of a son settle nothing: the home is asked, before the list and after it", async () => {

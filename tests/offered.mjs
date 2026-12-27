@@ -44,7 +44,6 @@ export function offeredDays(nth, of) {
       if (question.years) { years++; const [now, before] = question.years; assert.deepEqual([question.options.map((option) => isoOf(option).date), Number(now.slice(0, 4)) - 1, now.slice(4)], [[now, before], Number(before.slice(0, 4)), before.slice(4)], turns.join(" || ")); continue; }
       for (const option of question.options) {
         const event = EVENT.get(turns.join(" || ")), { date, lang } = isoOf(option); offered++;
-        // In Chinese and Vietnamese a correction is not worked out: both days that were told stand on buttons, and no other.
         if (!event && hasTongue(turns)) { const [, month, day] = date.split("-").map(Number), typed = turns.join(" ").match(/\d+/g)?.map(Number) || []; assert.ok(typed.includes(month) && typed.includes(day), `${turns.join(" || ")} offers ${option}`); continue; }
         assert.equal(date, event, `${turns.join(" || ")} offers ${option}`);
         for (const who of [0, 1, 2]) {

@@ -7,7 +7,6 @@ import { ACTIONS } from "../site-actions.js";
 import { TEXTS } from "../tongue-texts.js";
 import { visitor } from "../visitor.js";
 
-// The days are checked in the English that the page composes. That the texts for other readers keep them is checked in tongue-speak.test.mjs.
 export const OWN_TEXTS = structuredClone(TEXTS);
 for (const text of Object.values(TEXTS)) text.fill("", 1);
 

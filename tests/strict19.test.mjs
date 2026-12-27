@@ -1,5 +1,3 @@
-// The nineteenth outside reading: 229 chats in Chinese, Vietnamese, English, Korean and Spanish with the days the reader froze before playing
-// them, and neighbours of each fault found: lunar days, English beside "the ARC", lists that were given before, papers that are no lease.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -19,7 +17,7 @@ test("his 229 chats: no day is read or saved that he did not write down", async 
   assert.deepEqual(bad, []);
 });
 test("English, Korean and Spanish chats of his get their list", async () => {
-  for (const [id, move, , , , turns] of CHATS) if (/^[EKP]/.test(id)) assert.equal((await run(...turns)).saved[0], /* neither did the page before */ /^E18[79]$/.test(id) ? "" : move, id);
+  for (const [id, move, , , , turns] of CHATS) if (/^[EKP]/.test(id)) assert.equal((await run(...turns)).saved[0],  /^E18[79]$/.test(id) ? "" : move, id);
 });
 
 test("an English, Korean or Spanish sentence is never taken for another language", () => {
@@ -61,7 +59,6 @@ test("signing for a parcel, moving money, cleaning, a school or an internet line
 
 test("Vietnamese writes the day before the month", async () => {
   for (const [text, day] of [["toi chuyen nha ngay 05/12", "2026-12-05"], ["Tôi chuyển nhà 5/12", "2026-12-05"], ["toi chuyen nha 5-12", "2026-12-05"], ["chuyển nhà 05.12.2026", "2026-12-05"], ["chuyển nhà 05/12/2026", "2026-12-05"], ["chuyển nhà 1/12", "2026-12-01"], ["chuyển nhà 10/01", "2027-01-10"], ["chuyển nhà 20/12", "2026-12-20"], ["chuyển nhà 2026-12-05", "2026-12-05"],
-    // No such month, a year cut short, or a day months away whose other reading lies close: asked.
     ["Tôi chuyển nhà 12/20", ""], ["toi chuyen nha vao 11/30/2026", ""], ["chuyển nhà 20/12/26", ""], ["chuyển nhà 12/4", ""], ["chuyển nhà 12/05/2026", ""], ["chuyển nhà 32/12", ""]]) assert.equal((await run("tôi là người Hàn Quốc", text)).move, day, text);
   for (const text of ["05/12", "5.12", "5-12", "ngay 05/12", "05/12/2026"]) assert.equal((await run("Tôi là người Hàn Quốc", "Hạn khai báo chuyển nhà là khi nào?", text)).move, "2026-12-05", text);
 });

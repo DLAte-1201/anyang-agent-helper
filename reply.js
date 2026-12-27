@@ -204,7 +204,6 @@ export function compose(given, facts, lang) {
   const askYear = () => ask("signed", pick(lang, "In which year did you sign the lease?", "계약서에 서명한 해가 몇 년인가요?", "¿En qué año firmaste el contrato?"), words.askSigned.map((day) => SAY.signed(day, lang)), words.askSigned);
   /** What holds in Anyang says so in its first line. A referral to another town needs no such line, unless something of Anyang stands beside it. */
   const scoped = (text) => (ANYANG_FACT.test(text) ? `${words.scoped ? shortScope(lang) : scopeOf(lang)}\n\n${text}` : text);
-  /** Beside an answer about waste, and beside a question for its days: the days without collection. */
   const uncollected = () => { const notice = !words.city && !words.town.city && (RUBBISH.test(words.whole) || WASTE_PAGES.some((id) => parts.some((part) => part?.includes(SOURCES[id].url)))) && wasteNotice(desk.today(), lang); return notice ? `${notice.text}\n${notice.source.url}` : ""; };
   const done = (fixed = false) => ({ text: scoped([...new Set([...parts, uncollected(), question?.text].filter(Boolean))].join("\n\n")), question: question && { slot: question.slot, options: question.options, ...(question.years ? { years: question.years } : null) }, fixed, years });
 

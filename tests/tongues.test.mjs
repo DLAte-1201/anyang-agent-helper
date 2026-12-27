@@ -1,5 +1,3 @@
-// Chinese and Vietnamese: what must never become a day, a status or a home, and what must. The chats of zh-chats.txt and vi-chats.txt
-// are played whole: none of them may end with a day that was not meant.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { desk } from "../desk.js";
@@ -9,7 +7,6 @@ import { chatsOf, mark } from "./zhvi.mjs";
 import { setToday } from "./play.mjs";
 
 const readOf = (...turns) => { setToday("2026-12-26"); visitor.replies = null; visitor.vetoed = 0; visitor.dayAnswers.clear(); visitor.messages = heard(turns, desk.today()); const words = said(desk.today()); visitor.messages = null; return { move: words.dates[0] || "", sign: words.signed || "", status: words.status || "", home: words.home || "" }; };
-/** What is left open on purpose: not one of these names a day of the visitor's own move or signing for certain. */
 const NO_DAY = [
   "我12月20号前搬家", "我12月20号之前要搬家", "我12月20号以后搬家", "合同到12月20号", "合同12月20号到期", "合同12月20号结束", "合同从12月4号开始", "合同12月4号", "我朋友12月20号搬家", "我老婆12月20号搬家了", "房东12月4号签的合同", "签证12月20号到期",
   "手机合同12月4号签的", "我没有12月20号搬家", "农历12月20号搬家", "腊月二十搬家", "大概12月20号搬家", "上周搬家", "12月19号或20号搬家", "12月19、20号搬家", "上个月31号搬的家", "12月20号可能搬家", "我想12月20号之内搬家", "他12月20号搬家了", "是不是12月20号搬家", "12月20号搬家公司来",

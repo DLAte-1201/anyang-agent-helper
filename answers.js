@@ -24,17 +24,14 @@ export function turnOf(messages) {
   return messages.slice(Math.max(from, 1));
 }
 
-/** The saved list is marked for as long as something that it was made from is in doubt, and after an answer that differs from it. */
 function markOpen({ open, unsigned, pressed, home }) {
   if (!desk.move) return;
   const lease = desk.move.signed ? "sign" : "move";
   if (open.move) desk.doubt("move", true); if (open.sign || (unsigned && desk.move.signed)) desk.doubt("sign", true);
   if (open.home) desk.doubt(lease, true); else if (pressed === "home" && !open[lease]) desk.doubt(lease, (home === "rents") !== !!desk.move.renting);
 }
-/** The first open question, the home before the days: { text, question }. */
 function askOpen(open, lang) {
   const role = ["home", "move", "sign"].find((one) => open[one]), slot = { home: "home", move: "moveDay", sign: "signed" }[role], { days, lunar } = open[role];
-  // No lunar day stands on a button, and the common calendar is asked for by name. Where both days are in doubt, one may be the other.
   const offer = lunar || role === "home" ? [] : [...new Set([...days, ...(open.move && open.sign && !open.move.lunar && !open.sign.lunar ? [...open.move.days, ...open.sign.days] : [])])];
   const options = role === "home" ? SAY.home[lang] : [...offer.map((day) => SAY[slot](day, lang)), ...(role === "sign" ? [NOT_SIGNED[lang]] : [])];
   const marked = desk.move ? doubtLines({ checklist: desk.current(), move: desk.move }, lang) : [];
@@ -79,7 +76,6 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
     const begins = messages.every((message) => message.role === "user");
     if (begins) turn = { facts: [], usedUp: "" };
     const typed = call.messages.filter((message) => message.role === "user" && !/^Browser action receipts/.test(message.content)).map((message) => String(message.content));
-    // A chat with Chinese or Vietnamese in it is read by tongues.js first. Any other goes to the readers as it was typed.
     const mixed = hasTongue(typed); const answered = visitor.question?.slot || visitor.sent; if (mixed && begins && typed.length > 1 && answered) visitor.dayAsked.set(typed.length - 1, answered);
     const heardAs = mixed ? fold(typed, today()) : null; visitor.messages = heardAs ? heardAs.messages : typed; visitor.tongue = answerTongue(typed);
     if (heardAs && (heardAs.open.sign || heardAs.unsigned || heardAs.pressed === "sign")) visitor.yearAnswers.clear();
@@ -108,11 +104,9 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       const tongue = lang === "en" ? visitor.tongue : "";
       visitor.question = answer.question && { ...answer.question, lang, tongue }; if (answer.years) { visitor.years = answer.years; visitor.yearsLang = lang; }
       if (answer.text.startsWith(scopeOf(lang))) (visitor.scoped ??= new Set()).add(lang);
-      // Two languages in the first message, about even: the other one is offered in one line, in the page's own words.
       const even = typed.length === 1 && isEven(typed[0]), other = !even ? "" : tongue ? /^.*?\./.exec(TEXTS["J.lead"][0])[0] : /[^.]*tiếng Việt[^.]*\./.exec(TEXTS["K.greeting"][3])?.[0].trim();
       return done([answer.empty && turn.usedUp ? "" : into(answer.text, tongue), other, turn.usedUp].filter(Boolean).join("\n\n"), reply);
     };
-    // Something the visitor said is in doubt: the page asks for it with buttons before anything else, and no agent is called.
     if (heardAs && !heardAs.raw && Object.keys(heardAs.open).length) { const answer = askOpen(heardAs.open, lang); visitor.question = { ...answer.question, lang, tongue: lang === "en" ? visitor.tongue : "" }; return done(into(answer.text, visitor.question.tongue)); }
     // A question that only fixed words answer needs no agent.
     if (!facts().length && compose(words, [], lang).fixed) return finish();

@@ -1,5 +1,3 @@
-// The twenty-third outside reading. The language is decided by the sentence and not by a letter: a name, a dish, an address or a single word in an
-// English, Korean or Spanish chat leaves that chat on the code of the live page. And a question mark makes a question of the clause before it, whatever follows.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasTongue, tongueOf } from "../tongues.js";
@@ -12,7 +10,6 @@ const TALK = { en: ["I am a Korean citizen.", "I rent.", "I signed the lease on 
 test("46 names, dishes, addresses and single words in English, Korean and Spanish chats switch nothing, wherever they stand", () => {
   assert.equal(EN.length + KO.length + ES.length, 46);
   for (const [lang, says] of [["en", EN], ["ko", KO], ["es", ES]]) for (const say of says) for (let at = 1; at <= TALK[lang].length; at++) assert.equal(hasTongue([...TALK[lang].slice(0, at), say, ...TALK[lang].slice(at)]), false, say);
-  // A sentence with its own words around the name does so as the first one too.
   for (const say of [...EN.slice(0, 12), "제 이름은 Thắng이에요", ...ES.slice(0, 9)]) assert.equal(tongueOf(say), "", say);
 });
 const FIRST = { zh: ["安養市 萬安區", "租房", "我是韩国人", "我租房", "12月17号搬家", "做清单", "我有登录证", "什么时候申报", "搬家后怎么办", "請問遷入申報到幾號", "我是登錄外國人", "12月2号签的租房合同", "合同还没签", "我要搬到安养", "沙发怎么扔", "我12月20日搬家了", "帮我列清单", "你好，我刚搬来", "我有ARC卡，12月20号搬家", "昨天搬家了"],

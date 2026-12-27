@@ -1,5 +1,3 @@
-// The twenty-fifth outside reading: the language of the first answer. Names are no evidence, a function word of English or Spanish outweighs, and
-// two Vietnamese words without marks that are no names decide. About even: the page's language answers and the other is offered in one line.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";

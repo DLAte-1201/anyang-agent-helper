@@ -1,4 +1,3 @@
-// The city collects no household waste from December 31, 2026 to January 2, 2027 (notice 466167). The line leaves by itself on January 4.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { desk } from "../desk.js";
