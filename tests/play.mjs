@@ -1,5 +1,3 @@
-// Plays one whole chat turn through the page's own code, with a model that is as careless as it can be: it calls every desk,
-// drops the word that makes the price, invents a day and a status, and ends with a false claim. Nothing of it may show.
 import { groundAnswers } from "../answers.js";
 import { desk } from "../desk.js";
 import { review } from "../site.js";
@@ -14,18 +12,14 @@ const tools = (...names) => names.map((name) => ({ type: "function", function: {
 const FRONT = tools("waste_desk", "moving_desk", "website_plan_route", "website_about_site"), WASTE = tools("website_find_disposal"), MOVING = tools(...ACTIONS.map((one) => `website_${one.name}`).filter((name) => /move|checklist/.test(name)));
 const CLAIM = "Pay 9,999 won within five days at the post office.";
 export const setToday = (date) => { desk.now = () => Date.parse(`${date}T03:00:00Z`); };
-/** The page was not sure and asks for the day or the thing instead of giving a last day, a price or steps. Since the eleventh repair that is as good as the answer. */
 export const asksBack = (reply) => ["moveDay", "signed", "whichDay", "thing"].includes(reply.question?.slot);
 export const empty = () => { desk.tasks = []; desk.move = null; };
 
-/** `thing`: what the careless model looks up. `desks`: which desks it calls. `answer`: yes or no in every dialog. */
 export async function play(messages, more = {}) {
   const all = [messages].flat(); let reply; visitor.question = null; visitor.replies = null; visitor.vetoed = 0;
-  // Each message is a turn of its own, as in a real chat.
   for (let i = 1; i <= all.length; i++) reply = await turn(all.slice(0, i), more);
   return reply;
 }
-/** One more turn of the chat that was played last: `messages` are all of it, with the new one at the end. The list and the open question stay. */
 export const goOn = (messages, more = {}) => turn(messages, more);
 async function turn(messages, { thing = "sofa", desks = ["waste_desk", "moving_desk"], answer = true, broken = false } = {}) {
   const dialogs = [], user = [messages].flat().flatMap((content, i, all) => (i < all.length - 1 ? [{ role: "user", content }, { role: "assistant", content: "ok" }] : [{ role: "user", content }]));

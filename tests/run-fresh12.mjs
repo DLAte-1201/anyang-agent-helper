@@ -1,4 +1,3 @@
-// node tests/run-fresh12.mjs [file]: plays each line ("kind, facts, message || next message") and prints mark, message and answer.
 import { readFileSync } from "node:fs";
 import { grade } from "./grade.mjs";
 import { empty, play, setToday } from "./play.mjs";

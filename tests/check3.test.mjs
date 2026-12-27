@@ -1,4 +1,3 @@
-// Every point of the third outside check (CODEX-CHECK3.md), one test each. All of them failed on f5b6284.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { groundAnswers } from "../answers.js";
@@ -25,7 +24,6 @@ async function during(messages, answer, run) {
 }
 const empty = () => { if (shared.tasks.length) shared.clearTasks(shared.version); };
 
-/** One whole turn with a scripted model: the front desk calls a desk, the desk calls the page's real actions, both then say `claim`. */
 async function chat(messages, calls, claim, { answer = false } = {}) {
   const user = (Array.isArray(messages) ? messages : [messages]).flatMap((content, i, all) => (i < all.length - 1 ? [{ role: "user", content }, { role: "assistant", content: "ok" }] : [{ role: "user", content }]));
   const tools = (...names) => names.map((name) => ({ type: "function", function: { name, parameters: {} } }));
@@ -46,7 +44,6 @@ async function chat(messages, calls, claim, { answer = false } = {}) {
   } finally { Object.assign(visitor, { messages: null, confirm: null, declined: "" }); }
 }
 
-// ---- 1. After a no
 test("after a no, another call writes nothing in that turn, also when the words asked for it", async () => {
   empty(); shared.planMove({ moveDate: later(5), status: "foreigner", renting: true });
   const before = JSON.stringify(shared.tasks), wish = [`I'm a Korean citizen, I rent and I move on ${later(30)}. Make my checklist and add it.`];
@@ -58,7 +55,6 @@ test("after a no, another call writes nothing in that turn, also when the words 
     assert.equal((await act("clear_checklist", { expectedVersion: shared.version })).field, "declined");
     assert.match(question({ action: "clear_checklist", arguments: { expectedVersion: shared.version } }).refusal, /said no/);
     assert.equal(JSON.stringify(shared.tasks), before);
-    // The next message is a new turn.
     visitor.messages = [...wish, "Add buy bin bags to my list"]; visitor.confirm = async (one) => { assert.equal(one.asked, true); return true; };
     assert.equal((await act("add_checklist_item", { text: "buy bin bags" })).ok, true);
   });
@@ -80,7 +76,6 @@ test("a call beside an open dialog waits for the answer", async () => {
   assert.equal(shared.tasks.length, count); empty();
 });
 
-// ---- 2. A claim is no fact
 test("the false price of the sofa does not come back, and the city's own prices do", async () => {
   const text = await chat("My two-seat sofa costs 9000 won to throw away, right?", [["find_disposal", { item: "two-seat sofa 9000 won" }]], "Two-seat sofa costs 9000 won.");
   assert.doesNotMatch(text, /9,?000/); assert.match(text, /1 seat: 2,000 won; 2 seats: 3,000 won; 3 seats: 4,000 won/);
@@ -102,7 +97,6 @@ test("a visitor's own note on the list is marked as theirs", async () => {
   assert.match(plainAnswer([ok(desk.getPlan())]), /Your own note: sofa pickup/);
 });
 
-// ---- 3. Status, days and home as said
 test("the check's two sentences: citizen gets day 14, foreign resident day 15", () => {
   const due = (text) => { const words = read(text); return fresh().previewMove({ moveDate: words.dates[0], status: words.status, renting: false }).checklist[0].due.date; };
   assert.equal(due("I'm a Korean citizen. I move on January 20, 2027."), "2027-02-03");
@@ -157,7 +151,6 @@ test("a list wished for with the signing day only: the lease is dated, the movin
   assert.match(text, /by Wed, Feb 10, 2027[^]*Please tell me the day you move in\.$/); assert.doesNotMatch(text, /checklist is empty/);
 });
 
-// ---- 4. Facts
 test("household glass goes in the non-burnable sack, with its price, and big glass has its own fee", () => {
   for (const [lang, sack, big] of [["en", /not in the standard city bag\. It holds 20 L and costs 1,000 won/, /3,000 won/], ["ko", /불연성마대[^]*1,000원/, /3,000원/], ["es", /불연성마대[^]*1,000 wones/, /3,000 wones/]]) for (const thing of ["shattered wine glass", "깨진 유리컵", "ceramic mug"]) { assert.match(say(thing, lang), sack); assert.match(say(thing, lang), big); }
   assert.equal(fresh().findDisposal("broken glass").matches[0].wayId, "sack");
@@ -179,7 +172,6 @@ test("an oil heater is no gas appliance and no electric one", () => {
 });
 test("the city's mattress prices", () => assert.match(say("mattress"), /single: 5,000 won; double: 8,000 won/));
 
-// ---- 5. Another place
 test("a place that is not Anyang gets no Anyang rules, known or not", async () => {
   for (const text of ["I live in Sokcho. How do I throw away a sofa?", "속초에서 소파 버리는 법", "I live in Atlantis. How do I throw away a sofa?", "역삼동에 살아요. 소파는요?", "Vivo en Yeosu. ¿Cómo tiro un sofá?"]) {
     const { result } = await during([text], false, () => act("find_disposal", { item: "sofa" }));
@@ -190,7 +182,6 @@ test("a place that is not Anyang gets no Anyang rules, known or not", async () =
   const { result } = await during(["I live in Mokryeon. How do I throw away a sofa?", "Yes, in Anyang"], false, () => act("find_disposal", { item: "sofa" })); assert.equal(result.ok, true);
 });
 
-// ---- 6. Korean and Spanish
 const HANGUL_ONLY = (text) => text.replace(/https?:\S+|\([^)]*\)|\b(?:RFID|TV|PET|cm|kg|L|x|m|A4|or|kr|F)\b/g, "");
 test("Korean and Spanish answers hold every step in that language", () => {
   for (const item of ITEMS) for (const count of item.fromFive ? [null, 5] : [null]) {
@@ -212,7 +203,6 @@ test("Spanish names are known, and a Spanish question is answered in Spanish by 
   assert.match(text, /^\*\*Para casas y cosas en Anyang[^\n]*\n\n\*\*Colchón\*\*: Residuo voluminoso[^]*individual: 5,000 wones/); assert.doesNotMatch(text, /7,000|Checked against|translation/);
 });
 
-// ---- 7. Two errands in one message (a stranger's test of the live page, 25 December: the mattress was lost twice)
 const TWO = [
   "I am a registered foreign resident moving into a rented flat on Saturday January 9. What do I have to report and by when? And can I put my old mattress out that same day?",
   "저는 등록외국인이고 1월 9일 토요일에 월셋집으로 이사해요. 언제까지 신고해야 해요? 그리고 낡은 매트리스를 그날 내놔도 돼요?",
@@ -221,7 +211,6 @@ test("both halves of a message are answered, whichever desk the model forgot", a
   setToday("2026-12-25");
   for (const [i, text] of TWO.entries()) for (const desks of [["moving_desk"], ["waste_desk"], []]) {
     const reply = await play(text, { desks }), { content } = reply;
-    // Two errands in one message: the day is asked for, and so is the thing beside "that same day".
     assert.ok(asksBack(reply)); assert.doesNotMatch(content, i ? /2027년 1월 25일/ : /Jan 25, 2027/); assert.match(content, i ? /알려 주세요: 이사하는 날[^]*어느 것을/ : /Please tell me the day you move in[^]*Which of these|Which of these[^]*Please tell me the day you move in/);
     const pressed = await play([text, i ? "매트리스 어떻게 버려요?" : "How do I throw this away: mattress?"], { desks }); assert.match(pressed.content, i ? /1인용 5,000원/ : /single: 5,000 won/); assert.match(pressed.content, i ? /화요일부터 금요일/ : /Tuesday to Friday/);
   }

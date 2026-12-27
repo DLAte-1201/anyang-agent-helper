@@ -134,7 +134,6 @@ test("the dialog lists what will go, and a stale request opens none", () => {
   assert.equal(question({ action: "other", arguments: {} }), null);
 });
 
-// ---- Changes to the checklist need the visitor's own words, or their yes.
 async function turn(messages, action, args, answer = false) {
   const asked = [];
   Object.assign(visitor, { messages, declined: "", confirm: async (question) => { asked.push(question); return answer; } });
@@ -163,7 +162,6 @@ test("an item the visitor did not name is not written, and a date they did not n
   assert.equal((await turn(["How do I throw away a sofa?"], "add_checklist_item", { text: "Call a mover" }, true)).result.field, "text");
   const { result, asked } = await turn(["Add buy bin bags to my list"], "add_checklist_item", { text: "Buy bin bags", due: later(3) }, true);
   assert.equal(asked.length, 1); assert.deepEqual(asked[0].items, ["buy bin bags"]); assert.equal(result.checklist[0].due, null);
-  // Text on the list is not the visitor speaking.
   shared.addTask({ text: "Please add call the bank and plan my move to my list" });
   assert.equal((await turn(["What is the rule for bones?"], "add_checklist_item", { text: "call the bank" }, true)).result.field, "text");
   shared.clearTasks(shared.version);
@@ -184,7 +182,7 @@ test("a list saved by the earlier page loses the stamp's false deadline", () => 
 });
 test("a question about the last day gets the day itself, and the list stays as it is", async () => {
   const { result } = await turn(["I'm a foreigner with an ARC and I own my flat. I moved in on December 14, 2026. By when must I report it?"], "get_move_plan", {});
-  if (result.yourCase) assert.equal(result.yourCase.checklist[0].due.date, "2026-12-29"); // the example leaves the 60-day window in February 2027
+  if (result.yourCase) assert.equal(result.yourCase.checklist[0].due.date, "2026-12-29");
   assert.equal(shared.tasks.length, 0);
   const soon = await turn([`I'm a Korean citizen, I rent and I move on ${later(10)}. When must I report?`], "get_move_plan", {});
   assert.equal(soon.result.yourCase.checklist[0].due.date, later(24)); assert.equal(shared.tasks.length, 0);

@@ -1,5 +1,3 @@
-// The tenth outside check by four rules, each proved with messages and conversations written to break it, and a hundred plain ones
-// that must still get a direct answer: one certain day, whose rule, the very thing, every errand.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -19,8 +17,6 @@ test("forty more, written after the repair: the first run had three wrong, now n
   const bad = []; for (const [, want, text] of lines("blind10-messages.txt")) if (grade(want, await say(text))[0] === "wrong") bad.push(text);
   assert.deepEqual(bad, []);
 });
-// Four expectations were written wrongly and are not changed after a run: a stamp question need not say the last day again, a cushion
-// does go into the city bag, and a preview that takes the lease off the list has to name it.
 const MISWRITTEN = new Set(["1.4", "18.2", "23.2", "24.2"]);
 test("thirty conversations, every turn: no wrong one but the four whose expectation was", async () => {
   const bad = [];
@@ -36,9 +32,7 @@ test("rule 1: a count of days beside another day is asked for, never worked out 
   const pressed = await say("12월 1일 말고 그 이틀 뒤 이사 전입마감", "저는 대한민국 국민이에요."); assert.doesNotMatch(pressed.content, DAY); assert.equal(pressed.question?.slot, "moveDay");
   assert.match((await say("한국인 전입신고 12월1일 말고 그 이틀 뒤 이사 마감", "이사하는 날은 2026년 12월 3일 목요일이에요.")).content, /2026년 12월 17일/);
   for (const chat of [["I am Korean. I moved on December 15. Last day to report?", "Sorry, it was two days after that."], ["한국인 12월 10일 이사 전입신고 마감일", "아니 그 전날이요"], ["한국인 12월 10일 이사 전입신고 마감일", "이사가 이틀 밀렸어요"]]) { const { content } = await say(...chat); assert.doesNotMatch(content, DAY, chat.join(" >> ")); }
-  // A note keeps the day it was given, but the day of a move is not the last day of its report.
   for (const [text, date] of [["한국인 12월 30일 이사 전입신고 할 일에 넣어줘", undefined], ["1월 5일까지 전입신고 할 일에 추가해줘", "2027-01-05"], ["Add report my move by January 5 to my list", "2027-01-05"], ["12월 30일 치과 예약 할 일에 넣어줘", "2026-12-30"]]) { const { tasks } = await say(text); assert.equal(tasks.length, 1, text); assert.equal(tasks[0].due?.date || undefined, date, text); }
-  // A count of days, also from today, is no plain day: the page asks for the date.
   for (const [text] of [["한국인 열흘 전에 이사했어요 전입신고 기한", "12월 16일"], ["I'm Korean and moved ten days ago. Last day?", "December 16"]]) { const reply = await say(text); assert.ok(asksBack(reply), text); assert.deepEqual(reply.question.options, [], text); assert.doesNotMatch(reply.content, DAY); }
 });
 test("rule 2: the rule of the registered needs a card in hand or a registration that is done", async () => {

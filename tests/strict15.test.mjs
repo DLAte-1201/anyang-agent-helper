@@ -1,5 +1,3 @@
-// The 215 chats of the fifteenth outside check, as they were written there, with the days that are meant. `null`: no day is left to count from.
-// Behind each the status, the home and the wish for the list are said, and no day. What is saved then is the day that is meant, or nothing.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";

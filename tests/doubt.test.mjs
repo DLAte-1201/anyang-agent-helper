@@ -1,4 +1,3 @@
-// The mark on a saved list whose day is in question: where it stands, when it comes and when it goes, in the three languages of the page.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { calendarFile } from "../calendar.js";
@@ -35,9 +34,7 @@ test("a new list or the old day confirmed takes the mark away, a no in the dialo
   try {
     let chat = await begin(); chat.push("Sorry, I moved on the 3rd."); await goOn(chat); chat.push("I move on Sunday, December 20, 2026."); await goOn(chat); assert.ok(!marked().includes("plan-report")); assert.ok(!marked(reload()).includes("plan-report"));
     chat = await begin(); chat.push("Sorry, I moved on the 3rd.", "I move on Thursday, December 3, 2026."); await play(chat.slice(0, -2)); await goOn(chat.slice(0, -1)); await goOn(chat, { answer: false }); assert.ok(marked().includes("plan-report"), "declined");
-    // The form on the page: the same day again confirms it, too.
     const { move } = desk; desk.planMove({ moveDate: move.date.date, status: move.status, renting: move.renting, signed: move.signed }); assert.deepEqual(marked(), []); assert.deepEqual(marked(reload()), []);
-    // What was said before the list was made does not bring the mark back.
     chat.push("How do I throw away a sofa?"); await goOn(chat); assert.deepEqual(marked(), []);
   } finally { end(); }
 });
@@ -67,7 +64,6 @@ test("the mark comes from the same decision that drops the days, in the same cha
 test("another errand or a word of thanks puts no mark on the list", async () => {
   try {
     for (const word of ["How do I throw away a sofa, not a chair?", "No thanks", "No, thank you!", "아니요 괜찮아요", "No, gracias", "How much is a desk?", "How do I get from Anyang to Beomgye?", "When must I report the lease?", "고마워요"]) { const chat = await begin(); chat.push(word); await goOn(chat); assert.deepEqual(marked(), [], word); }
-    // The same in a new chat, with the list still there.
     for (const word of ["How do I throw away a sofa, not a chair?", "When must I report my move?", "I am not Korean. When must I report my move?", "Hello"]) { await begin(); await play([word]); assert.deepEqual(marked(), [], word); }
   } finally { end(); }
 });

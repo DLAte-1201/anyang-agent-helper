@@ -1,10 +1,8 @@
-// Writes the site's facts as text, in English, Korean or Spanish. No model has a word in it.
 
 import { ITEMS, MOVE, NO_COLLECTION, NO_FACTS, PHONES, SOURCES, TOPICS } from "./data.js";
 import { countedFrom, koreanTown } from "./desk.js";
 import { ITEMS_ES, TASKS_ES, WAYS_ES } from "./spanish.js";
 
-/** "en", "ko" or "es". Any other language gets the English facts. */
 const codeOf = (lang) => (lang === true ? "ko" : ["ko", "es"].includes(lang) ? lang : "en");
 export const pick = (lang, en, ko, es) => ({ en, ko, es })[lang];
 
@@ -38,7 +36,6 @@ const DETAILS = {
   ko: { moveDay: "이사하는 날", status: "대한민국 국민인지, 등록외국인인지, 국내거소신고를 한 외국국적동포(F-4)인지", home: "세를 들어 사는지", signed: "임대차 계약일" },
   es: { moveDay: "qué día te mudas", status: "si tienes la nacionalidad coreana, si eres residente extranjero registrado o si eres coreano con nacionalidad extranjera y tarjeta F-4", home: "si vives de alquiler", signed: "la fecha del contrato de alquiler (계약일, normalmente el día de la firma)" },
 };
-/** One short question for what the visitor has not said. */
 export function askFor(missing, language) {
   const lang = codeOf(language), names = missing.map((one) => DETAILS[lang][one]).filter(Boolean);
   if (!names.length) return "";
@@ -47,7 +44,6 @@ export function askFor(missing, language) {
 const MISSING = { statusAndHome: ["status", "home"], status: ["status"], home: ["home"], moveDay: ["moveDay"] };
 
 const won = (price, lang) => `${price.toLocaleString("en-US")}${pick(lang, " won", "원", " wones")}`;
-/** The rows of the city's price list for the thing: its own row, or the rows with a like name to choose from. */
 export function feeText(fee, language) {
   if (!fee) return "";
   const lang = codeOf(language), size = { en: 0, ko: 1, es: 2 }[lang];
@@ -57,10 +53,8 @@ export function feeText(fee, language) {
   return `${pick(lang, `I cannot tell for certain which line of the city's price list is yours, so choose the one that fits. If none does, ask ${PHONES.city.number}.`, `안양시 수수료표에서 어느 줄에 해당하는지 확실하지 않습니다. 맞는 줄을 골라 주세요. 맞는 줄이 없으면 ${PHONES.city.number}에 물어보세요.`, `No puedo saber con seguridad qué línea de la lista de precios de la ciudad es la tuya, así que elige la que corresponda. Si no hay ninguna, pregunta al ${PHONES.city.number}.`)}\n${lines.map((line) => `- ${line}`).join("\n")}${notes && `\n${notes.trim()}`}`;
 }
 
-/** The entry as data.js has it. A tool result leaves the Korean steps out to keep the model's reading short. */
 const ownOf = (item) => { const entry = ITEMS.find((one) => one.id === item.id); return item.five ? { ...entry, ...entry.fromFive } : entry; };
 
-/** Everything about one thing in the visitor's language. The page's label and the agents' answer are both drawn from this. */
 export function wasteText(item, language) {
   const lang = codeOf(language), es = ITEMS_ES[item.five ? `${item.id}-five` : item.id];
   if (lang === "ko") return { name: item.ko, way: item.way.ko, steps: ownOf(item).koSteps, extra: [feeText(item.fee, lang)].filter(Boolean) };
@@ -102,14 +96,11 @@ const sourcesFor = (one) => [one.source, ...(one.more || [])];
 const TASK = { "plan-lease": "lease", "plan-lease-report": "leaseReport" };
 
 const dayKind = (signed, status) => (signed ? "계약일" : { foreigner: "체류지를 옮긴 날", overseas: "거소를 옮긴 날" }[status] || "이사일");
-/** One task in Korean or Spanish: what to do, and the last day with how it was counted. null for the visitor's own item. */
 export function taskText(task, status, language) {
   const lang = codeOf(language), planned = TASK[task.id] || (task.id === "plan-report" ? (task.late && status !== "citizen" ? `${status}Late` : status) : "");
   if (!planned || lang === "en") return null;
   const due = task.due && dateIn(task.due, lang), ko = lang === "ko";
-  // The day a last day was counted from stands in the same sentence, so that a wrong one is seen at once.
   const start = task.signed || task.from, day = start && dateIn(start, lang), lines = [];
-  // The lease counts from the contract, the report of a card holder from the change of the registered address, a citizen's from the move.
   const kind = dayKind(!!task.signed, status);
   const front = start && ko ? `${kind}(${day}) 기준${task.late ? "" : "으로"} 신고 ` : "", back = !start || ko ? "" : `, contado desde ${task.signed ? "la fecha del contrato" : "el día de la mudanza"}, ${day}`;
   if (task.due && task.late) lines.push(ko ? `${front}기한은 ${due}까지였습니다. 되도록 빨리 신고하세요.` : `El último día fue el ${due}${back}. Decláralo cuanto antes.`);
@@ -120,11 +111,8 @@ export function taskText(task, status, language) {
 }
 
 const IF_RENT = { en: "If you rent: ", ko: "세를 들어 산다면: ", es: "Si vives de alquiler: " };
-/** Beside each last day that hangs on a day the visitor has disputed. */
 export const doubtMark = (lang) => pick(lang, "In question: the day this counts from.", "기준 날짜 확인 필요", "En duda: el día desde el que se cuenta.");
-/** What a list says that was saved from such a day. */
 export const stillCounts = (day, lang) => pick(lang, `Your checklist still counts from ${day}. Give me the right day and ask for the list again.`, `체크리스트는 아직 ${day} 기준입니다. 맞는 날짜를 알려 주시고 체크리스트를 다시 요청해 주세요.`, `Tu lista todavía cuenta desde el ${day}. Dime el día correcto y pide la lista otra vez.`);
-/** The lines at the top of the list, one for each disputed day that a last day on it hangs on. */
 export const doubtLines = ({ checklist, move }, lang) => checklist.filter((task) => task.doubt).map((task) => stillCounts(dateIn(task.signed || task.from || move.date, lang), lang));
 
 export function checklist(result, lang, only = false) {
@@ -142,13 +130,10 @@ export function checklist(result, lang, only = false) {
   return [head, list(lines), late, sourcesOf(result.checklist.flatMap(sourcesFor), lang)].filter(Boolean).join("\n\n");
 }
 
-/** The day kept from an earlier message, shown again before anything is counted from it. */
 export const dayAgain = (role, date, lang, picked = false, status = "") => pick(lang, `You told me earlier when you ${role === "sign" ? "signed the lease" : "move"}: ${date}.`, `${picked ? "고르신" : "입력하신"} ${dayKind(role === "sign", status)}: ${date}`, `El día de la ${role === "sign" ? "firma" : "mudanza"} que diste antes: ${date}.`);
 
-/** The rules for the visitor's own case, or for every case when they have not said which it is. */
 export function rules({ rules: { citizen, foreigner, overseas, leaseReport, lease }, leaseCase }, lang, words) {
   const status = words?.status, rents = words?.home !== "owns" || !!words?.leaseOnly;
-  // Asked about the lease alone, the visitor gets the lease alone.
   const leaseOnly = !!words?.leaseOnly;
   const use = [!leaseOnly && (!status || status === "citizen") && citizen, !leaseOnly && (!status || status === "foreigner") && foreigner, !leaseOnly && (!status || status === "overseas") && overseas, rents && leaseReport, rents && lease];
   const chosen = (lines) => list(lines.filter((_, i) => use[i]));
@@ -173,7 +158,6 @@ export function about(result, lang) {
     "Puedo ayudarte con esto: cómo tirar cosas en Anyang; viajes en metro entre ocho estaciones de Anyang y alrededores en las líneas 1 y 4; la declaración de la mudanza y del contrato de alquiler, el sello del contrato y una lista con plazos.\n\nNo puedo pedir recogidas, pagar tarifas ni presentar declaraciones, y no sé horarios de trenes, autobuses ni recogida de basura. Este no es un sitio oficial de la ciudad. Para lo demás, llama a la ciudad de Anyang: 031-8045-7000.");
 }
 
-/** What the page says when it has nothing for a thing. A price or a claim in the visitor's words is not said again. */
 const nameOnly = (asked) => (/\d{3}|[₩$€]|won\b|원/i.test(asked) ? "" : asked);
 export function noEntry(asked, lang) {
   const name = nameOnly(asked);
@@ -182,7 +166,6 @@ export function noEntry(asked, lang) {
   return `${name ? `**${name}**: ` : ""}This site has no entry for that. Ask the Anyang City call center: 031-8045-7000.`;
 }
 
-/** Why the desk refused, in the visitor's language. The page's own boxes use it too. */
 export function refusalText(result, language) {
   const lang = codeOf(language), city = result.city === "another city" ? pick(lang, "", "다른 도시", "otra ciudad") : lang === "ko" ? koreanTown(result.city) : result.city;
   if (result.field === "item") return result.asked ? noEntry(result.asked, lang) : pick(lang, stop(result.reason), "버릴 물건 하나를 적어 주세요. 예: 소파.", "Escribe una sola cosa para tirar, por ejemplo: sofá.");
@@ -209,15 +192,12 @@ function one({ status, result }, lang, words) {
   return result.helpsWith ? about(result, lang) : "";
 }
 
-/** One finished text for all the facts of a turn, or "" when there is nothing to say. `language` is "en", "ko" or "es"; true means Korean. */
 export function plainAnswer(facts, language = "en", words = null) {
   const lang = codeOf(language);
-  // Reading the list comes before changing it. After a change, only the last change counts.
   const changes = facts.filter((fact) => ["cancelled", "unknown"].includes(fact.status) || (fact.result?.checklist && !fact.result.rules));
   const last = changes.at(-1);
   const kept = last ? facts.filter((fact) => fact === last || fact.result?.matches || fact.result?.rides || ["item", "city", "declined"].includes(fact.result?.field)) : facts;
   const refused = kept.filter((fact) => fact.result?.ok === false && !["item", "city"].includes(fact.result.field));
-  // The refusal that shows the dates says more than a bare one after it.
   const shown = refused.findLast((fact) => fact.result.preview) || refused.at(-1);
   const useful = refused.length ? kept.filter((fact) => !fact.result?.rules && (!refused.includes(fact) || fact === shown)) : kept;
   return [...new Set(useful.map((fact) => one(fact, lang, words)).filter(Boolean))].join("\n\n");
@@ -229,7 +209,6 @@ export function topicsText(ids, language) {
 }
 
 const PART = { en: "**The other part of your question.** ", ko: "**질문의 다른 부분.** ", es: "**La otra parte de tu pregunta.** " };
-/** The fixed referral. `beside`: other parts of the same message were answered. */
 export const noFacts = (language, beside = false) => { const lang = codeOf(language); return (beside ? PART[lang] : "") + NO_FACTS[lang]; };
 
 const WHOSE = {
@@ -249,7 +228,6 @@ const WHOSE = {
     citizen: ["Nacionalidad coreana (대한민국 국민)", "Dónde: el centro comunitario (행정복지센터) del nuevo barrio o gov.kr. Un coreano registrado como residente o ausente en el extranjero (재외국민, 해외체류자) tiene que ir al centro. Con: el documento de identidad. Tarde sin causa justificada: una multa (과태료) de hasta 50,000 wones."],
     none: "**Tarjeta aún no emitida, caducada o perdida, o sin registro:** este sitio no tiene plazo ni multa para ese caso. Lo dice el centro de atención de inmigración: 1345." },
 };
-/** The rules by status, for a message with more than one person or status, or an uncertain one. Nobody in it is told which is theirs. `plans`: the moving plan of each status when the day is known. */
 export function byStatus(plans, language) {
   const lang = codeOf(language), words = WHOSE[lang];
   const row = (kind) => { const plan = plans[kind], task = plan?.ok && plan.checklist[0]; return `- **${words[kind][0]}:** ${words.days(MOVE[kind].days)}.${task ? words.last(dateIn(plan.move.date, lang), dateIn(task.due, lang), task.late) : ""} ${words[kind][1]}`; };
@@ -262,9 +240,7 @@ const SCOPE = {
   es: "**Para casas y cosas en Anyang.** En otro lugar de Corea, pregunta en la oficina de esa ciudad o al 110.",
 };
 const SCOPE_SHORT = { en: "**For Anyang only.**", ko: "**안양 기준입니다.**", es: "**Solo para Anyang.**" };
-/** Once the whole line has stood in a visit, a short one does. */
 export const shortScope = (language) => SCOPE_SHORT[codeOf(language)];
-/** The first line of every answer that names an office, a number, a price or a booking of Anyang. */
 export const scopeOf = (language) => SCOPE[codeOf(language)];
 
 const BAGS = {

@@ -1,4 +1,3 @@
-// The facts as the official pages have them, read on 25 December 2026. One test for each point that was wrong before.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HOLIDAYS, ITEMS, MOVE, SOURCES } from "../data.js";
@@ -61,7 +60,7 @@ test("a last day on a Saturday, Sunday or public holiday moves on", () => {
   const due = (...args) => { const [report] = plan(...args); return [report.due.date, report.movedDate]; };
   assert.deepEqual(due("2027-01-30", "citizen"), ["2027-02-15", "2027-02-13"]);
   assert.deepEqual(due("2027-02-14", "foreigner"), ["2027-03-02", "2027-03-01"]);
-  assert.deepEqual(due("2027-01-24", "citizen"), ["2027-02-10", "2027-02-07"]); // Seollal and its substitute day
+  assert.deepEqual(due("2027-01-24", "citizen"), ["2027-02-10", "2027-02-07"]);
   assert.deepEqual(due("2027-01-08", "citizen"), ["2027-01-22", ""]);
   assert.match(plan("2027-01-30", "citizen")[0].note, /^Day 14 is Sat, Feb 13, 2027, a weekend day/);
   const text = plainAnswer([ok(fresh().planMove({ moveDate: "2027-01-30", status: "citizen", renting: false }))], true);
@@ -117,7 +116,6 @@ test("stations outside the city are named as such, and every source is a known p
   for (const one of [...ITEMS, ...ITEMS.map((item) => item.fromFive).filter(Boolean), ...Object.values(MOVE)]) for (const id of [one.source, ...(one.also || [])]) assert.ok(SOURCES[id], id);
 });
 
-// ---- What the visitor said counts.
 async function turn(messages, action, args, answer = false) {
   const asked = [];
   Object.assign(visitor, { messages, declined: "", confirm: async (one) => { asked.push(one); return answer; } });
@@ -148,7 +146,6 @@ test("replacing moving tasks is confirmed, also when the visitor asked for a pla
   const no = await turn(wish, "plan_move", args(20));
   assert.equal(no.asked.length, 1); assert.match(no.asked[0].title, /Replace/); assert.ok(no.asked[0].items.some((text) => text.startsWith("Goes: "))); assert.equal(JSON.stringify(shared.tasks), before);
   assert.equal((await turn(wish, "plan_move", args(20), true)).result.ok, true); assert.ok(shared.tasks.some((task) => task.text === "own"));
-  // The same plan again changes nothing, so there is nothing to ask, and a tick stays.
   shared.setDone("plan-report", true);
   assert.equal((await turn(wish, "plan_move", args(20))).asked.length, 0); assert.equal(shared.tasks[0].done, true);
   shared.clearTasks(shared.version);

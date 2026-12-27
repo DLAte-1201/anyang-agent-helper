@@ -1,4 +1,3 @@
-# The model router this site pays for. It is the only server-side part of the project.
 name = "anyang-helper-router"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
@@ -12,7 +11,6 @@ binding = "AI"
 [vars]
 MODEL = "@cf/openai/gpt-oss-20b"
 SITE_ORIGINS = "https://dlate-1201.github.io"
-# This router stops at 10,000 Workers AI neurons a day, for all visitors together.
 DAILY_NEURONS = "10000"
 
 [[durable_objects.bindings]]

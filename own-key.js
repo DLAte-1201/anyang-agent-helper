@@ -1,13 +1,11 @@
-// The visitor's own AI key: easy to find, sent only to the provider they chose, and forgotten with the tab unless they ask.
-// The runtime stores and sends the key. This file only decides where it is kept and when it may be applied.
 
-const STORE = "nsweb-byok-profiles-v1"; // the runtime's name for saved setups
-const COOKIE = "nsweb_byok_profiles_v1"; // the runtime's copy of them in a cookie, on localhost only
+const STORE = "nsweb-byok-profiles-v1";
+const COOKIE = "nsweb_byok_profiles_v1";
 const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
 const profilesOf = (text) => { const { profiles } = parse(text) || {}; return Array.isArray(profiles) ? profiles : []; };
 
-let raw = null; // the storage functions before keepKeysForThisVisit changed them
-let wanted = ""; // the one key this tab was asked to remember, until it is saved
+let raw = null;
+let wanted = "";
 const onDisk = () => raw.getItem.call(localStorage, STORE);
 const remembered = (key) => !!key && profilesOf(onDisk()).some((one) => one.key === key);
 
@@ -17,10 +15,6 @@ function writeDisk(profiles, from) {
   raw.setItem.call(localStorage, STORE, JSON.stringify({ ...from, profiles, selectedId }));
 }
 
-/**
- * Call before the runtime starts. Saved setups stay in this tab. A key reaches the disk only when its own box was ticked
- * in this tab, or when it is there already. No cookie is ever written.
- */
 export function keepKeysForThisVisit(proto = globalThis.Storage?.prototype, cookies = globalThis.Document?.prototype) {
   if (!proto || proto.keepsKeys) return;
   const { getItem, setItem, removeItem } = proto;
@@ -44,10 +38,9 @@ export function keepKeysForThisVisit(proto = globalThis.Storage?.prototype, cook
     get() { return cookie.get.call(this).split("; ").filter((one) => !one.startsWith(`${COOKIE}=`)).join("; "); },
     set(text) { if (!String(text).startsWith(`${COOKIE}=`)) cookie.set.call(this, text); },
   });
-  try { removeItem.call(localStorage, "anyang-helper-remember-key"); } catch { /* storage may be refused */ }
+  try { removeItem.call(localStorage, "anyang-helper-remember-key"); } catch { }
 }
 
-/** The box beside the key. It speaks for this key in this tab, and for no other. */
 export function setRemember(on, key) {
   wanted = on ? key : "";
   const disk = profilesOf(onDisk());
@@ -56,17 +49,14 @@ export function setRemember(on, key) {
   if (profile && !remembered(key)) writeDisk([profile, ...disk], own);
 }
 
-/** Takes this tab's key away, here and on the disk. Another key that another tab remembered stays. */
 function forget(key) {
   setRemember(false, key);
   for (const name of Object.keys(sessionStorage)) if (name.startsWith("nsweb-byok")) sessionStorage.removeItem(name);
   for (const name of Object.keys(localStorage)) if (name.startsWith("nsweb-byok") && name !== STORE) localStorage.removeItem(name);
-  // Without a setup of its own the tab would load a remembered one again.
   if (onDisk()) raw.setItem.call(sessionStorage, STORE, JSON.stringify({ version: 1, selectedId: "", updatedAt: new Date().toISOString(), profiles: [] }));
   location.reload();
 }
 
-/** Why a key may not be applied yet, or "". The runtime would send a key it does not recognize to a default provider. */
 export function keyProblem({ key, router, provider, siteRouter }) {
   if (!key) return "";
   const host = (url) => { try { return new URL(url).host; } catch { return ""; } };
@@ -77,7 +67,6 @@ export function keyProblem({ key, router, provider, siteRouter }) {
 
 const el = (tag, props, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
 
-/** Puts the way to an own key under the message box, and the choice to remember it beside the key. */
 export async function showKeyDoor(engine) {
   const { providerForApiKey } = await import("./runtime/ui.js");
   const $ = (selector) => document.querySelector(selector);
@@ -93,7 +82,6 @@ export async function showKeyDoor(engine) {
   const where = () => { hint.textContent = box.checked && typed() ? "Your key is kept in this browser until you remove it." : "Your key is forgotten when you close this tab."; };
   let boxFor = typed();
   box.addEventListener("change", () => { boxFor = typed(); setRemember(box.checked, boxFor); where(); });
-  // The tick was for the key that stood here. A new key, typed or filled in by the runtime, asks again.
   const sync = () => { if (typed() === boxFor) return; boxFor = typed(); box.checked = remembered(boxFor); wanted = ""; where(); };
   key.addEventListener("input", sync);
   settings.addEventListener("click", () => setTimeout(sync), true);

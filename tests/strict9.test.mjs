@@ -1,5 +1,3 @@
-// The ninth outside check by kinds: denied days, a card applied for, the thing before its steps, every bill of a home, entries of
-// a list, the town question that ends with a no, the short line about Anyang, an answer in the language that is asked for.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -7,7 +5,6 @@ import { grade } from "./grade.mjs";
 import { asksBack, empty, play, setToday } from "./play.mjs";
 
 const say = async (...messages) => { setToday("2026-12-26"); empty(); return play(messages); };
-// The pattern of this message forbids the word 상자 in the heading that rightly holds it. The expected facts are not changed after a run.
 const MISMARKED = "기름에 젖은 치킨 상자 종이로 내놔도 되나요";
 for (const [name, file, least] of [["the 200 new messages of the ninth check", "strict9-messages.txt", 148], ["sixty fresh ones, written before the repair", "fresh9-messages.txt", 42]]) test(`${name}: none wrong, and the everyday ones are answered`, async () => {
   const all = { right: 0, asked: 0, referred: 0, wrong: 0 }, plain = { right: 0, all: 0 }, bad = [];

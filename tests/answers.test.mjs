@@ -20,7 +20,6 @@ test("a numbered list goes on counting past the details under a step", () => {
   assert.deepEqual(starts(4, "H3", 2), [1, null, 1]);
 });
 
-// ---- A reply that runs into the router's length limit, read by the real runtime client from a real-looking stream.
 const FINISHED = /(?:[.!?”]|다\.|요\.|https:\/\/\S+)$/u;
 const stream = (...parts) => new Response(parts.map(([delta, finish_reason = null]) => `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason }] })}\n\n`).join("") + "data: [DONE]\n\n", { headers: { "Content-Type": "text/event-stream" } });
 const thinkingOnly = () => stream([{ reasoning_content: "Now we should" }], [{ reasoning_content: " bring the" }, "length"]);
@@ -30,7 +29,6 @@ const tools = (...names) => names.map((name) => ({ type: "function", function: {
 const ok = (result) => ({ status: "succeeded", result });
 const calls = { role: "assistant", content: "", tool_calls: [{ id: "c", type: "function", function: { name: "x", arguments: "{}" } }] };
 const callsTool = () => stream([{ tool_calls: [{ index: 0, id: "c", type: "function", function: { name: "waste_desk", arguments: "{}" } }] }, "tool_calls"]);
-/** One turn as the runtime plays it: the front desk calls a desk, the desk has its results, and the front desk answers. */
 async function play(ask, { desk = null, own = [], specialist = thinkingOnly, last = thinkingOnly, uses = "website_plan_move" }) {
   const real = globalThis.fetch;
   const system = { role: "system", content: "s" }, user = { role: "user", content: ask };
@@ -79,7 +77,6 @@ test("rides, refusals, the site's own facts and a pressed Keep button are finish
 });
 test("with no facts, no sentence of a cut reply is shown", async () => {
   const ask = (content, answer) => play(content, { last: half(answer) });
-  // Since the fourth check no sentence of the model is shown without facts: a greeting gets the site's own words.
   assert.match(await ask("hi", "I can help with waste. 1.5 litres of wat"), /^\*\*For homes and things in Anyang[^\n]*\n\nHello! I can help with how to throw something away[^]*031-8045-7000\.$/);
   assert.match(await ask("안녕하세요", "쓰레기 배출을 도와드립니다. 그리고 지하"), /^\*\*안양에 있는[^\n]*\n\n안녕하세요\. 안양에서[^]*031-8045-7000으로 하세요\.$/);
   assert.match(await ask("so what is it", "Half a sent"), /^\*\*For homes and things in Anyang[^\n]*\n\nI have not looked anything up for that/);
@@ -95,7 +92,6 @@ test("the waste desk reads the bag's Korean name beside every city bag", () => {
   assert.ok(seen > 4);
 });
 
-// ---- The model chooses and explains. Steps, fees, dates and links are the page's own.
 const sofa = () => ok(new Desk({ now }).findDisposal("sofa"));
 
 test("what the model invents never reaches the visitor", async () => {

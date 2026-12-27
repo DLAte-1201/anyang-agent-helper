@@ -1,4 +1,3 @@
-// The actions the agents can call. Each one runs the same function as the page's own controls.
 import { STATIONS } from "./data.js";
 import { dateFacts, desk, elsewhere, taskLine } from "./desk.js";
 import { mentions } from "./things.js";
@@ -7,20 +6,14 @@ import { keepsList, noteNo, said, saidNo, visitor } from "./visitor.js";
 const nothing = { type: "object", properties: {}, additionalProperties: false };
 const station = (description) => ({ type: "string", enum: Object.keys(STATIONS), description });
 
-/** The same facts, with the bag's Korean name beside every "city bag", so that the model does not translate it word for word. */
 export function nameBags(facts) {
   return JSON.parse(JSON.stringify(facts).replace(/\bcity bags?\b(?! \(종량제봉투\))/gi, "$& (종량제봉투)"));
 }
 
 const day = (date) => dateFacts(Date.parse(date)).label;
 
-/** What the model needs. The page writes the Korean and Spanish steps itself. */
 const brief = (found) => (found.matches ? { ...found, matches: found.matches.map(({ koSteps, ...item }) => item) } : (({ known, ...rest }) => rest)(found));
 
-/**
- * Looks a thing up. In a chat the visitor's own words decide, with every word that stands beside the thing. A name that
- * only the model gave is a guess: the page asks about it. A name in a third language is tried again in English.
- */
 function findItem({ item }) {
   const words = said(desk.today());
   if (words?.town.city) return elsewhere(words.town.city);
@@ -35,19 +28,13 @@ function findItem({ item }) {
 
 const DECLINED = { ok: false, field: "declined", reason: "The visitor said no. The checklist was not changed. Do not try again." };
 let running = Promise.resolve();
-/**
- * The one way to the checklist for the agents. After a no, nothing is written in that turn: this is looked at before
- * anything else, also before a change that would need no question. Calls wait for each other, so none slips in while a dialog is open.
- */
 const writes = (act) => (args) => {
   const mine = running.then(() => (saidNo() ? { ...DECLINED } : act(args)));
   running = mine.catch(() => {});
   return mine;
 };
 
-/** Where every change goes. The page names it before each one. */
 export const DESTINATION = "Goes to: the checklist on this page, kept in this browser only.";
-/** Shows where a change goes and exactly what it writes, before it is made. `asked` tells the page that the visitor's own words asked for it. */
 async function agreed(wanted, items, replaces = []) {
   if (!visitor.messages) return true;
   if (!visitor.confirm) return false;
@@ -62,10 +49,8 @@ const kept = (more = {}) => ({ ok: false, field: "kept", reason: "The visitor sa
 
 const WHO = { citizen: "a Korean citizen", foreigner: "a registered foreign resident", overseas: "a Korean with a foreign nationality and an F-4 card" };
 const ASK = { moveDay: "which day they move in", signed: "which day they signed the lease", status: "whether they are a Korean citizen, a registered foreign resident, or a Korean with a foreign nationality and an F-4 card", home: "whether they are renting" };
-/** What a plan still needs from the visitor. */
 export const missingFor = (words) => [!words.dates.length && "moveDay", words.home !== "owns" && ((words.askSigned?.length && !words.signYear) || words.signLost) && "signed", !words.status && "status", !words.home && "home"].filter(Boolean);
 
-/** In a chat, day, status and home are the visitor's own words and never the model's. What is missing or can be read in two ways is asked. */
 function wishedMove({ moveDate, weekday, status, home }) {
   const words = said(desk.today());
   if (words?.city) return elsewhere(words.city);
@@ -81,7 +66,6 @@ function wishedMove({ moveDate, weekday, status, home }) {
   if (words?.keepList) return kept({ preview });
   return { wish: true, wanted, preview, asked: words?.wantsPlan };
 }
-/** Writes only what was shown. When the day turns over or the list changes while the preview is open, it is shown anew. */
 async function planMove(args) {
   for (let shown = null; ;) {
     const next = wishedMove(args);
@@ -92,12 +76,9 @@ async function planMove(args) {
     shown = lines;
   }
 }
-/** Everything a plan is made from and everything it writes. The page's form shows the same lines. */
 export const planLines = ({ move, checklist, assumed = false }) => [`Moving day: ${move.date.label}`, `You are ${WHO[move.status]}, ${move.renting ? "renting" : "not renting"}`, ...(move.renting ? [`Contract date of the lease: ${move.signed ? `${day(move.signed)}${move.far ? ", more than a year from today, so the lease report gets no last day" : ""}${assumed ? `, this year taken because you named none` : ""}` : "not given, so the lease report gets no last day"}`] : []), ...checklist.map(taskLine)];
-/** Every line that a clearing takes away, with its day and office, and what the moving tasks were made from. */
 export const clearLines = (check) => (check.move ? [`Made for: ${planLines({ move: check.move, checklist: [] }).join("; ")}`, ...check.items] : check.items);
 
-/** The rules and the list, and the last days worked out from the days the visitor named. It changes nothing. */
 export function readPlan() {
   const words = said(desk.today()), plan = desk.getPlan();
   if (words?.city && !/\blist\b|check ?list|목록|리스트|\blista\b/i.test(words.last)) return elsewhere(words.city);
@@ -105,12 +86,10 @@ export function readPlan() {
   const more = words.signed ? { leaseCase: desk.leaseTask(words.signed) } : {};
   if (words.language === "other") return plan;
   if (words.dates.length !== 1 || words.mixed || !words.status || words.status === "visitor") return { ...plan, ...more };
-  // When they did not say whether they rent, the lease tasks stay in, each marked "if you rent".
   const yours = desk.previewMove({ moveDate: words.dates[0], status: words.status, renting: words.home !== "owns", signed: words.signed, past: words.past });
   return yours.ok ? { ...plan, ...more, yourCase: { ...yours, ifRent: !words.home } } : { ...plan, ...more };
 }
 
-/** Adds the note as the visitor wrote it, whole, whatever the model made of it. Each note is added once. */
 async function addItem({ text, due }) {
   const words = said(desk.today());
   if (!words) return desk.addTask({ text, due });
@@ -124,7 +103,6 @@ async function addItem({ text, due }) {
     shown = line;
   }
 }
-/** The notes of this message that are not on the list yet. */
 export const openNotes = (words) => words.notes.filter((note) => !desk.tasks.some((task) => task.id.startsWith("own-") && task.text === note.text && (task.due?.date || "") === note.due));
 
 export const ACTIONS = [

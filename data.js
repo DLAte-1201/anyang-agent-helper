@@ -1,7 +1,3 @@
-// What this site knows. Every entry comes from a page named in SOURCES, read on 22, 24, 25 and 26 December 2026.
-// `city` is the source's own Korean wording. `steps` is our English version of it.
-// `also` names further pages an entry rests on. Where two official pages differ, the entry says so and gives a number to call.
-// `koSteps` keeps close to the source's wording where one quoted line does not hold every step.
 
 export const SOURCES = {
   sorting: { title: "Anyang City: how to put out waste", url: "https://www.anyang.go.kr/main/contents.do?key=806" },
@@ -64,7 +60,6 @@ export const PHONES = {
   emergency: { name: "Fire and ambulance", number: "119" },
 };
 
-/** How each kind of waste leaves the house. */
 export const WAYS = {
   recycle: { en: "Recycle it", ko: "재활용" },
   food: { en: "Food waste", ko: "음식물쓰레기" },
@@ -272,7 +267,6 @@ export const ITEMS = [
     not: WHOLE,
     tip: `A heater that burns gas or kerosene does not go this way. It is bulky waste. ${INK}`,
     city: "5개미만 소형가전 등 배출 시 : 동행정복지센터에 무상배출",
-    // What applies when the visitor has five or more.
     fromFive: { way: "pickup", source: "pickup", also: ["sorting"],
       steps: [`Five or more are collected free at your home when each measures at least 50 cm (width + height + depth) or weighs at least 1 kg. Book at 15990903.or.kr or call 1599-0903, ${HOURS}.`, "Smaller ones do not count toward the five. If that leaves fewer than five, take them all to your neighborhood community center (행정복지센터), free.", `${HOME} To have them collected at your front door or yard instead, ask for that when you book.`],
       koSteps: [`가로+세로+높이가 50cm 이상이거나 1kg 이상인 제품이 5개 이상이면 무료로 방문 수거합니다. 15990903.or.kr 또는 1599-0903에서 예약하세요. ${HOURS_KO}.`, "그보다 작은 제품은 5개에 들어가지 않습니다. 그래서 5개가 안 되면 모두 동 행정복지센터에 무료로 내세요.", `${HOME_KO} 현관문 앞이나 마당에서 가져가기를 원하면 예약할 때 말하세요.`, WHOLE_KO, INK_KO],
@@ -306,12 +300,7 @@ export const ITEMS = [
     city: "유아용장난감 모든규격 2,000" },
 ];
 
-/**
- * The city's bulky waste prices in won, copied from its three price pages on 25 December 2026. Only what people ask about.
- * Each row: the size in English, Korean and Spanish ("" for every size), then the price.
- */
 const ANY = "";
-/** What the city takes for an appliance that is not given away free. Shown only to a visitor who asks for the paid way. */
 export const PAID = [
   { words: /밥솥|\brice cooker|\barrocera/i, en: "electric rice cooker", ko: "전기밥솥", es: "arrocera eléctrica", rows: [["any size", "모든 규격", "todos los tamaños", 2000]] },
   { words: /가습기|\bhumidifier|\bhumidificador/i, en: "humidifier", ko: "가습기", es: "humidificador", rows: [["any size", "모든 규격", "todos los tamaños", 2000]] },
@@ -379,7 +368,6 @@ export const STATIONS = {
   beomgye: { en: "Beomgye", ko: "범계" },
 };
 
-/** Stations in order from the Seoul side. Both lines meet at Geumjeong, in Gunpo. */
 export const LINES = {
   1: { stops: ["seoksu", "gwanak", "anyang", "myeonghak", "geumjeong"], up: "toward Seoul", down: "toward Suwon" },
   4: { stops: ["indeogwon", "pyeongchon", "beomgye", "geumjeong"], up: "toward Sadang and Seoul", down: "toward Oido" },
@@ -392,7 +380,6 @@ const LATE = "Within that term you can also report online at www.hikorea.go.kr. 
 const LATE_TASK = "Report your new address at the immigration office of your area (관할 출입국·외국인관서) as soon as you can";
 const LATE_WHY = "The last day has passed, so the community center, the district office and city hall no longer take this report.";
 
-/** Who reports a move, and within how many days. */
 export const MOVE = {
   citizen: { days: 14, source: "movein", also: ["gov24"],
     task: "Report your move at the community center (행정복지센터) of your new neighborhood or on gov.kr",
@@ -425,10 +412,6 @@ export const NO_COLLECTION = { from: "2026-12-27", until: "2027-01-03", source: 
   ko: "2026년 12월 31일(목)부터 2027년 1월 2일(토)까지는 생활쓰레기를 내놓지 마세요. 이 기간에 내놓은 쓰레기는 수거하지 않습니다. 1월 3일(일) 해가 진 뒤부터 다시 내놓을 수 있습니다.",
   es: "No saques la basura doméstica desde el jueves 31 de diciembre de 2026 hasta el sábado 2 de enero de 2027. Lo que se saque esos días no se recoge. Puedes volver a sacarla el domingo 3 de enero, después de la puesta de sol." };
 
-/**
- * Public holidays with their substitute days. Sundays are not listed. The decree as amended on 30 April 2026 counts
- * May 1 and July 17 from 2026 on. A day outside HOLIDAY_SPAN is never worked out.
- */
 export const HOLIDAY_SPAN = ["2025-10-01", "2028-12-31"];
 export const HOLIDAYS = new Set(`
 2025-10-03 2025-10-06 2025-10-07 2025-10-08 2025-10-09 2025-12-25
@@ -443,7 +426,6 @@ export const HOLIDAYS = new Set(`
 /** Anyang's own names, from the city's pages https://www.anyang.go.kr/main/contents.do?key=281 (its 31 neighborhoods) and key=290 (old village names that are used nowhere else), read on December 26, 2026. */
 export const HOME_PLACES = "myeonghak|명학|seoksu|석수|beomgye|범계|pyeongchon|평촌|indeogwon|인덕원|병목안|담배촌|창박골|찬우물|덕천마을|상록마을|구룡마을|삼막골|연현마을|범고개|수푸루지|샘모루|구름울|동편마을|민배기|구군포|공작마을|꿈마을|샘마을|푸른마을|manan|만안|dongan|동안구|bisan|비산|gwanyang|관양|hogye|호계|bakdal|박달|burim|부림동|buheung|부흥동|pyeongan|평안동|gwiin|귀인|daran|달안|galsan|갈산|sinchon-dong|신촌동|chunghun|충훈|byeongmogan|병목안|hohyeon|호현";
 
-/** Other places people name, so that Anyang's rules are not given for them. The Korean names carry 시 where the bare word means something else. */
 export const OTHER_CITIES = {
   Seoul: "서울|ソウル|首尔|Seúl|Gangnam|강남구|Itaewon|이태원|Hongdae|Mapo|마포|Songpa|송파|Jamsil|잠실|Yongsan|용산|Jongno|종로|Yeouido|여의도|Gwanak-?gu|관악구|Guro-?gu|구로구|Geumcheon-?gu|금천구", Busan: "부산|釜山|プサン|Pusan", Incheon: "인천|仁川", Daegu: "대구|大邱", Daejeon: "대전|大田", Gwangju: "광주", Ulsan: "울산|蔚山", Sejong: "세종시",
   Suwon: "수원|水原", Seongnam: "성남", Bundang: "분당", Gunpo: "군포", Sanbon: "산본", Uiwang: "의왕", Gwacheon: "과천", Ansan: "안산", Siheung: "시흥", Gwangmyeong: "광명시", Bucheon: "부천", Goyang: "고양시", Ilsan: "일산", Yongin: "용인", Hwaseong: "화성시", Dongtan: "동탄", Pyeongtaek: "평택", Osan: "오산시", Gimpo: "김포", Paju: "파주", Uijeongbu: "의정부", Namyangju: "남양주", Hanam: "하남시", Icheon: "이천시",
@@ -458,26 +440,17 @@ export const OTHER_CITIES = {
   Jinju: "진주시", Tongyeong: "통영", Sacheon: "사천시", Miryang: "밀양", Geoje: "거제", Yangsan: "양산시", Uiryeong: "의령", Haman: "함안", Changnyeong: "창녕", Namhae: "남해군", Hadong: "하동", Sancheong: "산청", Hamyang: "함양", Geochang: "거창", Hapcheon: "합천", Seogwipo: "서귀포",
 };
 
-/**
- * Places abroad that people name. Anyang's rules are not given for them, and 110 is no help there. After "|": other spellings.
- * A name that is also a word of its own stands in PLACED and counts only after "in" or "en".
- */
 export const ABROAD = {
   Madrid: "마드리드", Barcelona: "바르셀로나", Sevilla: "Seville|세비야", Malaga: "Málaga", Zaragoza: "사라고사", Bilbao: "빌바오", Lisbon: "Lisboa|리스본", London: "Londres|런던", Manchester: "맨체스터", Birmingham: "버밍엄", Liverpool: "리버풀", Edinburgh: "Edimburgo|에든버러", Glasgow: "글래스고", Dublin: "Dublín|더블린",
   Paris: "París|파리(?=에서|에 ?(?:있|살|사)|로 ?(?:이사|가))", Marseille: "마르세유", Lyon: "리옹", Berlin: "Berlín|베를린", Munich: "München|뮌헨", Hamburg: "Hamburgo|함부르크", Frankfurt: "Fráncfort|프랑크푸르트", Cologne: "Köln", Vienna: "Viena|비엔나", Zurich: "Zúrich|취리히", Geneva: "Ginebra|제네바", Brussels: "Bruselas|브뤼셀", Amsterdam: "Ámsterdam|암스테르담", Rotterdam: "로테르담", Copenhagen: "Copenhague|코펜하겐", Stockholm: "Estocolmo|스톡홀름", Oslo: "오슬로", Helsinki: "헬싱키", Warsaw: "Varsovia|바르샤바", Prague: "Praga|프라하", Budapest: "부다페스트", Bucharest: "Bucarest", Athens: "Atenas|아테네", Istanbul: "Estambul|이스탄불", Moscow: "Moscú|모스크바", Kyiv: "Kiev|키이우", Milan: "Milán|밀라노", Naples: "Nápoles|나폴리",
   Tokyo: "Tokio|도쿄|동경에서", Osaka: "오사카", Kyoto: "교토", Yokohama: "요코하마", Fukuoka: "후쿠오카", Nagoya: "나고야", Sapporo: "삿포로", Beijing: "Pekín|베이징|북경에서", Shanghai: "Shanghái|상하이|상해에서", Guangzhou: "광저우", Shenzhen: "선전시", Yanbian: "연변", Shenyang: "선양에서|심양", "Hong Kong": "홍콩", Taipei: "Taipéi|타이베이|타이페이", Singapore: "Singapur|싱가포르", Bangkok: "방콕", Hanoi: "하노이", Saigon: "Ho Chi Minh(?: city)?|호치민|호찌민", "Da Nang": "Danang|다낭", Manila: "마닐라", Cebu: "세부에서", Jakarta: "Yakarta|자카르타", "Kuala Lumpur": "쿠알라룸푸르", Delhi: "델리", Mumbai: "뭄바이", Dhaka: "다카에서", Kathmandu: "카트만두", Colombo: "콜롬보", Tashkent: "Taskent|타슈켄트", Almaty: "알마티", Ulaanbaatar: "Ulan Bator|울란바토르", Dubai: "두바이", Cairo: "카이로", Nairobi: "나이로비", Lagos: "라고스",
   Sydney: "Sídney|시드니", Melbourne: "멜버른", Brisbane: "브리즈번", Auckland: "오클랜드", "New York": "Nueva York|NYC|뉴욕", "Los Angeles": "로스앤젤레스|엘에이", "San Francisco": "샌프란시스코", Chicago: "시카고", Boston: "보스턴", Seattle: "시애틀", Houston: "휴스턴", Dallas: "댈러스", Miami: "마이애미", Atlanta: "애틀랜타", Toronto: "토론토", Vancouver: "밴쿠버", Montreal: "몬트리올", "Mexico City": "Ciudad de México|멕시코시티", Guadalajara: "과달라하라", Monterrey: "몬테레이", Bogota: "Bogotá|보고타", Medellin: "Medellín|메데인", Quito: "키토에서", Guayaquil: "과야킬", Caracas: "카라카스", "Buenos Aires": "부에노스아이레스", Montevideo: "몬테비데오", "Sao Paulo": "São Paulo|상파울루", "Rio de Janeiro": "리우데자네이루", Havana: "La Habana|아바나", "Santo Domingo": "산토도밍고", "San Salvador": "산살바도르", Tegucigalpa: "테구시갈파", Managua: "마나과", Asuncion: "Asunción|아순시온",
 };
-/** Names abroad that are also other words: "lima" is a file, "granada" a fruit. */
 export const PLACED = { Lima: "리마에서", Rome: "Roma|로마에서", Porto: "Oporto|포르투", Nice: "니스에서", Valencia: "발렌시아", Granada: "그라나다", Cordoba: "Córdoba", Santiago: "산티아고", "La Paz": "라파스", Panama: "Panamá|파나마", Leon: "León", Bath: "", Turin: "Turín", Florence: "Florencia|피렌체", Venice: "Venecia|베네치아", Japan: "Japón|일본에서", China: "중국에서", Vietnam: "베트남에서", Thailand: "Tailandia|태국에서", Philippines: "the Philippines|Filipinas|필리핀에서", America: "미국에서", "the US": "the USA|the United States|Estados Unidos|EE\\.? ?UU", "the UK": "England|Inglaterra|영국에서", Canada: "Canadá|캐나다에서", Australia: "호주에서", Spain: "España|스페인에서", Mexico: "México|멕시코에서", Peru: "Perú|페루에서", Colombia: "콜롬비아에서", Argentina: "아르헨티나에서", Chile: "칠레에서", Germany: "Alemania|독일에서", France: "Francia|프랑스에서", Italy: "Italia|이탈리아에서", Portugal: "포르투갈에서", India: "인도에서", Indonesia: "인도네시아에서", Russia: "Rusia|러시아에서", Uzbekistan: "우즈베키스탄에서", Mongolia: "몽골에서", Nepal: "네팔에서" };
 
 /** What the city bags cost, one bag, in won, by liters. https://www.anyang.go.kr/main/contents.do?key=4993, read on December 26, 2026. */
 export const BAG_PRICES = { general: [[5, 150], [10, 300], [20, 550], [50, 1400], [75, 2100]], food: [[1.5, 50], [2.5, 80], [5, 150], [10, 300], [20, 550]], reuse: [[10, 300], [20, 550]], workshop: [[75, 2100]], sack: [[20, 1000]] };
 
-/**
- * What people ask about that has no tool: the answer is fixed. Each line rests on the page named in its sources,
- * read on 25 December 2026.
- */
 export const TOPICS = {
   water: { sources: ["water"],
     en: "**Last water bill.** When you move out, the water bill is settled for the use up to the day of the move. Call the Anyang water bill team, 031-8045-2445 or 031-8045-2446, or use 이사정산 on the city's waterworks site. If you pay by automatic transfer, cancel it at your bank yourself.",
@@ -592,7 +565,6 @@ export const TOPICS = {
     ko: "**온라인 확정일자.** 주택 임대차계약서는 대법원 인터넷등기소(www.iros.go.kr)에서 확정일자를 신청할 수 있습니다. 수수료는 500원입니다. 평일 16시 이후에 접수되면 다음 근무일로 넘어갈 수 있고, 18시 이후나 토요일, 공휴일에 접수되면 다음 근무일에 확정일자를 받습니다.",
     es: "**Sello de fecha en línea.** Para un contrato de vivienda puedes pedir el sello (확정일자) en el Registro por Internet del Tribunal Supremo (인터넷등기소), www.iros.go.kr. Allí cuesta 500 wones. Una solicitud hecha después de las 16:00 en un día laborable puede pasar al siguiente día laborable, y una hecha después de las 18:00, o en sábado o festivo, recibe la fecha del siguiente día laborable." },
 };
-/** For everything this site holds no facts about. No model writes a word here. */
 export const NO_FACTS = {
   en: "This site has no facts about that, so I cannot answer it. Ask the Anyang City call center: 031-8045-7000.",
   ko: "이 사이트에는 그에 대한 정보가 없어 답할 수 없습니다. 안양시 콜센터 031-8045-7000에 물어보세요.",

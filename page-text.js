@@ -1,4 +1,3 @@
-// The page's own words in Korean and Spanish. English stands in index.html, on the element with the same data-t.
 export const PAGE = {
   ko: {
     title: "안양 생활에 필요한 일을 도와드립니다.", lead: "한국어, 영어, 스페인어로 물어보세요. 쓰레기와 이사에 대한 답은 한국 공공기관의 공식 안내에서 가져옵니다.",

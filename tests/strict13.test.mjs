@@ -1,4 +1,3 @@
-// The thirteenth outside check: a typed day of the lease fell into the field of the move. All orders are played in twodays-1 to -4.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -20,7 +19,6 @@ test("a bare day while both are open is asked back with its two meanings", async
     const chat = [ask, day], { content, question } = await say(...chat); assert.match(content, words); assert.deepEqual(question.options, [SAY.moveDay("2026-12-20", lang), SAY.signed("2026-12-20", lang)]);
     assert.doesNotMatch(content, /기한은 20|Do it by|a más tardar el \p{L}+, \d/u); const after = await goOn([...chat, question.options[1]]); assert.match(after.content, /2027년 1월 19일|Jan 19, 2027|19 de enero de 2027/); assert.notEqual(after.question?.slot, "signed");
   }
-  // Only one of the two is spoken of: the answer belongs to the question.
   assert.match((await say("한국인 전입신고 언제까지예요", "12월 20일")).content, /기한은 2027년 1월 4일/);
 });
 test("a word that moves a day counts for both, and a date without a tense stays in its year", async () => {

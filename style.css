@@ -1,4 +1,3 @@
-/* Colors: Line 1 navy and Line 4 sky blue from the Seoul subway map, on cool paper. */
 :root { --one: #0052a4; --four: #0084b8; --ink: #14202e; --soft: #55657a; --rule: #cfd9e4; --paper: #f3f6f9; --stop: #b3261e; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -17,8 +16,6 @@ h1 { margin: 0; max-width: 24ch; font-size: clamp(32px, 5vw, 54px); line-height:
 h2 { margin: 0 0 14px; font-size: 23px; line-height: 1.25; letter-spacing: -.01em; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
 #assistant { order: 2; position: sticky; top: 16px; }
-/* The helper stays in view only where all of it fits. Otherwise its lower half could not be reached,
-   and it would jump when the checklist grows. */
 @media (max-height: 1079px) { #assistant { position: static; } }
 #assistant:has(.behind[open]) { position: static; }
 .tools > section { padding: 28px 0; border-top: 1px solid var(--rule); }
@@ -40,7 +37,6 @@ main > .tools input:not([type=checkbox]), select { min-height: 46px; padding: 8p
 .line label { flex: 1; min-width: 140px; font-size: 14px; color: var(--soft); }
 .line select { display: block; width: 100%; color: var(--ink); font-size: 16px; }
 
-/* The result looks like the paper label the city asks people to stick on bulky waste. */
 .label { margin-top: 16px; background: #fff; border: 2px solid var(--ink); }
 .label header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 16px; background: var(--ink); color: #fff; }
 .label.recycle header, .label.food header { background: #1c6b45; }
@@ -117,7 +113,6 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--one); flex
 .own-key { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; color: var(--soft); }
 #agent-app #own-key { min-height: 44px; padding: 0; border: 0; background: none; color: var(--one); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
 
-/* A finger needs 44 px. The text keeps its size and place; the area around it grows. */
 #agent-app :is(.ns-inputbar input, .ns-inputbar button, .ns-settings-body button, .ns-settings-body select, .ns-settings-body input:not([type=checkbox]), .ns-key-help a, .ns-devtoggle), .starters button { min-height: 44px; }
 #agent-app summary, .behind summary, footer summary { min-height: 44px; line-height: 44px; padding-top: 0; padding-bottom: 0; }
 #agent-app .ns-key-help a { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }

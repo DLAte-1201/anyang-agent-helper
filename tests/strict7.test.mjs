@@ -1,5 +1,3 @@
-// The seventh outside check by kinds: every municipality of Korea, no errand dropped, a foreigner without a status, more ways
-// to write a day, "not that but this", appliances taken apart. Then its 300 messages and 176 fresh ones of our own.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";

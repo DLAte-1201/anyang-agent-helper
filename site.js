@@ -1,4 +1,3 @@
-// Starts the agent runtime inside the page and asks before anything is deleted.
 import { groundAnswers, tidyAnswers } from "./answers.js";
 import { desk } from "./desk.js";
 import { keepKeysForThisVisit, showKeyDoor } from "./own-key.js";
@@ -11,7 +10,6 @@ export const GREETING = "Tell me what you are throwing away, where you are going
 const OFFLINE = "The helper could not load. The tools on this page still work.";
 const READY = "Three agents are ready: front desk, waste desk and moving desk.";
 
-/** What the dialog says before an action that cannot be undone, or why the site refuses it. */
 export function question(item) {
   if (item.action !== "clear_checklist") return null;
   if (saidNo()) return { refusal: into("You said no, so nothing on your checklist is changed for this message.", visitor.tongue) };
@@ -21,14 +19,12 @@ export function question(item) {
   return { title: "Delete your whole checklist?", items: clearLines(check), note: `This cannot be undone. ${DESTINATION.replace("Goes to", "Deletes from")} List version: ${item.arguments.expectedVersion}.`, yes: "Delete it", no: "Keep it" };
 }
 
-/** Shows the dialog and resolves to true only when the visitor presses the yes button. */
 function ask(content) {
   const own = (text) => into(text || "", visitor.tongue);
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     const title = Object.assign(document.createElement("h2"), { textContent: own(content.title), tabIndex: -1, autofocus: true, id: "ask-title" });
     dialog.setAttribute("aria-labelledby", "ask-title");
-    // Tells a test, and nobody else, that the visitor's own words asked for this.
     dialog.dataset.asked = String(!!content.asked);
     const list = document.createElement("ul");
     for (const text of content.items) list.append(Object.assign(document.createElement("li"), { textContent: own(text) }));
@@ -54,9 +50,7 @@ export async function review(items, fallback, show = ask) {
   if (!mine[0]) return fallback(items);
   if (mine[0].refusal) throw new Error(mine[0].refusal);
   for (let asked = mine[0]; ;) {
-    // A no counts for the whole turn, whatever the agents call next.
     if (!await show(asked)) { noteNo(); return false; }
-    // What goes is what was shown: a list that reads otherwise now, as after midnight, is shown anew.
     const now = question(items[0]);
     if (now.refusal) throw new Error(now.refusal);
     if (now.items.join("\n") === asked.items.join("\n")) return true;
@@ -64,7 +58,6 @@ export async function review(items, fallback, show = ask) {
   }
 }
 
-/** Sends a sentence as if the visitor had typed it. */
 function send(text) {
   const input = document.querySelector("#ns-input");
   input.value = text;
@@ -74,7 +67,6 @@ function send(text) {
 }
 
 const PICK_DAY = { en: ["Another day", "Send"], ko: ["다른 날", "보내기"], es: ["Otro día", "Enviar"] };
-/** The buttons under the last answer when it ends with a question. For a day there is a date box too. */
 function showQuestion(box) {
   const messages = [...box.querySelectorAll(".ns-msg")], last = messages.at(-1), { question } = visitor, old = box.querySelector(".choices");
   const wanted = question && last?.classList.contains("bot") && !/^(?:true)$/.test(document.querySelector(".ns-inputbar")?.dataset.turnActive || "") ? question : null;
@@ -105,7 +97,6 @@ function addStarters(queries) {
   new MutationObserver(choose).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 }
 
-/** The examples have done their job once the visitor has asked something. */
 function hideStartersAfterFirstMessage() {
   const hide = () => { document.querySelector("#starters").hidden = true; };
   document.querySelector("#ns-send")?.addEventListener("click", () => { if (document.querySelector("#ns-input")?.value.trim()) hide(); }, true);

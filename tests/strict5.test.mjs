@@ -1,5 +1,3 @@
-// Every point of the fifth outside check (CODEX-STRICT5.md), with its own words and with others. The careless model of
-// play.mjs calls every desk and looks up the wrong thing.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -34,10 +32,8 @@ test("the holiday list is the official one for the whole span, and no day is wor
   assert.deepEqual([...HOLIDAYS].sort(), official.sort());
   const now = at("2026-12-25"); for (const [status, day, due] of [["citizen", "2026-09-10", "2026-09-28"], ["foreigner", "2026-09-10", "2026-09-28"], ["citizen", "2026-04-17", "2026-05-04"], ["citizen", "2026-07-03", "2026-07-20"]]) assert.equal(new Desk({ now }).previewMove({ moveDate: day, status, renting: false, past: true }).checklist[0].due.date, due, day);
   assert.equal(new Desk({ now }).leaseTask("2026-08-25").due.date, "2026-09-28");
-  // Every day the page accepts, in every month of the contest and a year after it.
   for (const today of ["2026-12-25", "2027-01-18", "2027-11-30"]) { const own = new Desk({ now: at(today) }); for (let more = -365; more <= 365; more++) { const day = new Date(Date.parse(today) + more * 86_400_000).toISOString().slice(0, 10), plan = own.previewMove({ moveDate: day, status: "foreigner", renting: true, signed: day, past: true }); assert.ok(plan.ok && plan.checklist[1].due, day); } }
   assert.equal(new Desk({ now: at("2028-12-20") }).previewMove({ moveDate: "2028-12-25", status: "citizen", renting: false }).ok, false);
-  // A lease from long ago gets no last day and does not keep the list of the move away.
   const old = new Desk({ now }).previewMove({ moveDate: "2027-01-08", status: "citizen", renting: true, signed: "2020-01-01" }); assert.deepEqual([old.ok, old.checklist[0].due.date, old.checklist[1].due, old.checklist[1].far], [true, "2027-01-22", null, true]);
   assert.equal(new Desk({ now }).previewMove({ moveDate: "2027-01-08", status: "citizen", renting: true, signed: "2026-02-30" }).field, "signed");
 });

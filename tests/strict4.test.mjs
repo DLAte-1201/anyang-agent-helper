@@ -1,4 +1,3 @@
-// Every point of the fourth outside check (CODEX-STRICT4.md) as a rule, with other words than the check used. All of them failed on 6618189.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { groundAnswers } from "../answers.js";
@@ -25,7 +24,6 @@ async function during(messages, answer, run) {
 }
 const tools = (...names) => names.map((name) => ({ type: "function", function: { name, parameters: {} } }));
 const called = (name) => ({ role: "assistant", content: "", tool_calls: [{ id: name, type: "function", function: { name, arguments: "{}" } }] });
-/** The front desk's last word when the model says `claim` and the tools brought `facts`. */
 async function front(ask, claim, facts = [], rounds = facts.length) {
   let models = 0;
   const llm = { chat: async (call) => { models++; if (claim instanceof Error) throw claim; return typeof claim === "function" ? claim(call) : { content: claim, toolCalls: [], finishReason: "stop" }; } };
@@ -95,7 +93,6 @@ test("the city's price for the very thing, and no price where nothing surely fit
   assert.match(say("boiler"), /100 cm or higher, but under 150 cm: 8,000 won; 150 cm or higher: 10,000 won/); assert.match(say("caldera", "es"), /pero menos de 150 cm: 8,000/);
 });
 
-// Two persons or two statuses in one message, or one that is denied: the page takes none of them for the visitor's.
 const PEOPLE = [
   ["I am Korean with my foreign wife.", null], ["I am a registered foreign resident with my F-4 wife.", null], ["I'm not a Korean citizen or a foreigner.", null], ["I'm a Korean citizen married to a foreigner.", null],
   ["I'm a foreign resident and my Korean husband rents the flat.", null], ["I live with my wife, who is a foreigner. I'm a Korean citizen.", null], ["저는 한국인이고 외국인 아내와 이사해요.", null], ["외국인 남편이랑 살아요. 저는 한국인이에요.", null],
@@ -108,7 +105,6 @@ test("past and present are read from the tense", () => {
   for (const text of ["I move on September 1.", "I'm moving on December 20."]) assert.deepEqual([dates(text), read(text).askDay], [[], []], text);
   const today = read("I signed the lease today and move January 20."); assert.deepEqual([today.signed, today.dates, today.askDay], ["2026-12-25", ["2027-01-20"], null]);
   const heute = read("오늘 계약했고 1월 20일에 이사해요."); assert.deepEqual([heute.signed, heute.dates, heute.askDay], ["2026-12-25", ["2027-01-20"], null]);
-  // Two days in one message: none is chosen and none is offered.
   for (const text of ["I move Jan 20 and throw out the sofa Jan 9.", "What can I do today? I move on January 20."]) assert.deepEqual([dates(text), read(text).askDay], [[], []], text); assert.deepEqual(dates("I'm moving today."), ["2026-12-25"]);
 });
 test("a move long past still gets its answer, and two possible days are asked about", async () => {
@@ -159,7 +155,6 @@ test("a negated wish is no wish, in three languages", async () => {
 test("each thing asked for is answered or named, also when the message is about the fee", async () => {
   const plan = ok(shared.getPlan());
   const first = await front("I am a Korean citizen. I move on January 20. What paperwork is due and how much for a desk?", "Done.", [plan]);
-  // The moving desk was the first in the list, so the page asks the waste desk.
   assert.ok(first.toolCalls.length === 1 || /desk|throwing/.test(first.content));
   const { content } = await front("How do I throw away a sofa and a microwave?", "Done.", [ok(shared.findDisposal("sofa"))]); assert.match(content, /Sofa[^]*Microwave, dishwasher/);
   assert.doesNotMatch((await front("I have an old sofa and no printer. How do I dispose of it?", "Done.", [ok(shared.findDisposal("sofa"))])).content, /did not look up/);

@@ -1,4 +1,3 @@
-# All tests, JOBS at a time (four without it), the slow file in four parts. Prints one line for each part and what failed.
 rm -rf /tmp/anyang-run; mkdir -p /tmp/anyang-run
 one() { name=$1; shift; start=$(date +%s); "$@" > /tmp/anyang-run/$name.txt 2>&1; echo "$name $(( $(date +%s) - start ))s $(grep -E '^(#|ℹ) (pass|fail) ' /tmp/anyang-run/$name.txt | tr '\n' ' ')"; }
 export -f one

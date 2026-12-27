@@ -1,5 +1,3 @@
-// The fault the outside reader found on 26 December: "No, the lease. I moved on the 3rd." left the disputed day standing, up to the saved
-// list. Both directions, in the reader's own words, up to a reload. And the small cases of the same report.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Desk, desk } from "../desk.js";
@@ -8,7 +6,6 @@ import { empty, goOn, play, setToday } from "./play.mjs";
 const store = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) }; };
 const saved = () => new Desk({ storage: desk.storage, now: desk.now }).tasks.find((task) => task.id === "plan-report")?.due?.date;
 const BEGIN = ["When must I report my move?", "I am a Korean citizen."];
-/** `wrong`: the last day of the disputed day. `press`: the day the visitor gives when asked. `right`: its last day. */
 for (const [name, given, word, wrong, press, right] of [
   ["a late last day", "December 20", "No, the lease. I moved on the 3rd.", "2027-01-04", "I move on Thursday, December 3, 2026.", "2026-12-17"],
   ["an early last day", "December 3", "No, the lease. I moved on the 20th.", "2026-12-17", "I move on Sunday, December 20, 2026.", "2027-01-04"],

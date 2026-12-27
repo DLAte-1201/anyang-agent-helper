@@ -1,4 +1,3 @@
-// Around the unchanged runtime: the agents choose desks and carry out changes, the page writes the answer, and links and lists work.
 import { into } from "./tongue-speak.js";
 import { TEXTS } from "./tongue-texts.js";
 import { NOT_SIGNED, answerTongue, fold, hasTongue, isEven } from "./tongues.js";
@@ -7,18 +6,14 @@ import { askFor, doubtLines, scopeOf } from "./plain.js";
 import { compose, openWrites } from "./reply.js";
 import { SAY, noteNo, said, saidNo, visitor, yearAnswer } from "./visitor.js";
 
-/** The model name the router puts on its "used up" answer. The same word stands in router/src/rules.js. */
 export const USED_UP = "allowance-used-up";
-/** The most rounds of tool calls in one run, one less than max_steps in make-network.mjs: the last step writes the answer. */
 const ROUNDS = 5;
 
 const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
-/** A lookup that was asked again under the English name does not count once another lookup came back. */
 const latest = (facts) => { const answered = facts.some((fact) => fact.result?.matches || (fact.result?.field === "item" && !fact.result.retry)); return facts.filter((fact) => !fact.result?.retry || !answered); };
 const factsOf = (results) => latest(results.filter((one) => one?.result || one?.status === "cancelled" || one?.status === "unknown").map(({ status, result }) => ({ status, result })));
 const refusedByVisitor = (fact) => ["declined", "kept"].includes(fact.result?.field);
 
-/** The messages of the turn that is running. A finished answer has text and no tool call. */
 export function turnOf(messages) {
   const from = messages.findLastIndex((message) => message.role === "assistant" && !message.tool_calls?.length) + 1;
   return messages.slice(Math.max(from, 1));
@@ -38,10 +33,8 @@ function askOpen(open, lang) {
   return { text: [...marked, askFor([slot], lang), lunar ? TEXTS["K.solar"][0] : ""].filter(Boolean).join("\n\n"), question: { slot, text: askFor([slot], lang), options } };
 }
 
-/** Puts the page's own words where the model's would stand. No sentence of the model reaches the visitor, in any language. */
 export function groundAnswers(llm, { today = () => desk.today() } = {}) {
   const model = llm.chat.bind(llm);
-  // A model that spent its whole reply thinking, before any lookup, is asked once more.
   const chat = async (call) => {
     const reply = await model(call);
     if (reply.finishReason !== "length" || reply.content.trim() || reply.toolCalls.length || call.messages.at(-1)?.role !== "user") return reply;
@@ -61,7 +54,6 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       const words = read(), hand = (reply) => { turn.facts.push(...results); return done(results.length ? "Done." : "Nothing was found.", reply); };
       if (rounds >= ROUNDS || results.some(refusedByVisitor)) return hand();
       if (known(words) && results.length) {
-        // The desk has read what it needs. The page finishes the changes that the visitor's own words ask for.
         const open = names.includes("website_plan_move") ? openWrites(words, results).filter(([name]) => names.includes(`website_${name}`) && tried.filter((one) => one === `website_${name}`).length < (name === "add_checklist_item" ? 4 : 1)) : [];
         if (open.length) return calls([[`website_${open[0][0]}`, open[0][1]]]);
         return hand();
@@ -84,19 +76,15 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       const at = visitor.messages.length - 1;
       visitor.replies = new Set([...(visitor.replies || [])].filter((one) => one < at));
       if ((visitor.question || visitor.sent) && !heardAs?.wish) visitor.replies.add(at);
-      // The last answer took this year for a signing day: "it was 2025" puts it right.
       if (visitor.years && !visitor.question?.years) yearAnswer(at, visitor.years, visitor.yearsLang, today(), true); visitor.years = null;
       visitor.asked = visitor.question?.slot || ""; if (["moveDay", "signed"].includes(visitor.asked)) { visitor.dayAsked.set(at, visitor.asked); const { years } = visitor.question; if (!years) visitor.dayAnswers.set(at, visitor.asked); else yearAnswer(at, years, visitor.question.lang, today()); } visitor.question = null; visitor.sent = false;
-      // A no typed in words ends the wishes before it, as the button does.
       if (saidNo()) noteNo();
     }
     for (const [at, text] of visitor.yearAnswers) if (at < visitor.messages.length) visitor.messages[at] = text;
     const words = read();
-    // The newest message can put the day of a saved list in question, or settle it. Only the mark changes, never the list.
     if (begins && words) for (const [role, day] of [["move", desk.move?.date?.date], ["sign", desk.move?.signed]]) { const verdict = words.newest[role]; if (day && verdict) desk.doubt(role, verdict !== day); }
     if (begins && heardAs) markOpen(heardAs);
     const lang = words?.answerIn || (["ko", "es"].includes(words?.language) ? words.language : "en");
-    // The whole line that says for whom an answer holds stands once in a visit and language, then a short one.
     if (words) words.scoped = !!visitor.scoped?.has(lang);
     const facts = () => [...turn.facts, ...results];
     const finish = (reply) => {
@@ -108,21 +96,18 @@ export function groundAnswers(llm, { today = () => desk.today() } = {}) {
       return done([answer.empty && turn.usedUp ? "" : into(answer.text, tongue), other, turn.usedUp].filter(Boolean).join("\n\n"), reply);
     };
     if (heardAs && !heardAs.raw && Object.keys(heardAs.open).length) { const answer = askOpen(heardAs.open, lang); visitor.question = { ...answer.question, lang, tongue: lang === "en" ? visitor.tongue : "" }; return done(into(answer.text, visitor.question.tongue)); }
-    // A question that only fixed words answer needs no agent.
     if (!facts().length && compose(words, [], lang).fixed) return finish();
     let reply = null;
     if (!turn.usedUp && rounds < ROUNDS) {
       try { reply = await chat(call); } catch (error) { if (call.signal?.aborted || (!facts().length && compose(words, [], lang).empty)) throw error; }
       if (reply?.model === USED_UP) turn.usedUp = reply.content;
       else if (reply?.toolCalls.length && !(facts().some(refusedByVisitor) && reply.toolCalls.every((one) => (one.function?.name || one.name) === "moving_desk"))) return reply;
-      // A change the visitor asked for, and no agent has seen to it: the page sends it to the moving desk, once.
       if (reply && !turn.usedUp && !tried.includes("moving_desk") && openWrites(words, facts()).length) return calls([["moving_desk", { request: words.whole }]], reply);
     }
     return finish(reply);
   };
 }
 
-/** First number of each numbered list. Details under a step split one list into several, so the count goes on. */
 export function listStarts(blocks) {
   let count = 0, last = "";
   return blocks.map(({ tag, items }) => {
@@ -132,7 +117,6 @@ export function listStarts(blocks) {
       last = tag;
       return start;
     }
-    // Bullets, or text right under a step, belong to that step. Anything else ends the list.
     if (!(count && (tag === "UL" || (tag === "P" && last === "OL")))) count = 0;
     last = tag;
     return null;

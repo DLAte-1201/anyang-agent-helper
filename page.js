@@ -1,4 +1,3 @@
-// Draws the page and connects its controls to the desk.
 import { ITEMS, LINES, SOURCES, STATIONS } from "./data.js";
 import { countedFrom, desk } from "./desk.js";
 import { fold } from "./things.js";
@@ -22,12 +21,10 @@ const ko = (text, className = "") => el("span", { lang: "ko", className }, text)
 
 let lang = "en", tongue = "";
 const word = (key, n, own = lang) => into(PAGE[own][key] || PAGE.en[key], own === "en" ? tongue : "").replace("{n}", n);
-/** The official pages. Their titles are ours and in English, so elsewhere the address says whose page it is. */
 const links = (sources, own = lang) => el("span", { className: "src" }, ...[...new Map(sources.map((source) => [source.url, source])).values()].map((source) => el("a", { href: source.url, target: "_blank", rel: "noopener" }, own === "en" ? (tongue ? `${textOf("K.source", tongue)}: ${new URL(source.url).host}` : source.title) : `${own === "ko" ? "공식 안내" : "Página oficial"}: ${new URL(source.url).host}`)));
 const taskLines = (task, status) => taskText(task, status, lang);
 let lastWaste = null;
 
-/** A Korean or Spanish name gets its answer in that language, whatever the page is set to. */
 function drawWaste(result, own = lang) {
   lastWaste = [result, own];
   const box = $("waste-result");
@@ -36,7 +33,6 @@ function drawWaste(result, own = lang) {
     box.append(el("p", { className: "error", lang: own }, refusalText(result, own)));
     return;
   }
-  // Two things in one lookup are two answers.
   const shown = result.every ? result.matches : result.matches.slice(0, 1), others = result.matches.slice(shown.length);
   if (shown.length) box.append(el("p", { className: "scope", lang: own }, scopeOf(own).replaceAll("**", "")));
   for (const item of shown) {
@@ -82,7 +78,6 @@ function drawRide() {
   box.replaceChildren(...rides, el("p", { className: "fine" }, [text.change, text.note].filter(Boolean).join(" ")));
 }
 
-/** What a task says under its tick box, in the page's language. */
 function taskBody(task, status) {
   const local = taskLines(task, status);
   const day = local ? (local.due ? el("b", { className: "when" }, local.due) : null)
@@ -127,7 +122,6 @@ function drawChecklist() {
   dress(box, tongue);
 }
 
-/** Tasks shown beside the list, without touching it. */
 const shown = (tasks, status, ...more) => [el("ul", {}, ...tasks.map((task) => el("li", {}, el("b", {}, taskLines(task, status)?.text || task.text), ...taskBody(task, status)))), ...more.filter(Boolean).map((line) => el("p", { className: "fine" }, line))];
 let redrawDates = () => {}, redrawLease = () => {};
 
@@ -137,7 +131,6 @@ function drawNotice() {
 }
 document.addEventListener("visibilitychange", drawNotice);
 
-/** Puts the whole page in one language. English is what index.html holds. */
 const english = new Map();
 function speak(next) {
   tongue = next === "zh" ? chineseOf() : next === "vi" ? "vi" : ""; lang = tongue ? "en" : next;
@@ -154,7 +147,6 @@ function speak(next) {
   if (lastWaste) drawWaste(lastWaste[0]);
 }
 
-/** The form shows the move the list was made for, also when the assistant planned it. */
 function showMove() {
   const { move } = desk.getPlan();
   if (!move) return;
@@ -176,7 +168,6 @@ function start() {
     event.preventDefault();
     const text = $("waste-item").value, own = languageOf(text);
     const result = desk.findDisposal(text);
-    // "colchon" without its accent is Spanish too: only the Spanish names hold it.
     const name = fold(text.toLowerCase().trim()), id = result.matches?.[0].id;
     const spanish = ITEMS_ES[id]?.words?.includes(name) && !ITEMS.find((item) => item.id === id).words.includes(name);
     drawWaste(result, own === "ko" || own === "es" ? own : spanish ? "es" : lang);
@@ -226,7 +217,6 @@ function start() {
     $("sources").append(el("li", {}, el("a", { href: source.url, target: "_blank", rel: "noopener" }, source.title)));
   }
   desk.onChange(drawChecklist);
-  // A list that stays open overnight is read anew: after its last day a task names another office.
   let day = desk.getPlan().today.date;
   const newDay = () => { const { date } = desk.getPlan().today; if (date !== day) { day = date; drawChecklist(); redrawDates(); redrawLease(); } };
   setInterval(newDay, 60_000); document.addEventListener("visibilitychange", newDay); window.addEventListener("focus", newDay);

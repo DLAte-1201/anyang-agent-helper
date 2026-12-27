@@ -74,21 +74,17 @@ test("a used-up answer is an ordinary finished stream that says what happened an
 test("why a call does not run: the visitor's share, one question too large, held for a moment, or the day's total", () => {
   const day = "2026-12-22", small = worstCase(LIMITS.shortQuestion), limit = 10 * small;
   const spend = (book, who, cost) => { assert.equal(book.reserve(who, cost, T), null); book.settle(who, cost, cost, day); };
-  // One visitor has used the share. Another one still gets an answer.
   const share = new DayBook(limit);
   spend(share, "a", 5 * small);
   assert.equal(share.reserve("a", small, T), "share"); assert.equal(share.reserve("b", small, T), null);
-  // One large question does not fit, a short one does.
   const large = new DayBook(limit);
   spend(large, "a", 3.5 * small);
   assert.equal(large.reserve("a", 2 * small, T), "large"); assert.equal(large.reserve("a", small, T), null);
-  // Room that running calls only hold comes back.
   const wait = new DayBook(limit);
   assert.equal(wait.reserve("a", 5 * small, T), null);
   assert.equal(wait.reserve("a", small, T), "wait");
   wait.settle("a", 5 * small, 1, day);
   assert.equal(wait.reserve("a", small, T), null);
-  // The total for everybody.
   const total = new DayBook(limit);
   spend(total, "a", 5 * small); spend(total, "b", 5 * small);
   assert.equal(total.reserve("c", small, T), "day");

@@ -1,5 +1,3 @@
-// A small OpenAI-style router in front of Workers AI, so visitors can use the assistant without a
-// key. It runs one model, stores no messages, and stops for the day before the free allowance ends.
 import { DurableObject } from "cloudflare:workers";
 import { DayBook, LIMITS, cleanRequest, neurons, usageFrom, usedUpStream, worstCase } from "./rules.js";
 
@@ -21,7 +19,6 @@ function cors(request, env) {
   };
 }
 
-/** A one-way name for a visitor that changes every day, so no address is stored. */
 async function visitorName(request) {
   const text = `${new Date().toISOString().slice(0, 10)} ${request.headers.get("CF-Connecting-IP") || "local"}`;
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -70,7 +67,6 @@ export default {
       stream = await env.AI.run(cleaned.model, cleaned.request);
     } catch (error) {
       console.error("model call failed", error?.message);
-      // Count the text that was sent, in case the model read it before it failed.
       await budget.settle(visitor, held, neurons(bytes / 3, 0), ticket.day);
       return plain(502, "The assistant's model did not answer. Try again in a moment.", headers);
     }
@@ -78,7 +74,6 @@ export default {
     ctx.waitUntil(
       new Response(toMeter).text().then((text) => {
         const usage = usageFrom(text);
-        // Without a count the whole reservation stays spent. It is no longer held.
         return budget.settle(visitor, held, usage ? neurons(usage.prompt_tokens, usage.completion_tokens) : held, ticket.day);
       }).catch(() => budget.settle(visitor, held, held, ticket.day)),
     );

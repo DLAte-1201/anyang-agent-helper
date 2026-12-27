@@ -1,6 +1,5 @@
 name: make-demo-video
 on:
-  # By hand only. It makes a plain slide film, not the entry film: that one is shot on the live page.
   workflow_dispatch:
 jobs:
   video:

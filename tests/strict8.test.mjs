@@ -1,5 +1,3 @@
-// The eighth outside check by kinds: every answer with a fact of Anyang says so first, a place nobody here knows is asked about
-// once, leaving Anyang, denied days, a registration under way, cancelled and shop leases, city gas, the price of the bags.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";

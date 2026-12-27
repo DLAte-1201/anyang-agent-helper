@@ -1,5 +1,3 @@
-// The find of the eighteenth outside check: "My unit is 2025." moved the signing to 2025 and took the lease deadline off the list. A number is
-// a year of the signing only when it stands alone or with a word of the signing, and nothing else is in the sentence.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Desk, desk } from "../desk.js";
@@ -12,7 +10,6 @@ const T = {
 }; T.zh = T.en; T.vi = T.en;
 const store = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) }; };
 const days = (one = desk) => [one.move?.date.date, one.move?.signed, one.current()[0]?.due?.date, one.current()[1]?.due?.date], OLD = ["2026-12-20", "2026-12-04", "2027-01-04", "2027-01-04"];
-/** The sentence after a saved list, then the wish again: what a "still?" question offers is pressed, every dialog is agreed to. */
 async function after(lang, word) {
   empty(); desk.storage = store(); const chat = [...T[lang]]; await play(chat); assert.deepEqual(days(), OLD); chat.push(word); let reply = await goOn(chat); const at = days(); chat.push(T[lang][4]); reply = await goOn(chat);
   for (let k = 0; k < 4 && reply.question; k++) { const { slot, options } = reply.question; chat.push(options[0] || (slot === "moveDay" ? SAY.moveDay(OLD[0], lang === "ko" || lang === "es" ? lang : "en") : SAY.signed(OLD[1], lang === "ko" || lang === "es" ? lang : "en"))); reply = await goOn(chat); }

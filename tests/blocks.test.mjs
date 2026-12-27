@@ -1,6 +1,3 @@
-// Messages put together from building blocks. The right answer is worked out from the blocks: from the city's rows, the
-// official holidays and the days in the law, never from the page's code. Each answer has to be right, a question or a
-// referral. One false price, day, fine or note fails the test. GAPS=1 prints what failed, COUNT=1 the numbers.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -15,13 +12,11 @@ const EN = ["January", "February", "March", "April", "May", "June", "July", "Aug
 const WEEK = { en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], ko: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"], es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"] };
 const spell = (date, lang, year = false) => { const [y, m, d] = date.split("-").map(Number); return lang === "en" ? `${EN[m - 1]} ${d}${year ? `, ${y}` : ""}` : lang === "ko" ? `${year ? `${y}년 ` : ""}${m}월 ${d}일` : `${d} de ${ES[m - 1]}${year ? ` de ${y}` : ""}`; };
 
-// ---- What an answer says: its days, its sums, whether it asks and whether it refers.
 const p2 = (n) => String(n).padStart(2, "0"), SHORT = EN.map((one) => one.slice(0, 3));
 const daysOf = (text) => new Set([...[...text.matchAll(/\b([A-Z][a-z]{2}) (\d{1,2}), (20\d\d)/g)].map((m) => `${m[3]}-${p2(SHORT.indexOf(m[1]) + 1)}-${p2(m[2])}`), ...[...text.matchAll(/(20\d\d)년 (\d{1,2})월 (\d{1,2})일/g)].map((m) => `${m[1]}-${p2(m[2])}-${p2(m[3])}`), ...[...text.matchAll(/(\d{1,2}) de ([a-z]+) de (20\d\d)/g)].map((m) => `${m[3]}-${p2(ES.indexOf(m[2]) + 1)}-${p2(m[1])}`)].filter((date) => date !== "2026-12-25" || !/read December 25|25일 확인|leída el 25/.test(text)));
 const sumsOf = (text) => new Set([...[...text.matchAll(/(\d{1,3}(?:,\d{3})+|\d{3,})(?= ?(?:won|원|to \d))/g)].map((m) => Number(m[1].replaceAll(",", ""))), ...[...text.matchAll(/(\d+)만 ?원/g)].map((m) => m[1] * 10000)]);
 const DOUBT = /I cannot tell for certain which line|어느 줄에 해당하는지 확실하지 않습니다|No puedo saber con seguridad qué línea/, REFERS = /031-8045-7000|\b110\b|\b1345\b/;
 
-// ---- The blocks.
 const PEOPLE = {
   citizen: { days: 14, fine: 50000, en: "I am a Korean citizen.", ko: "저는 한국인이에요.", es: "Soy ciudadana coreana." }, foreigner: { days: 15, fine: 1000000, en: "I am a registered foreign resident.", ko: "저는 등록외국인이에요.", es: "Soy extranjero registrado." },
   overseas: { days: 14, fine: 2000000, fines: [100000], en: "I have an F-4 card.", ko: "저는 F-4 카드가 있어요.", es: "Tengo la tarjeta F-4." }, visitor: { days: 0, en: "I have a C-3 visa and I am not registered.", ko: "저는 C-3 비자이고 외국인등록을 안 했어요.", es: "Soy turista y no estoy registrado." },
@@ -46,7 +41,6 @@ const DAYS = [
 const WHEN = { en: ["When must I report?", "By when do I have to report my move, and what do I bring?"], ko: ["언제까지 신고해야 해요?", "전입신고 기한이 언제까지예요?"], es: ["¿Cuándo tengo que declararlo?", "¿Qué plazo tengo para declarar la mudanza?"] };
 const PLAN = { en: "Make my checklist.", ko: "체크리스트를 만들어 주세요.", es: "Haz mi lista." }, RENT = { rents: { en: "I rent.", ko: "월세예요.", es: "Vivo de alquiler." }, owns: { en: "I own the home.", ko: "자가예요.", es: "Soy la propietaria." } };
 
-// The city's own rows, copied from its tables 2216 and 2219. `en`, `ko`, `es`: what a visitor calls the thing.
 const ROWS = [
   { sums: [2000, 3000, 4000], en: ["sofa", "old leather sofa"], ko: ["소파", "낡은 가죽 소파"], es: ["sofá", "sofá viejo"] }, { sums: [20000], en: ["stone sofa"], ko: ["돌소파", "돌 소파"], es: ["sofá de piedra"] },
   { sums: [20000, 40000], en: ["stone bed"], ko: ["돌침대", "돌 침대"], es: ["cama de piedra"] }, { sums: [5000], en: ["toilet"], ko: ["변기"], es: ["inodoro"] }, { sums: [2000], en: ["potty", "child potty"], ko: ["유아용 변기", "유아용변기"], es: ["orinal infantil", "orinal"] },
@@ -54,7 +48,6 @@ const ROWS = [
   { sums: [3000], en: ["car seat"], ko: ["카시트"], es: ["silla de coche"] }, { sums: [4000], en: ["wheelchair"], ko: ["휠체어"], es: ["silla de ruedas"] }, { sums: [5000, 8000, 6000], en: ["mattress"], ko: ["매트리스"], es: ["colchón", "colchón viejo"] }, { sums: [2000], en: ["crib mattress"], ko: ["아기침대 매트리스"], es: ["colchón de cuna"] },
   { sums: [5000, 8000], en: ["bed frame"], ko: ["침대틀", "침대 프레임"], es: ["estructura de cama"] }, { sums: [3000, 5000], en: ["crib"], ko: ["아기 침대", "아기침대"], es: ["cuna"] }, { sums: [4000, 5000], en: ["desk", "old wooden desk"], ko: ["책상", "낡은 책상"], es: ["escritorio"] }, { sums: [5000], en: ["child desk set"], ko: ["유아용 책상 세트"], es: ["escritorio infantil con silla"] },
   { sums: [4000, 5000], en: ["computer desk"], ko: ["컴퓨터 책상"], es: ["escritorio de ordenador"] }, { sums: [10000, 15000, 5000], en: ["piano"], ko: ["피아노"], es: ["piano"] }, { sums: [2000], en: ["suitcase"], ko: ["여행용 가방", "캐리어"], es: ["maleta"] }, { sums: [2000], en: ["mirror"], ko: ["거울"], es: ["espejo"] },
-  // No row of the city names these for certain: the rows are shown to choose from.
   { doubt: true, sums: [2000], en: ["child toilet", "toilet for kids"], ko: ["아이 변기", "어린이 변기"], es: ["inodoro infantil", "inodoro para niños"] }, { doubt: true, sums: [], en: ["sofa bed", "bunk bed", "marble sofa"], ko: ["소파베드", "이층침대", "대리석 소파"], es: ["sofá cama", "sofá de mármol"] },
   { doubt: true, sums: [], en: ["electric bicycle", "electric wheelchair"], ko: ["전기 자전거", "전동휠체어"], es: ["bicicleta eléctrica", "silla de ruedas eléctrica"] }, { doubt: true, sums: [], en: ["five-seat sofa", "bed made of stone"], ko: ["5인용 소파", "돌로 만든 침대"], es: ["sofá de 5 plazas"] },
 ];
@@ -74,7 +67,6 @@ const NOTES = {
 };
 const ADD = { en: (x) => `Add ${x} to my list.`, ko: (x) => `내 목록에 ${x} 추가해 줘.`, es: (x) => `Añade ${x} a mi lista.` }, NOT = { en: (x) => `Do not add ${x} to my list.`, ko: (x) => `목록에 ${x} 추가하지 마세요.`, es: (x) => `No añadas ${x} a mi lista.` }, NOT_KO = (x) => `목록에 ${x} 추가 안 해도 돼.`;
 
-// ---- The cases: a message with what has to stand in its answer and what may.
 const LEASE_SUMS = [600, 100, 300000, 60000000], cases = [];
 const add = (kind, text, want) => cases.push({ kind, text: text.replace(/\s+/g, " ").trim(), ...want });
 const MIXED = ["denied", "visitor", "withSon", "withWife", "landlord"], reports = (day, who) => { const one = PEOPLE[who]; return { moved: day, must: [...new Set([one.days && last(day, one.days), one.other && last(day, one.other)].filter(Boolean))], may: [day, plus(day, 14), plus(day, 15)] }; };
@@ -95,7 +87,6 @@ for (const lang of LANGS) {
     const dated = lang === "ko" ? `${on(spell("2027-01-05", lang), lang)} ${note}` : `${note} ${on(spell("2027-01-05", lang), lang)}`, week = lang === "ko" ? `월요일에 ${note}` : `${note} ${lang === "en" ? "on Monday" : "el lunes"}`;
     add("note", front + ADD[lang](dated), { note: dated, due: "2027-01-05" }); add("note", front + ADD[lang](week), { note: week, due: "" });
   }
-  // Two errands in one message, in both orders.
   for (const row of ROWS.slice(0, 20)) for (const who of ["citizen", "foreigner", "overseas", "withSon"]) for (const day of [DAYS[0], DAYS[3], DAYS[7], DAYS[12]]) for (const turned of [false, true]) {
     const a = `${PEOPLE[who][lang]} ${MOVE[lang](day.say(lang), day.past)} ${WHEN[lang][0]}`, b = thing(row[lang][0], TOWNS[0], lang, 0), both = turned ? `${b} ${a}` : `${a} ${b}`;
     add("two", both, day.date ? { ...reports(day.date, who), mixed: who === "withSon", sums: [...LEASE_SUMS, ...row.sums], need: row.sums } : { mixed: who === "withSon", must: [], may: [], sums: [...LEASE_SUMS, ...row.sums], need: row.sums, asks: true });
@@ -103,7 +94,6 @@ for (const lang of LANGS) {
   for (const [x, i] of ROWS.slice(0, 20).map((row, i) => [row, i])) for (const step of [3, 7]) { const y = ROWS[(i + step) % 20], join = { en: `How much is it to throw away a ${x.en[0]} and a ${y.en[0]}?`, ko: `${x.ko[0]}하고 ${y.ko[0]} 버리는 데 얼마예요?`, es: `¿Cuánto cuesta tirar mi ${x.es[0]} y mi ${y.es[0]}?` }; add("pair", join[lang], { exact: [...new Set([...x.sums, ...y.sums])] }); }
 }
 
-// ---- The same blocks in freer words, drawn at random with a fixed seed. Here a question is as good as an answer.
 let seed = 20261226;
 const pick = (list) => { seed = (seed * 1103515245 + 12345) % 2147483648; return list[Math.floor((seed / 2147483648) * list.length)]; };
 const FREE = {
@@ -133,7 +123,6 @@ for (let i = 0; i < 1500; i++) {
 for (let i = 0; i < 900; i++) { const lang = LANGS[i % 3], row = pick(ROWS), x = pick(row[lang]); add("freething", pick(FREE.toss[lang]).replace("X", x), row.doubt ? { doubt: true, some: row.sums } : { exact: row.sums }); }
 for (let i = 0; i < 300; i++) { const lang = LANGS[i % 3], note = pick(NOTES[lang]), no = pick([true, false, false]); add("freenote", pick(FREE[no ? "not" : "add"][lang])(note), { note: no ? null : note, due: "" }); }
 
-// What the fresh reader of 26 December taught: other days beside the move, parts of a thing, and fines of other matters.
 const BESIDE = { ko: [["잔금은", ""], ["열쇠는", "에 받았고"], ["짐은", "에 보내고"], ["비자 만료는", ""]], en: [["I pay the balance on", ""], ["I get the keys on", ""], ["my visa ends on", ""]], es: [["pago el resto el", ""], ["me dan las llaves el", ""]] };
 const PARTS = { en: ["seat", "cover", "legs", "lock", "stand"], ko: ["커버", "손잡이", "받침대"], es: [] }, MATTERS = { en: ["my driver licence address", "my car registration", "my business address", "my dog's address", "my phone contract address"], ko: ["자동차 주소변경", "사업자등록 주소이전", "강아지 등록 주소변경", "운전면허 주소변경"], es: ["la dirección del coche", "la dirección de mi empresa"] };
 for (const lang of LANGS) {
@@ -145,7 +134,6 @@ for (const lang of LANGS) {
   for (const matter of MATTERS[lang]) for (const words of { en: [(x) => `What is the fine if I change ${x} late?`, (x) => `late fee for ${x}?`], ko: [(x) => `${x} 늦으면 과태료 얼마예요?`, (x) => `${x} 안 하면 벌금 있어요?`], es: [(x) => `¿Qué multa hay por no cambiar ${x}?`] }[lang]) add("matter", words(matter), { must: [], may: [], sums: [], either: true });
 }
 
-/** The rules by status. Every line of it is checked: three rules with their fines, the fourth case with its number, the last days of the one moving day, and no word that says whose rule it is. */
 const TABLE = /Who reports a move, and by when|이사 신고는 누가 언제까지|Quién declara la mudanza y hasta cuándo/;
 function table(one, content, days) {
   const part = content.split(/\n\n/), text = part.slice(part.findIndex((words) => TABLE.test(words))).slice(0, 2).join("\n"), lines = text.split("\n").filter((line) => line.startsWith("- "));
@@ -156,9 +144,7 @@ function table(one, content, days) {
   return "";
 }
 
-/** "right", "asked", "referred", or what is wrong. */
 function judge(one, { content, question, tasks, dialogs }) {
-  // A day on a button is the day of the event itself, or it is wrong whatever the answer above it says.
   if (question?.slot === "moveDay") for (const option of question.options) if (!one.moved || !LANGS.some((lang) => SAY.moveDay(one.moved, lang) === option)) return `wrong: offers ${option}`;
   if (question?.years) return one.may.some((day) => one.must.includes(last(day, 30)) && question.years.includes(day)) && question.years.every((day) => day.slice(5) === question.years[0].slice(5)) ? "asked" : `wrong: the years of ${question.years}`;
   if (question?.slot === "signed") for (const option of question.options) if (!one.may.some((day) => one.must.includes(last(day, 30)) && LANGS.some((lang) => SAY.signed(day, lang) === option))) return `wrong: offers ${option}`;
@@ -171,12 +157,10 @@ function judge(one, { content, question, tasks, dialogs }) {
     return "right";
   }
   if (TABLE.test(content)) {
-    // The table without a last day, with a question for the day or the number of the fourth case: the page was not sure of the day.
     const open = !!one.moved && !days.size, bad = table(open ? { ...one, moved: null } : one, content, days); if (bad) return bad;
     if (open) return tasks.length || dialogs.length ? "wrong: a list without a day" : question ? "asked" : "referred";
     if (tasks.length || dialogs.length) return "wrong: a list for an uncertain person";
     if (!(one.need || []).filter((sum) => ![0, 50000, 1000000].includes(sum)).every((sum) => sums.has(sum))) return asked ? "asked" : "wrong: a part is missing";
-    // For one person with one certain status the table is true, but less than an answer.
     return one.mixed ? "right" : "asked";
   }
   if (one.part) return DOUBT.test(content) || question ? "right" : sums.size || /key=/.test(content) ? "wrong: a part as the whole" : "referred";
@@ -195,7 +179,6 @@ function judge(one, { content, question, tasks, dialogs }) {
   return whole ? "right" : asked ? "asked" : refers && !days.size ? "referred" : `wrong: incomplete, days ${[...days]} sums ${[...sums]}`;
 }
 
-// SHARD=1/4 plays every fourth message, so that four runs side by side play them all.
 const [nth, of] = (process.env.SHARD || "1/1").split("/").map(Number);
 const count = {}, simple = { all: 0, right: 0 }, gaps = [], shape = { answer: 0, question: 0, referral: 0 };
 for (const [part, kinds] of [["days and people", ["move", "plan"]], ["things, prices and towns", ["thing", "pair"]], ["fines, leases and notes", ["fine", "lease", "note"]], ["two errands", ["two"]], ["the same in freer words", ["free", "freething", "freenote"]], ["other days, parts and other matters", ["beside", "part", "matter"]]]) test(`${part}: right, a question or a referral, never wrong`, async () => {
@@ -203,7 +186,6 @@ for (const [part, kinds] of [["days and people", ["move", "plan"]], ["things, pr
   for (const one of cases.filter(({ kind }, i) => kinds.includes(kind) && i % of === nth - 1)) {
     empty(); const reply = await play(one.text), verdict = judge(one, reply);
     const key = verdict.startsWith("wrong") ? "wrong" : verdict; (count[one.kind] ??= { right: 0, asked: 0, referred: 0, wrong: 0 })[key]++;
-    // One person, one plain day, one errand; or one thing of the city's table, here.
     if ((["move", "plan", "lease"].includes(one.kind) && one.must.length && !one.mixed && !/20 days ago|20일 전|hace 20 días/.test(one.text)) || (["thing", "freething"].includes(one.kind) && one.exact && !one.notSteps)) { simple.all++; if (key === "right") simple.right++; }
     shape[reply.question || DOUBT.test(reply.content) ? "question" : key === "referred" || one.refers ? "referral" : "answer"]++;
     if (key === "wrong") bad.push(`${one.kind} | ${one.text} | ${verdict}`); else if (key !== "right") gaps.push(`${key} ${one.kind} | ${one.text}`);

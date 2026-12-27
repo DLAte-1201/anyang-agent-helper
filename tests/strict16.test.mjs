@@ -1,5 +1,3 @@
-// The finds of the sixteenth outside check: a lease signed long ago kept the whole list away, "I switched phones" exchanged the two days, and
-// the weather marked a saved list. And the 40 chats of that check, followed to their list by answering each question with the meant days.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -11,7 +9,6 @@ import { empty, goOn, play, setToday } from "./play.mjs";
 const PLAN = { en: "Make my checklist.", ko: "체크리스트를 만들어 주세요." }, ago = (days) => new Date(Date.parse("2026-12-26") - days * 86_400_000).toISOString().slice(0, 10);
 const store = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) }; };
 const reload = () => new Desk({ storage: desk.storage, now: desk.now }), due = (one = desk) => one.current().map((task) => task.due?.date);
-/** Answers what the page asks, by its button where the meant day stands on one, until there is a list. */
 async function follow(turns, { move, sign, lang, who = 0 }) {
   const chat = [...turns]; let reply = await play(chat);
   for (let k = 0; k < 9 && !desk.move; k++) {
@@ -31,9 +28,7 @@ test("a lease signed more than a year ago leaves the list of the move alone and 
       assert.equal(due()[0], "2027-01-04", `${days} ${lang}`); assert.equal(desk.move.signed, sign); assert.equal(!!lease.due, !far, `${days} ${lang}`); assert.deepEqual(reload().current(), desk.current());
       for (const [one, why] of [["ko", /1년 넘게/], ["es", /más de un año/]]) assert.equal(why.test(taskText(lease, "citizen", one).due), far); assert.equal(/more than a year/.test(lease.when || ""), far);
     }
-    // No year is told: the day can be the one a year ago, so it is asked for, and the list comes with either answer.
     for (const sign of ["2025-12-27", "2026-12-20"]) { empty(); await follow(["I signed the lease on December 27.", "I moved on December 20.", "I am a Korean citizen.", "I rent.", PLAN.en], { move: "2026-12-20", sign, lang: "en" }); assert.deepEqual([desk.move?.date.date, desk.move?.signed], ["2026-12-20", sign]); }
-    // The form on the page.
     assert.equal(desk.previewMove({ moveDate: "2026-12-20", status: "citizen", renting: true, signed: ago(366) }).ok, true);
   } finally { desk.storage = null; empty(); }
 });

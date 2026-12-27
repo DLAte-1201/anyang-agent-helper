@@ -1,4 +1,3 @@
-// Writes anyang_helper.network.json. Run: node make-network.mjs
 import { writeFileSync } from "node:fs";
 import { ACTIONS } from "./site-actions.js";
 

@@ -1,5 +1,3 @@
-// The eleventh outside check, mended by structure and not by wording. A last day needs a message in which a white list knows every
-// word, a price or a step needs a whole and ordinary thing, and every last day names the day it was counted from.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -12,7 +10,6 @@ import { asksBack, empty, play, setToday } from "./play.mjs";
 
 const say = async (...messages) => { setToday("2026-12-26"); empty(); return play(messages); };
 const LAST = /기한은 20|Do it by |a más tardar el \p{L}+,|[Ll]ast day was |El último día fue|마지막 날은 20/u;
-/** The messages of the reader for which a wrong last day was shown. */
 const LATE = [
   ["한국인 전입신고 기한 2026-12-29 이사 정정 2026-12-09", "12월 9일"], ["한국인 12월 24일로 잡았다 세 주 먼저 이사했어요 전입 신고 마지막날", ""], ["외국인 12월22일 이사로 썼는데 실은 이달 첫날 이사했어요 체류지변경 마감", "12월 1일"],
   ["외국인 체류지 변경신고 언제까지 12월 23일에서 삼 주 당겨 이사", ""], ["임대차 신고 기한 12월 3일 딱 한달 전 계약했어요", ""], ["임대차 신고 기한 궁금해요 || 11월23일 계약했어요 || 날짜 정정 11월3일", "11월 3일"],
@@ -63,7 +60,6 @@ test("the Korean line names the right kind of day, and says typed or picked as i
   for (const [text, line] of [["외국인등록증 있어요 12월 20일에 이사했어요 신고 언제까지예요", "체류지를 옮긴 날(2026년 12월 20일(일)) 기준으로 신고 기한은 2027년 1월 4일"], ["국내거소신고증 있어요 12월 20일에 이사했어요 신고 언제까지예요", "거소를 옮긴 날(2026년 12월 20일(일)) 기준으로 신고 기한은 2027년 1월 4일"]]) { const { content } = await say(text); assert.ok(content.includes(line), text); assert.doesNotMatch(content, /이사일\(/); }
   const { content } = await say("이사하는 날은 2026년 12월 20일 일요일이에요.", "저는 대한민국 국민이에요.", "전입신고 언제까지예요"); assert.match(content, /고르신 이사일: 2026년 12월 20일/); assert.doesNotMatch(content, /입력하신/);
 });
-// Where a day is moved, put right or counted, no day stands on a button.
 const MOVED = [
   ["한국인 12월 21일보다 두 주 이르게 이사했어요 전입신고 언제까지", "12월 7일", "두 주 이르게"], ["한국인 12월 23일에서 삼 주 당겨 이사 전입신고 언제까지", "12월 2일", "삼 주 당겨"], ["한국인 12월 21일에 이사했어요 전입신고 언제까지 || 아 일주일 빨랐어요", "12월 14일", "일주일 빨랐"], ["I have a residence card. Planned Dec 23, brought forward by seven days. Deadline for reporting my move?", "December 16", "brought forward by seven days"],
   ["I am Korean. I moved the day after December 9. Last day to report?", "December 10", "the day after"], ["I hold an ARC. Moved three weeks ahead of January 2. Last day to report?", "December 12, 2026", "three weeks ahead of"], ["I am Korean. I moved on December 20. When must I report? || Sorry, make that ten days earlier.", "December 10", "ten days earlier"], ["Soy coreana. Me mudé una semana antes del 23 de diciembre. ¿Último día para declararlo?", "16 de diciembre", "una semana antes"],

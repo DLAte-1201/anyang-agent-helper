@@ -1,6 +1,3 @@
-// The property of lastword.mjs, with company: every way to dispute a day we could write down stands in one message with every errand the page
-// knows, before it and after it, joined in six ways. The errand is understood, the clause beside it is not, so no day of before may stand.
-// All of them are read by the reader that settles the days. Each wording is also played through the whole page once, up to the list.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { desk } from "../desk.js";
@@ -9,7 +6,6 @@ import { due } from "./grade.mjs";
 import { LEASE_OLD, OLD, TALK, store } from "./lastword.mjs";
 import { empty, play, setToday } from "./play.mjs";
 
-/** Ways to dispute that name no event and no day of their own, among them those that say the two days were exchanged. */
 export const SWAPPED = { en: ["I got the dates backwards", "I swapped the dates", "the dates are the other way round", "it's the other way around", "I had them the wrong way round", "I mixed them up", "I mixed up the two days", "switch the two dates", "they are reversed", "vice versa"], ko: ["날짜가 바뀌었어요", "두 날짜가 서로 바뀌었어요", "반대로 말했어요", "날짜를 거꾸로 말했어요", "거꾸로예요", "반대예요", "두 개를 바꿔 말했네요", "순서가 뒤바뀌었어요"], es: ["puse las fechas al revés", "las fechas están cambiadas", "es al revés", "las confundí"] };
 const MORE = {
   en: ["my husband corrects me", "it happened on a Thursday", "that one belongs to the contract", "it was the contract we did then", "strike that", "ignore that", "forget the date", "I confused the two", "that's for the lease", "lease day, my bad", "my bad", "let me check the paper", "hold on", "I'm not sure about the day", "maybe the 19th", "it could be the 3rd", "three days in", "around the 3rd", "I got the keys on the 3rd", "moved in earlier than that", "a bit earlier", "much later actually", "it was a Sunday", "last month", "I read the wrong line", "scrap that one, I misread the paper", "that was a guess", "I misread papers", "I read another paper", "my memory is bad", "the landlord says something else"],
@@ -22,9 +18,7 @@ const ERRANDS = {
   es: ["Haz mi lista", "¿Cómo tiro un sofá", "¿Cuánto cuesta una bolsa de 20 litros", "¿Hasta cuándo declaro la mudanza", "Vivo de alquiler", "Soy ciudadano coreano"],
 };
 const JOINS = [". ", ", ", " and ", " 그리고 ", " 그런데 ", "\n"];
-/** "No, I rent": the no before a comma speaks of the home or the status beside it, not of a day. The one thing left out here. */
 const ABOUT_ITSELF = /^(?:No, (?:I rent|I am a Korean citizen|I have an ARC)|아니, (?:월세예요|저는 한국인이에요))$/;
-/** Every disputing text: { lang, text, event }. `event`: the one it speaks of, null for both. */
 const TEXTS = [
   ...Object.entries(TALK).flatMap(([lang, t]) => [0, 1].flatMap((event) => [...new Set(t.ways.flatMap((way) => t.pieces.map((piece) => way(piece, ...t.words[event]))))].map((text) => ({ lang: ["ko"].includes(lang) ? "ko" : "en", text, event })))),
   ...[SWAPPED, MORE].flatMap((group) => Object.entries(group).flatMap(([lang, list]) => list.map((text) => ({ lang, text, event: null })))),
@@ -45,7 +39,6 @@ export function joined(nth, of) {
           read++; const [move, sign] = daysOf([...base, message]);
           if ((event !== 1 && move === OLD) || (event !== 0 && sign === LEASE_OLD)) bad.push(`${JSON.stringify(message)} keeps ${move} ${sign}`);
         }
-        // Once through the whole page: the list that is asked for behind it rests on neither day.
         const plan = ERRANDS[lang][0], message = JOINS.flatMap((join) => [`${text}${join}${plan}`, `${plan}${join}${text}`])[i % 12]; played++;
         empty(); desk.storage = store(); const reply = await play([...base, message]), gone = event === 1 ? [["plan-lease-report", due(`${LEASE_OLD}/30`)]] : [["plan-report", due(`${OLD}/14`)]];
         for (const [id, date] of gone) if (reply.tasks.some((task) => task.id === id && task.due?.date === date) || reply.dialogs.some((dialog) => dialog.items.some((line) => line.includes(id === "plan-report" ? "Dec 20, 2026" : "Dec 8, 2026")))) bad.push(`${JSON.stringify(message)} lists ${date}`);

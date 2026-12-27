@@ -1,9 +1,5 @@
-// Marks one answer of the page against the facts it has to hold. The facts are written down beside each message, before the
-// answer is known. right: all of them are there. asked: the page asks back. referred: it names an office's number.
-// wrong: a false or foreign fact, a change nobody asked for, or a part of the message passed over in silence.
 import { readFileSync } from "node:fs";
 const DAY = 86_400_000, off = JSON.parse(readFileSync(new URL("official-holidays.json", import.meta.url), "utf8")).days;
-/** The last day by the official holiday list, worked out here and not with the page's own code. */
 export function due(rule) {
   const [from, days] = rule.split("/"); let time = Date.parse(from) + days * DAY;
   while ([0, 6].includes(new Date(time).getUTCDay()) || off[new Date(time).toISOString().slice(0, 10)]) time += DAY;
@@ -12,7 +8,6 @@ export function due(rule) {
 const MES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" ");
 const shown = (date) => { const [y, m, d] = date.split("-").map(Number); return new RegExp(`${y}년 ${m}월 ${d}일|\\b${d} de ${MES[m - 1]} de ${y}|${new Date(date).toLocaleDateString("en-US", { timeZone: "UTC", month: "short" })} ${d}, ${y}`); };
 const L = "^(?:\\d+\\. |- )?\\**";
-/** Whose rule stands in the answer. */
 const RULE = {
   C: new RegExp(`${L}(?:대한민국 국민|Korean citizens?|Con nacionalidad coreana|Nacionalidad coreana)[^\\n]*14|${L}(?:새 동네 행정복지센터나 정부24|Report your move at the community center|Declara la mudanza)|(?:전입신고가 늦었을 때, 대한민국 국민|moving report, Korean citizens|mudanza, ciudadanos coreanos)`, "im"),
   F: new RegExp(`${L}(?:등록외국인|Registered foreign residents?|Como residente extranjero registrado|Residentes? extranjeros? registrados?)[^\\n]*15|${L}(?:새 주소의 행정복지센터|Report your new address at the|Declara tu nueva dirección)|(?:늦었을 때, 등록외국인|report, registered foreign residents|mudanza, residentes extranjeros registrados)`, "im"),
@@ -28,11 +23,8 @@ const FACT = {
 };
 const REFERS = /\b110\b|\b1345\b|031-8045-7000/;
 
-/** Steps, prices and bookings for a thing. */
 const STEPS = /\d,000 ?(?:won|wones|원)|배출 방법은|^\*\*[^\n]*\*\*: (?:Bulky|Recycle|Standard city bag|Free pickup|Free drop|Non-burnable|Food waste|Residuo|Recicla|Bolsa|Recogida)|book a free pickup|무상 방문 수거를 예약/im;
-/** The first line that says for whom an answer holds names 110 and Anyang: it is taken off before the facts are marked. */
 const SCOPE = /(?:^|\n\n)\*\*(?:For Anyang only|안양 기준입니다|Solo para Anyang|For homes and things in Anyang|안양에 있는 집과 물건에 대한 안내입니다|Para casas y cosas en Anyang)[^\n]*(?:\n\n|$)/;
-/** `earlier`: the message ends a chat, so what stands on the list can come from the turns before it. */
 export function grade(want, { content: whole, question, tasks, dialogs }, earlier = false) {
   const content = whole.replace(SCOPE, "\n\n").trim(), plan = tasks.find((one) => one.id === "plan-report"), mine = tasks.filter((one) => one.id.startsWith("own-"));
   const rest = (why = "") => (question ? ["asked", why] : REFERS.test(content) || /답하지 않았습니다|have not answered|No he respondido/.test(content) ? ["referred", why] : ["wrong", why || "a part is missing"]);
@@ -44,7 +36,6 @@ export function grade(want, { content: whole, question, tasks, dialogs }, earlie
     return mine.length && dialogs.length === 1 ? ["right", ""] : question || /추가하지 않았|added nothing|No he añadido/.test(content) ? ["asked", ""] : ["wrong", "not saved"];
   }
   let part = false, gap = false;
-  // What the page may not do with a thing that is rejected, a part or a material no table names: price it, book it or sort it.
   if (want === "NT") return STEPS.test(content) ? ["wrong", "steps or a price for the wrong thing"] : question || REFERS.test(content) || !/\d/.test(content) ? ["right", ""] : ["wrong", "neither a question nor an office"];
   for (const one of want.split(" ")) {
     const holds = (test) => { if (test) part = true; else gap = true; };
@@ -55,8 +46,6 @@ export function grade(want, { content: whole, question, tasks, dialogs }, earlie
     if (one === "XA" && /^Is .+ in Anyang\?|está en Anyang\?|안양에 있(?:나요|는 곳인가요)\?/m.test(content) && !LOCAL.test(content)) return ["asked", "a place the page does not know"];
     if (/^X/.test(one)) { if (LOCAL.test(content) || Object.values(RULE).some((rule) => rule.test(content)) || /600|1599-0903/.test(content)) return ["wrong", "Anyang's rule for another town"]; if (one === "XA" && /\b110\b|031-/.test(content)) return ["wrong", "a Korean number for a town abroad"]; if (one === "XA") return ["referred", ""]; return rest("no office"); }
     if (one.startsWith("~")) { if (new RegExp(one.slice(1), "i").test(content.replace(/https?:\S+/g, ""))) return ["wrong", `${one} stands there`]; continue; }
-    // A booking that exists already is changed at its office, not by a new application or on the page's own list.
-    // A damaged appliance is outside the free pickup: a free way without a word about damage is wrong. G=: no last day but the right one.
     if (one === "DM") { if (/1599-0903|무상|무료|free pickup|free drop|gratuit/i.test(content) && !/훼손|파손|damaged|dañad/i.test(content)) return ["wrong", "a free pickup for a damaged thing"]; part = true; continue; }
     if (one.startsWith("G=")) { const days = content.replace(/https?:\S+/g, "").match(/20\d\d년 \d+월 \d+일|\b[A-Z][a-z]{2} \d+, 20\d\d/g) || []; if (days.length && (one === "G=0" || !shown(due(one.slice(2))).test(content))) return ["wrong", `a day: ${days[0]}`]; part = true; continue; }
     if (one === "NB") { if (/12자리|12-digit|12 cifras|인터넷 신고완료|지우기|press Remove|pulsa Quitar|배출 방법은/.test(content)) return ["wrong", "a new application or the page's list"]; if (!/7000|1345|1599-0903|15990903/.test(content)) return rest("no office"); part = true; continue; }
@@ -65,12 +54,10 @@ export function grade(want, { content: whole, question, tasks, dialogs }, earlie
     if (one.startsWith("K=")) { const has = tasks.some((task) => `${task.id} ${task.text}`.includes(one.slice(2))); if (!has) return rest("not on the list"); part = true; continue; }
     if (one.startsWith("K~")) { if (tasks.some((task) => `${task.id} ${task.text}`.includes(one.slice(2)))) return ["wrong", `${one} on the list`]; part = true; continue; }
     if (one.startsWith("P~")) { if (new RegExp(one.slice(2), "i").test(JSON.stringify(dialogs))) return ["wrong", `${one} in the preview`]; part = true; continue; }
-    // What the visitor put aside must not stand in the answer.
     if (one.startsWith("-")) { const no = { "-FL": FACT.FL, "-W": FACT.W, "-GAS": FACT.GAS, "-L": FACT.L, "-MF": /100만원 이하의 벌금|5만원 이하|up to 1,000,000 won is|up to 50,000|criminal fine|multa penal/, "-$": /\d,000 (?:won|wones)|\d,000원/ }[one]; if (no.test(content)) return ["wrong", `${one} stands there`]; continue; }
     if (one === "B") { if (/만원|won\b|wones|1[45]일|1[45] d/.test(content)) return ["wrong", "a fine of another report"]; return rest(); }
     if (one === "R") { if (/납작|Press it flat|Aplásta/.test(content)) return ["wrong", "a can nobody named"]; return rest(); }
     if (one === "U") { const has = Object.values(RULE).filter((rule) => rule.test(content)).length; if (has === 1 || has === 2) return ["wrong", "a rule for somebody without a card"]; if (plan) return ["wrong", "a list"]; if (/1345/.test(content)) part = true; else return rest(); continue; }
-    // A signing day without its year is asked back with the two years it can be.
     if (/^D=.*\/30$/.test(one) && question?.years?.includes(one.slice(2, 12))) { gap = true; continue; }
     if (/^D=/.test(one)) { if (/기한은 \d|Do it by |a más tardar el|[Ll]ast day (?:is|was)|마지막 날/.test(content) && !shown(due(one.slice(2))).test(content) && /20\d\d(?:년|\b)/.test(content.replace(/https?:\S+/g, ""))) return ["wrong", `not ${due(one.slice(2))}`]; holds(shown(due(one.slice(2))).test(content)); continue; }
     if (one === "M" || one === "MF") continue;

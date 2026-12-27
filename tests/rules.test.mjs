@@ -1,4 +1,3 @@
-// Our own checks, written from the published Open Agentic Web criteria. They are not the organizer's checker.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
@@ -78,7 +77,6 @@ test("a key is kept for the tab only, until the visitor asks to remember it", ()
   const raw = Box.prototype.getItem, STORE = "nsweb-byok-profiles-v1";
   for (const name of names) Object.defineProperty(globalThis, name, { value: new Box(), configurable: true });
   try {
-    // The runtime writes a 180-day cookie on localhost. The page never lets it.
     let jar = "a=1"; const writes = [];
     const page = Object.defineProperty({}, "cookie", { configurable: true, get: () => `${jar}; nsweb_byok_profiles_v1=old`, set: (text) => { writes.push(text); } });
     keepKeysForThisVisit(Box.prototype, page);
@@ -88,15 +86,12 @@ test("a key is kept for the tab only, until the visitor asks to remember it", ()
     const save = (...keys) => localStorage.setItem(STORE, store(...keys)), disk = () => (raw.call(localStorage, STORE) ? JSON.parse(raw.call(localStorage, STORE)).profiles.map((one) => one.key) : []);
     const tab = () => { Object.defineProperty(globalThis, "sessionStorage", { value: new Box(), configurable: true }); setRemember(false, ""); };
     save("A"); assert.deepEqual(disk(), []); assert.equal(localStorage.getItem(STORE), store("A"));
-    // Another tab remembers its own key B. The first tab saves again and its key still stays off the disk.
     const first = globalThis.sessionStorage;
     tab(); setRemember(true, "B"); save("B"); assert.deepEqual(disk(), ["B"]);
     Object.defineProperty(globalThis, "sessionStorage", { value: first, configurable: true }); setRemember(false, "");
     save("A"); assert.deepEqual(disk(), ["B"]);
-    // The tick for one key does not carry over to the next one.
     tab(); setRemember(true, "C"); save("C", "B"); save("D", "C", "B"); assert.deepEqual(disk().sort(), ["B", "C"]);
     setRemember(false, "C"); assert.deepEqual(disk(), ["B"]);
-    // Ticking after the key is in use works too, and a setup deleted in the page goes from the disk.
     tab(); save("E", "B"); assert.deepEqual(disk(), ["B"]); setRemember(true, "E"); assert.deepEqual(disk().sort(), ["B", "E"]);
     save("B"); assert.deepEqual(disk(), ["B"]);
   } finally { names.forEach((name, i) => (before[i] ? Object.defineProperty(globalThis, name, before[i]) : delete globalThis[name])); }
@@ -122,7 +117,7 @@ test("F1 no published file holds a key", () => {
   }
 });
 test("the example in the entry text plans at once, and nothing asks back", async () => {
-  let text; try { text = readFileSync(new URL("../../DEVPOST-v2.md", import.meta.url), "utf8"); } catch { return; } // the entry text lies beside the work copy only
+  let text; try { text = readFileSync(new URL("../../DEVPOST-v2.md", import.meta.url), "utf8"); } catch { return; }
   const example = /"(I'm [^"]*Make my checklist[^"]*)"/.exec(text)[1];
   visitor.messages = [example];
   const words = said(Date.parse("2026-12-25T00:00:00Z"));

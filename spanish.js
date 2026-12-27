@@ -1,5 +1,3 @@
-// The Spanish wording of the facts in data.js. A test checks that each entry holds the same figures as the English one.
-// `words` are what people type, without accents. They lead to the same entries as the English and Korean names.
 
 const BULKY = [
   "Inicia sesión en la web de la ciudad (통합로그인), haz la solicitud en su página de residuos voluminosos y paga la tarifa. El precio depende del objeto y del tamaño; abajo está el enlace a la lista. Si no puedes iniciar sesión, llama al 031-8045-7000.",

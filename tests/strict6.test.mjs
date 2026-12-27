@@ -1,6 +1,3 @@
-// The sixth outside check: its 450 messages, 325 of our own written before the repair and 121 written after it, each with
-// the facts its answer has to hold (grade.mjs). Then the probes of its report one by one: persons, towns, days, a typed no,
-// what is saved is what was shown.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -30,12 +27,9 @@ test("more than one person or status, or an uncertain one: nobody is assigned, a
     assert.doesNotMatch(part, /\b(?:you|your|husband|wife|tu|tus|mujer)\b|남편|아내|저는|당신/i, text); for (const day of days || []) assert.ok(part.includes(day) || asksBack(reply), `${text}: ${day}`); if (!days) assert.doesNotMatch(part, /20\d\d/);
     assert.deepEqual([tasks.length, dialogs.length], [0, 0]);
   }
-  // The day told in a second message is no reason to choose one of them.
   const later = await say(["저는 등록외국인 남편은 F4 거소증이에요 저만 이사하면 며칠?", "12월 12일에 이사했어요"]); assert.match(later.content, /등록외국인[^\n]*12월 28일[^]*F-4[^\n]*12월 28일/); assert.match(later.content, HEAD);
-  // One person who says one status plainly keeps their own answer.
   for (const [text, kind] of [["I'm a Korean citizen.", "citizen"], ["저는 등록외국인인데 1월 9일 이사해요", "foreigner"], ["I'm a foreigner with an F-4 card", "overseas"], ["Soy extranjera registrada", "foreigner"], ["한국인전입신고기한좀", "citizen"], ["My status is registered foreigner", "foreigner"]]) assert.equal(statusIn(text).kind, kind, text);
   for (const text of ["Minho is Korean and I have an ARC", "처제가 F-4고 저는 등록외국인", "my ARC expired", "거소신고 안했어요", "I was a registered foreigner", "만약 등록외국인이라면", "One of us is Korean", "집주인은 한국인이에요"]) assert.ok(statusIn(text).mixed, text);
-  // For the list the button settles whose it is.
   const open = await say("My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist."); assert.equal(open.question.slot, "moveDay"); assert.equal(open.tasks.length, 0);
   const wish = ["My wife is F-4 and I'm a registered foreigner. We rent and move January 9. Make my checklist.", open.question.options[0]], who = await say(wish); assert.equal(who.question.slot, "status"); assert.equal(who.tasks.length, 0);
   const list = await say([...wish, who.question.options[1]]); assert.equal(list.dialogs.length, 1); assert.equal(list.tasks[0].due.date, "2027-01-25");
@@ -60,13 +54,11 @@ test("a no typed in words is the no button, with other words around it too", asy
     const { tasks, dialogs, question } = await say([wish, no]); assert.deepEqual([tasks.length, dialogs.length, question], [0, 0, null], no);
     const after = await say([wish, no, "I move on January 9, 2027."]); assert.deepEqual([after.tasks.length, after.dialogs.length], [0, 0], `${no}: the old wish woke up`);
   }
-  // A no to "do you rent?" is an answer, and a correction of a day or a status takes nothing back.
   const home = await say(["I'm a Korean citizen. I move January 12, 2027. Make my checklist.", "No, I own it."]); assert.equal(home.tasks[0]?.due.date, "2027-01-26"); assert.equal(home.dialogs.length, 1);
   assert.match((await say(["I moved December 14, I'm Korean. When must I report?", "no I'm not Korean, I have an ARC"])).content, /Dec 29, 2026/);
   assert.equal((await say("Don't add buy lamps, just add buy curtains")).tasks[0].text, "buy curtains");
 });
 const act = (name, args) => ACTIONS.find((one) => one.name === name).execute(args);
-/** Runs with the visitor's words and a dialog in which midnight passes the first time it is open. */
 async function overnight(messages, from, to, run) {
   const shown = []; setToday(from); Object.assign(visitor, { messages, declined: "", vetoed: 0, replies: null, question: null, confirm: async (one) => { shown.push(one.items.join("\n")); if (shown.length === 1) setToday(to); return true; } });
   try { return { result: await run(visitor.confirm), shown }; } finally { Object.assign(visitor, { messages: null, confirm: null }); }
@@ -87,7 +79,6 @@ test("the preview for clearing shows days, office and what the list was made fro
 test("the waiver stands beside the stamp fee wherever the fee is named", async () => { for (const text of ["수급자예요 주민센터 확정일자 비용 면제되나요", "확정일자 받으러 가요 전월세 신고도 해야 하나요?", "Do I have to report my lease?", "¿Tengo que declarar mi contrato de alquiler?", "임대차 신고 어디에 해요?"]) { const { content } = await say(text); if (/600/.test(content)) assert.match(content, /면제|waived|exentas/, text); } assert.match((await say("기초수급자인데 확정일자 받으러 갈 때 돈 필요해요")).content, /600원[^]*면제/); });
 test("both errands of a message are answered", async () => { for (const [text, ...all] of [["전입후 남은 타시 봉투랑 수도세 정산 방법요", /2445/, /5448/], ["Where to get old bag stickers and a fixed date?", /5448/, /600 won/], ["¿Cómo pago el agua y cuánto por tirar una silla?", /2445/, /2,000 wones/], ["F4거소증 주소 변경 늦으면 처벌?", /과태료/, /14일/, /출입국/]]) { const { content } = await say(text); for (const one of all) assert.match(content, one, text); } });
 test("where the city's table and its ordinance differ, both stand there or the city is named", async () => {
-  // Ordinance 3885, annex 1: 화장대(거울제외) 3,000, 거울 2,000, 옷걸이 묶음(목제, 철제) 2,000, 회의용 책상 6인 이하 4,000 and 6인 이상 5,000.
   for (const text of ["How much to throw away a vanity with mirror?", "거울 달린 화장대 버리면 얼마예요?", "¿Cuánto cuesta tirar un tocador con espejo?"]) { const reply = await say(text), { content } = reply; if (asksBack(reply)) continue; assert.match(content, /3,000/, text); assert.match(content, /2,000/, text); }
   assert.match((await say("화장대 버리는 비용")).content, /3,000원[^]*거울을 뺀[^]*2,000원[^]*7000/); assert.match((await say("행거 버리는 비용")).content, /묶음[^]*7000/); assert.match((await say("How much for a conference table for six?")).content, /4,000[^]*5,000[^]*ordinance names both/);
 });
