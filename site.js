@@ -105,6 +105,13 @@ function hideStartersAfterFirstMessage() {
   }, true);
 }
 
+export function namelessBadge(badge) {
+  const text = badge.textContent, plain = text.replace(/^(● real LLM|LLM active) \(.*\)$/i, "$1");
+  if (plain === text) return;
+  badge.textContent = plain;
+  badge.title = plain.startsWith("●") ? "Verified response from a real model." : "The configured model router returned a successful response.";
+}
+
 async function start() {
   const status = document.querySelector("#assistant-status");
   let say = status.textContent.trim(); const tell = () => { status.textContent = into(say, document.documentElement.lang); };
@@ -117,6 +124,8 @@ async function start() {
       originUrl: base,
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href,
     });
+    const app = document.querySelector("#agent-app"), unname = () => app.querySelectorAll(".ns-llmbadge").forEach(namelessBadge);
+    new MutationObserver(unname).observe(app, { childList: true, subtree: true });
     groundAnswers(engine.top.llm);
     visitor.confirm = ask;
     showKeyDoor(engine);
